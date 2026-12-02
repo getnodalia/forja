@@ -1,0 +1,13 @@
+[package]
+name = "forja-civil"
+description = "Forja civil engine: TIN surfaces, contours, volumes, alignments, profiles and LandXML"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+forja-geom = { workspace = true }
+thiserror = { workspace = true }

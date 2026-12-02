@@ -22,6 +22,7 @@ nodalia-shx = { git = "https://github.com/getnodalia/foundation", rev = "e41e1c6
 nodalia-image-codecs = { git = "https://github.com/getnodalia/foundation", rev = "ffc5a918892d57fb42f18c4dd5c7d8928403f948" }
 nodalia-mime = { git = "https://github.com/getnodalia/foundation", rev = "053092695bc2468a4eee49662e9cb67cf06b74fa" }
 forja-color = { path = "crates/color" }
+forja-civil = { path = "crates/civil" }
 forja-doc = { path = "crates/doc" }
 forja-constraints = { path = "crates/constraints" }
 forja-fonts = { path = "crates/fonts" }

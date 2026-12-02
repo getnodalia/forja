@@ -1551,3 +1551,28 @@
 	Report an issue	Informar de un fallo
 	Part of the Nodalia suite of open engineering tools.	Parte de la suite de herramientas de ingeniería abiertas de Nodalia.
 	Open source. No telemetry.	Código abierto. Sin telemetría.
+	Alignment	Alineación
+	Alignment Station and Offset	Estación y desfase de la alineación
+	Alignment from PIs	Alineación desde PI
+	Alignment from Polyline	Alineación desde polilínea
+	Civil	Civil
+	Contours	Curvas de nivel
+	Create TIN Surface	Crear superficie TIN
+	Create from Points of Intersection	Crear desde puntos de intersección
+	Create from Polyline	Crear desde polilínea
+	Cross Section	Sección transversal
+	Define Profile	Definir perfil
+	Define Vertical Alignment	Definir alineación vertical
+	Elevation at Point	Cota en un punto
+	Elevation at Station	Cota en una estación
+	Export LandXML...	Exportar LandXML...
+	Ground Profile	Perfil del terreno
+	Import LandXML...	Importar LandXML...
+	Profile	Perfil
+	Profile Elevation	Cota del perfil
+	Station Labels	Etiquetas de estación
+	Station and Offset	Estación y desfase
+	Surface	Superficie
+	Surface Contours	Curvas de nivel de la superficie
+	Surface Elevation	Cota de la superficie
+	Surface Volume	Volumen de la superficie

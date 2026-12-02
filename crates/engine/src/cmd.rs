@@ -6,6 +6,7 @@ mod annotate;
 mod array;
 mod audit;
 pub(crate) mod blocks;
+mod civil;
 pub mod clipboard;
 pub mod constraints;
 mod draw;
@@ -180,6 +181,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(file::specs());
         v.extend(file::alias_specs());
         v.extend(audit::specs());
+        v.extend(civil::specs());
         v.extend(edit::specs());
         v.extend(qselect::specs());
         v.extend(selecttools::specs());

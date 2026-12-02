@@ -1572,6 +1572,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "forja-civil"
+version = "0.3.1"
+dependencies = [
+ "forja-geom",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "forja-cli"
 version = "0.3.1"
 dependencies = [
@@ -1626,6 +1634,7 @@ dependencies = [
 name = "forja-engine"
 version = "0.3.1"
 dependencies = [
+ "forja-civil",
  "forja-color",
  "forja-constraints",
  "forja-doc",

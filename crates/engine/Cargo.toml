@@ -11,6 +11,7 @@ workspace = true
 [dependencies]
 forja-geom = { workspace = true }
 forja-color = { workspace = true }
+forja-civil = { workspace = true }
 forja-doc = { workspace = true }
 nodalia-mime = { workspace = true }
 nodalia-dxf = { workspace = true }

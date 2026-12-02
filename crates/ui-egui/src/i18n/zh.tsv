@@ -1607,3 +1607,28 @@ menu	View	视图
 	Bring every reference in line with these definitions	使所有引用与这些定义保持一致
 	This drawing has no named viewport configurations.	此图形没有已命名的视口配置。
 	Delete the saved configuration	删除已保存的配置
+	Alignment	对齐线形
+	Alignment Station and Offset	对齐线形桩号与偏移
+	Alignment from PIs	由交点生成线形
+	Alignment from Polyline	由多段线生成线形
+	Civil	土木
+	Contours	等高线
+	Create TIN Surface	创建 TIN 曲面
+	Create from Points of Intersection	由交点创建
+	Create from Polyline	由多段线创建
+	Cross Section	横断面
+	Define Profile	定义纵断面
+	Define Vertical Alignment	定义纵向线形
+	Elevation at Point	点的高程
+	Elevation at Station	桩号处高程
+	Export LandXML...	导出 LandXML...
+	Ground Profile	地面纵断面
+	Import LandXML...	导入 LandXML...
+	Profile	纵断面
+	Profile Elevation	纵断面高程
+	Station Labels	桩号标注
+	Station and Offset	桩号与偏移
+	Surface	曲面
+	Surface Contours	曲面等高线
+	Surface Elevation	曲面高程
+	Surface Volume	曲面体积
