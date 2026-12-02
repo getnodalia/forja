@@ -343,6 +343,8 @@ pub struct CadApp {
     shown_interface_scale: Option<f32>,
     pub frame_ms: f64,
     pub quit_requested: bool,
+    /// The desktop's top bar shows the menus (the Linux global menu), so the window doesn't draw its own bar.
+    pub global_menu: bool,
     /// The app may close although drawings have unsaved changes (they were dealt with, or the
     /// quit came from the control channel, which never asks).
     pub quit_confirmed: bool,
@@ -418,6 +420,7 @@ impl CadApp {
             shown_interface_scale: None,
             frame_ms: 0.0,
             quit_requested: false,
+            global_menu: false,
             quit_confirmed: false,
             closing: None,
             save_loss: None,
@@ -1103,7 +1106,7 @@ impl CadApp {
     fn draw_content(&mut self, ui: &mut egui::Ui) {
         let t = theme::Tokens::get();
         chrome::title_and_toolbar(self, ui);
-        if self.ui.in_window_menu {
+        if self.ui.in_window_menu && !self.global_menu {
             menus::menu_bar(self, ui);
         }
         if self.ui.show_status_bar {

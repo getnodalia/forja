@@ -103,7 +103,7 @@ Hangul can't be shown. This change does not fix platform IME issues or localize 
 
 The bundled egui fonts have no Georgian letters. Georgian is drawn with the Noto Sans Georgian face
 (`Geor`) of the nodalia-fonts build input, which release builds embed (`nodalia-fonts-ref` in the
-workflows, and `web-craft-fonts` for the web build, whose embedded faces include it). The face loads
+workflows, and the web build's font step, whose embedded faces include it). The face loads
 in every interface language, so Georgian text (file, layout and layer names, labels) draws. A build
 without nodalia-fonts has no Georgian face.
 

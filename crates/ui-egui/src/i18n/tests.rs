@@ -800,3 +800,17 @@ fn untranslated_report() {
         }
     }
 }
+
+#[test]
+fn the_window_leaves_its_menu_bar_to_the_desktops_global_menu() {
+    let mut app = CadApp::new(Session::new(), Services::default());
+    app.ui.in_window_menu = true;
+    let ctx = egui::Context::default();
+    app.logic(&ctx);
+    assert!(render(&mut app, &ctx).contains("Civil"), "the in-window bar lists the Civil menu");
+    app.global_menu = true;
+    assert!(!render(&mut app, &ctx).contains("Civil"), "the desktop's top bar shows the menus instead");
+    assert!(app.ui.in_window_menu, "the saved preference is not touched");
+    app.global_menu = false;
+    assert!(render(&mut app, &ctx).contains("Civil"), "the bar comes back when the registrar goes away");
+}

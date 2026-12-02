@@ -471,7 +471,7 @@ fn a_folder_it_cannot_read_is_reported_not_skipped() {
 #[test]
 fn corpus_files_walks_folders_and_skips_the_report() {
     use corpus::corpus_files;
-    let dir = std::env::temp_dir().join(format!("cadcraft-corpus-walk-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("forja-corpus-walk-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     for p in ["dxf/a.DXF", "dwg/b.dwg", "dwg/sub/c.dwg", "notes.txt", "report/a.roundtrip.dxf", ".git/x.dxf"] {
         let path = dir.join(p);

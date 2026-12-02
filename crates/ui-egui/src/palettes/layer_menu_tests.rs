@@ -24,7 +24,7 @@ fn selected_entity_layer_menu_scrolls_to_its_last_layer() {
     let line = app.run("line", json!({ "points": [[0, 0], [10, 0]] })).unwrap();
     app.run("select", json!({ "handles": [line["handles"][0].clone()] })).unwrap();
 
-    let shot_dir = std::env::var_os("CRAFT_UI_SUITE_SHOTS").map(std::path::PathBuf::from);
+    let shot_dir = std::env::var_os("FORJA_UI_SUITE_SHOTS").map(std::path::PathBuf::from);
     let mut builder = Harness::builder().with_size(vec2(400.0, 600.0));
     if shot_dir.is_some() {
         builder = builder.wgpu();

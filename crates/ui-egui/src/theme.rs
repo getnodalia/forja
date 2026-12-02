@@ -454,7 +454,7 @@ pub fn install_fonts(ctx: &egui::Context, language: &str) {
     added.extend(
         embedded_ui_faces(&embedded, language)
             .into_iter()
-            .map(|f| (format!("craft-{}", f.stem()), std::sync::Arc::new(egui::FontData::from_static(f.bytes)))),
+            .map(|f| (format!("nodalia-{}", f.stem()), std::sync::Arc::new(egui::FontData::from_static(f.bytes)))),
     );
     // Korean: Noto Sans CJK and most CJK fonts above already cover Hangul; else a Hangul font.
     if language == "ko"

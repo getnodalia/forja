@@ -20,6 +20,8 @@ mod env;
 #[cfg(any(target_os = "windows", test))]
 mod graphics;
 mod launch_args;
+#[cfg(target_os = "linux")]
+mod linux_menu;
 mod logging;
 #[cfg(target_os = "macos")]
 mod native_menu;
@@ -42,6 +44,12 @@ struct App {
     system_animations: system_animations::SystemAnimations,
     workspace: workspace::Workspace,
     workspace_error: Option<String>,
+    /// Linux: Forja's menus in the desktop's top bar, once tried (`None` inside: they stay in the window).
+    #[cfg(target_os = "linux")]
+    global_menu: Option<Option<linux_menu::GlobalMenu>>,
+    /// `FORJA_NO_NATIVE_MENU` on Linux: no global menu.
+    #[cfg(target_os = "linux")]
+    global_menu_enabled: bool,
     #[cfg(target_os = "macos")]
     native_menu: Option<native_menu::NativeMenu>,
     /// `FORJA_NO_NATIVE_MENU`: the menus stay inside the window.
@@ -100,6 +108,13 @@ impl eframe::App for App {
                     self.native_menu = Some(native_menu::NativeMenu::install(&mut self.cad, ctx));
                 }
                 if let Some(m) = &mut self.native_menu {
+                    m.poll(&mut self.cad, ctx);
+                }
+            }
+            #[cfg(target_os = "linux")]
+            {
+                let (cad, enabled) = (&self.cad, self.global_menu_enabled);
+                if let Some(m) = self.global_menu.get_or_insert_with(|| linux_menu::install(cad, ctx, enabled)) {
                     m.poll(&mut self.cad, ctx);
                 }
             }
@@ -341,8 +356,14 @@ fn main() -> eframe::Result {
     // winit has no file drag-and-drop on Wayland (only on X11), so dropping files from the file
     // manager showed a "no" cursor. Run through XWayland when it's there; FORJA_WAYLAND=1
     // keeps the native Wayland backend.
+    // On a Nodalix session the window stays on Wayland instead: its top bar shows the menus of a
+    // Wayland window (`linux_menu`), and FORJA_NO_NATIVE_MENU=1 brings XWayland back.
+    #[cfg(target_os = "linux")]
+    let global_menu_wanted = vars.no_native_menu != Switch::On && linux_menu::nodalix_session();
+    #[cfg(not(target_os = "linux"))]
+    let global_menu_wanted = false;
     #[cfg(all(unix, not(target_os = "macos")))]
-    if std::env::var_os("DISPLAY").is_some() && vars.wayland != Switch::On {
+    if std::env::var_os("DISPLAY").is_some() && vars.wayland != Switch::On && !global_menu_wanted {
         options.event_loop_builder = Some(Box::new(|b| {
             use winit::platform::x11::EventLoopBuilderExtX11;
             b.with_x11();
@@ -435,6 +456,10 @@ fn main() -> eframe::Result {
                 spacemouse: spacemouse::SpaceMouse::start(cc.egui_ctx.clone()),
                 workspace,
                 workspace_error,
+                #[cfg(target_os = "linux")]
+                global_menu: None,
+                #[cfg(target_os = "linux")]
+                global_menu_enabled: vars.no_native_menu != Switch::On,
                 #[cfg(target_os = "macos")]
                 native_menu: None,
                 #[cfg(target_os = "macos")]
