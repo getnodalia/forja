@@ -10,6 +10,10 @@ layer (`C-TOPO-TIN` by default), contours are polylines at their elevation, and 
 polyline that carries its definition (lines, arcs, spirals, profiles) as extended data under the
 application name `FORJA_CIVIL`. Another program sees the geometry; Forja sees the design.
 
+![A surface's contours with an alignment and its station labels in Forja](images/ui-civil-dark.png)
+
+*The Civil menu, contours (major ones in orange) and an alignment with spirals and station labels; light theme: [ui-civil-light.png](images/ui-civil-light.png).*
+
 ## Surfaces
 
 | Command | What it does |
