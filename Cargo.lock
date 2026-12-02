@@ -1543,7 +1543,7 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "forja"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "clap",
@@ -1573,7 +1573,7 @@ dependencies = [
 
 [[package]]
 name = "forja-civil"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "forja-geom",
  "thiserror 2.0.21",
@@ -1581,7 +1581,7 @@ dependencies = [
 
 [[package]]
 name = "forja-cli"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -1597,14 +1597,14 @@ dependencies = [
 
 [[package]]
 name = "forja-color"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "forja-constraints"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "forja-doc",
  "forja-geom",
@@ -1614,7 +1614,7 @@ dependencies = [
 
 [[package]]
 name = "forja-doc"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "forja-color",
  "forja-geom",
@@ -1625,14 +1625,14 @@ dependencies = [
 
 [[package]]
 name = "forja-dwg"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "nodalia-dwg",
 ]
 
 [[package]]
 name = "forja-engine"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "forja-civil",
  "forja-color",
@@ -1641,6 +1641,7 @@ dependencies = [
  "forja-fonts",
  "forja-geom",
  "forja-io",
+ "forja-mesh",
  "forja-render",
  "libc",
  "log",
@@ -1655,7 +1656,7 @@ dependencies = [
 
 [[package]]
 name = "forja-fonts"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "encoding_rs",
  "forja-geom",
@@ -1670,14 +1671,14 @@ dependencies = [
 
 [[package]]
 name = "forja-geom"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "forja-io"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "acadrust",
  "forja-color",
@@ -1701,7 +1702,7 @@ dependencies = [
 
 [[package]]
 name = "forja-mcp"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "clap",
  "forja-engine",
@@ -1717,8 +1718,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "forja-mesh"
+version = "0.4.0"
+dependencies = [
+ "forja-geom",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "forja-render"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "forja-color",
  "forja-doc",
@@ -1733,7 +1742,7 @@ dependencies = [
 
 [[package]]
 name = "forja-ui-egui"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "egui",
@@ -1761,7 +1770,7 @@ dependencies = [
 
 [[package]]
 name = "forja-web"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "eframe",
  "egui",
@@ -6106,7 +6115,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "serde_json",

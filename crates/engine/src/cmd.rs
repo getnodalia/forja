@@ -25,6 +25,7 @@ mod layer;
 mod layout;
 mod lisp;
 mod merge;
+mod mesh;
 mod mleader_content;
 mod mleader_edit;
 mod modify;
@@ -182,6 +183,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(file::alias_specs());
         v.extend(audit::specs());
         v.extend(civil::specs());
+        v.extend(mesh::specs());
         v.extend(edit::specs());
         v.extend(qselect::specs());
         v.extend(selecttools::specs());
