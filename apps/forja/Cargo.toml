@@ -68,4 +68,6 @@ hidapi = { version = "2.6.7", default-features = false, features = ["windows-nat
 windows = { version = "0.62", features = ["UI_ViewManagement"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# The desktop's global menu (src/linux_menu.rs): the menus served over D-Bus through zbus, above.
+serde = { workspace = true }
 hidapi = { version = "2.6.7", default-features = false, features = ["linux-native-basic-udev"] }

@@ -23,7 +23,7 @@ pub(crate) const VARS: &[(&str, &str)] = &[
     (LOCALE, "the interface language, instead of the system's"),
     (VSYNC, "1 presents with vsync, 0 without it (default: without on Linux and BSD)"),
     (WAYLAND, "1 keeps the native Wayland backend instead of XWayland; 0 or unset is off"),
-    (NO_NATIVE_MENU, "macOS: 1 keeps the menus inside the window; 0 or unset is off"),
+    (NO_NATIVE_MENU, "macOS and Linux: 1 keeps the menus inside the window; 0 or unset is off"),
     (SYSTEM_CURSOR, "1 uses the system cursor instead of the drawn crosshair; 0 or unset is off"),
     (FONTALT, "the font that replaces a missing one"),
     (FONTFALLBACK, "the fonts tried, in order, for characters a font lacks"),
@@ -45,8 +45,8 @@ pub(crate) struct Env {
     /// Keep the native Wayland backend instead of XWayland.
     #[cfg_attr(not(all(unix, not(target_os = "macos"))), allow(dead_code))]
     pub(crate) wayland: Switch,
-    /// macOS: keep the menus inside the window.
-    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    /// macOS and Linux: keep the menus inside the window.
+    #[cfg_attr(not(any(target_os = "macos", target_os = "linux")), allow(dead_code))]
     pub(crate) no_native_menu: Switch,
     /// Use the system cursor instead of the drawn crosshair.
     pub(crate) system_cursor: Switch,

@@ -189,7 +189,7 @@ fn toolsets_collapse_arrow_hides_menu() {
 
 #[test]
 fn shared_controls_visuals() {
-    let Some(directory) = std::env::var_os("CRAFT_UI_SUITE_SHOTS").map(std::path::PathBuf::from) else { return };
+    let Some(directory) = std::env::var_os("FORJA_UI_SUITE_SHOTS").map(std::path::PathBuf::from) else { return };
     std::fs::create_dir_all(&directory).unwrap();
     for scale in [1.0, 2.0] {
         let mut h = Harness::builder().with_size(vec2(1600.0, 1000.0)).with_pixels_per_point(scale).wgpu().build_ui_state(

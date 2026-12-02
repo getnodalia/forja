@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use crate::{CadApp, Pick};
 
 /// The top-level menus, in order.
-pub const MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Tools", "Draw", "Dimension", "Modify", "Window", "Help"];
+pub const MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Tools", "Draw", "Dimension", "Modify", "Civil", "Window", "Help"];
 
 /// The reference menu tree (feature names, four spaces per level): the order every menu lists
 /// its items in. The same file is `cargo xtask parity`'s oracle.
@@ -1135,16 +1135,30 @@ mod reference_order_tests {
     fn menus_follow_the_reference_tree() {
         let app = CadApp::new(Session::new(), Services::default());
         let mut failures = Vec::new();
-        for (menu, entries) in tree(&app) {
+        // Civil is Forja's own menu, so the reference tree has nothing to order it by.
+        for (menu, entries) in tree(&app).into_iter().filter(|(m, _)| m != "Civil") {
             let r = reference().iter().find(|r| r.label == menu).unwrap_or_else(|| panic!("{menu} is not in the reference tree"));
             check(&menu, &entries, &r.children, &mut failures);
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
 
+    /// A command whose menu path starts with a menu that is not in `MENUS` is silently left out of
+    /// the menu bar, so every command's top-level menu must be one of them.
+    #[test]
+    fn every_command_menu_path_starts_with_a_menu_in_the_bar() {
+        let missing: Vec<String> = forja_engine::command_specs()
+            .iter()
+            .filter_map(|c| c.menu.first().filter(|top| !super::MENUS.contains(top)).map(|top| format!("{} -> {top}", c.id)))
+            .collect();
+        assert!(missing.is_empty(), "commands in menus the bar does not have: {missing:?}");
+    }
+
     #[test]
     fn reference_tree_is_nested_by_indentation() {
-        assert_eq!(reference().iter().map(|r| r.label).collect::<Vec<_>>(), super::MENUS);
+        // Civil is Forja's own menu: the reference tree has no such menu.
+        let ours: Vec<&str> = super::MENUS.iter().copied().filter(|m| *m != "Civil").collect();
+        assert_eq!(reference().iter().map(|r| r.label).collect::<Vec<_>>(), ours);
         let draw = reference().iter().find(|r| r.label == "Draw").unwrap();
         let circle = draw.children.iter().find(|r| r.label == "Circle").unwrap();
         assert_eq!(circle.children.first().map(|r| r.label), Some("Center, Radius"));

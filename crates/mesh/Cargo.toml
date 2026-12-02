@@ -1,0 +1,13 @@
+[package]
+name = "forja-mesh"
+description = "Forja mesh engine: triangle meshes, Wavefront OBJ and STL files, area, volume and watertightness"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+forja-geom = { workspace = true }
+thiserror = { workspace = true }

@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 # default-members
 
 [workspace.package]
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -22,6 +22,8 @@ nodalia-shx = { git = "https://github.com/getnodalia/foundation", rev = "e41e1c6
 nodalia-image-codecs = { git = "https://github.com/getnodalia/foundation", rev = "ffc5a918892d57fb42f18c4dd5c7d8928403f948" }
 nodalia-mime = { git = "https://github.com/getnodalia/foundation", rev = "053092695bc2468a4eee49662e9cb67cf06b74fa" }
 forja-color = { path = "crates/color" }
+forja-civil = { path = "crates/civil" }
+forja-mesh = { path = "crates/mesh" }
 forja-doc = { path = "crates/doc" }
 forja-constraints = { path = "crates/constraints" }
 forja-fonts = { path = "crates/fonts" }

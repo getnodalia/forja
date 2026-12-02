@@ -53,6 +53,8 @@ Generated-in-code assets are original and have no file to list:
 | `docs/images/ui-apartment.png` | Forja contributors | screenshot of Forja itself (examples/apartment.dxf) | MIT OR Apache-2.0 | Original; no Autodesk UI |
 | `docs/images/ui-layout.png` | Forja contributors | screenshot of Forja itself (a layout of examples/apartment.dxf) | MIT OR Apache-2.0 | Original; no Autodesk UI |
 | `docs/images/ui-bracket.png` | Forja contributors | screenshot of Forja itself, light theme (sample drawing generated in code) | MIT OR Apache-2.0 | Original; no Autodesk UI |
+| `docs/images/ui-civil-dark.png` | Forja contributors | screenshot of Forja itself: a TIN surface's contours and an alignment with station labels, dark theme (survey points generated in code) | MIT OR Apache-2.0 | Original; no Autodesk UI |
+| `docs/images/ui-civil-light.png` | Forja contributors | screenshot of Forja itself: the same drawing in the light interface theme | MIT OR Apache-2.0 | Original; no Autodesk UI |
 | `docs/brand/artcraft-logo-white.png` | ArtCraft Team | ArtCraft brand kit | ArtCraft brand terms (`docs/brand/LICENSE-brand.txt`) | Trademark, not open source |
 | `docs/brand/artcraft-logo-white.svg` | ArtCraft Team | ArtCraft brand kit | ArtCraft brand terms (`docs/brand/LICENSE-brand.txt`) | Trademark, not open source |
 | `docs/brand/artcraft-logo.png` | ArtCraft Team | ArtCraft brand kit | ArtCraft brand terms (`docs/brand/LICENSE-brand.txt`) | Trademark, not open source |
