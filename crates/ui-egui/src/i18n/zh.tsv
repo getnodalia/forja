@@ -1635,3 +1635,17 @@ menu	View	视图
 	Export OBJ Mesh...	导出 OBJ 网格...
 	Export STL Mesh...	导出 STL 网格...
 	Mesh Properties	网格属性
+	Templates	模板
+	Mechanical, A3	机械,A3
+	ISO sheet in mm with a title block	毫米制 ISO 图纸,含标题栏
+	Architecture plan	建筑平面图
+	Metric, structural grid and layers	公制,结构轴网与图层
+	Civil site plan	土木总平面图
+	Metres, survey grid and C-layers	米制,测量网格与 C 图层
+	Electrical, A3	电气,A3
+	Single-line sheet with symbols	带符号的单线图纸
+	Layer States	图层状态
+	Layer States ({n})	图层状态({n})
+	No saved states yet.	尚无已保存的状态。
+	Restore these layer settings	恢复这些图层设置
+	Save the layers as…	将图层另存为…

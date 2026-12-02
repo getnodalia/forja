@@ -568,6 +568,9 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
     });
 }
 
+/// How many recent drawings Home makes thumbnails for.
+const RECENT_SHOWN: usize = 12;
+
 /// The Start page (no drawing open, or the Start tab): the Engineering suite's Home, the same
 /// view Torno and Vortia show (`nodalia_theme::engineering::home_look`, nodalia-design's
 /// `docs/suites/engineering.md`).
@@ -597,20 +600,30 @@ pub fn start_page(app: &mut CadApp, ui: &mut egui::Ui) {
             (crate::menus::file_name(path).to_string(), dir, modified(path))
         })
         .collect();
-    let recents: Vec<RecentDocument> =
-        names.iter().map(|(name, folder, when)| RecentDocument { name, folder, when, icon: "line", thumbnail: None }).collect();
+    let ctx = ui.ctx().clone();
+    let shots: Vec<Option<egui::TextureId>> = app.ui.recent_files.iter().take(RECENT_SHOWN).map(|path| app.home_thumbs.file(&ctx, path)).collect();
+    let recents: Vec<RecentDocument> = names
+        .iter()
+        .zip(shots.iter().chain(std::iter::repeat(&None)))
+        .map(|((name, folder, when), thumbnail)| RecentDocument { name, folder, when, icon: "line", thumbnail: *thumbnail })
+        .collect();
     let icon = crate::about::icon(ui.ctx());
     let version = crate::tf!("Version {version}", version = env!("CARGO_PKG_VERSION"));
-    let (mut card, mut recent) = (None, None);
+    let (mut card, mut recent, mut template) = (None, None, None);
     let picked = office::file_view(ui, &home, &nav, |ui| {
         eng::home_header(ui, &look, icon.as_ref().map(egui::TextureHandle::id), "Forja", &version);
         office::section(ui, &home, crate::tl!("New"), |ui| card = eng::start_cards(ui, &look, &cards));
+        office::section(ui, &home, crate::tl!("Templates"), |ui| template = crate::home::template_gallery(ui, &look, &mut app.home_thumbs));
         office::section(ui, &home, crate::tl!("Recent"), |ui| {
             recent = eng::recent_documents(ui, &look, &recents, crate::tl!("There is nothing here yet. To get started, create or open a drawing."));
         });
     });
     if let Some(path) = recent.and_then(|i| app.ui.recent_files.get(i).cloned()) {
         app.open_path(std::path::Path::new(&path));
+    }
+    if let Some(t) = template {
+        let _ = app.run("new", json!({ "template": format!("{}{}", forja_engine::templates::PREFIX, t.id) }));
+        app.ui.start_tab = false;
     }
     match card {
         Some(0) => {

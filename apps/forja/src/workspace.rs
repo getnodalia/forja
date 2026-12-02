@@ -48,7 +48,6 @@ fn snapshot(ui: &UiState) -> Result<Value, String> {
         "showLayerList": ui.show_layer_list,
         "toolsetTab": ui.toolset_tab,
         "collapsedGroups": ui.collapsed_groups,
-        "propertiesAll": ui.properties_all,
         "inWindowMenu": ui.in_window_menu,
         "historyLines": ui.history_lines,
     }))

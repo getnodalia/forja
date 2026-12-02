@@ -1579,3 +1579,18 @@
 	Export OBJ Mesh...	Exportar malla OBJ...
 	Export STL Mesh...	Exportar malla STL...
 	Mesh Properties	Propiedades de la malla
+	Templates	Plantillas
+	Mechanical, A3	Mecánico, A3
+	ISO sheet in mm with a title block	Hoja ISO en mm con cajetín
+	Architecture plan	Plano de arquitectura
+	Metric, structural grid and layers	Métrico, retícula estructural y capas
+	Civil site plan	Plano de emplazamiento civil
+	Metres, survey grid and C-layers	Metros, cuadrícula topográfica y capas C
+	Electrical, A3	Eléctrico, A3
+	Single-line sheet with symbols	Hoja unifilar con símbolos
+	Drawing Units	Unidades del dibujo
+	Layer States	Estados de capa
+	Layer States ({n})	Estados de capa ({n})
+	No saved states yet.	Aún no hay estados guardados.
+	Restore these layer settings	Restaurar esta configuración de capas
+	Save the layers as…	Guardar las capas como…

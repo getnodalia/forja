@@ -6,11 +6,11 @@ use forja_geom::{PolyVertex, Vec2, Vec3, arc_to_bulge};
 
 use crate::cmd::helpers::{arc, circle, line, lwpoly, rect_vertices, v3};
 
-fn layer(name: &str, color: u8, lt: &str, lw: u16) -> Layer {
+pub(crate) fn layer(name: &str, color: u8, lt: &str, lw: u16) -> Layer {
     Layer { name: name.into(), color: Color::Index(color), linetype: lt.into(), lineweight: Lineweight::Mm100(lw), ..Layer::default() }
 }
 
-fn on(layer: &str) -> Common {
+pub(crate) fn on(layer: &str) -> Common {
     Common { layer: layer.into(), ..Common::default() }
 }
 
@@ -36,7 +36,7 @@ fn dim(kind: DimKind, p13: Vec2, p14: Vec2, defpt: Vec2) -> EntityKind {
     })
 }
 
-fn text(at: Vec2, h: f64, s: &str) -> EntityKind {
+pub(crate) fn text(at: Vec2, h: f64, s: &str) -> EntityKind {
     EntityKind::Text(Text {
         insert: v3(at),
         align_pt: None,
