@@ -1097,7 +1097,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "bytemuck",
  "emath",
@@ -1107,7 +1107,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1144,7 +1144,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1165,7 +1165,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1184,7 +1184,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -1211,7 +1211,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1224,7 +1224,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "dify",
  "eframe",
@@ -1250,7 +1250,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "bytemuck",
  "serde",
@@ -1311,7 +1311,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1338,7 +1338,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6d518fc799681571963842f95b55a6b68431b15a#6d518fc799681571963842f95b55a6b68431b15a"
+source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
 
 [[package]]
 name = "equivalent"

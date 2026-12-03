@@ -929,8 +929,6 @@ pub fn apply(ctx: &egui::Context, theme: Theme, follow_system: bool) {
         s.text_styles.insert(egui::TextStyle::Button, body());
         s.text_styles.insert(egui::TextStyle::Small, small());
         s.text_styles.insert(egui::TextStyle::Monospace, mono());
-        // Lists and side bars stop at their ends: no stretching past the top or bottom on a trackpad.
-        s.spacing.scroll.kinetic.rubber_band = false;
     });
 }
 
