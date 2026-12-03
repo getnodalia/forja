@@ -3,7 +3,8 @@
 //!
 //! A new drawing from a template is the template's content (layers, styles, layouts, objects…)
 //! as an untitled drawing: saving asks for a name, so the template file is never overwritten by
-//! accident. Forja ships no template; templates are the user's files.
+//! accident. Besides the user's files, `builtin:<id>` names a template Forja ships
+//! ([`crate::templates`]).
 
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
@@ -67,6 +68,10 @@ pub(super) fn run_new(s: &mut Session, p: &Value) -> Result<Option<Value>> {
 
 /// Read a template drawing through the io hooks (DWG content for `.dwt`, or DXF).
 fn read_template(path: &str) -> Result<Drawing> {
+    if path.starts_with(crate::templates::PREFIX) {
+        let built = crate::templates::find(path).ok_or_else(|| bad("new", format!("unknown built-in template {path}")))?;
+        return Ok((built.build)());
+    }
     let hooks = io().ok_or_else(|| bad("new", "file formats are not available in this build"))?;
     let bytes = read_bytes(path)?;
     (hooks.read)(&bytes, path).map_err(|e| bad("new", format!("template {path}: {e}")))

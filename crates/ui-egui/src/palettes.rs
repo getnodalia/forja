@@ -316,19 +316,6 @@ pub const MODELING: &[(&str, &[Tool], &[Tool])] = &[
     ("View", &[(Icon::Orbit, "3dorbit", "Orbit"), (Icon::ZoomExtents, "zoom.extents", "Zoom Extents")], &[]),
 ];
 
-fn section_header(ui: &mut egui::Ui, title: &str) -> Rect {
-    let t = Tokens::get();
-    let (hr, _) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::hover());
-    ui.painter().text(
-        pos2(hr.left() + 10.0, hr.center().y),
-        egui::Align2::LEFT_CENTER,
-        crate::i18n::t(title),
-        egui::FontId::proportional(14.0),
-        t.text,
-    );
-    hr
-}
-
 fn swatch(p: &egui::Painter, r: Rect, c: Color) {
     let rgb = c.resolve(Color::Index(7), Color::Index(7));
     p.rect_filled(r, 1.0, Color32::from_rgb(rgb.0, rgb.1, rgb.2));
@@ -386,7 +373,7 @@ pub fn right_palettes(app: &mut CadApp, ui: &mut egui::Ui) {
 
 pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
-    section_header(ui, "Layers");
+    ui.add_space(6.0);
     // Layer tools row.
     let mut cmd = None;
     ui.horizontal(|ui| {
@@ -419,6 +406,7 @@ pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
     // Current layer combo.
     let Ok(d) = app.session.doc() else { return };
     let cur = d.header.str("CLAYER", "0");
+    let states: Vec<String> = d.layer_states.iter().map(|st| st.name.clone()).collect();
     let layers: Vec<(String, bool, bool, bool, Color)> = d.layers.iter().map(|l| (l.name.clone(), l.on, l.frozen, l.locked, l.color)).collect();
     let cur_info = layers.iter().find(|l| l.0.eq_ignore_ascii_case(&cur)).cloned();
     let mut set_current = None;
@@ -465,20 +453,7 @@ pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
         });
     });
     ui.add_space(4.0);
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        let w = ui.available_width() - 10.0;
-        let (rect, _) = ui.allocate_exact_size(vec2(w, 24.0), Sense::hover());
-        ui.painter().rect_filled(rect, 3.0, t.control);
-        ui.painter().text(
-            pos2(rect.left() + 8.0, rect.center().y),
-            egui::Align2::LEFT_CENTER,
-            crate::tl!("Unsaved Layer State"),
-            crate::theme::body(),
-            t.text,
-        );
-        icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.right() - 12.0, rect.center().y), vec2(12.0, 12.0)), Icon::ChevronDown, false);
-    });
+    layer_states(app, ui, &states);
     ui.add_space(4.0);
     let label = if app.ui.show_layer_list { "Hide Layer List" } else { "Show Layer List" };
     ui.horizontal(|ui| {
@@ -524,6 +499,65 @@ pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
     }
     if let Some((n, k, v)) = toggle {
         let _ = app.run("layer.set", json!({ "name": n, k: v }));
+    }
+}
+
+/// Layer states in the Layers palette: a field that lists the drawing's saved states (a click
+/// restores one) and saves the layers as they are now under a name typed in its menu.
+fn layer_states(app: &mut CadApp, ui: &mut egui::Ui, states: &[String]) {
+    let t = Tokens::get();
+    let mut restore: Option<String> = None;
+    let mut save: Option<String> = None;
+    let mut delete: Option<String> = None;
+    ui.horizontal(|ui| {
+        ui.add_space(8.0);
+        let w = ui.available_width() - 10.0;
+        let (rect, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::click());
+        icons::describe_control(ui, &resp, "Layer States", None, false);
+        let fill = if resp.hovered() { t.control_hover } else { t.control };
+        ui.painter().rect_filled(rect, 3.0, fill);
+        let text = match states.len() {
+            0 => crate::tl!("Layer States").to_string(),
+            n => crate::tf!("Layer States ({n})", n = n),
+        };
+        ui.painter().text(pos2(rect.left() + 8.0, rect.center().y), egui::Align2::LEFT_CENTER, text, crate::theme::body(), t.text);
+        icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.right() - 12.0, rect.center().y), vec2(12.0, 12.0)), Icon::ChevronDown, false);
+        let name_id = ui.scope_id().with("layer_state_name");
+        egui::Popup::from_toggle_button_response(&resp).width(w).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            if states.is_empty() {
+                ui.label(egui::RichText::new(crate::tl!("No saved states yet.")).color(t.text_dim));
+            }
+            for name in states {
+                ui.horizontal(|ui| {
+                    if icons::button(ui, Icon::Erase, 18.0, "Delete", false).clicked() {
+                        delete = Some(name.clone());
+                    }
+                    if ui.add(egui::Button::new(name).frame(false)).on_hover_text(crate::tl!("Restore these layer settings")).clicked() {
+                        restore = Some(name.clone());
+                        ui.close();
+                    }
+                });
+            }
+            ui.separator();
+            let mut typed: String = ui.data_mut(|d| d.get_temp(name_id)).unwrap_or_default();
+            let edit = ui.add(egui::TextEdit::singleline(&mut typed).hint_text(crate::tl!("Save the layers as…")).desired_width(f32::INFINITY));
+            let enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            if enter && !typed.trim().is_empty() {
+                save = Some(typed.trim().to_string());
+                typed.clear();
+                ui.close();
+            }
+            ui.data_mut(|d| d.insert_temp(name_id, typed));
+        });
+    });
+    if let Some(name) = restore {
+        let _ = app.run("layerstate.restore", json!({ "name": name }));
+    }
+    if let Some(name) = save {
+        let _ = app.run("layerstate.save", json!({ "name": name }));
+    }
+    if let Some(name) = delete {
+        let _ = app.run("layerstate.delete", json!({ "name": name }));
     }
 }
 
@@ -644,17 +678,7 @@ fn read_only(ui: &mut egui::Ui, text: &str) {
 /// The Properties header: All/My, the selection-type filter and the PICKADD / Select Objects /
 /// Quick Select buttons.
 fn properties_header(app: &mut CadApp, ui: &mut egui::Ui) {
-    let t = Tokens::get();
-    let hr = section_header(ui, "Properties");
-    // All | My segmented control ("My" property sets don't exist yet).
-    let seg = Rect::from_min_size(pos2(hr.right() - 120.0, hr.top() + 4.0), vec2(70.0, 18.0));
-    ui.painter().rect_filled(seg, 3.0, t.chrome_dark);
-    let half = Rect::from_min_size(seg.min, vec2(35.0, 18.0));
-    let my = half.translate(vec2(35.0, 0.0));
-    ui.painter().rect_filled(if app.ui.properties_all { half } else { my }, 3.0, t.control);
-    ui.painter().text(half.center(), egui::Align2::CENTER_CENTER, crate::tl!("All"), crate::theme::small(), t.text);
-    ui.painter().text(my.center(), egui::Align2::CENTER_CENTER, crate::tl!("My"), crate::theme::small(), t.text_faint);
-    ui.interact(my, ui.scope_id().with("prop_my"), Sense::hover()).on_hover_text(crate::tl!("My properties: not available yet"));
+    ui.add_space(6.0);
     let sel = app.session.selection();
     let pickadd = app.session.settings.pickadd;
     let Ok(d) = app.session.doc() else { return };

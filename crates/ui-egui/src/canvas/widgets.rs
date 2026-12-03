@@ -68,13 +68,12 @@ pub(super) fn viewport_label(p: &egui::Painter, rect: Rect) {
 
 pub(super) fn draw_viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect) {
     let l = crate::viewcube::Layout::new(rect);
-    let (c, ring) = (l.center, l.ring);
     let p = ui.painter_at(rect);
     crate::viewcube::show(app, ui, &l);
     // WCS pill: the label and a down chevron, drawn as lines rather than a "⌄" glyph that a UI
     // font may lack (it showed as a box, #1541).
-    let pill = Rect::from_center_size(c + vec2(0.0, ring + 26.0), vec2(56.0, 16.0));
-    p.rect_filled(pill, 8.0, Color32::from_rgb(0x48, 0x50, 0x5c));
+    let pill = l.pill;
+    p.rect_filled(pill, 7.0, Color32::from_rgb(0x48, 0x50, 0x5c).gamma_multiply(0.8));
     let ink = Tokens::DARK.canvas_ink;
     let label = p.layout_no_wrap(crate::tl!("WCS").to_string(), crate::theme::small(), ink);
     let (gap, chevron) = (4.0, 6.0);

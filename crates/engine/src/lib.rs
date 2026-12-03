@@ -35,6 +35,7 @@ pub mod settings_dir;
 pub mod snap;
 pub mod spatial;
 pub mod sysvars;
+pub mod templates;
 pub mod undoctl;
 pub mod units;
 

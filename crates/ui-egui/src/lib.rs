@@ -33,6 +33,7 @@ pub mod fault;
 // The Find and Replace window behind the FIND command.
 pub mod finddlg;
 pub mod hatchdlg;
+pub mod home;
 mod mtext_editor;
 mod panel_state;
 pub mod spacemouse;
@@ -117,7 +118,6 @@ pub struct UiState {
     /// Tools the user took out of the Tool Sets palette (command ids); each category's gear
     /// menu puts them back.
     pub hidden_tools: Vec<String>,
-    pub properties_all: bool,
     /// Show an in-window menu bar (platforms without a native menu bar, or on request).
     pub in_window_menu: bool,
     pub start_tab: bool,
@@ -203,12 +203,11 @@ impl Default for UiState {
             show_command_line: true,
             show_viewcube: true,
             show_ucs_icon: true,
-            show_layer_list: false,
+            show_layer_list: true,
             system_cursor: false,
             toolset_tab: "Drafting".into(),
             collapsed_groups: Vec::new(),
             hidden_tools: Vec::new(),
-            properties_all: true,
             in_window_menu: !cfg!(target_os = "macos"),
             start_tab: false,
             dialog: None,
@@ -298,6 +297,8 @@ pub struct CadApp {
     pub status: Option<(String, f64)>,
     /// Drawings being read on worker threads ([`opening`]).
     pub opening: opening::Opening,
+    /// The thumbnails Home shows for templates and recent drawings ([`home`]).
+    pub home_thumbs: home::Thumbs,
     pub integrated_titlebar: bool,
     /// The native host disabled decorations on the root viewport and needs NDL window chrome.
     pub ndl_window_chrome: bool,
@@ -396,6 +397,7 @@ impl CadApp {
             cmd: cmdline::CmdLine::default(),
             status: None,
             opening: opening::Opening::default(),
+            home_thumbs: home::Thumbs::default(),
             integrated_titlebar: false,
             ndl_window_chrome: false,
             control_rx: None,

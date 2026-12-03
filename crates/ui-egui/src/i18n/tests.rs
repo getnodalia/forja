@@ -104,6 +104,7 @@ fn missing_marked_ui_literals(language: &str) -> BTreeSet<String> {
         "cmdline",
         "dialogs",
         "hatchdlg",
+        "home",
         "aliasdlg",
         "keys",
         "mtext_editor",
