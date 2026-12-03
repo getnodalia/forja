@@ -3802,3 +3802,49 @@ fn a_viewport_on_an_undefined_layer_keeps_it_through_dwg() {
         .collect();
     assert!(layers.iter().any(|l| l == "VIEWPORTS"), "viewport layers after a DWG save: {layers:?}");
 }
+
+/// An attribute a file puts on layer 0 while its reference is on another layer (BricsCAD writes
+/// them so) stays on layer 0 through a save; an attribute without a layer of its own still
+/// follows its reference.
+#[test]
+fn an_attribute_on_layer_zero_keeps_it_under_a_reference_on_another_layer() {
+    let mut d = sample();
+    let attrib = |tag: &str, layer: Option<&str>| Attrib {
+        tag: tag.into(),
+        text: intl_text("x"),
+        invisible: false,
+        constant: false,
+        prompt: String::new(),
+        props: AttribProps { layer: layer.map(String::from), ..AttribProps::default() },
+        multiline: None,
+        modes: Default::default(),
+    };
+    let mut b = Block::new("TAGGED");
+    for (n, tag) in ["ZERO", "FOLLOW"].into_iter().enumerate() {
+        b.entities.push(Entity::new(Handle(0x50 + n as u64), EntityKind::AttDef(attrib(tag, None))));
+    }
+    d.blocks.insert("TAGGED".into(), std::sync::Arc::new(b));
+    d.ensure_layer("LA");
+    let common = Common { layer: "LA".into(), ..Common::default() };
+    let ins = Insert {
+        block: "TAGGED".into(),
+        insert: Vec3::ZERO,
+        scale: Vec3::new(1.0, 1.0, 1.0),
+        rotation: 0.0,
+        attribs: vec![attrib("ZERO", Some("0")), attrib("FOLLOW", None)],
+        cols: 1,
+        rows: 1,
+        col_spacing: 0.0,
+        row_spacing: 0.0,
+        clip: None,
+    };
+    d.add(&Space::Model, common, EntityKind::Insert(ins)).unwrap();
+    let back = roundtrip(&d);
+    let ins = back
+        .model
+        .iter()
+        .find_map(|e| if let EntityKind::Insert(i) = &e.kind { Some(i.clone()).filter(|i| i.block == "TAGGED") } else { None })
+        .expect("insert");
+    let layers: Vec<(&str, Option<&str>)> = ins.attribs.iter().map(|a| (a.tag.as_str(), a.props.layer.as_deref())).collect();
+    assert_eq!(layers, [("ZERO", Some("0")), ("FOLLOW", None)]);
+}
