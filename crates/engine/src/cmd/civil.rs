@@ -19,6 +19,7 @@ use crate::{EngineError, Result, Session};
 mod align;
 mod landxml;
 mod surface;
+mod survey;
 
 /// Most numbers or points one command takes from its parameters.
 pub(super) const MAX_INPUT: usize = 2_000_000;
@@ -29,6 +30,7 @@ pub fn specs() -> Vec<CommandSpec> {
     let mut v = surface::specs();
     v.extend(align::specs());
     v.extend(landxml::specs());
+    v.extend(survey::specs());
     v
 }
 

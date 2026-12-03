@@ -295,3 +295,112 @@ fn hostile_parameters_never_panic() {
         }
     }
 }
+
+fn b64(text: &str) -> String {
+    crate::cmd::file::base64_encode(text.as_bytes())
+}
+
+fn point_layers(s: &Session) -> Vec<String> {
+    s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::Point(_))).map(|e| e.common.layer.clone()).collect()
+}
+
+#[test]
+fn survey_points_are_imported_with_their_numbers_and_exported_back() {
+    let mut s = Session::new();
+    let csv = "Point,Northing,Easting,Elevation,Description\n1,5000.5,2000.25,101.2,TREE\n2,5010,2005,100.9,\"EDGE, PAVED\"\n";
+    let r = s.execute("ptsin", &json!({ "data": b64(csv) })).unwrap();
+    assert_eq!(r["points"], 2);
+    assert_eq!(r["format"], "PNEZD");
+    assert_eq!(r["delimiter"], "comma");
+    let first = s.doc().unwrap().model.iter().find_map(|e| if let EntityKind::Point(p) = &e.kind { Some(p.p) } else { None }).unwrap();
+    assert_eq!(first, forja_geom::Vec3::new(2000.25, 5000.5, 101.2), "easting is X, northing is Y");
+    let out = s.execute("ptsout", &json!({})).unwrap();
+    let text = String::from_utf8(crate::cmd::file::base64_decode(out["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(text, "1,5000.5,2000.25,101.2,TREE\n2,5010,2005,100.9,\"EDGE, PAVED\"\n");
+    // A different order and delimiter on the way out.
+    let out = s.execute("ptsout", &json!({ "format": "PENZ", "delimiter": "tab", "decimals": 1 })).unwrap();
+    let text = String::from_utf8(crate::cmd::file::base64_decode(out["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(text, "1\t2000.2\t5000.5\t101.2\n2\t2005\t5010\t100.9\n");
+}
+
+#[test]
+fn survey_numbers_and_descriptions_survive_a_dxf_round_trip() {
+    let mut s = Session::new();
+    s.execute("ptsin", &json!({ "data": b64("7 100 200 5 LAMP POST\n8 101 201 6 KERB\n") })).unwrap();
+    let bytes = forja_io::write(s.doc().unwrap(), "p.dxf").unwrap();
+    let mut t = Session::new();
+    *t.doc_mut().unwrap() = forja_io::read(&bytes, "p.dxf").unwrap();
+    let out = t.execute("ptsout", &json!({})).unwrap();
+    let text = String::from_utf8(crate::cmd::file::base64_decode(out["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(text, "7,100,200,5,LAMP POST\n8,101,201,6,KERB\n");
+}
+
+#[test]
+fn survey_import_can_split_layers_by_code_and_label_the_points() {
+    let mut s = Session::new();
+    let r = s.execute("ptsin", &json!({ "data": b64("1,10,20,3,TREE\n2,11,21,4,TREE\n3,12,22,5,\n"), "layerByCode": true, "labels": true })).unwrap();
+    assert_eq!(r["points"], 3);
+    let mut layers = point_layers(&s);
+    layers.sort();
+    assert_eq!(layers, ["C-TOPO-PNTS", "C-TOPO-PNTS-TREE", "C-TOPO-PNTS-TREE"]);
+    // Numbered points with a description get three label rows; the third has two.
+    let texts = s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::Text(_))).count();
+    assert_eq!(texts, 3 + 3 + 2);
+    // Only the points on one layer, or only the selection, are exported.
+    let out = s.execute("ptsout", &json!({ "layer": "C-TOPO-PNTS-TREE" })).unwrap();
+    assert_eq!(out["points"], 2);
+}
+
+#[test]
+fn survey_commands_refuse_bad_input_without_changing_the_drawing() {
+    let mut s = Session::new();
+    for p in [
+        json!({}),
+        json!({ "data": "////" }),
+        json!({ "data": b64("") }),
+        json!({ "data": b64("a,b,c\nd,e,f\n") }),
+        json!({ "data": b64("1,2,3\n"), "format": "PNN" }),
+        json!({ "data": b64("1,2,3\n"), "delimiter": "pipe" }),
+        json!({ "data": b64("1,2,3\n"), "layer": "bad/layer" }),
+        json!({ "data": b64("1,2,3\n"), "textHeight": -1 }),
+    ] {
+        assert!(s.execute("ptsin", &p).is_err(), "{p}");
+    }
+    assert!(point_layers(&s).is_empty());
+    assert!(s.execute("ptsout", &json!({})).is_err(), "nothing to export");
+    s.execute("ptsin", &json!({ "data": b64("1 2 3\n") })).unwrap();
+    assert!(s.execute("ptsout", &json!({ "decimals": 99 })).is_err());
+    assert!(s.execute("ptsout", &json!({ "format": "Q" })).is_err());
+    assert!(s.execute("ptsout", &json!({ "layer": "NOPE" })).is_err());
+}
+
+#[test]
+fn survey_points_feed_a_surface() {
+    let mut s = Session::new();
+    let mut text = String::new();
+    for i in 0..=4 {
+        for j in 0..=4 {
+            text.push_str(&format!("{},{},{},{}\n", i * 5 + j, j * 50, i * 50, 100 + i + j));
+        }
+    }
+    s.execute("ptsin", &json!({ "data": b64(&text), "format": "PNEZ" })).unwrap();
+    let all: Vec<_> = s.doc().unwrap().model.iter().map(|e| e.handle).collect();
+    s.set_selection(all);
+    let r = s.execute("surfcreate", &json!({})).unwrap();
+    assert_eq!(r["points"], 25);
+}
+
+#[test]
+fn survey_labels_size_themselves_to_the_survey_unless_told() {
+    let height =
+        |s: &Session| s.doc().unwrap().model.iter().find_map(|e| if let EntityKind::Text(t) = &e.kind { Some(t.height) } else { None }).unwrap();
+    let mut s = Session::new();
+    s.execute("ptsin", &json!({ "data": b64("1,0,0,5\n2,0,1200,6\n"), "labels": true })).unwrap();
+    assert!(close(height(&s), 10.0, 1e-9), "1200 wide: {}", height(&s));
+    let mut s = Session::new();
+    s.execute("ptsin", &json!({ "data": b64("1,0,0,5\n"), "labels": true })).unwrap();
+    assert!(close(height(&s), 2.5, 1e-9), "one point has no extent");
+    let mut s = Session::new();
+    s.execute("ptsin", &json!({ "data": b64("1,0,0,5\n2,0,1200,6\n"), "labels": true, "textHeight": 3 })).unwrap();
+    assert!(close(height(&s), 3.0, 1e-9));
+}
