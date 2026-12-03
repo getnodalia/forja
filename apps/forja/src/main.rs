@@ -44,6 +44,9 @@ struct App {
     system_animations: system_animations::SystemAnimations,
     workspace: workspace::Workspace,
     workspace_error: Option<String>,
+    /// Documents that reach Forja from the file manager after it started (Finder, Open With, a
+    /// second launch with a file); the ones named on the command line open at start-up.
+    opener: nodalia_open::Opener,
     /// Linux: Forja's menus in the desktop's top bar, once tried (`None` inside: they stay in the window).
     #[cfg(target_os = "linux")]
     global_menu: Option<Option<linux_menu::GlobalMenu>>,
@@ -83,6 +86,22 @@ impl App {
     }
 }
 
+impl App {
+    /// Open what the file manager handed over since the last frame, and bring the window forward.
+    fn open_from_file_manager(&mut self, ctx: &egui::Context) {
+        let files = self.opener.take_files();
+        if files.is_empty() {
+            return;
+        }
+        for file in &files {
+            self.cad.open_path(file);
+        }
+        // Focus alone is ignored while the window is minimized.
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+    }
+}
+
 /// View ▸ Theme ▸ System resolves against `raw.system_theme`, which winit leaves empty on Linux
 /// and the BSDs: the desktop's answer, where it gives one, stands in for it.
 fn follow_desktop(raw: &mut egui::RawInput, desktop: Option<egui::Theme>) {
@@ -95,6 +114,7 @@ impl eframe::App for App {
     /// eframe logic callback: syncs the OS animation setting and runs `CadApp::logic`; when the pass index is 0 (the first pass or a hidden tick) it also installs/polls the macOS native menu, polls the spacemouse and persists the workspace; a quit request closes the viewport.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.cad.system_animations = self.system_animations.current();
+        self.open_from_file_manager(ctx);
         // Consume control/open/screenshot queues and time-based autosave, including hidden ticks.
         self.cad.guarded_logic(ctx);
         // Host frame work runs here, once per frame, and so also on a hidden logic-only tick (which
@@ -308,6 +328,13 @@ fn main() -> eframe::Result {
     let launch = launch_args::parse(launch_args::command(), std::env::args_os().skip(1)).unwrap_or_else(|e| e.exit());
     let vars = env::Env::read();
     let (control_port, sample, files) = (launch.control, launch.sample, launch.files);
+    // A launch that only names files goes to the Forja already running, which opens them; macOS
+    // hands Finder's files over as an Apple event instead of arguments. Automation runs
+    // (`--control`, `--sample`) are apps of their own.
+    let opener = match nodalia_open::Config::new(APP_ID).hand_over(control_port.is_none() && !sample).start(std::env::args_os().skip(1)) {
+        nodalia_open::Launch::Forwarded => return Ok(()),
+        nodalia_open::Launch::Run(opener) => opener,
+    };
     // The log file lives under the settings directory; opened after the arguments, so `--version`
     // leaves no file behind. Records logged until now are written to it first.
     if let Some(logger) = logger {
@@ -448,6 +475,8 @@ fn main() -> eframe::Result {
                 app.session.new_drawing(metric);
             }
             let ctx = cc.egui_ctx.clone();
+            opener.set_wake(move || ctx.request_repaint());
+            let ctx = cc.egui_ctx.clone();
             let desktop_theme = desktop_theme::DesktopTheme::start(move || ctx.request_repaint());
             let ctx = cc.egui_ctx.clone();
             let system_animations = system_animations::SystemAnimations::start(move || ctx.request_repaint());
@@ -458,6 +487,7 @@ fn main() -> eframe::Result {
                 spacemouse: spacemouse::SpaceMouse::start(cc.egui_ctx.clone()),
                 workspace,
                 workspace_error,
+                opener,
                 #[cfg(target_os = "linux")]
                 global_menu: None,
                 #[cfg(target_os = "linux")]

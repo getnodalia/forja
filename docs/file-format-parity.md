@@ -126,8 +126,8 @@ on read with a note, so such files no longer exceed the DXF limit (#1482). **DWG
 | AutoLISP (`.lsp`, `.fas`, `.vlx`), `.dll`/`.arx` plug-ins | yes | `.lsp` loads (APPLOAD, `(load)`, a dropped file; #758); no Visual LISP ActiveX (`vlax-`), DCL dialogs or reactors; `.fas`/`.vlx` are compiled and undocumented; no `.dll`/`.arx` | see [gaps.md](gaps.md) (E1) |
 | Data extraction (`.csv`, `.xls`) and data links | yes | DATAEXTRACTION/EATTEXT to CSV or a table (#433); table data links read CSV (#534); no `.xls`, no `.dxe` templates | 3–5 |
 | eTransmit (`.zip` packages) | yes | no | 4–6 |
-| GeoJSON, ESRI Shapefile (`.geojson`, `.shp`) | via Map 3D | OPEN reads points, lines and polygon rings, 3D with elevations; coordinates kept as given; no `.dbf` attributes or `.prj` (0.5.2) | 3–5 (attributes, projections) |
-| HP-GL, HP-GL/2 plot files (`.plt`, `.hpgl`) | HPGL2 plotter files are written, and can be attached | OPEN reads lines, circles and arcs per pen; no `LB` labels, `PE` paths or fills (0.5.2) | 3–6 |
+| GeoJSON, ESRI Shapefile (`.geojson`, `.shp`) | via Map 3D | OPEN reads points, lines and polygon rings, 3D with elevations; coordinates kept as given; no `.dbf` attributes or `.prj` (0.7.0) | 3–5 (attributes, projections) |
+| HP-GL, HP-GL/2 plot files (`.plt`, `.hpgl`) | HPGL2 plotter files are written, and can be attached | OPEN reads lines, circles and arcs per pen; no `LB` labels, `PE` paths or fills (0.7.0) | 3–6 |
 
 ## Tests
 
@@ -142,7 +142,7 @@ our output in AutoCAD black-box.
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-12-03 | minor | 0.5.2: GeoJSON, Shapefile and HP-GL import; DWG save survives data tables the writer rejects; round-trip bench on 815 public-domain DWG/DXF files (no entity lost) |
+| 2026-12-03 | minor | 0.7.0: GeoJSON, Shapefile and HP-GL import; DWG save survives data tables the writer rejects; round-trip bench on 815 public-domain DWG/DXF files (no entity lost) |
 | 2026-10-30 | minor | Raster images: the picture is loaded from its file when a drawing opens and drawn on screen and in PNG output (#1756, viewport part; based on #1029) |
 | 2026-10-29 | minor | R2000 DXF: CLASS records written without group 91 (instance count), which came with the 2004 format; AutoCAD LT 2026 stopped responding on every R2000 DXF Forja saved (checked black-box in AutoCAD LT 2026) |
 | 2026-10-26 | minor | CC-046: ATTEDIT and -ATTEDIT value changes invalidate derived justified baselines before DXF/DWG export; preserve alignment anchors, unchanged values and Aligned/Fit endpoints. Review follow-up: baseline recomputation preserves insertion elevation independently of alignment elevation. The shared writer correction also applies to justified TEXT. Independent of attribute editor UI; reverting the follow-up restores elevation loss on recomputation, while reverting the value setter restores stale XY baselines. |
