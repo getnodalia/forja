@@ -1556,6 +1556,7 @@ dependencies = [
  "hidapi",
  "log",
  "muda",
+ "nodalia-global-menu",
  "nodalia-open",
  "nodalia-ui",
  "nodalia-window",
@@ -1563,7 +1564,6 @@ dependencies = [
  "pollster 1.0.1",
  "rfd",
  "ron",
- "serde",
  "serde_json",
  "sys-locale",
  "thiserror 2.0.21",
@@ -3052,6 +3052,15 @@ dependencies = [
 name = "nodalia-fonts-build"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=65a463571dd29bc67bee88b9c096b96888c2c3c3#65a463571dd29bc67bee88b9c096b96888c2c3c3"
+
+[[package]]
+name = "nodalia-global-menu"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=fa9f561bd22930a4f75dad023234125e4f8192ae#fa9f561bd22930a4f75dad023234125e4f8192ae"
+dependencies = [
+ "serde",
+ "zbus",
+]
 
 [[package]]
 name = "nodalia-i18n"
