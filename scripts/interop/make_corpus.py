@@ -112,6 +112,4 @@ def build(ver):
 for ver in ["R2000", "R2004", "R2007", "R2010", "R2013", "R2018"]:
     doc = build(ver)
     doc.saveas(f"{out}/ezdxf-rich-{ver}.dxf")
-    if ver in ("R2000", "R2018"):
-        doc.write_binary if False else None
 print("ok")
