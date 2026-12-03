@@ -41,6 +41,7 @@ pub mod switch;
 // The Edit Text window, opened from the shortcut menu's Edit Text entry.
 pub mod textdlg;
 // The External References palette.
+pub mod data_files;
 pub mod xrefs;
 
 pub mod blocks_palette;

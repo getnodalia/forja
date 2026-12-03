@@ -46,6 +46,28 @@ alignments (lines, curves, spirals) and profiles (PVIs, parabolas, circular curv
 understood is listed in `warnings`; nothing is silently dropped. The XML reader refuses entity
 declarations and caps depth and size.
 
+## Survey points
+
+`PTSIN` and `PTSOUT` read and write the plain-text point lists a total station, a GNSS receiver
+or a spreadsheet produces: one point per line, separated by commas, semicolons, tabs or spaces
+(`;` files may use decimal commas). The column order is a string of letters: `P` point number, `N`
+northing (Y), `E` easting (X), `Z` elevation, `D` description; `X` and `Y` mean `E` and `N`.
+Without `format`, 3 columns are `XYZ`, 4 are `PNEZ` (or `XYZD` when the last is text) and 5 or
+more are `PNEZD`; northing comes first, as in surveying, so say `PENZD` or `PXYZD` when yours does
+not. A header line, blank lines, `#` and `//` comments and a byte order mark are skipped; a line
+that is not a point is skipped and listed in `warnings` (the first 20, then a count); a file with no
+point at all is an error. Numbers that are not finite or over 1e12 are refused, and a file holds at
+most 5 million points. Text that is not UTF-8 is read as Latin-1.
+
+Each point is a POINT object (layer `C-TOPO-PNTS`, or `C-TOPO-PNTS-<description>` with
+`layerByCode`) that carries its number and description as extended data (`FORJA_SURVEY`), so they
+survive DXF and DWG and `PTSOUT` writes them back. `labels` draws the number, the elevation and
+the description beside each point on `C-TOPO-TEXT`, at `textHeight` (by default 1/120 of the
+points' extent). A selected set of points feeds `SURFCREATE` as before.
+
+From a menu or typed without parameters these commands (and LandXML, OBJ and STL import and
+export) ask for the file with the host's file dialog; with parameters they never do.
+
 ## Meshes
 
 | Command | What it does |
