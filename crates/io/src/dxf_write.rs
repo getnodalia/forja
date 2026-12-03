@@ -127,9 +127,36 @@ pub fn tags(d: &Drawing, version: Version) -> Vec<Tag> {
 /// decoded at their original version, not unconditionally as R2000; generated entity
 /// types still follow the requested DWG version (MULTILEADER from 2007).
 pub(crate) fn dwg_bridge(d: &Drawing, dwg: Version) -> String {
+    dwg_bridge_without(d, dwg, &[])
+}
+
+/// [`dwg_bridge`] without the records of the given types, and how many of each it left out:
+/// the retry when the DWG writer can't take a kind of foreign object a file carried.
+pub(crate) fn dwg_bridge_without(d: &Drawing, dwg: Version, skip: &[&str]) -> String {
     let mut tags = tags_for(d, crate::save_version(d), dwg, false);
     bridge_markers(&mut tags);
+    if !skip.is_empty() {
+        tags = without_records(tags, skip).0;
+    }
     nodalia_dxf::write_ascii(&tags)
+}
+
+/// `tags` without the records (a group 0 and what follows it) of the types `skip` names, and
+/// how many it removed.
+pub(crate) fn without_records(tags: Vec<Tag>, skip: &[&str]) -> (Vec<Tag>, usize) {
+    let mut out = Vec::with_capacity(tags.len());
+    let mut dropping = false;
+    let mut removed = 0;
+    for tag in tags {
+        if tag.code == 0 {
+            dropping = skip.iter().any(|name| tag.str().trim().eq_ignore_ascii_case(name));
+            removed += usize::from(dropping);
+        }
+        if !dropping {
+            out.push(tag);
+        }
+    }
+    (out, removed)
 }
 
 /// Proxy type names and lookup-parameter subclass names must match the bridge reader's spelling.
