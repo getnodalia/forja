@@ -14,6 +14,8 @@ mod dxf_read;
 mod dxf_table;
 mod dxf_write;
 mod dxf_xref;
+mod gis;
+mod hpgl;
 pub mod pdf;
 pub mod plotter;
 /// Raster image files (PNG, JPEG, BMP, TIFF) decoded to pixels.
@@ -125,6 +127,9 @@ pub(crate) fn read_source(bytes: &[u8], name: &Path) -> Result<(Drawing, Option<
     let d = match (Format::from_path(name), ext(name).as_str()) {
         (Some(Format::Svg | Format::Svgz), _) => svg_read::read(bytes),
         (Some(Format::Dxf), _) => dxf_read::read(bytes),
+        (Some(Format::GeoJson), _) => gis::read_geojson(bytes),
+        (Some(Format::Shapefile), _) => gis::read_shapefile(bytes),
+        (Some(Format::Hpgl), _) => hpgl::read(bytes),
         (_, e) if bytes.len() > 4 => dxf_read::read(bytes).map_err(|_| IoError::Unsupported(e.to_string())),
         (_, e) => Err(IoError::Unsupported(e.to_string())),
     }?;
@@ -181,8 +186,27 @@ pub fn write_noted(d: &Drawing, name: impl AsRef<Path>, opts: &SaveOptions) -> R
 /// reads them as that version.
 fn write_dwg(d: &Drawing, version: Version) -> Result<(Vec<u8>, nodalia_dwg::Unwritten)> {
     let bridge = dxf_write::dwg_bridge(d, version);
-    nodalia_dwg::encode_kept_noted(bridge.as_bytes(), version.code(), d.foreign.version.as_deref()).map_err(dwg_error)
+    let kept = d.foreign.version.as_deref();
+    match nodalia_dwg::encode_kept_noted(bridge.as_bytes(), version.code(), kept) {
+        Ok(done) => Ok(done),
+        // A data table with a column type the DWG writer doesn't know stops the whole save; the
+        // drawing is worth more than that table, so it is left out and counted.
+        Err(e) if DWG_UNSTABLE.iter().any(|name| e.contains(name)) => {
+            let skip: Vec<&str> = DWG_UNSTABLE.iter().copied().filter(|name| e.contains(name)).collect();
+            let bridge = dxf_write::dwg_bridge_without(d, version, &skip);
+            let (dwg, mut unwritten) = nodalia_dwg::encode_kept_noted(bridge.as_bytes(), version.code(), kept).map_err(|_| dwg_error(e.clone()))?;
+            for name in skip {
+                *unwritten.entry(name.to_string()).or_default() += 1;
+            }
+            Ok((dwg, unwritten))
+        }
+        Err(e) => Err(dwg_error(e)),
+    }
 }
+
+/// Foreign object types whose DWG conversion can fail outright (the error names the type); a
+/// save that fails on one is retried without it.
+const DWG_UNSTABLE: &[&str] = &["DATATABLE"];
 
 /// Like [`write`], but image formats (PNG, SVG, PDF) show `window` (a model-space rectangle in
 /// drawing units, centred and scaled to fit the image without distortion) instead of the

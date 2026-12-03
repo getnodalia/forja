@@ -3848,3 +3848,61 @@ fn an_attribute_on_layer_zero_keeps_it_under_a_reference_on_another_layer() {
     let layers: Vec<(&str, Option<&str>)> = ins.attribs.iter().map(|a| (a.tag.as_str(), a.props.layer.as_deref())).collect();
     assert_eq!(layers, [("ZERO", Some("0")), ("FOLLOW", None)]);
 }
+
+/// A file with an ACDBDATATABLE object (one column of reals, one of handles) in its OBJECTS.
+fn data_table_file() -> Vec<u8> {
+    let text = String::from_utf8(write(&Drawing::new_metric(), "d.dxf").unwrap()).unwrap();
+    let mut pairs = dxf_pairs(&text);
+    let p = |c: &str, v: &str| (c.to_string(), v.to_string());
+    let classes = pairs.iter().position(|q| q.0 == "2" && q.1 == "CLASSES").unwrap() + 1;
+    pairs.splice(
+        classes..classes,
+        [p("0", "CLASS"), p("1", "ACDBDATATABLE"), p("2", "AcDbDataTable"), p("3", "ObjectDBX Classes"), p("90", "0"), p("280", "0"), p("281", "0")],
+    );
+    let objects = pairs.iter().position(|q| q.0 == "2" && q.1 == "OBJECTS").unwrap();
+    let nod = objects + 1;
+    let nod_handle = pairs[nod + 1].1.clone();
+    let after = nod + pairs[nod..].iter().position(|q| q.0 == "281").unwrap() + 1;
+    pairs.splice(after..after, [p("3", "MY_TABLES"), p("350", "BEEF0")]);
+    let owner = "BEEF0".to_string();
+    let mut table = vec![
+        p("0", "DICTIONARY"),
+        p("5", "BEEF0"),
+        p("330", &nod_handle),
+        p("100", "AcDbDictionary"),
+        p("281", "1"),
+        p("3", "Table"),
+        p("350", "BEEF1"),
+    ];
+    table.extend(vec![
+        p("0", "DATATABLE"),
+        p("5", "BEEF1"),
+        p("330", &owner),
+        p("100", "AcDbDataTable"),
+        p("70", "2"),
+        p("90", "2"),
+        p("91", "3"),
+        p("1", ""),
+        p("92", "2"),
+        p("2", ""),
+    ]);
+    table.extend((0..3).map(|i| p("40", &format!("{i}.0"))));
+    // A column of handles, the type the DWG writer has no cell for.
+    table.extend([p("92", "6"), p("2", "")]);
+    table.extend((0..3).map(|_| p("360", &owner)));
+    let end = objects + pairs[objects..].iter().position(|q| q.0 == "0" && q.1 == "ENDSEC").unwrap();
+    pairs.splice(end..end, table);
+    pairs.iter().map(|(c, v)| format!("{c}\n{v}\n")).collect::<String>().into_bytes()
+}
+
+/// A data table that the DWG writer can't convert doesn't stop the drawing from being saved as DWG:
+/// the table is left out and counted among what the file doesn't keep.
+#[test]
+fn a_data_table_the_dwg_writer_rejects_does_not_stop_the_save() {
+    let d = read(&data_table_file(), "d.dxf").unwrap();
+    let opts = SaveOptions { version: Some(Version::R2018), binary: false };
+    let (dwg, unwritten) = write_noted(&d, "t.dwg", &opts).unwrap();
+    assert!(dwg.starts_with(b"AC10"), "a DWG came out");
+    assert!(read(&dwg, "t.dwg").is_ok(), "and it opens again");
+    assert_eq!(unwritten.get("DATATABLE"), Some(&1), "{unwritten:?}");
+}

@@ -705,6 +705,8 @@
 	Reset keeps the interface language.	Restablecer conserva el idioma de la interfaz.
 	Reset to Defaults	Restablecer valores predeterminados
 	SVG drawings (SVG, SVGZ)	Dibujos SVG (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	Archivos SIG (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Archivos de trazado (PLT, HPGL)
 	Save new drawings as	Guardar los dibujos nuevos como
 	Saved Path	Ruta guardada
 	Scale List...	Lista de escalas...
