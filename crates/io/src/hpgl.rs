@@ -103,11 +103,10 @@ impl Plot {
     }
 
     fn coords(&mut self, args: &[f64]) -> Result<()> {
-        for pair in args.chunks_exact(2) {
-            if let [x, y] = pair {
-                let p = self.target(*x, *y);
-                self.move_to(p)?;
-            }
+        let (pairs, _) = args.as_chunks::<2>();
+        for [x, y] in pairs {
+            let p = self.target(*x, *y);
+            self.move_to(p)?;
         }
         Ok(())
     }
