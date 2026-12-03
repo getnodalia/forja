@@ -87,6 +87,9 @@ egui-wgpu = "0.37"
 # Monotonic time on native and web (performance.now on wasm).
 web-time = "1.1"
 # The in-app updater every Nodalia app shares (check, verified download, install, restart).
+# Files opened from the file manager: the command line, the macOS open-documents Apple event and
+# the hand-over to the app already running (apps/forja/src/open_files.rs).
+nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "1713bdd6de43db49306a92ee192f2ee01d77cd95", features = ["egui"] }
 rfd = "0.17"
 arboard = { version = "3.6", default-features = false }
