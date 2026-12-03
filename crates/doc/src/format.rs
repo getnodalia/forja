@@ -12,11 +12,17 @@ pub enum Format {
     Svgz,
     Png,
     Pdf,
+    /// GeoJSON (read only).
+    GeoJson,
+    /// ESRI Shapefile geometry, `.shp` (read only).
+    Shapefile,
+    /// HP-GL plot file (read only).
+    Hpgl,
 }
 
 impl Format {
     /// The formats a drawing can be read from by name. DXF and DWG are also recognised by content.
-    pub const READ: &'static [Format] = &[Format::Dxf, Format::Dwg, Format::Svg, Format::Svgz];
+    pub const READ: &'static [Format] = &[Format::Dxf, Format::Dwg, Format::Svg, Format::Svgz, Format::GeoJson, Format::Shapefile, Format::Hpgl];
     /// The formats a drawing can be written to.
     pub const WRITE: &'static [Format] = &[Format::Dxf, Format::Dwg, Format::Dwt, Format::Svg, Format::Png, Format::Pdf];
 
@@ -32,6 +38,9 @@ impl Format {
             "svgz" => Format::Svgz,
             "png" => Format::Png,
             "pdf" => Format::Pdf,
+            "geojson" => Format::GeoJson,
+            "shp" => Format::Shapefile,
+            "plt" | "hpgl" | "hgl" => Format::Hpgl,
             _ => return None,
         })
     }
@@ -46,6 +55,9 @@ impl Format {
             Format::Svgz => "svgz",
             Format::Png => "png",
             Format::Pdf => "pdf",
+            Format::GeoJson => "geojson",
+            Format::Shapefile => "shp",
+            Format::Hpgl => "plt",
         }
     }
 
@@ -76,7 +88,18 @@ mod tests {
 
     #[test]
     fn from_path_by_extension() {
-        for f in [Format::Dxf, Format::Dwg, Format::Dwt, Format::Svg, Format::Svgz, Format::Png, Format::Pdf] {
+        for f in [
+            Format::Dxf,
+            Format::Dwg,
+            Format::Dwt,
+            Format::Svg,
+            Format::Svgz,
+            Format::Png,
+            Format::Pdf,
+            Format::GeoJson,
+            Format::Shapefile,
+            Format::Hpgl,
+        ] {
             assert_eq!(Format::from_path(format!("a/b.{}", f.extension())), Some(f));
             assert_eq!(Format::from_path(format!("B.{}", f.extension().to_ascii_uppercase())), Some(f));
         }
@@ -95,6 +118,8 @@ mod tests {
         assert!(Format::WRITE.iter().filter(|f| f.is_image()).count() == 3 && !Format::Svgz.is_image());
         assert!(Format::Dwt.drops_unknown() && Format::Dwg.drops_unknown() && !Format::Dxf.drops_unknown());
         assert!(Format::Dwt.is_drawing() && !Format::Pdf.is_drawing());
-        assert_eq!(Format::list(Format::READ), "dxf, dwg, svg, svgz");
+        assert_eq!(Format::list(Format::READ), "dxf, dwg, svg, svgz, geojson, shp, plt");
+        assert_eq!(Format::from_path("a.HPGL"), Some(Format::Hpgl));
+        assert!(!Format::WRITE.contains(&Format::Shapefile));
     }
 }
