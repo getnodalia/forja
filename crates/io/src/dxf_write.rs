@@ -22,6 +22,7 @@ mod common;
 mod ctx;
 mod entity;
 mod header;
+mod header_extra;
 mod layout;
 mod objects;
 mod sections;

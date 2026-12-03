@@ -319,6 +319,30 @@ impl Drawing {
         true
     }
 
+    /// Creates the layers entities and block contents are on that the layer table lacks (another
+    /// program's file may name one it never defined; AutoCAD creates it on open, and a DWG has
+    /// no way to name a layer that has no record). Layers of an external reference (`xref|name`)
+    /// belong to the other drawing. Returns how many were created.
+    pub fn create_missing_layers(&mut self) -> usize {
+        let mut names: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        let spaces = std::iter::once(&self.model).chain(self.layouts.iter().map(|l| &l.entities));
+        for e in spaces.flat_map(|s| s.iter()) {
+            names.insert(e.common.layer.clone());
+        }
+        for b in self.blocks.values() {
+            for e in b.entities.iter() {
+                names.insert(e.common.layer.clone());
+            }
+        }
+        let mut made = 0;
+        for n in names {
+            if !n.trim().is_empty() && !n.contains('|') && self.ensure_layer(&n) {
+                made += 1;
+            }
+        }
+        made
+    }
+
     /// The layouts in the order their paper space blocks are named in a file: the active one
     /// (`*Paper_Space`) first, then the others by tab order (`*Paper_Space0`, `*Paper_Space1`, …).
     pub fn paper_space_layouts(&self) -> Vec<&Layout> {
