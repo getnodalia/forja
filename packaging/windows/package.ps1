@@ -98,11 +98,11 @@ $Docs = Join-Path $Stage 'font-licences'
 New-Item -ItemType Directory -Force -Path $Docs | Out-Null
 # Bundled dependency font notices are required even without optional nodalia-fonts.
 Copy-Item -LiteralPath (Join-Path $Root 'NOTICE'), (Join-Path $Root 'ATTRIBUTION.md') -Destination $Docs
-$HasCraftFontLicences = 1
+$HasNodaliaFontLicences = 1
 if ($env:NODALIA_FONTS_DIR) {
   foreach ($ofl in Get-ChildItem -Path (Join-Path $env:NODALIA_FONTS_DIR 'fonts\*\OFL.txt') -File -ErrorAction SilentlyContinue) {
     Copy-Item -LiteralPath $ofl.FullName -Destination (Join-Path $Docs "OFL-$($ofl.Directory.Name).txt")
-    $HasCraftFontLicences = 1
+    $HasNodaliaFontLicences = 1
   }
 }
 # ---- end font notices for the MSI --------------------------------------------------------------
@@ -112,7 +112,7 @@ $Msi = Join-Path $Dist "forja-$Version-windows-$Arch.msi"
 Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot 'forja.wxs') -arch $Arch -ext WixToolset.UI.wixext `
     -d "Version=$MsiVersion" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\app-icon\forja.ico')" `
-    -d "DocsDir=$Docs" -d "HasCraftFontLicences=$HasCraftFontLicences" `
+    -d "DocsDir=$Docs" -d "HasNodaliaFontLicences=$HasNodaliaFontLicences" `
     -o $Msi
 }
 # Check the compiled scope, path and registration contract before signing.
