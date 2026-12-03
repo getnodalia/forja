@@ -3716,3 +3716,135 @@ fn solid_hatch_keeps_angle_scale_and_double_flag() {
     assert!(f("41").is_some_and(|s| (s - 2.0).abs() < 1e-12), "{h:?}");
     assert_eq!(group(h, "77"), Some("0"), "{h:?}");
 }
+
+/// A DXF file's header carries variables Forja doesn't model (location, loft defaults, user
+/// slots, the paper limits). They are written back with the group codes the DXF Reference gives
+/// them, and only in a version that has them.
+#[test]
+fn unmodelled_header_variables_survive_a_save() {
+    use forja_doc::HVal;
+    let mut d = sample();
+    d.header.set("USERI1", HVal::Int(42));
+    d.header.set("USERR2", HVal::Real(2.5));
+    d.header.set("PLIMMAX", HVal::Point(Vec3::new(420.0, 297.0, 0.0)));
+    d.header.set("PUCSORG", HVal::Point(Vec3::new(1.0, 2.0, 3.0)));
+    d.header.set("MENU", HVal::Str("acad".into()));
+    d.header.set("LATITUDE", HVal::Real(37.795)); // AutoCAD 2007 and later
+    d.header.set("CMATERIAL", HVal::Str("20".into())); // a handle: handles are renumbered on save
+    let old = nodalia_dxf::write_ascii(&crate::dxf_write::tags(&d, nodalia_dxf::Version::R2000));
+    let new = nodalia_dxf::write_ascii(&crate::dxf_write::tags(&d, nodalia_dxf::Version::R2018));
+    assert!(!old.contains("$LATITUDE"), "R2000 has no $LATITUDE");
+    assert!(!new.contains("$CMATERIAL"), "a handle-valued variable is not carried over");
+    for text in [&old, &new] {
+        let back = read_dxf(text.as_bytes()).unwrap();
+        assert_eq!(back.header.i64("USERI1", 0), 42);
+        assert_eq!(back.header.f64("USERR2", 0.0), 2.5);
+        assert_eq!(back.header.point("PLIMMAX"), Some(Vec3::new(420.0, 297.0, 0.0)));
+        assert_eq!(back.header.point("PUCSORG"), Some(Vec3::new(1.0, 2.0, 3.0)));
+        assert_eq!(back.header.str("MENU", ""), "acad");
+    }
+    assert_eq!(read_dxf(new.as_bytes()).unwrap().header.f64("LATITUDE", 0.0), 37.795);
+}
+
+/// Another program's file can put an entity of a layout's paper space on a layer its table never
+/// defines. The layer is created on reading, so it is listed and survives a save (a DWG cannot name a layer that has no
+/// record: the entity would fall back to layer 0).
+#[test]
+fn an_entity_on_an_undefined_layer_gets_its_layer() {
+    let mut d = sample();
+    let common = Common { layer: "GHOST".into(), ..Common::default() };
+    d.layouts.push(Layout::new("Layout2", 2));
+    d.add(&Space::Paper("Layout2".into()), common, EntityKind::Point(forja_doc::Point { p: Vec3::new(1.0, 1.0, 0.0), angle: 0.0 })).unwrap();
+    d.layers.retain(|l| l.name != "GHOST");
+    assert!(d.layer("GHOST").is_none());
+    // The writer lists only layers of the table; the entity still names GHOST.
+    let mut text = write_dxf(&d);
+    assert!(text.contains("GHOST"));
+    text = text.replace("\r\n", "\n");
+    let back = read_dxf(text.as_bytes()).unwrap();
+    assert!(back.layer("GHOST").is_some(), "the layer an entity names exists after reading");
+    assert!(roundtrip(&back).layer("GHOST").is_some());
+}
+
+/// A paper-space viewport on a layer the file's table lacks (the layer of a viewport made by a
+/// script) kept that layer through a DWG save only once the layer has a record: the DWG
+/// writer put the viewport on layer 0 before.
+#[test]
+fn a_viewport_on_an_undefined_layer_keeps_it_through_dwg() {
+    let mut d = sample();
+    let vp = Viewport {
+        center: Vec3::new(5.0, 4.0, 0.0),
+        width: 8.0,
+        height: 6.0,
+        view_center: Vec2::new(5.0, 2.5),
+        view_height: 12.0,
+        id: 2,
+        locked: false,
+        frozen_layers: Vec::new(),
+        layer_colors: Vec::new(),
+        clip: None,
+        on: true,
+        twist: 0.0,
+    };
+    d.layouts.push(Layout::new("Layout2", 2));
+    let common = Common { layer: "VIEWPORTS".into(), ..Common::default() };
+    d.add(&Space::Paper("Layout2".into()), common, EntityKind::Viewport(vp)).unwrap();
+    d.layers.retain(|l| l.name != "VIEWPORTS");
+    let d = read_dxf(write_dxf(&d).as_bytes()).unwrap();
+    let dwg = write_with(&d, "v.dwg", &SaveOptions { version: Some(Version::R2018), binary: false }).unwrap();
+    let back = crate::read(&dwg, "v.dwg").unwrap();
+    let layers: Vec<String> = back
+        .layouts
+        .iter()
+        .flat_map(|l| l.entities.iter())
+        .filter(|e| matches!(e.kind, EntityKind::Viewport(_)))
+        .map(|e| e.common.layer.clone())
+        .collect();
+    assert!(layers.iter().any(|l| l == "VIEWPORTS"), "viewport layers after a DWG save: {layers:?}");
+}
+
+/// An attribute a file puts on layer 0 while its reference is on another layer (BricsCAD writes
+/// them so) stays on layer 0 through a save; an attribute without a layer of its own still
+/// follows its reference.
+#[test]
+fn an_attribute_on_layer_zero_keeps_it_under_a_reference_on_another_layer() {
+    let mut d = sample();
+    let attrib = |tag: &str, layer: Option<&str>| Attrib {
+        tag: tag.into(),
+        text: intl_text("x"),
+        invisible: false,
+        constant: false,
+        prompt: String::new(),
+        props: AttribProps { layer: layer.map(String::from), ..AttribProps::default() },
+        multiline: None,
+        modes: Default::default(),
+    };
+    let mut b = Block::new("TAGGED");
+    for (n, tag) in ["ZERO", "FOLLOW"].into_iter().enumerate() {
+        b.entities.push(Entity::new(Handle(0x50 + n as u64), EntityKind::AttDef(attrib(tag, None))));
+    }
+    d.blocks.insert("TAGGED".into(), std::sync::Arc::new(b));
+    d.ensure_layer("LA");
+    let common = Common { layer: "LA".into(), ..Common::default() };
+    let ins = Insert {
+        block: "TAGGED".into(),
+        insert: Vec3::ZERO,
+        scale: Vec3::new(1.0, 1.0, 1.0),
+        rotation: 0.0,
+        attribs: vec![attrib("ZERO", Some("0")), attrib("FOLLOW", None)],
+        cols: 1,
+        rows: 1,
+        col_spacing: 0.0,
+        row_spacing: 0.0,
+        clip: None,
+    };
+    d.add(&Space::Model, common, EntityKind::Insert(ins)).unwrap();
+    let back = roundtrip(&d);
+    let ins = back
+        .model
+        .iter()
+        .find_map(|e| if let EntityKind::Insert(i) = &e.kind { Some(i.clone()).filter(|i| i.block == "TAGGED") } else { None })
+        .expect("insert");
+    let layers: Vec<(&str, Option<&str>)> = ins.attribs.iter().map(|a| (a.tag.as_str(), a.props.layer.as_deref())).collect();
+    assert_eq!(layers, [("ZERO", Some("0")), ("FOLLOW", None)]);
+}

@@ -145,7 +145,9 @@ pub(super) fn attrib_common(d: &Drawing, e: &Entity, ins: &Insert, a: &Attrib) -
         .and_then(|b| b.entities.iter().find(|be| matches!(&be.kind, EntityKind::AttDef(ad) if ad.tag.eq_ignore_ascii_case(&a.tag))));
     let base = def.map(|de| de.common.clone()).unwrap_or_default();
     let mut c = a.props.over(&base);
-    if c.layer == "0" {
+    // Layer 0 on the definition means the reference's layer; an attribute the file puts on
+    // layer 0 itself (BricsCAD does) stays there.
+    if c.layer == "0" && a.props.layer.is_none() {
         c.layer.clone_from(&e.common.layer);
     }
     (c, base)
