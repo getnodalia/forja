@@ -59,7 +59,7 @@ jobs:
               print("Git dependencies outside getnodalia and nodalia-design:", *bad, sep="\n")
               sys.exit(1)
           PY
-      - name: No crate is named after the Craft apps
+      - name: No crate uses a craft- prefix
         run: |
           python3 - <<'PY'
           import sys, tomllib
@@ -67,6 +67,6 @@ jobs:
               lock = tomllib.load(fh)
           bad = sorted({p["name"] for p in lock.get("package", []) if p["name"].startswith(("craft-", "craft_"))})
           if bad:
-              print("Crates named after the Craft apps (rename them to nodalia-* or the app's own name):", *bad, sep="\n")
+              print("Crates with a craft- prefix (rename them to nodalia-* or the app's own name):", *bad, sep="\n")
               sys.exit(1)
           PY
