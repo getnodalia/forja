@@ -1556,6 +1556,33 @@
 	Alignment from PIs	Alineación desde PI
 	Alignment from Polyline	Alineación desde polilínea
 	Civil	Civil
+	BIM	BIM
+	Wall	Muro
+	Slab	Losa
+	Column	Pilar
+	Beam	Viga
+	Opening	Abertura
+	Door, Window or Void	Puerta, ventana o hueco
+	Quantity Takeoff...	Mediciones...
+	Budget...	Presupuesto...
+	Import IFC...	Importar IFC...
+	Export IFC...	Exportar IFC...
+	Specify wall start point	Indica el punto inicial del muro
+	Specify first slab corner	Indica la primera esquina de la losa
+	Specify next corner	Indica la siguiente esquina
+	Specify column centre	Indica el centro del pilar
+	Specify beam start point	Indica el punto inicial de la viga
+	Specify beam end point	Indica el punto final de la viga
+	Specify opening centre on a wall	Indica el centro de la abertura sobre un muro
+	Specify wall or slab thickness	Indica el espesor del muro o de la losa
+	Specify column side or diameter	Indica el lado o el diámetro del pilar
+	Specify width	Indica la anchura
+	Size	Tamaño
+	Round	Redondo
+	Square	Cuadrado
+	Width	Anchura
+	Door	Puerta
+	Void	Hueco
 	Contours	Curvas de nivel
 	Create TIN Surface	Crear superficie TIN
 	Create from Points of Intersection	Crear desde puntos de intersección

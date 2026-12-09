@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The Civil and mesh exchange commands (`ptsin`, `landxmlin`, `objin`, `stlin` and their `…out`
-//! twins) from a menu or the command line: each asks for a file with the host's file dialog, then
+//! The Civil, BIM and mesh exchange commands (`ptsin`, `landxmlin`, `objin`, `stlin`, `ifcin` and
+//! their `…out` twins, and the `qto` and `budget` reports) from a menu or the command line: each asks for a file with the host's file dialog, then
 //! runs the engine command on it. Calls with parameters (scripts, the control channel, MCP) never
 //! get here and never open a dialog.
 
@@ -16,8 +16,9 @@ enum Ask {
 
 fn ask(id: &str) -> Option<Ask> {
     Some(match id {
-        "ptsin" | "landxmlin" | "objin" | "stlin" => Ask::Open,
-        "ptsout" => Ask::Save("csv"),
+        "ptsin" | "landxmlin" | "objin" | "stlin" | "ifcin" => Ask::Open,
+        "ifcout" => Ask::Save("ifc"),
+        "ptsout" | "qto" | "budget" => Ask::Save("csv"),
         "landxmlout" => Ask::Save("xml"),
         "objout" => Ask::Save("obj"),
         "stlout" => Ask::Save("stl"),
@@ -64,18 +65,18 @@ mod tests {
     fn imports_ask_for_a_file_and_exports_suggest_a_name() {
         let log = Rc::default();
         let mut app = app_asking(Rc::clone(&log));
-        for id in ["ptsin", "landxmlin", "objin", "stlin", "surveyin"] {
+        for id in ["ptsin", "landxmlin", "objin", "stlin", "surveyin", "ifcin"] {
             assert!(route(&mut app, id, &Value::Null).is_some(), "{id}");
             app.pending_pick = None;
         }
-        for id in ["ptsout", "landxmlout", "objout", "stlout"] {
+        for id in ["ptsout", "landxmlout", "objout", "stlout", "ifcout", "qto"] {
             assert!(route(&mut app, id, &Value::Null).is_some(), "{id}");
             app.pending_pick = None;
         }
         let asked = log.borrow();
-        assert_eq!(asked.iter().filter(|p| **p == Pick::Open).count(), 5);
+        assert_eq!(asked.iter().filter(|p| **p == Pick::Open).count(), 6);
         let saves: Vec<&Pick> = asked.iter().filter(|p| **p != Pick::Open).collect();
-        assert_eq!(saves.len(), 4);
+        assert_eq!(saves.len(), 6);
         assert!(saves.iter().any(|p| matches!(p, Pick::Save(n) if n == "Drawing1.csv")), "{saves:?}");
     }
 

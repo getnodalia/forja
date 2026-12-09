@@ -1,0 +1,73 @@
+# Parity matrix: Forja against the tools it must replace
+
+> **Version:** 1 · **Date:** 2026-12-09 · **Scope:** civil engineering, architecture and technical CAD
+
+This is the versioned, area-by-area statement of where Forja stands. It is written from what the
+repository contains and what was run, not from what is planned. Where a number comes from another
+document it says so; where something was not measured it says that too.
+
+## Maturity scale
+
+| Level | Meaning |
+|---|---|
+| 0 | Absent: nothing a user could use |
+| 1 | Demonstrator: exists, shallow, not enough for real work |
+| 2 | Working: tested, usable for real tasks inside stated limits |
+| 3 | Verified: also checked against an independent reference (analytic cases, published values, or another implementation run as a black box) |
+| 4 | Industrial: verified, covers the reference tool's feature set for the area, and proven on a real-file corpus |
+
+Nothing is at level 4. A level is capped by its weakest evidence: an area is "Verified" only for
+the parts that were actually verified, and the *Gaps* column says which those are.
+
+## Matrix
+
+| Area | Reference tools | Level | Evidence | Gaps |
+|---|---|:-:|---|---|
+| 2D drafting, editing, snaps, selection | AutoCAD | 2 | ~470 engine commands, `cargo xtask ci`; overall readiness ≈ 38 % in [ROADMAP.md](../ROADMAP.md) (estimated, last re-audited 2026-10-24) | Ellipse and spline geometry is tessellated; see [gaps.md](gaps.md) |
+| Parametric and dimensional constraints | AutoCAD, Revit | 2 | `GEOMCONSTRAINT`, `DIMCONSTRAINT`, `AUTOCONSTRAIN`, `PARAMETERS`, crate `forja-constraints` | Not re-audited in this cycle; no comparison against a reference solver |
+| Layers, blocks, xrefs | AutoCAD | 2 | Block Editor, REFEDIT, XCLIP, dynamic blocks read and edited | No dynamic-block authoring; xrefs cannot be edited in place |
+| Dimensioning and annotation | AutoCAD | 2 | Dimension styles and commands, tables, multileaders, annotative scaling | No DIMSTYLE dialog; see gaps F7–F12 |
+| Layouts and plotting | AutoCAD | 2 | Plot dialog, plot styles, PDF/PNG/SVG, plotter devices | No system printers; binary `.ctb`/`.stb` not read |
+| DXF exchange | AutoCAD | 3 | Round-trip bench `forja-cli roundtrip`; ezdxf (an external reader) audits the output; 815 CC0 DWG/DXF drawings round-trip with no entity lost (2026-12-03) | Never opened in AutoCAD itself (not available here); owner-supplied files still wanted |
+| DWG exchange | AutoCAD | 2 | 15 BricsCAD-made sheets open clean; saves read back by an external reader | Saving still drops what the DWG library does not model (custom classes, some xdata); not checked in AutoCAD |
+| Civil: surfaces, contours, volumes | Civil 3D | 3 | `forja-civil`: TIN with exact predicates; tests against closed-form planes (volume over a square plane = area × mean height) | No corridors, grading, parcels |
+| Civil: alignments, profiles, sections | Civil 3D | 2 | Lines, arcs, clothoids, vertical curves; stationing | No superelevation, no design criteria checks |
+| Survey and GIS data | Civil 3D | 2 | `PTSIN`/`PTSOUT` (PNEZD and other orders), LandXML in and out, GeoJSON and Shapefile in, HP-GL in, OBJ/STL | No coordinate-system transformations |
+| Pipe networks, drainage | Civil 3D | 0 | none | Whole area |
+| BIM: building elements | Revit, ArchiCAD | 2 | `forja-bim` and `WALL`, `SLAB`, `COLUMN`, `BEAM`, `OPENING` (see [bim.md](bim.md)): over 40 unit tests in the crate and 17 command tests, including hostile input, undo, MOVE, unit conversion and DXF-safe storage | Elements are vertical extrusions only: no stairs, roofs, curved or sloped elements, families, levels as objects |
+| BIM: model-derived documentation | Revit | 0 | none | 3D views, sections, elevations and schedules from the model |
+| IFC export | Revit, Tekla | 3 | IFC4 written for every element with quantities, materials, openings, doors and windows; opened by IfcOpenShell as a black box, with matching elements, storeys, materials, volumes (≤ 1e-9) and opening cuts | Doors and windows have no geometry of their own; not tested in a commercial viewer |
+| IFC import | Revit, Tekla | 1 | Walls, slabs, columns and beams with upward-extruded bodies; hand-written foreign files; hostile and truncated input | No openings, doors or windows, no non-vertical extrusions, no curved profiles; not tried on real exported IFC files |
+| Quantities and takeoff | CYPE, Revit | 2 | `QTO`: by kind, material, level; net of openings; CSV; analytic tests | Not checked against a reference takeoff; no assemblies or waste factors |
+| Budgets and cost | CYPE (Arquimedes), Presto | 1 | `BUDGET`: rule-based pricing, overhead, profit and tax, unpriced list, CSV | No price database and no BC3 (FIEBDC) file support, no chapters or breakdown into labour, materials and machinery |
+| Structural design: steel and concrete | CYPE, Tekla | 0 | Columns and beams exist as volumes only | No analysis, reinforcement, connections, code checks or shop drawings |
+| Building services (MEP) | Revit MEP, CYPE MEP | 0 | none | Whole area |
+| 3D solids, Booleans, STEP | Revit, Tekla | 0 | none in Forja; Torno owns the B-rep kernel (`nodalia-brep`) | A STEP exchange crate on that kernel is the planned route |
+| Interface coherence | n/a | 2 | NDL panels and menus, light and dark screenshots with each change | BIM tools have no properties panel of their own yet: they are driven by prompts and parameters |
+
+## What a "Verified" row means here
+
+- **DXF exchange** and **DWG exchange** were checked by reading Forja's output with ezdxf, whose
+  audit finds structural errors, over real drawings published under CC0.
+- **IFC export** was checked by opening the files with IfcOpenShell and comparing what it computes
+  with what Forja computed, element by element.
+- **Surfaces and volumes** are compared with closed-form results for planes and with the known
+  total of simple solids.
+
+None of these is the commercial tool the area is measured against. They show internal and
+cross-implementation consistency, not that Revit or AutoCAD accepts the file.
+
+## Next cycles, in order of what unlocks most
+
+1. IFC import of openings, doors and windows, and trying it on real exported IFC files.
+2. A properties panel for elements (edit thickness, height, material, level in place).
+3. Levels as objects, with sections and elevations generated from the model.
+4. BC3 (FIEBDC) price-database import and chapter structure for budgets.
+5. Civil: corridors and pipe networks.
+6. Steel and concrete design checks (a separate engine, with its own verification against hand calculations and published examples).
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-09 | First matrix. Adds BIM elements, quantities, budgets and IFC (Forja 0.9.0) |
