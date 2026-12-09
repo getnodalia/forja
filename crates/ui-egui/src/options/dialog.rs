@@ -29,12 +29,35 @@ const HEIGHT: f32 = 470.0;
 /// What a tab's settings are called, so the search finds the tab that holds one.
 fn tab_keywords(id: &str) -> String {
     let words: &[&str] = match id {
-        "files" => &[crate::tl!("Save new drawings as"), crate::tl!("Default save version"), crate::tl!("Units of new drawings"), crate::tl!("Automatic save every"), crate::tl!("Backup copy"), crate::tl!("Automatic save file location")],
+        "files" => &[
+            crate::tl!("Save new drawings as"),
+            crate::tl!("Default save version"),
+            crate::tl!("Units of new drawings"),
+            crate::tl!("Automatic save every"),
+            crate::tl!("Backup copy"),
+            crate::tl!("Automatic save file location"),
+        ],
         "drafting" => &[crate::tl!("Object snap marker size"), crate::tl!("Object snap aperture")],
-        "selection" => &[crate::tl!("Object selection limit for display of grips"), crate::tl!("Window selection color:"), crate::tl!("Crossing selection color:")],
-        "preferences" => &[crate::tl!("Interface language"), crate::tl!("Largest array"), crate::tl!("Time-sensitive right-click: a quick click is Enter, holding opens the menu")],
+        "selection" => &[
+            crate::tl!("Object selection limit for display of grips"),
+            crate::tl!("Window selection color:"),
+            crate::tl!("Crossing selection color:"),
+        ],
+        "preferences" => &[
+            crate::tl!("Interface language"),
+            crate::tl!("Largest array"),
+            crate::tl!("Time-sensitive right-click: a quick click is Enter, holding opens the menu"),
+        ],
         "profiles" => &[],
-        _ => &[crate::tl!("Interface theme"), crate::tl!("Animation effects"), crate::tl!("Interface scale"), crate::tl!("Model background"), crate::tl!("Layout paper"), crate::tl!("Crosshair size"), crate::tl!("Command line history")],
+        _ => &[
+            crate::tl!("Interface theme"),
+            crate::tl!("Animation effects"),
+            crate::tl!("Interface scale"),
+            crate::tl!("Model background"),
+            crate::tl!("Layout paper"),
+            crate::tl!("Crosshair size"),
+            crate::tl!("Command line history"),
+        ],
     };
     words.join(" ")
 }
