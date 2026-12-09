@@ -5,6 +5,7 @@ pub(crate) mod annoscale;
 mod annotate;
 mod array;
 mod audit;
+mod bim;
 pub(crate) mod blocks;
 mod civil;
 pub mod clipboard;
@@ -182,6 +183,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(file::specs());
         v.extend(file::alias_specs());
         v.extend(audit::specs());
+        v.extend(bim::specs());
         v.extend(civil::specs());
         v.extend(mesh::specs());
         v.extend(edit::specs());
