@@ -1545,3 +1545,58 @@ menu	Modify	수정
 	Bring every reference in line with these definitions	모든 참조를 이 정의에 맞추기
 	This drawing has no named viewport configurations.	이 도면에는 이름이 지정된 뷰포트 구성이 없습니다.
 	Delete the saved configuration	저장된 구성 삭제
+	GIS files (GeoJSON, SHP)	GIS 파일(GeoJSON, SHP)
+	Plot files (PLT, HPGL)	플롯 파일(PLT, HPGL)
+	landscape	가로
+	Forja page	Forja 페이지
+	GitHub	GitHub
+	Report an issue	문제 신고
+	Part of the Nodalia suite of open engineering tools.	오픈 엔지니어링 도구 모음 Nodalia의 일부입니다.
+	Open source. No telemetry.	오픈 소스. 원격 측정 없음.
+	Alignment	정렬
+	Alignment Station and Offset	선형 측점 및 간격띄우기
+	Alignment from PIs	PI에서 선형
+	Alignment from Polyline	폴리선에서 선형
+	Civil	토목
+	Contours	등고선
+	Create TIN Surface	TIN 표면 작성
+	Create from Points of Intersection	교점에서 작성
+	Create from Polyline	폴리선에서 작성
+	Cross Section	횡단면
+	Define Profile	프로파일 정의
+	Define Vertical Alignment	종단 선형 정의
+	Elevation at Point	점의 고도
+	Elevation at Station	측점의 고도
+	Export LandXML...	LandXML 내보내기...
+	Export Survey Points...	측량점 내보내기...
+	Ground Profile	지반 프로파일
+	Import LandXML...	LandXML 가져오기...
+	Import Survey Points...	측량점 가져오기...
+	Profile	프로파일
+	Profile Elevation	프로파일 고도
+	Station Labels	측점 레이블
+	Station and Offset	측점 및 간격띄우기
+	Surface	표면
+	Surface Contours	표면 등고선
+	Surface Elevation	표면 고도
+	Surface Volume	표면 체적
+	Import OBJ Mesh...	OBJ 메시 가져오기...
+	Import STL Mesh...	STL 메시 가져오기...
+	Export OBJ Mesh...	OBJ 메시 내보내기...
+	Export STL Mesh...	STL 메시 내보내기...
+	Mesh Properties	메시 특성
+	Templates	템플릿
+	Mechanical, A3	기계, A3
+	ISO sheet in mm with a title block	표제란이 있는 mm 단위 ISO 시트
+	Architecture plan	건축 평면도
+	Metric, structural grid and layers	미터법, 구조 그리드 및 도면층
+	Civil site plan	토목 배치도
+	Metres, survey grid and C-layers	미터, 측량 그리드 및 C 도면층
+	Electrical, A3	전기, A3
+	Single-line sheet with symbols	기호가 있는 단선 시트
+	Drawing Units	도면 단위
+	Layer States	도면층 상태
+	Layer States ({n})	도면층 상태({n})
+	No saved states yet.	저장된 상태가 아직 없습니다.
+	Restore these layer settings	이 도면층 설정 복원
+	Save the layers as…	도면층을 다른 이름으로 저장…

@@ -1539,3 +1539,61 @@
 	Unreferenced	Без ссылок
 	Unresolved	Не разрешён
 	User Preferences	Пользовательские настройки
+	B	B
+	GIS files (GeoJSON, SHP)	Файлы ГИС (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Файлы печати (PLT, HPGL)
+	X	X
+	Y	Y
+	landscape	альбомная
+	Forja page	Страница Forja
+	GitHub	GitHub
+	Report an issue	Сообщить о проблеме
+	Part of the Nodalia suite of open engineering tools.	Часть набора открытых инженерных инструментов Nodalia.
+	Open source. No telemetry.	Открытый исходный код. Без телеметрии.
+	Alignment	Выравнивание
+	Alignment Station and Offset	Пикет и смещение трассы
+	Alignment from PIs	Трасса по точкам пересечения
+	Alignment from Polyline	Трасса из полилинии
+	Civil	Гражданское строительство
+	Contours	Горизонтали
+	Create TIN Surface	Создать поверхность TIN
+	Create from Points of Intersection	Создать по точкам пересечения
+	Create from Polyline	Создать из полилинии
+	Cross Section	Поперечный разрез
+	Define Profile	Определить профиль
+	Define Vertical Alignment	Определить вертикальную трассу
+	Elevation at Point	Отметка в точке
+	Elevation at Station	Отметка на пикете
+	Export LandXML...	Экспорт LandXML...
+	Export Survey Points...	Экспорт топографических точек...
+	Ground Profile	Профиль земли
+	Import LandXML...	Импорт LandXML...
+	Import Survey Points...	Импорт топографических точек...
+	Profile	Профиль
+	Profile Elevation	Отметка профиля
+	Station Labels	Подписи пикетов
+	Station and Offset	Пикет и смещение
+	Surface	Поверхность
+	Surface Contours	Горизонтали поверхности
+	Surface Elevation	Отметка поверхности
+	Surface Volume	Объём поверхности
+	Import OBJ Mesh...	Импорт сетки OBJ...
+	Import STL Mesh...	Импорт сетки STL...
+	Export OBJ Mesh...	Экспорт сетки OBJ...
+	Export STL Mesh...	Экспорт сетки STL...
+	Mesh Properties	Свойства сетки
+	Templates	Шаблоны
+	Mechanical, A3	Машиностроение, A3
+	ISO sheet in mm with a title block	Лист ISO в мм с основной надписью
+	Architecture plan	Архитектурный план
+	Metric, structural grid and layers	Метрический, несущая сетка и слои
+	Civil site plan	Генплан участка
+	Metres, survey grid and C-layers	Метры, геодезическая сетка и слои C
+	Electrical, A3	Электрика, A3
+	Single-line sheet with symbols	Однолинейный лист с символами
+	Drawing Units	Единицы чертежа
+	Layer States	Состояния слоев
+	Layer States ({n})	Состояния слоев ({n})
+	No saved states yet.	Сохранённых состояний пока нет.
+	Restore these layer settings	Восстановить эти настройки слоев
+	Save the layers as…	Сохранить слои как…

@@ -1,7 +1,8 @@
 # Interface languages
 
 Choose **Edit → Interface Language** and select **Auto (system language)**, **English**,
-**Українська**, **Português (Brasil)**, **Deutsch**, **Español**, **Čeština** (Czech), **Русский**, **Français**, **简体中文**, **Italiano**, **한국어** (Korean), **Svenska** (Swedish), **العربية** (Arabic), **Magyar** (Hungarian), **Türkçe** (Turkish), **Ελληνικά** (Greek), **Bosanski** (Bosnian), **ქართული** (Georgian), or **Tiếng Việt** (Vietnamese).
+**Українська**, **Português (Brasil)**, **Deutsch**, **Español**, **Čeština** (Czech), **Русский**, **Français**, **简体中文**, **Italiano**, **한국어** (Korean), **Svenska** (Swedish), **العربية** (Arabic), **Magyar** (Hungarian), **Türkçe** (Turkish), **Ελληνικά** (Greek), **Bosanski** (Bosnian), **ქართული** (Georgian), or **Tiếng Việt** (Vietnamese), **Български** (Bulgarian), **Dansk** (Danish), **Suomi** (Finnish), **עברית** (Hebrew), **Bahasa Indonesia** (Indonesian), **日本語** (Japanese), **Norsk bokmål** (Norwegian), **Nederlands** (Dutch), **Română** (Romanian), **Српски** (Serbian, Cyrillic) or **繁體中文** (Traditional Chinese).
+Together with Greek that is the Nodalia suite's 29 languages, so no word of the interface needs to be English.
 The interface updates without restarting, including the native macOS menus.
 The choice is saved with the other interface preferences (`forja.prefs`, beside the theme):
 eframe storage on the desktop, browser local storage on the web. Installations without a saved
@@ -11,7 +12,8 @@ Auto uses the first supported language in the operating system's preferred local
 browser's `navigator.languages` on the web. BCP 47 and POSIX tags select their primary language:
 `uk-UA` → `uk`, `de_AT.UTF-8` → `de`, `es-MX` → `es`, `pt_BR.UTF-8` → `pt-BR`,
 `cs-CZ` and `cs_CZ.UTF-8` → `cs`, `it-IT` and `it_CH.UTF-8` → `it`, `ko-KR` and `ko_KR.UTF-8` → `ko`,
-`sv-SE`, `sv-FI` and `sv_SE.UTF-8` → `sv`, `hu-HU` and `hu_HU.UTF-8` → `hu`, `tr-TR` and `tr_TR.UTF-8` → `tr`, `ka-GE` and `ka_GE.UTF-8` → `ka`. Unsupported languages fall back to English.
+`sv-SE`, `sv-FI` and `sv_SE.UTF-8` → `sv`, `hu-HU` and `hu_HU.UTF-8` → `hu`, `tr-TR` and `tr_TR.UTF-8` → `tr`, `ka-GE` and `ka_GE.UTF-8` → `ka`, `bg-BG` → `bg`, `da-DK` → `da`, `fi-FI` → `fi`, `he-IL` → `he`, `id-ID` → `id`, `ja-JP` → `ja`, `nl-NL` and `nl-BE` → `nl`, `ro-RO` → `ro`.
+Older and wider codes map to the catalog that serves them: `no` and `nn` → `nb` (Norwegian Bokmål), `iw` → `he`, `in` → `id`, every `sr` tag (Latin script too) → `sr` (the Serbian catalog is Cyrillic), `zh`, `zh-CN`, `zh-SG` and `zh-Hans` → `zh` (Simplified Chinese) and `zh-TW`, `zh-HK`, `zh-MO` and `zh-Hant` → `zh-TW` (Traditional). Unsupported languages fall back to English.
 Set `FORJA_LOCALE=cs-CZ` to override the desktop's locale for a launch.
 An explicit saved language choice takes precedence over that override.
 
@@ -22,7 +24,7 @@ Automation can select the language through the existing control channel:
 ```
 
 The `ui.set` method also accepts `{"interfaceLanguage":"cs"}`. Supported values are `auto`,
-`en`, `uk`, `pt-BR`, `de`, `es`, `cs`, `ru`, `fr`, `zh`, `it`, `ko`, `sv`, `ar`, `hu`, `tr`, `bs`, `el`, `ka`, and `vi`; invalid values are rejected without changing the current
+`en`, `uk`, `pt-BR`, `de`, `es`, `cs`, `ru`, `fr`, `zh`, `it`, `ko`, `sv`, `ar`, `hu`, `tr`, `bs`, `el`, `ka`, `vi`, `bg`, `da`, `fi`, `he`, `id`, `ja`, `nb`, `nl`, `ro`, `sr` and `zh-TW`; invalid values are rejected without changing the current
 selection. Resetting palettes keeps the language choice.
 
 ## Translation coverage
@@ -106,6 +108,39 @@ The bundled egui fonts have no Georgian letters. Georgian is drawn with the Noto
 workflows, and the web build's font step, whose embedded faces include it). The face loads
 in every interface language, so Georgian text (file, layout and layer names, labels) draws. A build
 without nodalia-fonts has no Georgian face.
+
+## The 29 suite languages
+
+Bulgarian (`bg`), Danish (`da`), Finnish (`fi`), Hebrew (`he`), Indonesian (`id`), Japanese (`ja`),
+Norwegian Bokmål (`nb`), Dutch (`nl`), Romanian (`ro`), Serbian in Cyrillic (`sr`) and Traditional
+Chinese (`zh-TW`, in `zh_tw.tsv`) were added together with a refresh of the existing catalogs, so
+every Nodalia app offers the same set. Each of the eleven carries 1,593 rows, the rows the
+other catalogs share, and they were written from the meaning of the English strings. Independent
+native proofreading is still to do.
+
+Plural forms follow CLDR for integer counts: one form for Indonesian, Japanese, Korean, Hungarian,
+Turkish, Georgian, Vietnamese and Traditional Chinese; `one|other` for Bulgarian, Danish, Finnish,
+Norwegian and Dutch; `one|two|other` for Hebrew; `one|few|other` for Romanian (0 and 2–19 are `few`)
+and for Serbian, which takes the Ukrainian rule.
+
+Fonts follow the existing arrangement and nothing is bundled. Bulgarian, Serbian and Romanian use
+letters egui's bundled faces already carry (the catalog glyph test checks them); the other scripts
+need a font:
+
+- **עברית (Hebrew)** is right to left. Catalogs stay in logical order and the egui build Forja
+  pins lays them out with the Unicode Bidirectional Algorithm, as for Arabic; no string is
+  reversed by hand. The `Hebr` face of nodalia-fonts loads in every interface language (so the
+  picker can name the language), the web build embeds it, and a Hebrew interface also takes an
+  installed font (Noto Sans Hebrew, DejaVu Sans, Liberation Sans, Segoe UI, Arial).
+- **日本語 (Japanese)** draws with the CJK fonts that load in every language (an installed
+  Japanese or CJK font, or the nodalia-fonts `Jpan` face).
+- **繁體中文 (Traditional Chinese)** puts an installed font with Traditional forms first
+  (Microsoft JhengHei, PingFang, Noto Sans CJK, WenQuanYi), then the usual CJK fonts; the
+  nodalia-fonts `Hant` face is used when a build has one.
+- **한국어, ქართული and العربية** work as before.
+
+Without a font for its script, a language stays chosen but the interface stays English, the picker
+shows the English name (Hebrew, Japanese) and `ui.language` reports why, exactly as for Korean.
 
 ## Greek (`el`) interface
 

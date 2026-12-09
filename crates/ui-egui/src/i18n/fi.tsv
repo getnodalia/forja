@@ -1,0 +1,1596 @@
+# Finnish (fi) catalog. Format: context<TAB>source<TAB>translation (see es.tsv in this folder).
+# Original translations written from the meaning of the English source; product and technology names stay as they are.
+#
+	  Cancel  	Peruuta
+	  OK  	OK
+	 or [	tai [
+	% of all commits	% kaikista commiteista
+	* Wildcard Match	* Jokerimerkkivastaavuus
+	*VARIES*	*VAIHTELEE*
+	+  |  Top  |  2D Wireframe	+  |  Yläkuva  |  2D-rautalanka
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 näkymäikkuna
+	2 Points	2 pistettä
+	2 Viewports	2 näkymäikkunaa
+	2D Solid	2D-kiinteä
+	3 Points	3 pistettä
+	3 Viewports	3 näkymäikkunaa
+	3D Face	3D-pinta
+	3D Operations	3D-toiminnot
+	3D Polyline	3D-murtoviiva
+	4 Viewports	4 näkymäikkunaa
+	< Less than	< Pienempi kuin
+	<> Not Equal	<> Ei yhtä suuri kuin
+	= Equals	= Yhtä suuri kuin
+	> Greater than	> Suurempi kuin
+	A drawing opened from a file keeps that file's format.	Tiedostosta avattu piirustus säilyttää tiedoston muodon.
+	A variable name starts with a letter and has only letters, digits and _	Muuttujan nimi alkaa kirjaimella, ja siinä on vain kirjaimia, numeroita ja _
+	About	Tietoja
+	About Forja	Tietoja: Forja
+	Absolute	Absoluuttinen
+	Add Current Scale	Lisää nykyinen mittakaava
+	Add Leader	Lisää johdeviiva
+	Add Vertex	Lisää kärkipiste
+	Add/Delete Scales...	Lisää/poista mittakaavoja...
+	Additional angles	Lisäkulmat
+	Align	Tasaa
+	Align Text	Tasaa teksti
+	Aligned	Tasattu
+	All	Kaikki
+	All Annotation Objects	Kaikki merkintäobjektit
+	All Scales	Kaikki mittakaavat
+	All Used Layers	Kaikki käytetyt tasot
+	All files	Kaikki tiedostot
+	An array that would create more objects than this is refused.	Ryhmäkopio, joka luo tätä enemmän objekteja, hylätään.
+	Angle	Kulma
+	Angular	Kulma
+	Annotation Visibility	Merkintöjen näkyvyys
+	Annotation scale	Merkintöjen mittakaava
+	Annotative Object Scale	Annotatiivisen objektin mittakaava
+	Annotative Update	Annotatiivinen päivitys
+	Apparent Intersection	Näennäinen leikkauspiste
+	Append to current selection set	Lisää nykyiseen valintajoukkoon
+	Apply	Käytä
+	Apply to:	Käytä kohteeseen:
+	Apply true color	Käytä todellista väriä
+	Arc	Kaari
+	Arc Length	Kaaren pituus
+	Area	Pinta-ala
+	Arrange Panel	Järjestä paneeli
+	Array	Matriisi
+	Arrow size	Nuolen koko
+	Attach	Liitä
+	Attach DWG...	Liitä DWG...
+	Attribute	Attribuutti
+	Attribute Definition	Attribuutin määritys
+	Attribute Display	Attribuuttien näyttö
+	Audit	Tarkista
+	Auto (system language)	Automaattinen (järjestelmän kieli)
+	Auto Constrain	Automaattinen rajoitus
+	AutoConstrain	Automaattinen rajoitus
+	Automatic save every	Automaattinen tallennus joka
+	Automatic save file location	Automaattisesti tallennettavan tiedoston sijainti
+	Backup copy	Varmuuskopio
+	Create backup copy with each save	Luo varmuuskopio jokaisella tallennuksella
+	Axis, End	Akseli, loppu
+	B	B
+	Base	Kanta
+	Baseline	Perusviiva
+	Batch Publish	Eräjulkaisu
+	Batch Publish...	Eräjulkaisu...
+	Binary assets added	Lisätyt binääriresurssit
+	Binary assets removed	Poistetut binääriresurssit
+	Bind	Sido
+	Bind...	Sido...
+	Blend	Sekoitus
+	Block	Lohko
+	Block Attribute Manager...	Lohkon attribuuttien hallinta...
+	Block Description...	Lohkon kuvaus...
+	Block Editor	Lohkoeditori
+	Block Reference	Lohkoviite
+	Block...	Lohko...
+	Blocks	Lohkot
+	Blue	Sininen
+	Bold	Lihavoitu
+	Boolean	Looginen
+	Boundary	Rajaus
+	Boundary...	Rajaus...
+	Box	Laatikko
+	Break	Katkaise
+	Break At Point	Katkaise pisteestä
+	Bring Above Objects	Tuo objektien päälle
+	Bring Annotations to Front	Tuo merkinnät eteen
+	Bring to Front	Tuo eteen
+	Bulleted list	Luettelomerkein varustettu luettelo
+	ByBlock	LohkonMukaan
+	ByColor	VärinMukaan
+	ByLayer	TasonMukaan
+	Forja	Forja
+	Forja Help	Forjan ohje
+	Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Forja säilyttää nämä asetukset, objektitartuntatilat ja piirtokytkimet käyttäjätilillesi ja palauttaa ne käynnistyessään.
+	Cancel	Peruuta
+	Cartesian (x, y)	Karteesinen (x, y)
+	Center	Keskipiste
+	Center Line	Keskiviiva
+	Center Mark	Keskipistemerkki
+	Center X	Keskipiste X
+	Center Y	Keskipiste Y
+	Center Z	Keskipiste Z
+	Center, Diameter	Keskipiste, halkaisija
+	Center, Radius	Keskipiste, säde
+	Center, Start, Angle	Keskipiste, alku, kulma
+	Center, Start, End	Keskipiste, alku, loppu
+	Center, Start, Length	Keskipiste, alku, pituus
+	Chamfer	Viiste
+	Change Space	Vaihda tila
+	Change to Current Layer	Vaihda nykyiselle tasolle
+	Changed: {n}	Muutettu: {n}
+	Changes apply at once and are kept for next time.	Muutokset tulevat voimaan heti, ja ne säilytetään seuraavaa kertaa varten.
+	Circle	Ympyrä
+	Circumference	Ympärysmitta
+	Clear	Tyhjennä
+	Clear Command History	Tyhjennä komentohistoria
+	Clear History	Tyhjennä historia
+	Clip	Rajaa
+	Clip Viewport	Rajaa näkymäikkuna
+	Clipboard	Leikepöytä
+	Close	Sulje
+	Maximize	Suurenna
+	Minimize	Pienennä
+	Close All	Sulje kaikki
+	Close All Other Drawings	Sulje kaikki muut piirustukset
+	Close Array Editing	Lopeta ryhmäkopion muokkaus
+	Close Comparison	Sulje vertailu
+	Export Comparison	Vie vertailu
+	Closed	Suljettu
+	Coincident	Yhtenevä
+	Collapse Palettes	Tiivistä paletit
+	Collapse Tool Sets	Tiivistä työkalusarjat
+	Collinear	Samalla suoralla
+	Color	Väri
+	Color 8	Väri 8
+	Color 9	Väri 9
+	Color Index	Värihakemisto
+	Color...	Väri...
+	Command Aliases	Komentoaliakset
+	Command History	Komentohistoria
+	Command Line	Komentorivi
+	Command Line History Lines	Komentohistorian rivit
+	Command Reference	Komentoviite
+	Command line history	Komentorivin historia
+	Commits	Commitit
+	Company	Yritys
+	Compare Drawings...	Vertaa piirustuksia...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Tietokoneavusteinen suunnittelu ja piirtäminen: avoimen lähdekoodin CAD-sovellus, joka on kirjoitettu puhtaasti Rustilla.
+	Concentric	Samankeskinen
+	Cone	Kartio
+	Constraint Bars	Rajoitepalkit
+	Constraint Settings	Rajoiteasetukset
+	Construction Line	Apuviiva
+	Contents	Sisältö
+	Continue	Jatka
+	Contributors	Tekijät
+	Control Vertices	Ohjauskärkipisteet
+	Convert	Muunna
+	Convert to Arc	Muunna kaareksi
+	Convert to Line	Muunna viivaksi
+	Copy	Kopioi
+	Copy Full File Path	Kopioi tiedoston koko polku
+	Copy History	Kopioi historia
+	Copy Layout	Kopioi asettelu
+	Copy Nested Objects	Kopioi sisäkkäiset objektit
+	Copy Selection	Kopioi valinta
+	Copy as JSON	Kopioi JSON-muodossa
+	Copy with Base Point	Kopioi peruspisteen kanssa
+	Count	Lukumäärä
+	Count List	Lukumääräluettelo
+	Count Table	Lukumääritaulukko
+	Create Block	Luo lohko
+	Creates a user parameter	Luo käyttäjäparametrin
+	Crosshair size	Hiusristikon koko
+	Ctrl+Enter to finish	Lopeta painamalla Ctrl+Enter
+	Current Scale Only	Vain nykyinen mittakaava
+	Current layer	Nykyinen taso
+	Current selection	Nykyinen valinta
+	Current: {color}	Nykyinen: {color}
+	Cut	Leikkaa
+	Cut with Base Point	Leikkaa peruspisteen kanssa
+	Cyan	Syaani
+	Cylinder	Sylinteri
+	DWG	DWG
+	DWG Reference...	DWG-viite...
+	DXF	DXF
+	Dark	Tumma
+	Data Extraction...	Tietojen poiminta...
+	Data Link...	Tietolinkki...
+	Default	Oletus
+	Default Save Format	Oletustallennusmuoto
+	Default Save Version	Oletustallennusversio
+	Default save version	Oletustallennusversio
+	Define Attributes	Määritä attribuutit
+	Define Attributes...	Määritä attribuutit...
+	Defined width	Määritetty leveys
+	Degree	Aste
+	Degrees of Freedom	Vapausasteet
+	Degrees of freedom: {n}	Vapausasteet: {n}
+	Delete	Poista
+	Delete Column	Poista sarake
+	Delete Constraints	Poista rajoitteet
+	Delete Current Scale	Poista nykyinen mittakaava
+	Delete Dimension Style	Poista mitoitustyyli
+	Delete Duplicate Objects	Poista päällekkäiset objektit
+	Delete Layer	Poista taso
+	Delete Layer State	Poista tasotila
+	Delete Layout	Poista asettelu
+	Delete Row	Poista rivi
+	Delete Text Style	Poista tekstityyli
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	Kuvaus
+	Deselect All	Poista kaikkien valinta
+	Detach	Irrota
+	Diameter	Halkaisija
+	Dim scale overall	Mitoituksen kokonaismittakaava
+	Dim style	Mitoitustyyli
+	Dimension	Mitoitus
+	Dimension Break	Mitoituksen katko
+	Dimension Edit	Muokkaa mitoitusta
+	Dimension Objects Only	Vain mitoitusobjektit
+	Dimension Space	Mitoitusväli
+	Dimension Style Override	Mitoitustyylin ohitus
+	Dimension Style...	Mitoitustyyli...
+	Dimension Text Edit	Muokkaa mitoitustekstiä
+	Dimension style	Mitoitustyyli
+	Dimensional Constraint	Mittarajoite
+	Dimensional Constraint Parameters	Mittarajoitteen parametrit
+	Dimensional Constraints	Mittarajoitteet
+	Disassociate Dimensions	Katkaise mitoitusten assosiaatio
+	Display	Näyttö
+	Display name	Näyttönimi
+	Distance	Etäisyys
+	Divide	Jaa
+	Do not plot (click: plot)	Älä tulosta (napsauta: tulosta)
+	Donut	Rengas
+	Double-click to edit the description	Muokkaa kuvausta kaksoisnapsauttamalla
+	Down	Alas
+	Drafting	Piirtäminen
+	Drafting Settings	Piirto-asetukset
+	Drafting Settings...	Piirto-asetukset...
+	Draw	Piirrä
+	Draw Order	Piirtojärjestys
+	Drawing (DWG)	Piirustus (DWG)
+	Drawing (DXF)	Piirustus (DXF)
+	Drawing Limits	Piirustuksen rajat
+	Drawing Recovery Manager...	Piirustusten palautuksen hallinta...
+	Drawing Template (DWT)	Piirustuspohja (DWT)
+	Drawing Utilities	Piirustustyökalut
+	Drawings (DWG, DXF)	Piirustukset (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Piirustukset, joilla ei vielä ole tiedostoa, tallennetaan oletusversiolla. 0 minuuttia poistaa automaattisen tallennuksen käytöstä.
+	Dynamic	Dynaaminen
+	Dynamic Dimensions	Dynaamiset mitoitukset
+	Dynamic Input	Dynaaminen syöttö
+	Dynamic Input (F12)	Dynaaminen syöttö (F12)
+	E	E
+	Edit	Muokkaa
+	Edit Array	Muokkaa ryhmäkopiota
+	Edit Attributes...	Muokkaa attribuutteja...
+	Edit Table Cell	Muokkaa taulukon solua
+	Edit Text...	Muokkaa tekstiä...
+	Elevation	Korkeus
+	Ellipse	Ellipsi
+	Elliptical Arc	Ellipsikaari
+	Enable Dynamic Input (F12)	Ota dynaaminen syöttö käyttöön (F12)
+	End Object Isolation	Lopeta objektien eristys
+	End Width	Loppuleveys
+	End X	Loppu X
+	End Y	Loppu Y
+	End angle	Loppukulma
+	Endpoint	Päätepiste
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Anna Top, Zero tai Bottom.
+	Enter a fit data option	Anna sovitustietojen asetus
+	Enter a pattern name	Anna kuvion nimi
+	Enter a vertex editing option	Anna kärkipisteen muokkausasetus
+	Enter an option	Anna asetus
+	Enter angle of xline	Anna xline-viivan kulma
+	Enter angle of xline (0)	Anna xline-viivan kulma (0)
+	Enter area of rectangle in current units	Anna suorakulmion pinta-ala nykyisissä yksiköissä
+	Enter attribute prompt	Anna attribuutin kehote
+	Enter attribute tag name	Anna attribuutin tunnisteen nimi
+	Enter attribute value	Anna attribuutin arvo
+	Enter block name	Anna lohkon nimi
+	Enter constraint type	Anna rajoitteen tyyppi
+	Enter continuity	Anna jatkuvuus
+	Enter default attribute value	Anna attribuutin oletusarvo
+	Enter degree of spline	Anna splinin aste
+	Enter delta angle	Anna deltakulma
+	Enter delta length	Anna deltapituus
+	Enter dimension text	Anna mitoitusteksti
+	Enter dimension text (<> = measurement)	Anna mitoitusteksti (<> = mittaus)
+	Enter dimension value or [name=expression]	Anna mitoitusarvo tai [nimi=lauseke]
+	Enter dimension variable name to override	Anna ohitettavan mitoitusmuuttujan nimi
+	Enter justification type	Anna tasaustyyppi
+	Enter leader text	Anna johdeviivan teksti
+	Enter mline scale	Anna mline-viivan mittakaava
+	Enter mode	Anna tila
+	Enter name of block to insert	Anna lisättävän lohkon nimi
+	Enter new text	Anna uusi teksti
+	Enter next point	Anna seuraava piste
+	Enter number of columns	Anna sarakkeiden määrä
+	Enter number of data rows	Anna tietorivien määrä
+	Enter number of items	Anna kohteiden määrä
+	Enter number of items along path	Anna kohteiden määrä polun varrella
+	Enter number of sides	Anna sivujen määrä
+	Enter number of turns	Anna kierrosten määrä
+	Enter percentage length	Anna pituus prosentteina
+	Enter rectangle length	Anna suorakulmion pituus
+	Enter rectangle width	Anna suorakulmion leveys
+	Enter scale factor	Anna mittakaavakerroin
+	Enter text	Anna teksti
+	Enter text (use \P for new paragraphs)	Anna teksti (käytä \P uusille kappaleille)
+	Enter the number of segments	Anna segmenttien määrä
+	Enter twist direction of helix	Anna kierteen kiertosuunta
+	Entire drawing	Koko piirustus
+	Equal	Yhtä suuri
+	Erase	Pyyhi
+	Evaluate	Laske
+	Exclude from new selection set	Jätä pois uudesta valintajoukosta
+	Explode	Pura
+	Export	Vie
+	Export Table	Vie taulukko
+	Export to PDF...	Vie PDF-tiedostoksi...
+	Export...	Vie...
+	Expression	Lauseke
+	Extend	Jatka
+	Extension	Laajennus
+	Extents	Ulottuma
+	External Reference	Ulkoinen viite
+	External References	Ulkoiset viitteet
+	Extrude	Pursota
+	File	Tiedosto
+	File Tab	Tiedostovälilehti
+	Fillet	Pyöristä
+	Filter	Suodatin
+	Filters	Suodattimet
+	Find and Replace	Etsi ja korvaa
+	Find...	Etsi...
+	First	Ensimmäinen
+	First commit	Ensimmäinen commit
+	Fit Points	Sovituspisteet
+	Fix	Kiinnitä
+	Flatten Objects	Litistä objektit
+	Format	Muoto
+	Freehand	Vapaa käsi
+	Freeze	Jäädytä
+	Freeze Layer	Jäädytä taso
+	Freeze in new viewports	Jäädytä uusissa näkymäikkunoissa
+	Freeze/Thaw	Jäädytä/sulata
+	Freeze/Thaw in all viewports	Jäädytä/sulata kaikissa näkymäikkunoissa
+	Freeze/Thaw in the current viewport	Jäädytä/sulata nykyisessä näkymäikkunassa
+	From	Mistä
+	From Template...	Mallipohjasta...
+	General	Yleiset
+	Geometric Center	Geometrinen keskipiste
+	Geometric Constraint	Geometrinen rajoite
+	Geometric Constraints	Geometriset rajoitteet
+	Geometry	Geometria
+	Get Variable	Hae muuttuja
+	Get View	Hae näkymä
+	Get from the Drawing	Hae piirustuksesta
+	Global	Yleinen
+	Global width	Yleinen leveys
+	Grab bag	Sekalaista
+	Gradient	Liukuväri
+	Gradient...	Liukuväri...
+	Green	Vihreä
+	Grid (F7)	Ruudukko (F7)
+	Grid Display	Ruudukon näyttö
+	Grid On (F7)	Ruudukko päällä (F7)
+	Grid snap	Ruudukkotartunta
+	Grid spacing	Ruudukon väli
+	Grip Edit	Kahvamuokkaus
+	Grip Mirror	Peilaa kahvoilla
+	Grip Option	Kahva-asetus
+	Grip Rotate	Kierrä kahvoilla
+	Grip Scale	Skaalaa kahvoilla
+	Grip Stretch	Venytä kahvoilla
+	Grip size	Kahvojen koko
+	Group	Ryhmä
+	Group Edit	Muokkaa ryhmää
+	Group Options	Ryhmäasetukset
+	Group Selection	Ryhmävalinta
+	Hatch	Viivoitus
+	Hatch Edit	Muokkaa viivoitusta
+	Hatch Patterns	Viivoituskuviot
+	Hatch...	Viivoitus...
+	Height	Korkeus
+	Height: {height}	Korkeus: {height}
+	Helix	Kierre
+	Help	Ohje
+	Hide All	Piilota kaikki
+	Hide All Constraint Bars	Piilota kaikki rajoitepalkit
+	Hide All Dynamic Dimensions	Piilota kaikki dynaamiset mitoitukset
+	Hide Layer List	Piilota tasoluettelo
+	Hide Objects	Piilota objektit
+	Hide Palette	Piilota paletti
+	Hide Palettes	Piilota paletit
+	History	Historia
+	Hold Shift to add to the selection	Lisää valintaan pitämällä Shift-näppäintä painettuna
+	Home	Alkuun
+	Horizontal	Vaakasuuntainen
+	HorizontalDistance	VaakaEtäisyys
+	How to apply:	Käyttötapa:
+	ID Point	Tunnistuspiste
+	Import	Tuo
+	Import...	Tuo...
+	In	Lähennä
+	In-window Menu Bar	Ikkunan sisäinen valikkorivi
+	Include in new selection set	Sisällytä uuteen valintajoukkoon
+	Increment angle	Kulmasyöttö
+	Index Color	Värihakemisto
+	Index color: {index}	Värihakemisto: {index}
+	Infer Constraints	Päättele rajoitteet
+	Inquiry	Kysely
+	Insert	Lisää
+	Insert Block	Lisää lohko
+	Insert Column	Lisää sarake
+	Insert Row	Lisää rivi
+	Insert Table Formula	Lisää taulukkokaava
+	Insert tab	Lisää välilehti
+	Insert this block	Lisää tämä lohko
+	Insertion	Lisäys
+	Insertion X	Lisäys X
+	Insertion Y	Lisäys Y
+	Insertion Z	Lisäys Z
+	Inspect Constraints	Tarkista rajoitteet
+	Inspect Drawing	Tarkista piirustus
+	Inspection	Tarkastus
+	Interface Language	Käyttöliittymän kieli
+	Interface Theme	Käyttöliittymän teema
+	Interface language	Käyttöliittymän kieli
+	Interface theme	Käyttöliittymän teema
+	Intersect	Leikkaus
+	Intersection	Leikkauspiste
+	Isolate	Eristä
+	Isolate Layer	Eristä taso
+	Isolate Objects	Eristä objektit
+	Isometric Drafting	Isometrinen piirtäminen
+	Isometric Plane	Isometrinen taso
+	Isometric snap	Isometrinen tartunta
+	Jogged	Mutkitettu
+	Jogged Linear	Mutkitettu lineaarinen
+	Join	Yhdistä
+	Keep the system cursor visible over the drawing area	Pidä järjestelmän osoitin näkyvissä piirtoalueen päällä
+	Language	Kieli
+	Largest array	Suurin ryhmäkopio
+	Last	Viimeisin
+	Last commit	Viimeisin commit
+	Layer	Taso
+	Layer Delete	Poista taso
+	Layer Match	Täsmää taso
+	Layer Merge	Yhdistä taso
+	Layer Off	Taso pois
+	Layer Properties	Tason ominaisuudet
+	Layer Properties Manager	Tasojen ominaisuuksien hallinta
+	Layer Properties Manager — current viewport	Tasojen ominaisuuksien hallinta — nykyinen näkymäikkuna
+	Layer State	Tasotila
+	Layer States Manager...	Tasotilojen hallinta...
+	Layer Tools	Tasotyökalut
+	Layer contains objects (double-click to make current)	Taso sisältää objekteja (tee nykyiseksi kaksoisnapsauttamalla)
+	Layer is empty (double-click to make current)	Taso on tyhjä (tee nykyiseksi kaksoisnapsauttamalla)
+	Layers	Tasot
+	Layers Palette	Tasopaletti
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Näytetyt tasot: {shown} / {total}.   Nykyinen taso: {layer}
+	Layout	Asettelu
+	Layout list	Asetteluluettelo
+	Layout paper	Asettelun paperi
+	Leader	Johdeviiva
+	Leaders Only	Vain johdeviivat
+	Left	Vasen
+	Length	Pituus
+	Length X	Pituus X
+	Length Y	Pituus Y
+	Lengthen	Pidennä
+	Licence	Lisenssi
+	Light	Vaalea
+	Line	Viiva
+	Line delta	Rivien muutos
+	Linear	Lineaarinen
+	Lines +/−	Rivit +/−
+	Lines added	Lisätyt rivit
+	Lines deleted	Poistetut rivit
+	Lines of Command History	Komentohistorian rivit
+	Linetype	Viivatyyppi
+	Linetype Scale	Viivatyypin mittakaava
+	Linetype scale	Viivatyypin mittakaava
+	Loaded	Ladattu
+	Lock viewport	Lukitse näkymäikkuna
+	Ltscale	Ltscale
+	Linetype...	Viivatyyppi...
+	Lineweight	Viivanpaksuus
+	Lineweight...	Viivanpaksuus...
+	List	Luettele
+	List Blocks	Luettele lohkot
+	List Dimension Styles	Luettele mitoitustyylit
+	List Groups	Luettele ryhmät
+	List Layer States	Luettele tasotilat
+	List Layouts	Luettele asettelut
+	List System Variables	Luettele järjestelmämuuttujat
+	List Text Styles	Luettele tekstityylit
+	Load all	Lataa kaikki
+	Load...	Lataa...
+	Loaded linetypes	Ladatut viivatyypit
+	Lock	Lukitse
+	Lock Layer	Lukitse taso
+	Lock/Unlock	Lukitse/avaa lukitus
+	Loft	Loft
+	MODEL	MODEL
+	MText	MTeksti
+	Magenta	Magenta
+	Major line every	Pääviiva joka
+	Make Current	Tee nykyiseksi
+	Make Object's Layer Current	Tee objektin tasosta nykyinen
+	Make it a block of this drawing, keeping its layer names	Tee siitä tämän piirustuksen lohko ja säilytä sen tasojen nimet
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Tee siitä tämän piirustuksen lohko; sen tasoista tulee NAME$0$LAYER
+	Make...	Tee...
+	Match Layer	Täsmää taso
+	Match Properties	Täsmää ominaisuudet
+	Measure	Mittaa
+	Measure Distance	Mittaa etäisyys
+	Measure Geometry	Mittaa geometria
+	Merge Cells	Yhdistä solut
+	Merged PRs	Yhdistetyt PR:t
+	Mid Between 2 Points	Keskellä kahden pisteen välissä
+	Midpoint	Keskipiste
+	Mirror	Peilaa
+	Model	Malli
+	Model Space (in viewport)	Mallitila (näkymäikkunassa)
+	Model background	Mallin tausta
+	Modeling	Mallinnus
+	Models	Mallit
+	Modify	Muokkaa
+	More toolbar commands	Lisää työkalupalkin komentoja
+	Move	Siirrä
+	Multileader	Monijohdeviiva
+	Multileader Style...	Monijohdeviivan tyyli...
+	Multileader style	Monijohdeviivan tyyli
+	Multiline	Monirivi
+	Multiline Style...	Monirivin tyyli...
+	Multiline Text	Monirivinen teksti
+	Multiline Text...	Monirivinen teksti...
+	Multiline...	Monirivi...
+	Multiple	Useita
+	Multiple Point	Useita pisteitä
+	My	Omat
+	My properties: not available yet	Omat ominaisuudet: ei vielä saatavilla
+	N	N
+	Name	Nimi
+	Name (A–Z)	Nimi (A–Ö)
+	Named Viewports...	Nimetyt näkymäikkunat...
+	Named Views...	Nimetyt näkymät...
+	Nearest	Lähin
+	New	Uusi
+	New (metric)	Uusi (metrinen)
+	New Drawing	Uusi piirustus
+	New Drawing (⌘N)	Uusi piirustus (⌘N)
+	New Drawing...	Uusi piirustus...
+	New Layer	Uusi taso
+	New Layout	Uusi asettelu
+	New VP Freeze	Uuden näkymäikkunan jäädytys
+	New Viewports...	Uudet näkymäikkunat...
+	New from Template...	Uusi mallipohjasta...
+	New layout	Uusi asettelu
+	New state name	Uuden tilan nimi
+	Next Change	Seuraava muutos
+	No	Ei
+	No blocks defined in this drawing.	Tähän piirustukseen ei ole määritetty lohkoja.
+	No contributor data was built into this copy.	Tähän kopioon ei ole sisällytetty tekijätietoja.
+	No external references are attached.	Ulkoisia viitteitä ei ole liitetty.
+	No model credits were built into this copy.	Tähän kopioon ei ole sisällytetty mallien tekijätietoja.
+	No saved layer states	Ei tallennettuja tasotiloja
+	No selection	Ei valintaa
+	Node	Solmu
+	None	Ei mitään
+	Normal	Normaali
+	Not Found	Ei löytynyt
+	Not affiliated with Autodesk, Inc.	Ei ole sidoksissa Autodesk, Inc. -yhtiöön.
+	Not available	Ei saatavilla
+	Not available yet	Ei vielä saatavilla
+	Not loaded	Ei ladattu
+	Numbered list	Numeroitu luettelo
+	OK	OK
+	Object	Objekti
+	Object Snap	Objektitartunta
+	Object Snap (F3)	Objektitartunta (F3)
+	Object Snap On (F3)	Objektitartunta päällä (F3)
+	Object Snap Tracking	Objektitartunnan seuranta
+	Object Snap Tracking (F11)	Objektitartunnan seuranta (F11)
+	Object Snap Tracking Settings	Objektitartunnan seurannan asetukset
+	Object snap aperture	Objektitartunnan aukko
+	Object snap marker size	Objektitartunnan merkin koko
+	Object type:	Objektityyppi:
+	Oblique	Vinoon
+	Off	Pois
+	Offset	Siirtymä
+	On	Päällä
+	On/Off	Päällä/pois
+	One of the Crafting Apps by the ArtCraft team and community.	Yksi ArtCraft-tiimin ja yhteisön Crafting-sovelluksista.
+	Only in this drawing: {n}	Vain tässä piirustuksessa: {n}
+	Only in {name}: {n}	Vain kohteessa {name}: {n}
+	Oops	Oops
+	Open	Avaa
+	Open (⌘O)	Avaa (⌘O)
+	Open Sample Drawing	Avaa esimerkkipiirustus
+	Open Xref	Avaa Xref
+	Open and Save	Avaa ja tallenna
+	Open sample drawing	Avaa esimerkkipiirustus
+	Open...	Avaa...
+	Operator:	Operaattori:
+	Options	Asetukset
+	Options...	Asetukset...
+	Orbit	Kiertokatselu
+	Ordinate	Ordinaatta
+	Ortho (F8)	Ortho (F8)
+	Ortho Mode	Ortho-tila
+	Ortho Mode (F8)	Ortho-tila (F8)
+	Osnap Settings...	Osnap-asetukset...
+	Out	Loitonna
+	Over-constrained	Ylirajoitettu
+	Overlay	Peittokuva
+	Override	Ohita
+	PAPER	PAPERI
+	Paste to Command Line	Liitä komentoriville
+	Percent	Prosentti
+	Pickbox size	Valintaruudun koko
+	Plotter Manager	Plotterien hallinta
+	Plotter Manager...	Plotterien hallinta...
+	Polar (distance < angle)	Polaarinen (etäisyys < kulma)
+	PRs	PR:t
+	Page Setup Manager	Sivun asetusten hallinta
+	Page Setup Manager...	Sivun asetusten hallinta...
+	Pan	Panoroi
+	Pan Down	Panoroi alas
+	Pan Left	Panoroi vasemmalle
+	Pan Right	Panoroi oikealle
+	Pan Up	Panoroi ylös
+	Paper Space	Paperiavaruus
+	Parallel	Yhdensuuntainen
+	Parameters Manager	Parametrien hallinta
+	Parametric	Parametrinen
+	Paste	Liitä
+	Paste as Block	Liitä lohkona
+	Paste to Original Coordinates	Liitä alkuperäisiin koordinaatteihin
+	Path Array	Polkumatriisi
+	Pattern	Kuvio
+	Perpendicular	Kohtisuora
+	Plot	Tulosta
+	Plot (click: do not plot)	Tulosta (napsauta: älä tulosta)
+	Plot Preview	Tulostuksen esikatselu
+	Plot Window	Tulostusikkuna
+	Plot style	Tulostustyyli
+	Plot style attached to	Tulostustyyli liitetty kohteeseen
+	Plot style table	Tulostustyylitaulukko
+	Plot Style...	Tulostustyyli...
+	Plot Style Manager	Tulostustyylien hallinta
+	Plot Style Manager...	Tulostustyylien hallinta...
+	Plot Styles...	Tulostustyylit...
+	New CTB	Uusi CTB
+	New STB	Uusi STB
+	New style	Uusi tyyli
+	Polar angle measurement	Polaarisen kulman mittaus
+	Polar distance	Polaarinen etäisyys
+	PolarSnap	Polaaritartunta
+	Polygonal Viewport	Monikulmainen näkymäikkuna
+	Polyline Edit	Muokkaa murtoviivaa
+	Previous Change	Edellinen muutos
+	Profiles	Profiilit
+	QuickCalc Pick	QuickCalc-valinta
+	Recalculate Table Formulas	Laske taulukkokaavat uudelleen
+	Recent Commands	Viimeisimmät komennot
+	Recent Input	Viimeisimmät syötteet
+	Rectangular snap	Suorakulmainen tartunta
+	Reference Manager	Viitteiden hallinta
+	Reference Name	Viitteen nimi
+	References: {n}	Viitteet: {n}
+	Reinitialize	Alusta uudelleen
+	Relative to last segment	Suhteessa viimeiseen segmenttiin
+	Reload	Lataa uudelleen
+	Reload All	Lataa kaikki uudelleen
+	Remove Vertex	Poista kärkipiste
+	Reset Panel Layout	Nollaa paneelien asettelu
+	Reset keeps the interface language.	Nollaus säilyttää käyttöliittymän kielen.
+	Reset to Defaults	Palauta oletukset
+	SVG drawings (SVG, SVGZ)	SVG-piirustukset (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	GIS-tiedostot (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Plot-tiedostot (PLT, HPGL)
+	Save new drawings as	Tallenna uudet piirustukset muodossa
+	Saved Path	Tallennettu polku
+	Scale List...	Mittakaavaluettelo...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Näytön suurennusohjelmat, näytönlukijat ja tallentimet seuraavat järjestelmän osoitinta.
+	Select Similar	Valitse samankaltaiset
+	Select objects first, then choose a command	Valitse ensin objektit ja sitten komento
+	Selection	Valinta
+	Send Hatches to Back	Siirrä viivoitukset taakse
+	Send Under Objects	Siirrä objektien alle
+	Set Current Viewport	Aseta nykyinen näkymäikkuna
+	Set Table Cell Style	Aseta taulukon solun tyyli
+	Settings...	Asetukset...
+	Show Annotative Objects	Näytä annotatiiviset objektit
+	Show Quick Properties for selected objects	Näytä valittujen objektien pika-ominaisuudet
+	Show and hide the tools of this category	Näytä tai piilota tämän luokan työkalut
+	Show command prompting near the crosshairs	Näytä komentokehote hiusristikon lähellä
+	Show in Tool Sets	Näytä työkalusarjoissa
+	Snap Overrides	Tartunnan ohitukset
+	Snap type	Tartuntatyyppi
+	Snap, grid, polar tracking and Dynamic Input:	Tartunta, ruudukko, polaariseuranta ja dynaaminen syöttö:
+	Solid Editing	Kappaleiden muokkaus
+	Spline Edit	Muokkaa splineä
+	Stretch Vertex	Venytä kärkipistettä
+	Synchronize Multiple-scale Positions	Synkronoi usean mittakaavan sijainnit
+	Table Breaks	Taulukon katkot
+	Table Cell Style	Taulukon solun tyyli
+	Temporary track point	Tilapäinen seurantapiste
+	Text Objects Only	Vain tekstiobjektit
+	Thaw Layer	Sulata taso
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Aukko määrittää, kuinka lähelle pistettä osoittimen on tultava, jotta objektitartunta löytää sen.
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Aikaherkkä hiiren oikea painike: nopea napsautus on Enter, pitäminen avaa valikon
+	To	Mihin
+	Tolerance...	Toleranssi...
+	Track orthogonally only	Seuraa vain ortogonaalisesti
+	Track using all polar angle settings	Seuraa kaikilla polaarikulma-asetuksilla
+	Turn On Layer	Kytke taso päälle
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Kun asetus on pois päältä, hiiren oikea painike avaa komennon aikana aina pikavalikon.
+	Units Conversion	Yksikkömuunnos
+	Unload	Poista lataus
+	Unloaded	Ei ladattu
+	Unlock viewport	Avaa näkymäikkunan lukitus
+	Unreferenced	Ei viitattu
+	Unresolved	Selvittämätön
+	Update Data Links	Päivitä tietolinkit
+	Use for this layout	Käytä tässä asettelussa
+	Display plot styles	Näytä tulostustyylit
+	No plot style tables.	Ei tulostustyylitaulukoita.
+	A built-in table: editing it keeps an edited copy in the drawing.	Sisäänrakennettu taulukko: sen muokkaaminen säilyttää muokatun kopion piirustuksessa.
+	Keep an editable copy of this table in the drawing	Säilytä tämän taulukon muokattava kopio piirustuksessa
+	Layout {name}: {table}	Asettelu {name}: {table}
+	Grayscale	Harmaasävy
+	Screening	Rasterointi
+	Use object linetype	Käytä objektin viivatyyppiä
+	Use object lineweight	Käytä objektin viivanpaksuutta
+	Remove	Poista
+	Add	Lisää
+	Open a drawing first.	Avaa ensin piirustus.
+	Plot table type	Tulostustaulukon tyyppi
+	Color-dependent	Väristä riippuvainen
+	Named	Nimetty
+	Plus/minus	Plus/miinus
+	Point	Piste
+	Point Filters	Pistesuodattimet
+	Point Style...	Pistetyyli...
+	Polar Array	Polaarimatriisi
+	Polar Tracking	Polaariseuranta
+	Polar Tracking (F10)	Polaariseuranta (F10)
+	Polar Tracking On (F10)	Polaariseuranta päällä (F10)
+	Polar: {distance} < {angle}°	Polaarinen: {distance} < {angle}°
+	Polygon	Monikulmio
+	Polygonal	Monikulmainen
+	Polyline	Murtoviiva
+	Position X	Sijainti X
+	Position Y	Sijainti Y
+	Position Z	Sijainti Z
+	Precision	Tarkkuus
+	Previous	Edellinen
+	Previous Layer	Edellinen taso
+	Primitives	Primitiivit
+	Print	Tulosta
+	Print...	Tulosta...
+	Properties	Ominaisuudet
+	Properties Inspector	Ominaisuuksien tarkastelu
+	Properties:	Ominaisuudet:
+	Proxy	Välitysobjekti
+	Purge	Siivoa
+	Pyramid	Pyramidi
+	Quadrant	Neljännespiste
+	Query Entities	Kysele entiteettejä
+	Quick	Pika
+	Quick Dimension	Pikamitoitus
+	Quick Properties	Pika-ominaisuudet
+	Quick Select	Pikavalinta
+	Quick Select Properties	Pikavalinnan ominaisuudet
+	Quick Select...	Pikavalinta...
+	QuickCalc	QuickCalc
+	Quit Forja	Lopeta Forja
+	Radius	Säde
+	Raster Image	Rasterikuva
+	Ray	Säde
+	Read-only	Vain luku
+	Real name	Oikea nimi
+	Realtime	Reaaliaikainen
+	Reassociate Dimensions	Liitä mitoitukset uudelleen
+	Recent	Viimeisimmät
+	Recover...	Palauta...
+	Rectangle	Suorakulmio
+	Rectangular	Suorakulmainen
+	Rectangular Array	Suorakulmamatriisi
+	Red	Punainen
+	Redo	Tee uudelleen
+	Redo (⇧⌘Z)	Tee uudelleen (⇧⌘Z)
+	Redraw	Piirrä uudelleen
+	Regen	Regen
+	Regen All	Regen kaikki
+	Region	Alue
+	Region/Mass Properties	Alueen/massan ominaisuudet
+	Relative	Suhteellinen
+	Remove Leader	Poista johdeviiva
+	Remove the viewport override	Poista näkymäikkunan ohitus
+	Add to Working Set	Lisää työjoukkoon
+	Edit Reference In-Place	Muokkaa viitettä paikallaan
+	Save Reference Edits	Tallenna viitteen muokkaukset
+	Website	Verkkosivusto
+	Working Set	Työjoukko
+	Xref and Block In-place Editing	Xref- ja lohkomuokkaus paikallaan
+	Rename Dimension Style	Nimeä mitoitustyyli uudelleen
+	Rename Layer	Nimeä taso uudelleen
+	Rename Layer State	Nimeä tasotila uudelleen
+	Rename Layout	Nimeä asettelu uudelleen
+	Rename Text Style	Nimeä tekstityyli uudelleen
+	Rename...	Nimeä uudelleen...
+	Repeat {command}	Toista {command}
+	Replace Block...	Korvaa lohko...
+	Requires a point (x,y, @dx,dy or @d<a).	Vaatii pisteen (x,y, @dx,dy tai @d<a).
+	Reset Palettes	Nollaa paletit
+	Restore	Palauta
+	Restore Layer State	Palauta tasotila
+	Reverse	Käännä
+	Reverse the order	Käänteinen järjestys
+	Revision Cloud	Revisiopilvi
+	Revolve	Pyöräytä
+	Right	Oikea
+	Rotate	Kierrä
+	Rotation	Kierto
+	S	S
+	Save	Tallenna
+	Save (⌘S)	Tallenna (⌘S)
+	Save As	Tallenna nimellä
+	Save As...	Tallenna nimellä...
+	Save Layer State	Tallenna tasotila
+	Save State	Tallenna tila
+	Scale	Skaalaa
+	Search for layer	Hae tasoa
+	Search for parameter	Hae parametria
+	Second and next points:	Toinen ja seuraavat pisteet:
+	Select	Valitse
+	Select 2D polyline	Valitse 2D-murtoviiva
+	Select All	Valitse kaikki
+	Select Objects	Valitse objektit
+	Select a 2D polyline.	Valitse 2D-murtoviiva.
+	Select a block reference.	Valitse lohkoviite.
+	Select a circle or arc.	Valitse ympyrä tai kaari.
+	Select a closed polyline	Valitse suljettu murtoviiva
+	Select a closed polyline, circle, ellipse or closed spline.	Valitse suljettu murtoviiva, ympyrä, ellipsi tai suljettu splini.
+	Select a closed polyline.	Valitse suljettu murtoviiva.
+	Select a curve as the path.	Valitse käyrä poluksi.
+	Select a dimension constraint type	Valitse mittarajoitteen tyyppi
+	Select a line object	Valitse viivaobjekti
+	Select a line object.	Valitse viivaobjekti.
+	Select a line or an arc.	Valitse viiva tai kaari.
+	Select a line or polyline segment	Valitse viiva tai murtoviivan segmentti
+	Select a line, arc or open polyline.	Valitse viiva, kaari tai avoin murtoviiva.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Valitse viiva, kaari, ympyrä, murtoviiva, ellipsi tai splini poluksi.
+	Select a line, circle, arc or polyline segment.	Valitse viiva, ympyrä, kaari tai murtoviivan segmentti.
+	Select a line.	Valitse viiva.
+	Select a polyline.	Valitse murtoviiva.
+	Select a text, mtext, attribute definition or dimension.	Valitse teksti, mteksti, attribuutin määritys tai mitoitus.
+	Select an annotation object	Valitse merkintäobjekti
+	Select an arc or circle	Valitse kaari tai ympyrä
+	Select an arc.	Valitse kaari.
+	Select an object	Valitse objekti
+	Select an object to change	Valitse muutettava objekti
+	Select an object to measure	Valitse mitattava objekti
+	Select an object.	Valitse objekti.
+	Select an open curve.	Valitse avoin käyrä.
+	Select an open line, arc, polyline, ellipse arc or spline.	Valitse avoin viiva, kaari, murtoviiva, ellipsikaari tai splini.
+	Select arc or circle	Valitse kaari tai ympyrä
+	Select arc or polyline arc segment	Valitse kaari tai murtoviivan kaarisegmentti
+	Select arc style	Valitse kaaren tyyli
+	Select arc, circle, line	Valitse kaari, ympyrä, viiva
+	Select at least two objects to join.	Valitse vähintään kaksi yhdistettävää objektia.
+	Select circle or arc to add center mark	Valitse ympyrä tai kaari keskipistemerkin lisäämistä varten
+	Select closed objects (regions, closed polylines, circles).	Valitse suljetut objektit (alueet, suljetut murtoviivat, ympyrät).
+	Select first line	Valitse ensimmäinen viiva
+	Select first line or arc	Valitse ensimmäinen viiva tai kaari
+	Select first object	Valitse ensimmäinen objekti
+	Select first point	Valitse ensimmäinen piste
+	Select nested objects to copy	Valitse kopioitavat sisäkkäiset objektit
+	Select object	Valitse objekti
+	Select object to dimension	Valitse mitoitettava objekti
+	Select object to divide	Valitse jaettava objekti
+	Select object to extend or shift-select to trim	Valitse jatkettava objekti tai typistä Shift-valinnalla
+	Select object to measure	Valitse mitattava objekti
+	Select object to offset	Valitse siirrettävä objekti rinnakkaisesti
+	Select object to trim or shift-select to extend	Valitse typistettävä objekti tai jatka Shift-valinnalla
+	Select objects	Valitse objektit
+	Select objects (crossing window first corner)	Valitse objektit (risteävän ikkunan ensimmäinen kulma)
+	Select objects to array.	Valitse ryhmäkopioitavat objektit.
+	Select objects to stretch by crossing-window or crossing-polygon...	Valitse venytettävät objektit risteävällä ikkunalla tai risteävällä monikulmiolla...
+	Select objects:	Valitse objektit:
+	Select one polyline (Multiple is available through the JSON form).	Valitse yksi murtoviiva (Multiple on käytettävissä JSON-lomakkeen kautta).
+	Select path curve	Valitse polkukäyrä
+	Select point or object	Valitse piste tai objekti
+	Select polyline	Valitse murtoviiva
+	Select second line	Valitse toinen viiva
+	Select second line or shift-select to apply corner	Valitse toinen viiva tai käytä kulmaa Shift-valinnalla
+	Select second object	Valitse toinen objekti
+	Select second object or shift-select to apply corner	Valitse toinen objekti tai käytä kulmaa Shift-valinnalla
+	Select second point	Valitse toinen piste
+	Select spline	Valitse splini
+	Select symmetry line	Valitse symmetriaviiva
+	Select two points	Valitse kaksi pistettä
+	Selection Cycling	Valintojen kierrätys
+	Send to Back	Siirrä taakse
+	Set Current	Aseta nykyiseksi
+	Set Current Dimension Style	Aseta nykyinen mitoitustyyli
+	Set Current Text Style	Aseta nykyinen tekstityyli
+	Set Layer Properties	Aseta tason ominaisuudet
+	Set Properties	Aseta ominaisuudet
+	Set Table Cell	Aseta taulukon solu
+	Set Variable	Aseta muuttuja
+	Set View	Aseta näkymä
+	Share	Jaa
+	Show	Näytä
+	Show All	Näytä kaikki
+	Show All Constraint Bars	Näytä kaikki rajoitepalkit
+	Show All Dynamic Dimensions	Näytä kaikki dynaamiset mitoitukset
+	Show Layer List	Näytä tasoluettelo
+	Show/Hide Lineweight	Näytä/piilota viivanpaksuus
+	Show/Hide Transparency	Näytä/piilota läpinäkyvyys
+	Single Line Text	Yksirivinen teksti
+	Single Point	Yksittäinen piste
+	Single...	Yksittäinen...
+	Smooth	Tasoita
+	Snap	Tartunta
+	Snap Mode	Tartuntatila
+	Snap Mode (F9)	Tartuntatila (F9)
+	Snap On (F9)	Tartunta päällä (F9)
+	Snap X spacing	Tartunnan X-väli
+	Snap and Grid	Tartunta ja ruudukko
+	Solid	Kiinteä
+	Sort	Lajittele
+	Specify a point	Määritä piste
+	Specify a scale for the hatch pattern	Määritä viivoituskuvion mittakaava
+	Specify a second extension line origin	Määritä toisen apuviivan origo
+	Specify an angle for the hatch pattern	Määritä viivoituskuvion kulma
+	Specify angle end point	Määritä kulman päätepiste
+	Specify angle of dimension line	Määritä mitoitusviivan kulma
+	Specify angle of dimension text	Määritä mitoitustekstin kulma
+	Specify angle start point	Määritä kulman alkupiste
+	Specify angle vertex	Määritä kulman kärki
+	Specify angle vertex point	Määritä kulman kärkipiste
+	Specify arc length dimension location	Määritä kaaren pituuden mitoituksen sijainti
+	Specify axis endpoint of ellipse	Määritä ellipsin akselin päätepiste
+	Specify base diameter	Määritä pohjan halkaisija
+	Specify base point	Määritä peruspiste
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Määritä peruspiste tai siirtymä (vedä hiiren keskipainikkeella reaaliaikaista panorointia varten)
+	Specify base radius	Määritä pohjan säde
+	Specify center of donut	Määritä renkaan keskipiste
+	Specify center of ellipse	Määritä ellipsin keskipiste
+	Specify center of polygon	Määritä monikulmion keskipiste
+	Specify center point for circle	Määritä ympyrän keskipiste
+	Specify center point of arc	Määritä kaaren keskipiste
+	Specify center point of array	Määritä ryhmäkopion keskipiste
+	Specify center point of base	Määritä pohjan keskipiste
+	Specify corner of viewport	Määritä näkymäikkunan kulma
+	Specify corner of window, enter a scale factor (nX or nXP)	Määritä ikkunan kulma tai anna mittakaavakerroin (nX tai nXP)
+	Specify diameter of circle	Määritä ympyrän halkaisija
+	Specify dimension arc line location	Määritä mitoituskaariviivan sijainti
+	Specify dimension line location	Määritä mitoitusviivan sijainti
+	Specify distance between turns	Määritä kierrosten väli
+	Specify distance to other axis	Määritä etäisyys toiseen akseliin
+	Specify end angle	Määritä loppukulma
+	Specify end point of arc	Määritä kaaren päätepiste
+	Specify end point of arc (hold Ctrl to switch direction)	Määritä kaaren päätepiste (vaihda suuntaa pitämällä Ctrl painettuna)
+	Specify ending width	Määritä loppuleveys
+	Specify ending width for next segment	Määritä seuraavan segmentin loppuleveys
+	Specify endpoint of arc	Määritä kaaren päätepiste
+	Specify endpoint of axis	Määritä akselin päätepiste
+	Specify endpoint of line	Määritä viivan päätepiste
+	Specify feature location	Määritä piirteen sijainti
+	Specify fillet radius	Määritä pyöristyksen säde
+	Specify fillet radius for rectangles	Määritä suorakulmioiden pyöristyksen säde
+	Specify first angle endpoint	Määritä kulman ensimmäinen päätepiste
+	Specify first chamfer distance	Määritä ensimmäinen viisteen etäisyys
+	Specify first chamfer distance for rectangles	Määritä suorakulmioiden ensimmäinen viisteen etäisyys
+	Specify first constraint point	Määritä ensimmäinen rajoitepiste
+	Specify first corner	Määritä ensimmäinen kulma
+	Specify first corner point	Määritä ensimmäinen kulmapiste
+	Specify first destination point	Määritä ensimmäinen kohdepiste
+	Specify first end point of circle's diameter	Määritä ympyrän halkaisijan ensimmäinen päätepiste
+	Specify first endpoint of edge	Määritä särmän ensimmäinen päätepiste
+	Specify first extension line origin	Määritä ensimmäisen apuviivan origo
+	Specify first point	Määritä ensimmäinen piste
+	Specify first point of mirror line	Määritä peiliviivan ensimmäinen piste
+	Specify first point on circle	Määritä ympyrän ensimmäinen piste
+	Specify first point on circle: _tan to	Määritä ympyrän ensimmäinen piste: _tan kohteeseen
+	Specify first source point	Määritä ensimmäinen lähdepiste
+	Specify height	Määritä korkeus
+	Specify helix height	Määritä kierteen korkeus
+	Specify included angle	Määritä välinen kulma
+	Specify insertion base point	Määritä lisäyksen peruspiste
+	Specify insertion point	Määritä lisäyspiste
+	Specify inside diameter of donut	Määritä renkaan sisähalkaisija
+	Specify leader arrowhead location	Määritä johdeviivan nuolenkärjen sijainti
+	Specify leader endpoint	Määritä johdeviivan päätepiste
+	Specify leader landing location	Määritä johdeviivan laskeutumispaikka
+	Specify length for rectangles	Määritä suorakulmioiden pituus
+	Specify length of chord	Määritä jänteen pituus
+	Specify length of segment	Määritä segmentin pituus
+	Specify line width for rectangles	Määritä suorakulmioiden viivan leveys
+	Specify location for new vertex	Määritä uuden kärkipisteen sijainti
+	Specify minimum length of arc	Määritä kaaren vähimmäispituus
+	Specify new end point	Määritä uusi päätepiste
+	Specify new location for marked vertex	Määritä merkityn kärkipisteen uusi sijainti
+	Specify new width for all segments	Määritä kaikkien segmenttien uusi leveys
+	Specify next point	Määritä seuraava piste
+	Specify offset distance	Määritä siirtymäetäisyys
+	Specify opposite corner	Määritä vastakkainen kulma
+	Specify other corner point	Määritä toinen kulmapiste
+	Specify other endpoint of axis	Määritä akselin toinen päätepiste
+	Specify outside diameter of donut	Määritä renkaan ulkohalkaisija
+	Specify point	Määritä piste
+	Specify point on object for first tangent of circle	Määritä objektin piste ympyrän ensimmäistä tangenttia varten
+	Specify point on object for second tangent of circle	Määritä objektin piste ympyrän toista tangenttia varten
+	Specify point on side to offset	Määritä piste sillä puolella, jolle siirretään
+	Specify radius of arc	Määritä kaaren säde
+	Specify radius of circle	Määritä ympyrän säde
+	Specify rotation angle	Määritä kiertokulma
+	Specify rotation angle of text	Määritä tekstin kiertokulma
+	Specify scale factor	Määritä mittakaavakerroin
+	Specify second angle endpoint	Määritä kulman toinen päätepiste
+	Specify second break point	Määritä toinen katkaisupiste
+	Specify second chamfer distance for rectangles	Määritä suorakulmioiden toinen viisteen etäisyys
+	Specify second constraint point	Määritä toinen rajoitepiste
+	Specify second destination point	Määritä toinen kohdepiste
+	Specify second end point of circle's diameter	Määritä ympyrän halkaisijan toinen päätepiste
+	Specify second endpoint of edge	Määritä särmän toinen päätepiste
+	Specify second extension line origin	Määritä toisen apuviivan origo
+	Specify second point	Määritä toinen piste
+	Specify second point of arc	Määritä kaaren toinen piste
+	Specify second point of mirror line	Määritä peiliviivan toinen piste
+	Specify second point on circle	Määritä ympyrän toinen piste
+	Specify second point on circle: _tan to	Määritä ympyrän toinen piste: _tan kohteeseen
+	Specify second point or <use first point as displacement>	Määritä toinen piste tai <käytä ensimmäistä pistettä siirtymänä>
+	Specify second source point	Määritä toinen lähdepiste
+	Specify side to offset	Määritä sivu, jolle siirretään
+	Specify start angle	Määritä alkukulma
+	Specify start point	Määritä alkupiste
+	Specify start point of arc	Määritä kaaren alkupiste
+	Specify start point of polyline	Määritä murtoviivan alkupiste
+	Specify start point of text	Määritä tekstin alkupiste
+	Specify starting width	Määritä alkuleveys
+	Specify starting width for next segment	Määritä seuraavan segmentin alkuleveys
+	Specify tangent direction for the start point of arc	Määritä kaaren alkupisteen tangenttisuunta
+	Specify the elevation for rectangles	Määritä suorakulmioiden korkeus
+	Specify thickness for rectangles	Määritä suorakulmioiden paksuus
+	Specify third point on circle	Määritä ympyrän kolmas piste
+	Specify third point on circle: _tan to	Määritä ympyrän kolmas piste: _tan kohteeseen
+	Specify third source point or <continue>	Määritä kolmas lähdepiste tai <jatka>
+	Specify through point	Määritä läpikulkupiste
+	Specify top diameter	Määritä yläpäädyn halkaisija
+	Specify top radius	Määritä yläpäädyn säde
+	Specify total angle	Määritä kokonaiskulma
+	Specify total length	Määritä kokonaispituus
+	Specify width for rectangles	Määritä suorakulmioiden leveys
+	Sphere	Pallo
+	Spline	Splini
+	Stack (type 1/2 then select)	Pinoa (kirjoita 1/2 ja valitse sitten)
+	Standard	Vakio
+	Start	Alku
+	Start Width	Alkuleveys
+	Start X	Alku X
+	Start Y	Alku Y
+	Start angle	Alkukulma
+	Start, Center, Angle	Alku, keskipiste, kulma
+	Start, Center, End	Alku, keskipiste, loppu
+	Start, Center, Length	Alku, keskipiste, pituus
+	Start, End, Angle	Alku, loppu, kulma
+	Start, End, Direction	Alku, loppu, suunta
+	Start, End, Radius	Alku, loppu, säde
+	Status	Tila
+	Status Bar	Tilarivi
+	Stretch	Venytä
+	Style: Standard	Tyyli: Vakio
+	Subtract	Vähennä
+	Sweep	Lakaisu
+	Switch Drawing	Vaihda piirustusta
+	Switch Layout	Vaihda asettelua
+	Switch between model space in a viewport and paper space	Vaihda mallitilan ja paperiavaruuden välillä näkymäikkunassa
+	Symmetric	Symmetrinen
+	Synchronize Attributes	Synkronoi attribuutit
+	Toggle PICKADD (off: each pick replaces the selection)	Vaihda PICKADD (pois: jokainen valinta korvaa valinnan)
+	Toggle PICKADD (on: picks add to the selection)	Vaihda PICKADD (päällä: valinnat lisätään valintaan)
+	TOP	YLÄ
+	Table	Taulukko
+	Table Style...	Taulukkotyyli...
+	Table style	Taulukkotyyli
+	Table...	Taulukko...
+	Tan, Tan, Radius	Tan, tan, säde
+	Tan, Tan, Tan	Tan, tan, tan
+	Tangent	Tangentti
+	Text	Teksti
+	Text Editor	Tekstieditori
+	Text Height	Tekstin korkeus
+	Text Style...	Tekstityyli...
+	Text height	Tekstin korkeus
+	Text override	Tekstin ohitus
+	Text style	Tekstityyli
+	Thaw All Layers	Sulata kaikki tasot
+	There is nothing here yet.	Täällä ei ole vielä mitään.
+	Thickness	Paksuus
+	Time	Aika
+	To get started, create or open a drawing.	Aloita luomalla tai avaamalla piirustus.
+	Tool Bar	Työkalupalkki
+	Tool Sets	Työkalusarjat
+	Tools	Työkalut
+	Torus	Torus
+	Trace	Jälki
+	Transparency	Läpinäkyvyys
+	Trim	Typistä
+	True Color	Todellinen väri
+	Turn All Layers On	Kytke kaikki tasot päälle
+	Turn Off Layer	Kytke taso pois päältä
+	Turn Quick Properties off (QPMODE)	Poista pika-ominaisuudet käytöstä (QPMODE)
+	Type	Teksti
+	Type a command	Kirjoita komento
+	Type text; Enter starts a new paragraph	Kirjoita teksti; Enter aloittaa uuden kappaleen
+	UCS Icon	UCS-kuvake
+	Undo	Kumoa
+	Undo (⌘Z)	Kumoa (⌘Z)
+	Ungroup	Pura ryhmitys
+	Union	Yhdiste
+	Unisolate Layer	Peruuta tason eristys
+	Units...	Yksiköt...
+	Unlock Layer	Avaa tason lukitus
+	Unmerge Cells	Pura solujen yhdistys
+	Unsaved Layer State	Tallentamaton tasotila
+	Up	Ylös
+	Update	Päivitä
+	Use System Setting	Käytä järjestelmäasetusta
+	User	Käyttäjä
+	User Parameters	Käyttäjäparametrit
+	User Preferences	Käyttäjän asetukset
+	Username	Käyttäjätunnus
+	VP Color	NI-väri
+	VP Freeze	NI-jäädytys
+	Value	Arvo
+	Value:	Arvo:
+	Variables	Muuttujat
+	Version	Versio
+	Version 2000	Versio 2000
+	Version 2004	Versio 2004
+	Version 2007	Versio 2007
+	Version 2010	Versio 2010
+	Version 2013	Versio 2013
+	Version 2018	Versio 2018
+	Version {version}	Versio {version}
+	Vertical	Pystysuuntainen
+	VerticalDistance	PystyEtäisyys
+	View	Näytä
+	ViewCube	ViewCube
+	Viewport	Näkymäikkuna
+	Viewport Layer Freeze	Tason jäädytys näkymäikkunassa
+	Viewport Properties	Näkymäikkunan ominaisuudet
+	Viewport is locked	Näkymäikkuna on lukittu
+	Viewport scale	Näkymäikkunan mittakaava
+	Viewport {id}	Näkymäikkuna {id}
+	Viewports	Näkymäikkunat
+	Volume	Tilavuus
+	W	W
+	WCS	WCS
+	White	Valkoinen
+	Width factor	Leveyskerroin
+	Window	Ikkuna
+	Wipeout	Peitto
+	Workspace Switching	Työtilan vaihto
+	Write Block	Kirjoita lohko
+	X	X
+	Xline	Xline
+	Y	Y
+	Yellow	Keltainen
+	Yes	Kyllä
+	Zoom	Zoomaus
+	Zoom All	Zoomaa kaikki
+	Zoom Dynamic	Dynaaminen zoomaus
+	Zoom Extents	Zoomaa ulottumaan
+	Zoom In	Lähennä
+	Zoom Object	Zoomaa objektiin
+	Zoom Out	Loitonna
+	Zoom Previous	Zoomaa edelliseen
+	Zoom Realtime	Zoomaus reaaliajassa
+	Zoom Window	Zoomaa ikkuna
+	error	virhe
+	min	min
+	objects	objektia
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (rajoite {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind}-rajoite {name} = {expression}  (muokkaa kaksoisnapsauttamalla)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Uusi käyttäjäparametri
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩ lopettaa
+@plural	{n} commit	{n} commit|{n} commitia
+@plural	{n} contributor	{n} tekijä|{n} tekijää
+	Drawing as bytes	Piirustus tavuina
+	Services	Palvelut
+	Hide Forja	Piilota Forja
+	Hide Others	Piilota muut
+	Accessibility	Esteettömyys
+	Show System Cursor	Näytä järjestelmän osoitin
+	Animation Effects	Animaatiotehosteet
+	Animation effects	Animaatiotehosteet
+	3D Mouse...	3D-hiiri...
+	3D Mouse	3D-hiiri
+	Calibrate 3D Mouse	Kalibroi 3D-hiiri
+	3D Mouse Navigation	3D-hiiren navigointi
+	3D mouse input is unavailable on this platform	3D-hiiren syöte ei ole käytettävissä tällä alustalla
+	No supported 3D mouse found	Tuettua 3D-hiirtä ei löytynyt
+	Release the 3D mouse to calibrate its resting position	Vapauta 3D-hiiri kalibroidaksesi sen lepoasennon
+	3D mouse connected	3D-hiiri yhdistetty
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D-hiiri on varattu, mahdollisesti 3DxWaren vuoksi tai laiteoikeudet puuttuvat
+	3D mouse disconnected	3D-hiiri irrotettu
+	3D mouse input could not be started	3D-hiiren syötettä ei voitu käynnistää
+	Enable 3D mouse navigation	Ota 3D-hiiren navigointi käyttöön
+	Pan sensitivity	Panoroinnin herkkyys
+	Zoom sensitivity	Zoomauksen herkkyys
+	Reverse zoom direction	Käännä zoomaussuunta
+	Calibrate	Kalibroi
+	Move sideways to pan; push/pull or twist to zoom.	Panoroi liikuttamalla sivusuunnassa; zoomaa työntämällä/vetämällä tai kiertämällä.
+	Left device button: zoom extents. Right device button: calibrate.	Laitteen vasen painike: zoomaa ulottumaan. Laitteen oikea painike: kalibroi.
+	Hatch Pattern	Viivoituskuvio
+	Search for pattern	Hae kuviota
+	Not a number or distance: {text}	Ei ole luku eikä etäisyys: {text}
+	Query Texts	Kysele tekstejä
+	Analyze Shapes	Analysoi muotoja
+	Check for Updates…	Tarkista päivitykset…
+	Forja is up to date.	Forja on ajan tasalla.
+	Could not check for updates.	Päivityksiä ei voitu tarkistaa.
+	Find All	Etsi kaikki
+	Find what:	Etsittävä:
+	Match case	Kirjainkoko merkitsee
+	Replace	Korvaa
+	Replace All	Korvaa kaikki
+	Replace with:	Korvaa tekstillä:
+	Replacement text	Korvaava teksti
+	Results	Tulokset
+	Searches the current space.	Hakee nykyisestä avaruudesta.
+	Text to find	Etsittävä teksti
+	Whole words	Kokonaiset sanat
+	Nothing found	Ei löytynyt mitään
+	Ctrl+Enter to apply	Ctrl+Enter ottaa käyttöön
+	Edit Text	Muokkaa tekstiä
+	The drawing changed. Close the window and open it again.	Piirustus muuttui. Sulje ikkuna ja avaa se uudelleen.
+	A bracket with its layouts	Kannake asetteluineen
+	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	Antamasi pikanäppäin ohittaa Forjan oman. Muutokset tulevat voimaan heti, ja ne säilytetään seuraavaa kertaa varten.
+	Add: Pick points	Lisää: Valitse pisteet
+	Add: Select objects	Lisää: Valitse objektit
+	Add…	Lisää…
+	Alias	Alias
+	Alias file: {file}	Aliastiedosto: {file}
+	Aliases are saved in your Forja profile and survive restarts.	Aliakset tallennetaan Forja-profiiliisi, ja ne säilyvät uudelleenkäynnistyksissä.
+	Associative	Assosiatiivinen
+	Back to Forja's shortcut	Takaisin Forjan pikanäppäimeen
+	Back to drawing	Takaisin piirustukseen
+	Backup copies are off, so the current file will be replaced.	Varmuuskopiot ovat pois käytöstä, joten nykyinen tiedosto korvataan.
+	Block to create or edit	Luotava tai muokattava lohko
+	Bottom left	Vasen alakulma
+	Bottom right	Oikea alakulma
+	Boundaries	Rajaukset
+	Boundaries picked: {n}	Valitut rajaukset: {n}
+	Centered	Keskitetty
+	Choose the command the alias starts.	Valitse komento, jonka alias käynnistää.
+	Click the ruler to add a tab stop, right-click to remove one	Lisää sarkain napsauttamalla viivainta, poista oikealla napsautuksella
+	Click to set new origin	Määritä uusi origo napsauttamalla
+	Close Block Editor	Sulje lohkoeditori
+	Color 1	Väri 1
+	Color 2	Väri 2
+	Command	Komento
+	Command Mode	Komentotila
+	Create separate hatches	Luo erilliset viivoitukset
+	Crossing selection color:	Risteävän valinnan väri:
+	Curved	Kaareva
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 ja aiemmat säilyttävät ne. Käytä Tallenna nimellä, jos haluat säilyttää ne piirustuksessa.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF säilyttää ne. Käytä Tallenna nimellä, jos haluat säilyttää ne piirustuksessa.
+	Default Mode	Oletustila
+	Default to boundary extents	Oletuksena rajauksen ulottuma
+	Define each corner of the selection window with a separate click.	Määritä valintaikkunan jokainen kulma erillisellä napsautuksella.
+	Discard	Hylkää
+	Don't Save	Älä tallenna
+	Drawing (inches)	Piirustus (tuumat)
+	Drawing (mm)	Piirustus (mm)
+	ENTER	ENTER
+	Edit Block Definition	Muokkaa lohkon määritystä
+	Edit Mode	Muokkaustila
+	Edit…	Muokkaa…
+	Exclude:	Jätä pois:
+	Font	Fontti
+	Grips	Kahvat
+	Groups	Ryhmät
+	Hatch and Gradient	Viivoitus ja liukuväri
+	Hatch origin	Viivoituksen origo
+	Hatches	Viivoitukset
+	Hemispherical	Puolipallomainen
+	Ignore	Ohita
+	Imperial (inches)	Brittiläinen (tuumat)
+	Imperial units	Brittiläiset yksiköt
+	Import and replace	Tuo ja korvaa
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Tuonti: täällä ei ole tiedostoikkunaa; suorita ALIASEDIT tiedoston sisällöllä text-parametrin avulla.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Tiedoston tuonti korvaa {n} aliastasi ja kaikki vielä käyttöön ottamattomat muutokset.
+	Import…	Tuo…
+	Indicate selection area	Osoita valinta-alue
+	Interface scale	Käyttöliittymän mittakaava
+	Inverted	Käänteinen
+	Island	Saareke
+	Island detection	Saarekkeiden tunnistus
+	Italic	Kursivoitu
+	Justify	Tasaa molemmat reunat
+	Keep my aliases	Säilytä aliakseni
+	Keyboard Shortcuts	Pikanäppäimet
+	Longer click duration:	Pidempi napsautuksen kesto:
+	Menu	Valikko
+	Metric (millimetres)	Metrinen (millimetriä)
+	Metric units	Metriset yksiköt
+	More than {n} aliases.	Yli {n} aliasta.
+	Multiline text	Monirivinen teksti
+	Needs Ctrl, Alt or a function key	Vaatii Ctrl-, Alt- tai toimintonäppäimen
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Uusi piirustus ja ensimmäinen piirustus käynnistyksessä käyttävät näitä yksiköitä, ellei oletusmallipohjaa ole asetettu (QNEWTEMPLATE).
+	New block	Uusi lohko
+	No alias file loaded. REINIT replaces these aliases with a file's.	Aliastiedostoa ei ole ladattu. REINIT korvaa nämä aliakset tiedoston aliaksilla.
+	No objects selected and no command running:	Ei valittuja objekteja eikä komentoa käynnissä:
+	Object grouping	Objektien ryhmittely
+	Object selection limit for display of grips	Objektivalinnan raja kahvojen näyttämiselle
+	Objects on locked layers	Objektit lukituilla tasoilla
+	Objects selected and no command running:	Objekteja valittu eikä komentoa käynnissä:
+	Open in Block Editor	Avaa lohkoeditorissa
+	Origin: {x}, {y}	Origo: {x}, {y}
+	Outer	Ulompi
+	Overline	Yläviiva
+	Preferences	Asetukset
+	Press the keys	Paina näppäimiä
+	Preview	Esikatselu
+	Repeat last command	Toista viimeisin komento
+	Replaces the shortcut of {commands}	Korvaa komennon {commands} pikanäppäimen
+	Right-Click Customization	Hiiren oikean painikkeen mukautus
+	Right-Click Customization...	Hiiren oikean painikkeen mukautus...
+	Run ALIASEDIT with the file's contents using its text parameter.	Suorita ALIASEDIT tiedoston sisällöllä text-parametrin avulla.
+	Sample drawing	Esimerkkipiirustus
+	Save Anyway	Tallenna silti
+	Save Block	Tallenna lohko
+	Save Block As	Tallenna lohko nimellä
+	Save alias	Tallenna alias
+	Save cancelled: {path} was not changed.	Tallennus peruttu: {path} ei muuttunut.
+	Save changes to block "{name}"?	Tallennetaanko lohkon "{name}" muutokset?
+	Save changes to {name}?	Tallennetaanko kohteen {name} muutokset?
+	Saving {name} will remove content	Kohteen {name} tallennus poistaa sisältöä
+	Select boundaries to remove	Valitse poistettavat rajaukset
+	Select using two clicks only	Valitse vain kahdella napsautuksella
+	Selection Area Effect	Valinta-alueen tehoste
+	Selection Preview Filter	Valinnan esikatselusuodatin
+	Selection area opacity:	Valinta-alueen peittävyys:
+	Selection effect color	Valintatehosteen väri
+	Selection modes	Valintatilat
+	Selection preview	Valinnan esikatselu
+	Shape	Muoto
+	Shortcut Menu	Pikavalikko
+	Shortcut Menu: always enabled	Pikavalikko: aina käytössä
+	Shortcut Menu: enabled when command options are present	Pikavalikko: käytössä, kun komennolla on asetuksia
+	Show grips	Näytä kahvat
+	Specified origin	Määritetty origo
+	Spherical	Pallomainen
+	Tables	Taulukot
+	Text color	Tekstin väri
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Nykyinen tiedosto ei näytä ehjältä, joten {name} säilyy ennallaan ja nykyinen tiedosto korvataan.
+	The current file is kept as {name} until the next save.	Nykyinen tiedosto säilytetään nimellä {name} seuraavaan tallennukseen asti.
+	There is nothing here yet. To get started, create or open a drawing.	Täällä ei ole vielä mitään. Aloita luomalla tai avaamalla piirustus.
+	This format can't keep these objects yet: {objects}.	Tämä muoto ei vielä voi säilyttää näitä objekteja: {objects}.
+	Top left	Vasen yläkulma
+	Top right	Oikea yläkulma
+	Turn on time-sensitive right-click	Ota käyttöön aikaherkkä hiiren oikea painike
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Kun asetus on pois päältä, hiiren oikean painikkeen napsautus komennon aikana tekee sen, minkä Hiiren oikean painikkeen mukautus määrittää komentotilalle.
+	Type an alias name.	Kirjoita aliaksen nimi.
+	Underline	Alleviivaus
+	Units of new drawings	Uusien piirustusten yksiköt
+	Unsaved changes	Tallentamattomat muutokset
+	Use current origin	Käytä nykyistä origoa
+	Visual Effect Settings	Visuaalisten tehosteiden asetukset
+	Visual Effect Settings...	Visuaalisten tehosteiden asetukset...
+	When a command is active	Kun komento on aktiivinen
+	When no command is active	Kun komentoa ei ole aktiivisena
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Komennon aikana nopea napsautus on Enter ja pidempi napsautus avaa pikavalikon.
+	While a command runs:	Komennon aikana:
+	Window selection color:	Ikkunavalinnan väri:
+	Xrefs	Xrefit
+	Your changes will be lost if you don't save them.	Muutokset menetetään, jos niitä ei tallenneta.
+	built-in	sisäänrakennettu
+	milliseconds	millisekuntia
+	overrides built-in	ohittaa sisäänrakennetun
+	{alias} is already defined; select it and use Edit.	{alias} on jo määritetty; valitse se ja käytä Muokkaa-toimintoa.
+	{command} is an unknown command.	{command} on tuntematon komento.
+	{count} more types	{count} tyyppiä lisää
+	{n} more warnings; see the command line.	{n} varoitusta lisää; katso komentorivi.
+	Align Multileaders	Tasaa monijohdeviivat
+	Analyze Usage	Analysoi käyttö
+	Break-line Symbol	Katkoviivan symboli
+	Change	Muuta
+	Change Properties	Muuta ominaisuuksia
+	Clear Recent Files	Tyhjennä viimeisimmät tiedostot
+	Clip Xref	Rajaa Xref
+	Collect	Kerää
+	Collect Multileaders	Kerää monijohdeviivat
+	Convert Text to Mtext	Muunna teksti mtekstiksi
+	Customize	Mukauta
+	DView	DView
+	Drag Dynamic Grip	Vedä dynaamista kahvaa
+	Dynamic Block Data	Dynaamisen lohkon tiedot
+	Dynamic Block Grips	Dynaamisen lohkon kahvat
+	Dynamic Block Reference	Dynaamisen lohkon viite
+	Edit Command Aliases (PGP)...	Muokkaa komentoaliaksia (PGP)...
+	Edit Multileader	Muokkaa monijohdeviivaa
+	Evaluate LISP	Laske LISP
+	Explode Attributes to Text	Pura attribuutit tekstiksi
+	Express Tools	Express Tools
+	Hatch Pick	Viivoituksen valinta
+	Implied Loops	Implisiittiset silmukat
+	Keyboard Shortcuts...	Pikanäppäimet...
+	Load Application...	Lataa sovellus...
+	Move/Copy/Rotate	Siirrä/kopioi/kierrä
+	Multiple Insert	Monilisäys
+	Open Recent	Avaa viimeisin
+	Raster Image Reference...	Rasterikuvaviite...
+	Raster Images	Rasterikuvat
+	Run Script...	Suorita skripti...
+	Save Layout as Template	Tallenna asettelu mallipohjaksi
+	Set Dynamic Property	Aseta dynaaminen ominaisuus
+	Sheet Books to PDF...	Arkkikirjat PDF-tiedostoiksi...
+	Units	Yksiköt
+	Xref	Xref
+	Xref Clip Frame	Xrefin rajauskehys
+	Add a drawing file as a block library	Lisää piirustustiedosto lohkokirjastoksi
+	Add a folder of drawings or a drawing file to use its blocks.	Lisää piirustuskansio tai piirustustiedosto käyttääksesi sen lohkoja.
+	Block Libraries	Lohkokirjastot
+	Block Library	Lohkokirjasto
+	Blocks Palette	Lohkopaletti
+	Click a block, then pick its insertion point.	Napsauta lohkoa ja valitse sen lisäyspiste.
+	Current Drawing	Nykyinen piirustus
+	Details	Tiedot
+	Extra Large Icons	Erittäin suuret kuvakkeet
+	Folder or file	Kansio tai tiedosto
+	Import Library Block	Tuo kirjaston lohko
+	Insert and Explode	Lisää ja pura
+	Large Icons	Suuret kuvakkeet
+	Libraries	Kirjastot
+	Medium Icons	Keskikokoiset kuvakkeet
+	No block matches the filter.	Mikään lohko ei vastaa suodatinta.
+	This block is already in the drawing, so its definition is used.	Tämä lohko on jo piirustuksessa, joten sen määritystä käytetään.
+	Open Library...	Avaa kirjasto...
+	Read the library again	Lue kirjasto uudelleen
+	Reading the library...	Luetaan kirjastoa...
+	Refresh	Päivitä
+	Remove from the list	Poista luettelosta
+	Repeat Placement	Toista sijoitus
+	Small Icons	Pienet kuvakkeet
+	This drawing has no blocks.	Tässä piirustuksessa ei ole lohkoja.
+	This library has no drawings or blocks.	Tässä kirjastossa ei ole piirustuksia tai lohkoja.
+	Only the first {n} are shown.	Vain {n} ensimmäistä näytetään.
+	Additional Tools	Lisätyökalut
+	Every library linetype is loaded.	Kaikki kirjaston viivatyypit on ladattu.
+	Global scale factor	Yleinen mittakaavakerroin
+	Point Size	Pisteen koko
+	This drawing has no layouts.	Tässä piirustuksessa ei ole asetteluja.
+	Printer/plotter	Tulostin/plotteri
+	Paper size	Paperikoko
+	Orientation	Suunta
+	Plot area	Tulostusalue
+	Plot offset	Tulostuksen siirtymä
+	Window <	Ikkuna <
+	Apply to Layout	Käytä asetteluun
+	Geometric	Geometrinen
+	Constraint bar transparency (%)	Rajoitepalkin läpinäkyvyys (%)
+	Dimensional	Mitta
+	Distance tolerance	Etäisyyden toleranssi
+	Angle tolerance (degrees)	Kulman toleranssi (astetta)
+	Current	Nykyinen
+	Draw new objects with the selected linetype	Piirrä uudet objektit valitulla viivatyypillä
+	New style name	Uuden tyylin nimi
+	PDF on the paper chosen below	PDF alla valitulle paperille
+	Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm	Etäisyys tulostettavan alueen vasemmasta alakulmasta; arvot ovat välillä −100000–100000 mm
+	Paper units per drawing unit, or a ratio such as 1:50	Paperiyksiköt piirustusyksikköä kohden tai suhde, kuten 1:50
+	Plot objects with their transparency (PLOTTRANSPARENCYOVERRIDE can override it)	Tulosta objektit läpinäkyvyyksineen (PLOTTRANSPARENCYOVERRIDE voi ohittaa sen)
+	Pick the window's corners in the drawing	Valitse ikkunan kulmat piirustuksesta
+	Save these settings in the layout's page setup	Tallenna nämä asetukset asettelun sivun asetuksiin
+	The sheet as these settings plot it	Arkki sellaisena kuin nämä asetukset sen tulostavat
+	From File...	Tiedostosta...
+	Hide ViewCube	Piilota ViewCube
+	Hide UCS Icon	Piilota UCS-kuvake
+	Coordinate system	Koordinaatisto
+	UCS icon: World Coordinate System	UCS-kuvake: maailmankoordinaatisto
+	Forja draws in the World Coordinate System; user coordinate systems aren't available yet.	Forja piirtää maailmankoordinaatistossa; käyttäjän koordinaatistot eivät ole vielä käytettävissä.
+	Insertion scale	Lisäyksen mittakaava
+	Units to scale inserted content	Lisätyn sisällön skaalausyksiköt
+	Sample output	Esimerkkituloste
+	Forja did not close normally. These drawings were autosaved:	Forjaa ei suljettu normaalisti. Nämä piirustukset tallennettiin automaattisesti:
+	Later	Myöhemmin
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Forja can't draw again until it restarts.	Grafiikkalaite lakkasi toimimasta (ohjaimen nollaus tai GPU, joka ei vastannut). Forja ei voi piirtää uudelleen ennen kuin se käynnistetään uudelleen.
+	Nothing needed autosaving.	Mitään ei tarvinnut tallentaa automaattisesti.
+	A recovery copy of the open drawing with unsaved changes was autosaved.	Avoimesta piirustuksesta, jossa oli tallentamattomia muutoksia, tallennettiin automaattisesti palautuskopio.
+	Dismiss	Ohita
+	Forja could not write a recovery copy, so recent changes would be lost if the app stopped now.	Forja ei voinut kirjoittaa palautuskopiota, joten viimeisimmät muutokset menetettäisiin, jos sovellus pysähtyisi nyt.
+	Keep the files and ask again next time	Säilytä tiedostot ja kysy uudelleen ensi kerralla
+	Part of Forja failed, and the app kept running.	Osa Forjasta kaatui, mutta sovellus jatkoi toimintaansa.
+	Part of Forja keeps failing, so it can't continue.	Osa Forjasta kaatuilee jatkuvasti, joten se ei voi jatkaa.
+	Close Forja	Sulje Forja
+	This drawing has no blocks with attributes.	Tässä piirustuksessa ei ole lohkoja, joissa on attribuutteja.
+	Block:	Lohko:
+	Sync	Synkronoi
+	Tag	Tunniste
+	Prompt	Kehote
+	Mode	Tila
+	Move Up	Siirrä ylös
+	Move Down	Siirrä alas
+	Bring every reference in line with these definitions	Päivitä kaikki viitteet vastaamaan näitä määrityksiä
+	This drawing has no named viewport configurations.	Tässä piirustuksessa ei ole nimettyjä näkymäikkunoiden kokoonpanoja.
+	Delete the saved configuration	Poista tallennettu kokoonpano
+	landscape	vaaka
+	Forja page	Forja-sivu
+	GitHub	GitHub
+	Report an issue	Ilmoita ongelmasta
+	Part of the Nodalia suite of open engineering tools.	Osa Nodalia-sarjaa avoimen lähdekoodin insinöörityökaluja.
+	Open source. No telemetry.	Avoin lähdekoodi. Ei telemetriaa.
+	Alignment	Tasaus
+	Alignment Station and Offset	Linjauksen paalu ja sivusiirtymä
+	Alignment from PIs	Linjaus taitepisteistä
+	Alignment from Polyline	Linjaus murtoviivasta
+	Civil	Maa- ja vesirakennus
+	Contours	Korkeuskäyrät
+	Create TIN Surface	Luo TIN-pinta
+	Create from Points of Intersection	Luo taitepisteistä
+	Create from Polyline	Luo murtoviivasta
+	Cross Section	Poikkileikkaus
+	Define Profile	Määritä pituusleikkaus
+	Define Vertical Alignment	Määritä pystylinjaus
+	Elevation at Point	Korkeus pisteessä
+	Elevation at Station	Korkeus paalulla
+	Export LandXML...	Vie LandXML...
+	Export Survey Points...	Vie mittauspisteet...
+	Ground Profile	Maanpinnan pituusleikkaus
+	Import LandXML...	Tuo LandXML...
+	Import Survey Points...	Tuo mittauspisteet...
+	Profile	Profiili
+	Profile Elevation	Pituusleikkauksen korkeus
+	Station Labels	Paalutunnisteet
+	Station and Offset	Paalu ja sivusiirtymä
+	Surface	Pinta
+	Surface Contours	Pinnan korkeuskäyrät
+	Surface Elevation	Pinnan korkeus
+	Surface Volume	Pinnan tilavuus
+	Import OBJ Mesh...	Tuo OBJ-verkko...
+	Import STL Mesh...	Tuo STL-verkko...
+	Export OBJ Mesh...	Vie OBJ-verkko...
+	Export STL Mesh...	Vie STL-verkko...
+	Mesh Properties	Verkon ominaisuudet
+	Templates	Mallipohjat
+	Mechanical, A3	Koneistus, A3
+	ISO sheet in mm with a title block	ISO-arkki mm-yksiköissä nimiölohkolla
+	Architecture plan	Arkkitehtipiirustus
+	Metric, structural grid and layers	Metrinen, rakenneruudukko ja tasot
+	Civil site plan	Tonttipiirustus
+	Metres, survey grid and C-layers	Metrit, mittausruudukko ja C-tasot
+	Electrical, A3	Sähkö, A3
+	Single-line sheet with symbols	Yksiviivakaavioarkki symboleilla
+	Drawing Units	Piirustuksen yksiköt
+	Layer States	Tasotilat
+	Layer States ({n})	Tasotilat ({n})
+	No saved states yet.	Ei vielä tallennettuja tiloja.
+	Restore these layer settings	Palauta nämä tasoasetukset
+	Save the layers as…	Tallenna tasot nimellä…

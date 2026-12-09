@@ -1545,3 +1545,58 @@ menu	Modify	Modifikace
 	Calibrate	Kalibrovat
 	Move sideways to pan; push/pull or twist to zoom.	Pohybem do strany posouváte; tlačením, tažením nebo otáčením zvětšujete.
 	Left device button: zoom extents. Right device button: calibrate.	Levé tlačítko zařízení: zoom na rozsah. Pravé tlačítko zařízení: kalibrace.
+	GIS files (GeoJSON, SHP)	Soubory GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Soubory plotu (PLT, HPGL)
+	landscape	na šířku
+	Forja page	Stránka Forja
+	GitHub	GitHub
+	Report an issue	Nahlásit problém
+	Part of the Nodalia suite of open engineering tools.	Součást sady otevřených inženýrských nástrojů Nodalia.
+	Open source. No telemetry.	Otevřený zdroj. Bez telemetrie.
+	Alignment	Zarovnání
+	Alignment Station and Offset	Staničení a odsazení trasy
+	Alignment from PIs	Trasa z průsečíků
+	Alignment from Polyline	Trasa z polylinie
+	Civil	Stavebnictví
+	Contours	Vrstevnice
+	Create TIN Surface	Vytvořit TIN povrch
+	Create from Points of Intersection	Vytvořit z průsečíků
+	Create from Polyline	Vytvořit z polylinie
+	Cross Section	Příčný řez
+	Define Profile	Definovat profil
+	Define Vertical Alignment	Definovat svislé vedení trasy
+	Elevation at Point	Výška v bodě
+	Elevation at Station	Výška ve staničení
+	Export LandXML...	Exportovat LandXML...
+	Export Survey Points...	Exportovat zaměřené body...
+	Ground Profile	Profil terénu
+	Import LandXML...	Importovat LandXML...
+	Import Survey Points...	Importovat zaměřené body...
+	Profile	Profil
+	Profile Elevation	Výška profilu
+	Station Labels	Popisky staničení
+	Station and Offset	Staničení a odsazení
+	Surface	Povrch
+	Surface Contours	Vrstevnice povrchu
+	Surface Elevation	Výška povrchu
+	Surface Volume	Objem povrchu
+	Import OBJ Mesh...	Importovat síť OBJ...
+	Import STL Mesh...	Importovat síť STL...
+	Export OBJ Mesh...	Exportovat síť OBJ...
+	Export STL Mesh...	Exportovat síť STL...
+	Mesh Properties	Vlastnosti sítě
+	Templates	Šablony
+	Mechanical, A3	Strojírenství, A3
+	ISO sheet in mm with a title block	List ISO v mm s razítkem výkresu
+	Architecture plan	Architektonický plán
+	Metric, structural grid and layers	Metrické, konstrukční rastr a hladiny
+	Civil site plan	Civilní situační plán
+	Metres, survey grid and C-layers	Metry, geodetická síť a hladiny C
+	Electrical, A3	Elektro, A3
+	Single-line sheet with symbols	Jednopólový list se symboly
+	Drawing Units	Jednotky výkresu
+	Layer States	Stavy hladin
+	Layer States ({n})	Stavy hladin ({n})
+	No saved states yet.	Zatím žádné uložené stavy.
+	Restore these layer settings	Obnovit tato nastavení hladin
+	Save the layers as…	Uložit hladiny jako…

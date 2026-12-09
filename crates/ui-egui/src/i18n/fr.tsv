@@ -1539,3 +1539,61 @@
 	Unreferenced	Non référencée
 	Unresolved	Non résolue
 	User Preferences	Préférences utilisateur
+	B	B
+	GIS files (GeoJSON, SHP)	Fichiers SIG (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Fichiers de tracé (PLT, HPGL)
+	X	X
+	Y	Y
+	landscape	paysage
+	Forja page	Page de Forja
+	GitHub	GitHub
+	Report an issue	Signaler un problème
+	Part of the Nodalia suite of open engineering tools.	Fait partie de la suite Nodalia d'outils d'ingénierie ouverts.
+	Open source. No telemetry.	Open source. Aucune télémétrie.
+	Alignment	Alignement
+	Alignment Station and Offset	Chaînage et décalage du tracé
+	Alignment from PIs	Tracé à partir des points d'intersection
+	Alignment from Polyline	Tracé à partir d'une polyligne
+	Civil	Génie civil
+	Contours	Courbes de niveau
+	Create TIN Surface	Créer une surface TIN
+	Create from Points of Intersection	Créer à partir des points d'intersection
+	Create from Polyline	Créer à partir d'une polyligne
+	Cross Section	Coupe transversale
+	Define Profile	Définir le profil
+	Define Vertical Alignment	Définir le tracé vertical
+	Elevation at Point	Altitude au point
+	Elevation at Station	Altitude au chaînage
+	Export LandXML...	Exporter LandXML...
+	Export Survey Points...	Exporter les points de levé...
+	Ground Profile	Profil du terrain
+	Import LandXML...	Importer LandXML...
+	Import Survey Points...	Importer les points de levé...
+	Profile	Profil
+	Profile Elevation	Altitude du profil
+	Station Labels	Étiquettes de chaînage
+	Station and Offset	Chaînage et décalage
+	Surface	Surface
+	Surface Contours	Courbes de niveau de la surface
+	Surface Elevation	Altitude de la surface
+	Surface Volume	Volume de la surface
+	Import OBJ Mesh...	Importer un maillage OBJ...
+	Import STL Mesh...	Importer un maillage STL...
+	Export OBJ Mesh...	Exporter un maillage OBJ...
+	Export STL Mesh...	Exporter un maillage STL...
+	Mesh Properties	Propriétés du maillage
+	Templates	Modèles
+	Mechanical, A3	Mécanique, A3
+	ISO sheet in mm with a title block	Feuille ISO en mm avec cartouche
+	Architecture plan	Plan d'architecture
+	Metric, structural grid and layers	Métrique, trame structurelle et calques
+	Civil site plan	Plan de situation de génie civil
+	Metres, survey grid and C-layers	Mètres, quadrillage de levé et calques C
+	Electrical, A3	Électrique, A3
+	Single-line sheet with symbols	Feuille unifilaire avec symboles
+	Drawing Units	Unités du dessin
+	Layer States	États des calques
+	Layer States ({n})	États des calques ({n})
+	No saved states yet.	Aucun état enregistré pour le moment.
+	Restore these layer settings	Restaurer ces paramètres de calques
+	Save the layers as…	Enregistrer les calques sous…

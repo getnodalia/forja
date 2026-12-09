@@ -227,7 +227,22 @@ fn assert_additional_locale_aliases() {
         ("vi", &["vi", "vi-VN", "vi_VN.UTF-8", "VI-vn", " vi-VN "]),
         ("el", &["el", "el-GR", "el_GR.UTF-8", "EL-cy"]),
         ("ka", &["ka", "ka-GE", "ka_GE.UTF-8", "KA-ge", " ka-GE "]),
-        ("zh", &["zh", "zh-CN"]),
+        ("zh", &["zh", "zh-CN", "zh_CN.UTF-8", "ZH-cn", "zh-SG", "zh-Hans", "zh-Hans-CN", " zh-CN ", "zh@x"]),
+        ("zh-TW", &["zh-TW", "zh_TW.UTF-8", "ZH-tw", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-TW", "zh_Hant_HK", " zh-TW "]),
+        ("bg", &["bg", "bg-BG", "bg_BG.UTF-8", "BG-bg", " bg-BG "]),
+        ("da", &["da", "da-DK", "da_DK.UTF-8", "DA-dk", " da-DK "]),
+        ("fi", &["fi", "fi-FI", "fi_FI.UTF-8", "FI-fi", " fi-FI "]),
+        // `iw` is the legacy code older Java and Android runtimes still report for Hebrew.
+        ("he", &["he", "he-IL", "he_IL.UTF-8", "HE-il", "iw", "iw-IL", "iw_IL.UTF-8"]),
+        // `in` is the legacy code for Indonesian.
+        ("id", &["id", "id-ID", "id_ID.UTF-8", "ID-id", "in", "in-ID", "in_ID.UTF-8"]),
+        ("ja", &["ja", "ja-JP", "ja_JP.UTF-8", "JA-jp", " ja-JP ", "ja_JP@euro"]),
+        // Any Norwegian is Bokmål: `no` is the macro language, `nn` Nynorsk (no catalog of its own).
+        ("nb", &["nb", "nb-NO", "nb_NO.UTF-8", "no", "no-NO", "no_NO.UTF-8", "nn", "nn-NO", "nn_NO.UTF-8"]),
+        ("nl", &["nl", "nl-NL", "nl_NL.UTF-8", "NL-be", "nl-BE", " nl-NL "]),
+        ("ro", &["ro", "ro-RO", "ro_RO.UTF-8", "RO-ro", "ro-MD", " ro-RO "]),
+        // The one Serbian catalog is Cyrillic, so Latin-script locales get it too.
+        ("sr", &["sr", "sr-RS", "sr_RS.UTF-8", "sr-Cyrl", "sr-Cyrl-RS", "sr-Latn", "sr-Latn-RS", "sr_ME", "SR-rs"]),
     ] {
         for tag in tags {
             assert_eq!(locale_language(tag), Some(code), "{tag}");
@@ -237,19 +252,23 @@ fn assert_additional_locale_aliases() {
 
 fn assert_unrecognized_locale_tags() {
     // Look-alike codes, three-letter codes and endonyms pick nothing: `se` is Northern Sami.
-    let look_alikes = ["ua", "ukulele", "nl-NL", "", "garbage", "💙", "ptolemy", "cz", "csharp", "csomething", "italic"];
+    let look_alikes = ["ua", "ukulele", "th-TH", "", "garbage", "💙", "ptolemy", "cz", "csharp", "csomething", "italic"];
     let others = ["kr", "korean", "kotlin", "se", "swe", "svenska", "hun", "magyar", "tur", "türkçe", "elvish", "kat", "geo", "kab", "kartuli"];
+    // Country codes that are not languages, three-letter codes and endonyms of the newer languages.
+    let newer = ["jp", "jpn", "日本語", "dk", "nld", "dutch", "nederlands", "heb", "iwrite", "ind", "indonesia", "nob", "nor", "norsk"];
+    let newer = newer.into_iter().chain(["rom", "ron", "srb", "fin", "suomi", "bgr", "dan", "thai"]);
+    let others = others.into_iter().chain(newer);
     for tag in look_alikes.into_iter().chain(others) {
         assert_eq!(locale_language(tag), None, "{tag}");
     }
 }
 
 fn assert_auto_locale_precedence() {
-    assert_eq!(Preference::Auto.resolve(&["nl-NL".into(), "pt-BR".into()]), "pt-BR");
+    assert_eq!(Preference::Auto.resolve(&["th-TH".into(), "pt-BR".into()]), "pt-BR");
     assert_eq!(Preference::Auto.resolve(&["pl-PL".into(), "pt-BR".into()]), "pl");
     assert_eq!(Preference::Auto.resolve(&["fr-FR".into(), "pt-BR".into()]), "fr");
     assert_eq!(Preference::Auto.resolve(&["es-ES".into(), "pt-BR".into()]), "es");
-    let locales = vec!["nl-NL".into(), "uk-UA".into(), "en-US".into()];
+    let locales = vec!["th-TH".into(), "uk-UA".into(), "en-US".into()];
     assert_eq!(Preference::Auto.resolve(&locales), "uk");
     assert_eq!(Preference::English.resolve(&locales), "en");
     assert_eq!(Preference::Auto.resolve(&["en-US".into(), "uk-UA".into()]), "en");
@@ -272,7 +291,7 @@ fn assert_preference_resolution(preference: Preference) {
     // A chosen language wins over the system's; Auto takes the first system language there is.
     assert_eq!(preference.resolve(&["uk-UA".into()]), preference.code());
     if preference != Preference::English {
-        assert_eq!(Preference::Auto.resolve(&["nl-NL".into(), preference.code().into(), "en-US".into()]), preference.code());
+        assert_eq!(Preference::Auto.resolve(&["th-TH".into(), preference.code().into(), "en-US".into()]), preference.code());
     }
 }
 
@@ -508,7 +527,7 @@ fn dialogs_render_in_every_language_and_keep_their_source_ids() {
 #[test]
 fn interface_fonts_cover_every_letter_in_each_catalog() {
     for language in translated() {
-        let extra_font = ["ko", "zh", "ar", "vi", "ka"].contains(&language.code);
+        let extra_font = ["ko", "zh", "zh-TW", "ja", "ar", "he", "vi", "ka"].contains(&language.code);
         if extra_font && !crate::theme::can_show(language.code) {
             continue;
         }
@@ -686,6 +705,109 @@ fn polish_plural_forms() {
     {
         assert_eq!(plural_pl(n), expected, "n={n}");
     }
+}
+
+/// The suite's 29 languages are all registered, each with its own name in the picker, and the
+/// registry, the preferences and the catalogs agree on the list.
+#[test]
+fn every_suite_language_is_registered() {
+    let suite = [
+        "ar", "bg", "bs", "cs", "da", "de", "es", "fi", "fr", "he", "hu", "id", "it", "ja", "ka", "ko", "nb", "nl", "pl", "pt-BR", "ro", "ru", "sr",
+        "sv", "tr", "uk", "vi", "zh", "zh-TW",
+    ];
+    assert_eq!(suite.len(), 29);
+    for code in suite {
+        assert!(LANGUAGES.iter().any(|l| l.code == code && !l.source.is_empty()), "{code} has no catalog");
+        assert!(Preference::parse(code).is_some(), "{code} has no preference");
+    }
+    // Greek predates the suite's list and stays; English is the source language.
+    assert_eq!(LANGUAGES.len(), suite.len() + 2);
+    assert_eq!(Preference::ALL.len(), LANGUAGES.len() + 1, "Auto and every language");
+    for preference in Preference::ALL.into_iter().filter(|p| *p != Preference::Auto) {
+        assert!(LANGUAGES.iter().any(|l| l.code == preference.code()), "{}", preference.code());
+    }
+    for (code, name) in [
+        ("bg", "Български"),
+        ("da", "Dansk"),
+        ("fi", "Suomi"),
+        ("he", "עברית"),
+        ("id", "Bahasa Indonesia"),
+        ("ja", "日本語"),
+        ("nb", "Norsk bokmål"),
+        ("nl", "Nederlands"),
+        ("ro", "Română"),
+        ("sr", "Српски"),
+        ("zh-TW", "繁體中文"),
+    ] {
+        assert_eq!(Preference::parse(code).unwrap().native_name(), name);
+    }
+    let picker = Preference::for_picker();
+    assert_eq!(picker.len(), Preference::ALL.len());
+    let pos = |code: &str| picker.iter().position(|p| p.code() == code).unwrap();
+    assert!(
+        pos("id") < pos("bs") && pos("bs") < pos("cs") && pos("cs") < pos("da") && pos("da") < pos("de"),
+        "Bahasa, Bosanski, Čeština, Dansk, Deutsch"
+    );
+    assert!(pos("fr") < pos("nl") && pos("nl") < pos("nb") && pos("nb") < pos("pl"), "Français, Nederlands, Norsk, Polski");
+    assert!(pos("pl") < pos("ro") && pos("ro") < pos("fi") && pos("fi") < pos("sv"), "Polski, Română, Suomi, Svenska");
+    assert!(pos("tr") < pos("bg"), "Latin names come before Cyrillic");
+}
+
+/// Hebrew, Romanian and the other new rules (CLDR integer counts).
+#[test]
+fn hebrew_and_romanian_counts_follow_cldr() {
+    assert_eq!([0, 1, 2, 3, 10, 20, 100, u64::MAX].map(plural_he), [2, 0, 1, 2, 2, 2, 2, 2]);
+    assert_eq!([0, 1, 2, 19, 20, 21, 101, 102, 119, 120, u64::MAX].map(plural_ro), [1, 0, 1, 1, 2, 2, 2, 1, 1, 2, 1]);
+    for (code, forms) in [("he", 3), ("ro", 3), ("sr", 3), ("bg", 2), ("da", 2), ("fi", 2), ("nb", 2), ("nl", 2), ("id", 1), ("ja", 1), ("zh-TW", 1)]
+    {
+        assert_eq!(LANGUAGES.iter().find(|l| l.code == code).unwrap().plural_forms, forms, "{code}");
+    }
+    // Serbian takes the Ukrainian rule: one (1, 21), few (2-4, 22-24), other (11-14, 5-20).
+    let sr = LANGUAGES.iter().find(|l| l.code == "sr").unwrap();
+    assert_eq!([0, 1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 111].map(sr.plural), [2, 0, 1, 1, 2, 2, 2, 2, 0, 1, 2, 2]);
+    with_language("he", || {
+        assert_eq!(count(1, "{n} commit", "{n} commits"), "1 commit");
+        assert_eq!(count(2, "{n} commit", "{n} commits"), "2 commits");
+    });
+    with_language("ro", || {
+        assert_eq!(count(1, "{n} commit", "{n} commits"), "1 commit");
+        assert_eq!(count(3, "{n} commit", "{n} commits"), "3 commit-uri");
+        assert_eq!(count(20, "{n} commit", "{n} commits"), "20 de commit-uri");
+    });
+}
+
+/// 日本語, עברית and 繁體中文 need glyphs egui doesn't bundle: without a font the interface stays
+/// English and the picker names the language in English (as Korean does).
+#[test]
+fn japanese_hebrew_and_traditional_chinese_show_only_with_a_font() {
+    for (code, english) in [("ja", "Japanese"), ("he", "Hebrew"), ("zh-TW", "Traditional Chinese")] {
+        let mut app = CadApp::new(Session::new(), Services::default());
+        let r = app.run("ui.language", json!({ "lang": code })).unwrap();
+        assert_eq!(r["interfaceLanguage"], code);
+        let shown = crate::theme::can_show(code);
+        assert_eq!(r["shown"], if shown { code } else { "en" }, "{code}");
+        assert_eq!(app.language(), if shown { code } else { "en" });
+        if !shown {
+            assert!(app.status.as_ref().is_some_and(|(s, _)| s.contains(english)), "{code}: {:?}", app.status);
+        }
+    }
+    // The picker's own names fall back to English exactly when the language can't be drawn.
+    assert_eq!(with_language("en", || Preference::Japanese.name()), if crate::theme::can_show("ja") { "日本語" } else { "Japanese" });
+    assert_eq!(with_language("en", || Preference::Hebrew.name()), if crate::theme::shows_hebrew("en") { "עברית" } else { "Hebrew" });
+    assert_eq!(with_language("he", || Preference::Hebrew.name()), if crate::theme::can_show("he") { "עברית" } else { "Hebrew" });
+}
+
+/// Catalogs are stored in logical order: nothing pre-reverses a right-to-left string (egui's bidi
+/// pass lays it out), so no Hebrew or Arabic row holds an explicit directional override.
+#[test]
+fn right_to_left_catalogs_are_in_logical_order() {
+    for code in ["ar", "he"] {
+        let source = LANGUAGES.iter().find(|l| l.code == code).unwrap().source;
+        let overrides: Vec<char> = source.chars().filter(|c| matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')).collect();
+        assert!(overrides.is_empty(), "{code}: {overrides:?}");
+    }
+    // "Open" is פתיחה: it starts with פ (U+05E4), the first letter, not the last.
+    with_language("he", || assert!(t("Open").starts_with('\u{05e4}'), "{}", t("Open")));
 }
 
 #[test]

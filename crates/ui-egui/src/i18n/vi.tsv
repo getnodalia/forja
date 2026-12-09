@@ -1602,3 +1602,57 @@ menu	Modify	Hiệu chỉnh
 	Bring every reference in line with these definitions	Đưa mọi tham chiếu khớp với các định nghĩa này
 	This drawing has no named viewport configurations.	Bản vẽ này không có cấu hình khung nhìn có tên.
 	Delete the saved configuration	Xóa cấu hình đã lưu
+	GIS files (GeoJSON, SHP)	Tệp GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Tệp plot (PLT, HPGL)
+	landscape	nằm ngang
+	Forja page	Trang Forja
+	GitHub	GitHub
+	Report an issue	Báo cáo sự cố
+	Part of the Nodalia suite of open engineering tools.	Một phần của bộ công cụ kỹ thuật mã nguồn mở Nodalia.
+	Open source. No telemetry.	Mã nguồn mở. Không có telemetry.
+	Alignment	Căn chỉnh
+	Alignment Station and Offset	Lý trình và độ lệch của tuyến
+	Alignment from PIs	Tuyến từ các PI
+	Alignment from Polyline	Tuyến từ polyline
+	Civil	Xây dựng dân dụng
+	Contours	Đường đồng mức
+	Create TIN Surface	Tạo bề mặt TIN
+	Create from Points of Intersection	Tạo từ các điểm giao
+	Create from Polyline	Tạo từ polyline
+	Cross Section	Mặt cắt ngang
+	Define Profile	Định nghĩa trắc dọc
+	Define Vertical Alignment	Định nghĩa tuyến đứng
+	Elevation at Point	Cao độ tại điểm
+	Elevation at Station	Cao độ tại lý trình
+	Export LandXML...	Xuất LandXML...
+	Export Survey Points...	Xuất điểm khảo sát...
+	Ground Profile	Trắc dọc mặt đất
+	Import LandXML...	Nhập LandXML...
+	Import Survey Points...	Nhập điểm khảo sát...
+	Profile	Hồ sơ
+	Profile Elevation	Cao độ trắc dọc
+	Station Labels	Nhãn lý trình
+	Station and Offset	Lý trình và độ lệch
+	Surface	Bề mặt
+	Surface Contours	Đường đồng mức bề mặt
+	Surface Elevation	Cao độ bề mặt
+	Surface Volume	Thể tích bề mặt
+	Import OBJ Mesh...	Nhập lưới OBJ...
+	Import STL Mesh...	Nhập lưới STL...
+	Export OBJ Mesh...	Xuất lưới OBJ...
+	Export STL Mesh...	Xuất lưới STL...
+	Mesh Properties	Thuộc tính lưới
+	Templates	Mẫu
+	Mechanical, A3	Cơ khí, A3
+	ISO sheet in mm with a title block	Tờ ISO tính bằng mm có khung tên
+	Architecture plan	Mặt bằng kiến trúc
+	Metric, structural grid and layers	Hệ mét, lưới kết cấu và các layer
+	Civil site plan	Mặt bằng tổng thể công trình dân dụng
+	Metres, survey grid and C-layers	Mét, lưới khảo sát và các layer C
+	Electrical, A3	Điện, A3
+	Single-line sheet with symbols	Tờ sơ đồ một sợi có ký hiệu
+	Layer States	Trạng thái layer
+	Layer States ({n})	Trạng thái layer ({n})
+	No saved states yet.	Chưa có trạng thái nào được lưu.
+	Restore these layer settings	Khôi phục các thiết lập layer này
+	Save the layers as…	Lưu các layer dưới tên…
