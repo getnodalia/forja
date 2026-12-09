@@ -1610,6 +1610,33 @@ menu	View	视图
 	Alignment from PIs	由交点生成线形
 	Alignment from Polyline	由多段线生成线形
 	Civil	土木
+	BIM	BIM
+	Wall	墙
+	Slab	楼板
+	Column	柱
+	Beam	梁
+	Opening	洞口
+	Door, Window or Void	门、窗或洞口
+	Quantity Takeoff...	工程量统计...
+	Budget...	预算...
+	Import IFC...	导入 IFC...
+	Export IFC...	导出 IFC...
+	Specify wall start point	指定墙的起点
+	Specify first slab corner	指定楼板的第一个角点
+	Specify next corner	指定下一个角点
+	Specify column centre	指定柱的中心
+	Specify beam start point	指定梁的起点
+	Specify beam end point	指定梁的终点
+	Specify opening centre on a wall	指定墙上洞口的中心
+	Specify wall or slab thickness	指定墙或楼板的厚度
+	Specify column side or diameter	指定柱的边长或直径
+	Specify width	指定宽度
+	Size	尺寸
+	Round	圆形
+	Square	方形
+	Width	宽度
+	Door	门
+	Void	洞口
 	Contours	等高线
 	Create TIN Surface	创建 TIN 曲面
 	Create from Points of Intersection	由交点创建

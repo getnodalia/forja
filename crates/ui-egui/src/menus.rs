@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use crate::{CadApp, Pick};
 
 /// The top-level menus, in order.
-pub const MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Tools", "Draw", "Dimension", "Modify", "Civil", "Window", "Help"];
+pub const MENUS: &[&str] = &["File", "Edit", "View", "Insert", "Format", "Tools", "Draw", "Dimension", "Modify", "Civil", "BIM", "Window", "Help"];
 
 /// The reference menu tree (feature names, four spaces per level): the order every menu lists
 /// its items in. The same file is `cargo xtask parity`'s oracle.
@@ -1143,8 +1143,8 @@ mod reference_order_tests {
     fn menus_follow_the_reference_tree() {
         let app = CadApp::new(Session::new(), Services::default());
         let mut failures = Vec::new();
-        // Civil is Forja's own menu, so the reference tree has nothing to order it by.
-        for (menu, entries) in tree(&app).into_iter().filter(|(m, _)| m != "Civil") {
+        // Civil and BIM are Forja's own menus, so the reference tree has nothing to order them by.
+        for (menu, entries) in tree(&app).into_iter().filter(|(m, _)| m != "Civil" && m != "BIM") {
             let r = reference().iter().find(|r| r.label == menu).unwrap_or_else(|| panic!("{menu} is not in the reference tree"));
             check(&menu, &entries, &r.children, &mut failures);
         }
@@ -1164,8 +1164,8 @@ mod reference_order_tests {
 
     #[test]
     fn reference_tree_is_nested_by_indentation() {
-        // Civil is Forja's own menu: the reference tree has no such menu.
-        let ours: Vec<&str> = super::MENUS.iter().copied().filter(|m| *m != "Civil").collect();
+        // Civil and BIM are Forja's own menus: the reference tree has no such menus.
+        let ours: Vec<&str> = super::MENUS.iter().copied().filter(|m| *m != "Civil" && *m != "BIM").collect();
         assert_eq!(reference().iter().map(|r| r.label).collect::<Vec<_>>(), ours);
         let draw = reference().iter().find(|r| r.label == "Draw").unwrap();
         let circle = draw.children.iter().find(|r| r.label == "Circle").unwrap();
