@@ -11,6 +11,7 @@ use crate::CadApp;
 use crate::animation::AnimationPref;
 use crate::ndl_widgets::NdlUi as _;
 use crate::theme::{ThemePref, Tokens};
+use nodalia_theme::engineering::preferences as prefs;
 
 /// The tabs: (id in the dialog name, label).
 pub(super) const TABS: [(&str, &str); 6] = [
@@ -22,8 +23,21 @@ pub(super) const TABS: [(&str, &str); 6] = [
     ("profiles", "Profiles"),
 ];
 
-const WIDTH: f32 = 580.0;
-const MIN_TAB_HEIGHT: f32 = 200.0;
+const WIDTH: f32 = 900.0;
+const HEIGHT: f32 = 470.0;
+
+/// What a tab's settings are called, so the search finds the tab that holds one.
+fn tab_keywords(id: &str) -> String {
+    let words: &[&str] = match id {
+        "files" => &[crate::tl!("Save new drawings as"), crate::tl!("Default save version"), crate::tl!("Units of new drawings"), crate::tl!("Automatic save every"), crate::tl!("Backup copy"), crate::tl!("Automatic save file location")],
+        "drafting" => &[crate::tl!("Object snap marker size"), crate::tl!("Object snap aperture")],
+        "selection" => &[crate::tl!("Object selection limit for display of grips"), crate::tl!("Window selection color:"), crate::tl!("Crossing selection color:")],
+        "preferences" => &[crate::tl!("Interface language"), crate::tl!("Largest array"), crate::tl!("Time-sensitive right-click: a quick click is Enter, holding opens the menu")],
+        "profiles" => &[],
+        _ => &[crate::tl!("Interface theme"), crate::tl!("Animation effects"), crate::tl!("Interface scale"), crate::tl!("Model background"), crate::tl!("Layout paper"), crate::tl!("Crosshair size"), crate::tl!("Command line history")],
+    };
+    words.join(" ")
+}
 
 /// Show the Options dialog (`name` is `"options"` or `"options:<tab>"`).
 pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool) {
@@ -42,27 +56,32 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
         .default_pos(center)
         .show(ctx, |ui| {
             ui.set_width(WIDTH);
-            ui.horizontal_wrapped(|ui| {
-                for (id, label) in TABS {
-                    if ui.selectable_label(tab == id, crate::i18n::t(label)).clicked() {
-                        next_tab = Some(id);
-                    }
-                }
-            });
-            ui.separator();
-            ui.add_space(4.0);
-            let top = ui.cursor().top();
-            match tab {
-                "files" => files(app, ui, &mut changes),
-                "drafting" => drafting(app, ui, &mut changes, &mut start),
-                "selection" => selection(app, ui, &mut changes),
-                "preferences" => preferences(app, ui, &mut changes),
-                "profiles" => profiles(app, ui, &mut changes),
-                _ => display(app, ui, &mut changes),
+            let look = crate::menus::look();
+            let pages: Vec<prefs::Page> = TABS.iter().map(|(id, label)| prefs::Page::new(id, crate::i18n::t(label), crate::tl!("Options"))).collect();
+            let mut state = ui.data(|d| d.get_temp::<prefs::State>(egui::Id::NULL.with("forja_options_state"))).unwrap_or_default();
+            if state.query.is_empty() {
+                state.page = tab.to_owned();
             }
-            // The same height on every tab, so switching tabs doesn't move the buttons.
-            ui.add_space((MIN_TAB_HEIGHT - (ui.cursor().top() - top)).max(8.0));
-            ui.separator();
+            let before = state.page.clone();
+            let labels = prefs::Labels { search: crate::tl!("Search settings"), no_match: crate::tl!("No setting matches") };
+            ui.allocate_ui(vec2(WIDTH, HEIGHT), |ui| {
+                prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| {
+                    let words = tab_keywords(id);
+                    cx.block(ui, &words, |ui| match id {
+                        "files" => files(app, ui, &mut changes),
+                        "drafting" => drafting(app, ui, &mut changes, &mut start),
+                        "selection" => selection(app, ui, &mut changes),
+                        "preferences" => preferences(app, ui, &mut changes),
+                        "profiles" => profiles(app, ui, &mut changes),
+                        _ => display(app, ui, &mut changes),
+                    });
+                });
+            });
+            if state.page != before {
+                next_tab = TABS.iter().find(|(id, _)| *id == state.page).map(|(id, _)| *id);
+            }
+            ui.data_mut(|d| d.insert_temp(egui::Id::NULL.with("forja_options_state"), state));
+            ui.add_space(6.0);
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button(crate::tl!("Close")).clicked() {
