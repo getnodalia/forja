@@ -1,0 +1,1596 @@
+# Bulgarian (bg) catalog. Format: context<TAB>source<TAB>translation (see es.tsv in this folder).
+# Original translations written from the meaning of the English source; product and technology names stay as they are.
+#
+	  Cancel  	Отказ
+	  OK  	OK
+	 or [	или [
+	% of all commits	% от всички ревизии
+	* Wildcard Match	* Съвпадение с шаблон
+	*VARIES*	*РАЗЛИЧНИ*
+	+  |  Top  |  2D Wireframe	+  |  Отгоре  |  2D каркас
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 изглед
+	2 Points	2 точки
+	2 Viewports	2 изгледа
+	2D Solid	2D плътно тяло
+	3 Points	3 точки
+	3 Viewports	3 изгледа
+	3D Face	3D лице
+	3D Operations	3D операции
+	3D Polyline	3D полилиния
+	4 Viewports	4 изгледа
+	< Less than	< По-малко от
+	<> Not Equal	<> Не е равно
+	= Equals	= Равно
+	> Greater than	> По-голямо от
+	A drawing opened from a file keeps that file's format.	Чертеж, отворен от файл, запазва формата на този файл.
+	A variable name starts with a letter and has only letters, digits and _	Името на променлива започва с буква и съдържа само букви, цифри и _
+	About	Относно
+	About Forja	За Forja
+	Absolute	Абсолютен
+	Add Current Scale	Добавяне на текущия мащаб
+	Add Leader	Добавяне на водеща линия
+	Add Vertex	Добавяне на връх
+	Add/Delete Scales...	Добавяне/изтриване на мащаби...
+	Additional angles	Допълнителни ъгли
+	Align	Подравняване
+	Align Text	Подравняване на текст
+	Aligned	Подравнен
+	All	Всички
+	All Annotation Objects	Всички обекти за анотации
+	All Scales	Всички мащаби
+	All Used Layers	Всички използвани слоеве
+	All files	Всички файлове
+	An array that would create more objects than this is refused.	Масив, който би създал повече обекти от този брой, се отхвърля.
+	Angle	Ъгъл
+	Angular	Ъглов
+	Annotation Visibility	Видимост на анотациите
+	Annotation scale	Мащаб на анотациите
+	Annotative Object Scale	Мащаб на анотативния обект
+	Annotative Update	Актуализиране на анотативните
+	Apparent Intersection	Привиден пресечен пункт
+	Append to current selection set	Добавяне към текущия набор от избрани
+	Apply	Прилагане
+	Apply to:	Прилагане към:
+	Apply true color	Прилагане на истински цвят
+	Arc	Дъга
+	Arc Length	Дължина на дъга
+	Area	Площ
+	Arrange Panel	Панел за подреждане
+	Array	Масив
+	Arrow size	Размер на стрелката
+	Attach	Прикачване
+	Attach DWG...	Прикачване на DWG...
+	Attribute	Атрибут
+	Attribute Definition	Дефиниция на атрибут
+	Attribute Display	Показване на атрибути
+	Audit	Одит
+	Auto (system language)	Автоматично (език на системата)
+	Auto Constrain	Автоматични ограничения
+	AutoConstrain	Автоматично ограничаване
+	Automatic save every	Автоматично запазване на всеки
+	Automatic save file location	Местоположение на файла за автоматично запазване
+	Backup copy	Резервно копие
+	Create backup copy with each save	Създаване на резервно копие при всяко запазване
+	Axis, End	Ос, край
+	B	B
+	Base	База
+	Baseline	Базова линия
+	Batch Publish	Пакетно публикуване
+	Batch Publish...	Пакетно публикуване...
+	Binary assets added	Добавени двоични ресурси
+	Binary assets removed	Премахнати двоични ресурси
+	Bind	Свързване
+	Bind...	Свързване...
+	Blend	Смесване
+	Block	Блок
+	Block Attribute Manager...	Мениджър на атрибутите на блокове...
+	Block Description...	Описание на блока...
+	Block Editor	Редактор на блокове
+	Block Reference	Препратка към блок
+	Block...	Блок...
+	Blocks	Блокове
+	Blue	Синьо
+	Bold	Получер
+	Boolean	Булев
+	Boundary	Контур
+	Boundary...	Контур...
+	Box	Паралелепипед
+	Break	Разкъсване
+	Break At Point	Разкъсване в точка
+	Bring Above Objects	Изнасяне над обектите
+	Bring Annotations to Front	Изнасяне на анотациите отпред
+	Bring to Front	Преместване най-отпред
+	Bulleted list	Списък с водещи символи
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	Forja	Forja
+	Forja Help	Помощ за Forja
+	Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Forja запазва тези предпочитания, режими на прихващане към обекти и превключватели за чертане за вашия потребителски акаунт и ги възстановява при стартиране.
+	Cancel	Отказ
+	Cartesian (x, y)	Декартови (x, y)
+	Center	Център
+	Center Line	Осева линия
+	Center Mark	Осов маркер
+	Center X	Център X
+	Center Y	Център Y
+	Center Z	Център Z
+	Center, Diameter	Център, диаметър
+	Center, Radius	Център, радиус
+	Center, Start, Angle	Център, начало, ъгъл
+	Center, Start, End	Център, начало, край
+	Center, Start, Length	Център, начало, дължина
+	Chamfer	Фасет
+	Change Space	Смяна на пространство
+	Change to Current Layer	Промяна към текущия слой
+	Changed: {n}	Променени: {n}
+	Changes apply at once and are kept for next time.	Промените се прилагат веднага и се запазват за следващия път.
+	Circle	Кръг
+	Circumference	Обиколка
+	Clear	Изчистване
+	Clear Command History	Изчистване на историята на командите
+	Clear History	Изчистване на историята
+	Clip	Изрязване
+	Clip Viewport	Изрязване на изглед
+	Clipboard	Клипборд
+	Close	Затваряне
+	Maximize	Максимизиране
+	Minimize	Минимизиране
+	Close All	Затваряне на всички
+	Close All Other Drawings	Затваряне на всички други чертежи
+	Close Array Editing	Затваряне на редактирането на масив
+	Close Comparison	Затваряне на сравнението
+	Export Comparison	Експортиране на сравнението
+	Closed	Затворена
+	Coincident	Съвпадение
+	Collapse Palettes	Свиване на палитрите
+	Collapse Tool Sets	Свиване на наборите инструменти
+	Collinear	Колинеарност
+	Color	Цвят
+	Color 8	Цвят 8
+	Color 9	Цвят 9
+	Color Index	Цветови индекс
+	Color...	Цвят...
+	Command Aliases	Псевдоними на команди
+	Command History	История на командите
+	Command Line	Команден ред
+	Command Line History Lines	Редове в историята на командния ред
+	Command Reference	Справочник на командите
+	Command line history	История на командния ред
+	Commits	Ревизии
+	Company	Фирма
+	Compare Drawings...	Сравняване на чертежи...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Компютърно подпомагано проектиране и чертане: CAD приложение с отворен код, създадено от нулата, написано изцяло на Rust.
+	Concentric	Концентрично
+	Cone	Конус
+	Constraint Bars	Ленти с ограничения
+	Constraint Settings	Настройки на ограниченията
+	Construction Line	Конструктивна линия
+	Contents	Съдържание
+	Continue	Продължаване
+	Contributors	Сътрудници
+	Control Vertices	Контролни върхове
+	Convert	Преобразуване
+	Convert to Arc	Преобразуване в дъга
+	Convert to Line	Преобразуване в линия
+	Copy	Копиране
+	Copy Full File Path	Копиране на пълния път до файла
+	Copy History	Копиране на историята
+	Copy Layout	Копиране на лист
+	Copy Nested Objects	Копиране на вложени обекти
+	Copy Selection	Копиране на селекцията
+	Copy as JSON	Копиране като JSON
+	Copy with Base Point	Копиране с базова точка
+	Count	Брой
+	Count List	Списък с брой
+	Count Table	Таблица с брой
+	Create Block	Създаване на блок
+	Creates a user parameter	Създава потребителски параметър
+	Crosshair size	Размер на кръстчето
+	Ctrl+Enter to finish	Ctrl+Enter за завършване
+	Current Scale Only	Само текущият мащаб
+	Current layer	Текущ слой
+	Current selection	Текуща селекция
+	Current: {color}	Текущ: {color}
+	Cut	Изрязване
+	Cut with Base Point	Изрязване с базова точка
+	Cyan	Циан
+	Cylinder	Цилиндър
+	DWG	DWG
+	DWG Reference...	Препратка към DWG...
+	DXF	DXF
+	Dark	Тъмна
+	Data Extraction...	Извличане на данни...
+	Data Link...	Връзка към данни...
+	Default	По подразбиране
+	Default Save Format	Формат на запазване по подразбиране
+	Default Save Version	Версия на запазване по подразбиране
+	Default save version	Версия на запазване по подразбиране
+	Define Attributes	Дефиниране на атрибути
+	Define Attributes...	Дефиниране на атрибути...
+	Defined width	Зададена ширина
+	Degree	Градус
+	Degrees of Freedom	Степени на свобода
+	Degrees of freedom: {n}	Степени на свобода: {n}
+	Delete	Изтриване
+	Delete Column	Изтриване на колона
+	Delete Constraints	Изтриване на ограничения
+	Delete Current Scale	Изтриване на текущия мащаб
+	Delete Dimension Style	Изтриване на размерен стил
+	Delete Duplicate Objects	Изтриване на дублиращи се обекти
+	Delete Layer	Изтриване на слой
+	Delete Layer State	Изтриване на състояние на слоевете
+	Delete Layout	Изтриване на лист
+	Delete Row	Изтриване на ред
+	Delete Text Style	Изтриване на текстов стил
+	Delta X	Делта X
+	Delta Y	Делта Y
+	Description	Описание
+	Deselect All	Отмяна на всички селекции
+	Detach	Откачане
+	Diameter	Диаметър
+	Dim scale overall	Общ мащаб на размерите
+	Dim style	Размерен стил
+	Dimension	Размер
+	Dimension Break	Прекъсване на размер
+	Dimension Edit	Редактиране на размер
+	Dimension Objects Only	Само размерни обекти
+	Dimension Space	Пространство на размерите
+	Dimension Style Override	Заместване на размерния стил
+	Dimension Style...	Размерен стил...
+	Dimension Text Edit	Редактиране на размерния текст
+	Dimension style	Размерен стил
+	Dimensional Constraint	Размерно ограничение
+	Dimensional Constraint Parameters	Параметри на размерните ограничения
+	Dimensional Constraints	Размерни ограничения
+	Disassociate Dimensions	Прекратяване на асоциативността на размерите
+	Display	Показване
+	Display name	Показвано име
+	Distance	Разстояние
+	Divide	Разделяне
+	Do not plot (click: plot)	Без печат (щракване: печат)
+	Donut	Пръстен
+	Double-click to edit the description	Двойно щракване за редактиране на описанието
+	Down	Надолу
+	Drafting	Чертане
+	Drafting Settings	Настройки за чертане
+	Drafting Settings...	Настройки за чертане...
+	Draw	Рисуване
+	Draw Order	Ред на изчертаване
+	Drawing (DWG)	Чертеж (DWG)
+	Drawing (DXF)	Чертеж (DXF)
+	Drawing Limits	Граници на чертежа
+	Drawing Recovery Manager...	Мениджър за възстановяване на чертежи...
+	Drawing Template (DWT)	Шаблон за чертеж (DWT)
+	Drawing Utilities	Помощни средства за чертежи
+	Drawings (DWG, DXF)	Чертежи (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Чертежите без файл все още се запазват в версията по подразбиране. 0 минути изключва автоматичното запазване.
+	Dynamic	Динамичен
+	Dynamic Dimensions	Динамични размери
+	Dynamic Input	Динамично въвеждане
+	Dynamic Input (F12)	Динамично въвеждане (F12)
+	E	E
+	Edit	Редактиране
+	Edit Array	Редактиране на масив
+	Edit Attributes...	Редактиране на атрибути...
+	Edit Table Cell	Редактиране на клетка на таблица
+	Edit Text...	Редактиране на текст...
+	Elevation	Кота
+	Ellipse	Елипса
+	Elliptical Arc	Елиптична дъга
+	Enable Dynamic Input (F12)	Включване на динамичното въвеждане (F12)
+	End Object Isolation	Край на изолирането на обекти
+	End Width	Крайна ширина
+	End X	Край X
+	End Y	Край Y
+	End angle	Краен ъгъл
+	Endpoint	Крайна точка
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Въведете Top, Zero или Bottom.
+	Enter a fit data option	Въведете опция за данни за напасване
+	Enter a pattern name	Въведете име на шаблон
+	Enter a vertex editing option	Въведете опция за редактиране на върхове
+	Enter an option	Въведете опция
+	Enter angle of xline	Въведете ъгъл на xline
+	Enter angle of xline (0)	Въведете ъгъл на xline (0)
+	Enter area of rectangle in current units	Въведете площ на правоъгълника в текущите единици
+	Enter attribute prompt	Въведете подкана за атрибута
+	Enter attribute tag name	Въведете име на етикета на атрибута
+	Enter attribute value	Въведете стойност на атрибута
+	Enter block name	Въведете име на блок
+	Enter constraint type	Въведете тип ограничение
+	Enter continuity	Въведете непрекъснатост
+	Enter default attribute value	Въведете стойност на атрибута по подразбиране
+	Enter degree of spline	Въведете степен на сплайна
+	Enter delta angle	Въведете делта ъгъл
+	Enter delta length	Въведете делта дължина
+	Enter dimension text	Въведете текст на размера
+	Enter dimension text (<> = measurement)	Въведете текст на размера (<> = измерване)
+	Enter dimension value or [name=expression]	Въведете стойност на размера или [име=израз]
+	Enter dimension variable name to override	Въведете име на размерна променлива за заместване
+	Enter justification type	Въведете тип подравняване
+	Enter leader text	Въведете текст на водещата линия
+	Enter mline scale	Въведете мащаб на мултилинията
+	Enter mode	Въведете режим
+	Enter name of block to insert	Въведете име на блока за вмъкване
+	Enter new text	Въведете нов текст
+	Enter next point	Въведете следващата точка
+	Enter number of columns	Въведете брой колони
+	Enter number of data rows	Въведете брой редове с данни
+	Enter number of items	Въведете брой елементи
+	Enter number of items along path	Въведете брой елементи по пътя
+	Enter number of sides	Въведете брой страни
+	Enter number of turns	Въведете брой навивки
+	Enter percentage length	Въведете дължина в проценти
+	Enter rectangle length	Въведете дължина на правоъгълника
+	Enter rectangle width	Въведете ширина на правоъгълника
+	Enter scale factor	Въведете мащабен коефициент
+	Enter text	Въведете текст
+	Enter text (use \P for new paragraphs)	Въведете текст (използвайте \P за нови абзаци)
+	Enter the number of segments	Въведете брой на сегментите
+	Enter twist direction of helix	Въведете посока на завъртане на спиралата
+	Entire drawing	Целият чертеж
+	Equal	Равно
+	Erase	Изтриване
+	Evaluate	Изчисляване
+	Exclude from new selection set	Изключване от новия набор от избрани
+	Explode	Разбиване
+	Export	Експортиране
+	Export Table	Експортиране на таблица
+	Export to PDF...	Експортиране в PDF...
+	Export...	Експортиране...
+	Expression	Израз
+	Extend	Удължаване
+	Extension	Разширение
+	Extents	Граници
+	External Reference	Външна препратка
+	External References	Външни препратки
+	Extrude	Екструдиране
+	File	Файл
+	File Tab	Раздел на файл
+	Fillet	Закръгление
+	Filter	Филтър
+	Filters	Филтри
+	Find and Replace	Търсене и замяна
+	Find...	Търсене...
+	First	Първи
+	First commit	Първа ревизия
+	Fit Points	Точки на напасване
+	Fix	Фиксиране
+	Flatten Objects	Изравняване на обекти
+	Format	Формат
+	Freehand	Свободна ръка
+	Freeze	Замразяване
+	Freeze Layer	Замразяване на слой
+	Freeze in new viewports	Замразяване в нови изгледи
+	Freeze/Thaw	Замразяване/размразяване
+	Freeze/Thaw in all viewports	Замразяване/размразяване във всички изгледи
+	Freeze/Thaw in the current viewport	Замразяване/размразяване в текущия изглед
+	From	От
+	From Template...	От шаблон...
+	General	Общи
+	Geometric Center	Геометричен център
+	Geometric Constraint	Геометрично ограничение
+	Geometric Constraints	Геометрични ограничения
+	Geometry	Геометрия
+	Get Variable	Вземане на променлива
+	Get View	Вземане на изглед
+	Get from the Drawing	Вземане от чертежа
+	Global	Глобален
+	Global width	Обща ширина
+	Grab bag	Разни
+	Gradient	Градиент
+	Gradient...	Градиент...
+	Green	Зелено
+	Grid (F7)	Мрежа (F7)
+	Grid Display	Показване на мрежата
+	Grid On (F7)	Мрежа включена (F7)
+	Grid snap	Прихващане към мрежата
+	Grid spacing	Разстояние на мрежата
+	Grip Edit	Редактиране с дръжки
+	Grip Mirror	Огледало с дръжки
+	Grip Option	Опция на дръжката
+	Grip Rotate	Завъртане с дръжки
+	Grip Scale	Мащабиране с дръжки
+	Grip Stretch	Разтягане с дръжки
+	Grip size	Размер на дръжките
+	Group	Групиране
+	Group Edit	Редактиране на група
+	Group Options	Опции на групата
+	Group Selection	Групов избор
+	Hatch	Щриховка
+	Hatch Edit	Редактиране на щриховка
+	Hatch Patterns	Шаблони за щриховка
+	Hatch...	Щриховка...
+	Height	Височина
+	Height: {height}	Височина: {height}
+	Helix	Спирала
+	Help	Помощ
+	Hide All	Скриване на всички
+	Hide All Constraint Bars	Скриване на всички ленти с ограничения
+	Hide All Dynamic Dimensions	Скриване на всички динамични размери
+	Hide Layer List	Скриване на списъка със слоеве
+	Hide Objects	Скриване на обекти
+	Hide Palette	Скриване на палитрата
+	Hide Palettes	Скриване на палитрите
+	History	История
+	Hold Shift to add to the selection	Задръжте Shift, за да добавите към селекцията
+	Home	Начало
+	Horizontal	Хоризонтално
+	HorizontalDistance	Хоризонтално разстояние
+	How to apply:	Как да се приложи:
+	ID Point	Идентифициране на точка
+	Import	Импортиране
+	Import...	Импортиране...
+	In	Навътре
+	In-window Menu Bar	Лента с менюта в прозореца
+	Include in new selection set	Включване в новия набор от избрани
+	Increment angle	Стъпка на ъгъла
+	Index Color	Индексиран цвят
+	Index color: {index}	Индексиран цвят: {index}
+	Infer Constraints	Извеждане на ограничения
+	Inquiry	Справки
+	Insert	Вмъкване
+	Insert Block	Вмъкване на блок
+	Insert Column	Вмъкване на колона
+	Insert Row	Вмъкване на ред
+	Insert Table Formula	Вмъкване на формула в таблица
+	Insert tab	Табулатор за вмъкване
+	Insert this block	Вмъкване на този блок
+	Insertion	Вмъкване
+	Insertion X	Вмъкване X
+	Insertion Y	Вмъкване Y
+	Insertion Z	Вмъкване Z
+	Inspect Constraints	Проверка на ограниченията
+	Inspect Drawing	Проверка на чертежа
+	Inspection	Проверка
+	Interface Language	Език на интерфейса
+	Interface Theme	Тема на интерфейса
+	Interface language	Език на интерфейса
+	Interface theme	Тема на интерфейса
+	Intersect	Пресечение
+	Intersection	Пресичане
+	Isolate	Изолиране
+	Isolate Layer	Изолиране на слой
+	Isolate Objects	Изолиране на обекти
+	Isometric Drafting	Изометрично чертане
+	Isometric Plane	Изометрична равнина
+	Isometric snap	Изометрично прихващане
+	Jogged	Със счупване
+	Jogged Linear	Линеен със счупване
+	Join	Свързване
+	Keep the system cursor visible over the drawing area	Показване на системния курсор над чертожната област
+	Language	Език
+	Largest array	Най-голям масив
+	Last	Последен
+	Last commit	Последна ревизия
+	Layer	Слой
+	Layer Delete	Изтриване на слой
+	Layer Match	Съответствие на слой
+	Layer Merge	Сливане на слоеве
+	Layer Off	Изключване на слой
+	Layer Properties	Свойства на слоя
+	Layer Properties Manager	Мениджър на свойствата на слоевете
+	Layer Properties Manager — current viewport	Мениджър на свойствата на слоевете — текущ изглед
+	Layer State	Състояние на слоевете
+	Layer States Manager...	Мениджър на състоянията на слоевете...
+	Layer Tools	Инструменти за слоеве
+	Layer contains objects (double-click to make current)	Слоят съдържа обекти (двойно щракване за правене на текущ)
+	Layer is empty (double-click to make current)	Слоят е празен (двойно щракване за правене на текущ)
+	Layers	Слоеве
+	Layers Palette	Палитра със слоеве
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Показани слоеве: {shown} от {total}.   Текущ слой: {layer}
+	Layout	Оформление
+	Layout list	Списък с листове
+	Layout paper	Хартия на листа
+	Leader	Водеща линия
+	Leaders Only	Само водещи линии
+	Left	Ляво
+	Length	Дължина
+	Length X	Дължина X
+	Length Y	Дължина Y
+	Lengthen	Удължаване на дължина
+	Licence	Лиценз
+	Light	Светла
+	Line	Линия
+	Line delta	Разлика в редовете
+	Linear	Линеен
+	Lines +/−	Редове +/−
+	Lines added	Добавени редове
+	Lines deleted	Изтрити редове
+	Lines of Command History	Редове в историята на командите
+	Linetype	Тип линия
+	Linetype Scale	Мащаб на типа линия
+	Linetype scale	Мащаб на типа линия
+	Loaded	Заредени
+	Lock viewport	Заключване на изгледа
+	Ltscale	Ltscale
+	Linetype...	Тип линия...
+	Lineweight	Дебелина на линията
+	Lineweight...	Дебелина на линията...
+	List	Списък
+	List Blocks	Списък на блоковете
+	List Dimension Styles	Списък на размерните стилове
+	List Groups	Списък на групите
+	List Layer States	Списък на състоянията на слоевете
+	List Layouts	Списък на листовете
+	List System Variables	Списък на системните променливи
+	List Text Styles	Списък на текстовите стилове
+	Load all	Зареждане на всички
+	Load...	Зареждане...
+	Loaded linetypes	Заредени типове линии
+	Lock	Заключване
+	Lock Layer	Заключване на слой
+	Lock/Unlock	Заключване/отключване
+	Loft	Лофтинг
+	MODEL	МОДЕЛ
+	MText	MText
+	Magenta	Магента
+	Major line every	Основна линия на всеки
+	Make Current	Правене на текущ
+	Make Object's Layer Current	Правене на слоя на обекта текущ
+	Make it a block of this drawing, keeping its layer names	Превръщане в блок на този чертеж със запазване на имената на слоевете
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Превръщане в блок на този чертеж; слоевете му стават NAME$0$LAYER
+	Make...	Създаване...
+	Match Layer	Съответствие на слой
+	Match Properties	Съответствие на свойства
+	Measure	Измерване
+	Measure Distance	Измерване на разстояние
+	Measure Geometry	Измерване на геометрия
+	Merge Cells	Сливане на клетки
+	Merged PRs	Слети PR
+	Mid Between 2 Points	Среда между 2 точки
+	Midpoint	Средна точка
+	Mirror	Отражение
+	Model	Модел
+	Model Space (in viewport)	Пространство на модела (в изглед)
+	Model background	Фон на модела
+	Modeling	Моделиране
+	Models	Модели
+	Modify	Модифициране
+	More toolbar commands	Още команди на лентата с инструменти
+	Move	Преместване
+	Multileader	Мултиводеща линия
+	Multileader Style...	Стил на мултиводеща линия...
+	Multileader style	Стил на мултиводеща линия
+	Multiline	Мултилиния
+	Multiline Style...	Стил на мултилиния...
+	Multiline Text	Многоредов текст
+	Multiline Text...	Многоредов текст...
+	Multiline...	Мултилиния...
+	Multiple	Множество
+	Multiple Point	Множество точки
+	My	Моите
+	My properties: not available yet	Моите свойства: все още не са налични
+	N	N
+	Name	Име
+	Name (A–Z)	Име (А–Я)
+	Named Viewports...	Именувани изгледи...
+	Named Views...	Именувани гледки...
+	Nearest	Най-близка
+	New	Нов
+	New (metric)	Нов (метричен)
+	New Drawing	Нов чертеж
+	New Drawing (⌘N)	Нов чертеж (⌘N)
+	New Drawing...	Нов чертеж...
+	New Layer	Нов слой
+	New Layout	Нов лист
+	New VP Freeze	Замразяване в нов изглед
+	New Viewports...	Нови изгледи...
+	New from Template...	Нов от шаблон...
+	New layout	Нов лист
+	New state name	Име на ново състояние
+	Next Change	Следваща промяна
+	No	Не
+	No blocks defined in this drawing.	В този чертеж няма дефинирани блокове.
+	No contributor data was built into this copy.	В това копие няма вградени данни за сътрудниците.
+	No external references are attached.	Няма прикачени външни препратки.
+	No model credits were built into this copy.	В това копие няма вградени кредити за модела.
+	No saved layer states	Няма запазени състояния на слоевете
+	No selection	Няма селекция
+	Node	Възел
+	None	Няма
+	Normal	Нормално
+	Not Found	Не е намерено
+	Not affiliated with Autodesk, Inc.	Не е свързан с Autodesk, Inc.
+	Not available	Не е наличен
+	Not available yet	Все още не е наличен
+	Not loaded	Не е зареден
+	Numbered list	Номериран списък
+	OK	OK
+	Object	Обект
+	Object Snap	Прихващане към обекти
+	Object Snap (F3)	Прихващане към обекти (F3)
+	Object Snap On (F3)	Прихващане към обекти включено (F3)
+	Object Snap Tracking	Проследяване на прихващането към обекти
+	Object Snap Tracking (F11)	Проследяване на прихващането към обекти (F11)
+	Object Snap Tracking Settings	Настройки за проследяване на прихващането към обекти
+	Object snap aperture	Апертура на прихващането към обекти
+	Object snap marker size	Размер на маркера за прихващане към обекти
+	Object type:	Тип обект:
+	Oblique	Наклонен
+	Off	Изкл.
+	Offset	Отстъп
+	On	Вкл.
+	On/Off	Вкл./изкл.
+	One of the Crafting Apps by the ArtCraft team and community.	Едно от приложенията на Crafting от екипа и общността на ArtCraft.
+	Only in this drawing: {n}	Само в този чертеж: {n}
+	Only in {name}: {n}	Само в {name}: {n}
+	Oops	Oops
+	Open	Отваряне
+	Open (⌘O)	Отваряне (⌘O)
+	Open Sample Drawing	Отваряне на примерен чертеж
+	Open Xref	Отваряне на външна препратка
+	Open and Save	Отваряне и запазване
+	Open sample drawing	Отваряне на примерен чертеж
+	Open...	Отваряне...
+	Operator:	Оператор:
+	Options	Опции
+	Options...	Опции...
+	Orbit	Орбита
+	Ordinate	Ординатен
+	Ortho (F8)	Орто (F8)
+	Ortho Mode	Ортогонален режим
+	Ortho Mode (F8)	Ортогонален режим (F8)
+	Osnap Settings...	Настройки на прихващането към обекти...
+	Out	Навън
+	Over-constrained	Свръхограничен
+	Overlay	Прекриване
+	Override	Заместване
+	PAPER	ЛИСТ
+	Paste to Command Line	Поставяне в командния ред
+	Percent	Процент
+	Pickbox size	Размер на кутийката за избор
+	Plotter Manager	Мениджър на плотери
+	Plotter Manager...	Мениджър на плотери...
+	Polar (distance < angle)	Полярно (разстояние < ъгъл)
+	PRs	PR
+	Page Setup Manager	Мениджър на настройките на страниците
+	Page Setup Manager...	Мениджър на настройките на страниците...
+	Pan	Панорамиране
+	Pan Down	Панорамиране надолу
+	Pan Left	Панорамиране наляво
+	Pan Right	Панорамиране надясно
+	Pan Up	Панорамиране нагоре
+	Paper Space	Пространство на листа
+	Parallel	Успоредно
+	Parameters Manager	Мениджър на параметрите
+	Parametric	Параметричен
+	Paste	Поставяне
+	Paste as Block	Поставяне като блок
+	Paste to Original Coordinates	Поставяне в оригиналните координати
+	Path Array	Масив по път
+	Pattern	Мостра
+	Perpendicular	Перпендикулярно
+	Plot	Печат
+	Plot (click: do not plot)	Печат (щракване: без печат)
+	Plot Preview	Предварителен преглед на печата
+	Plot Window	Печат на прозорец
+	Plot style	Стил на печат
+	Plot style attached to	Стил на печат, прикачен към
+	Plot style table	Таблица със стилове на печат
+	Plot Style...	Стил на печат...
+	Plot Style Manager	Мениджър на стиловете на печат
+	Plot Style Manager...	Мениджър на стиловете на печат...
+	Plot Styles...	Стилове на печат...
+	New CTB	Нов CTB
+	New STB	Нов STB
+	New style	Нов стил
+	Polar angle measurement	Измерване на полярния ъгъл
+	Polar distance	Полярно разстояние
+	PolarSnap	Полярно прихващане
+	Polygonal Viewport	Многоъгълен изглед
+	Polyline Edit	Редактиране на полилиния
+	Previous Change	Предишна промяна
+	Profiles	Профили
+	QuickCalc Pick	Избор за QuickCalc
+	Recalculate Table Formulas	Преизчисляване на формулите в таблицата
+	Recent Commands	Последни команди
+	Recent Input	Скорошно въвеждане
+	Rectangular snap	Правоъгълно прихващане
+	Reference Manager	Мениджър на препратките
+	Reference Name	Име на препратката
+	References: {n}	Препратки: {n}
+	Reinitialize	Повторно инициализиране
+	Relative to last segment	Спрямо последния сегмент
+	Reload	Презареждане
+	Reload All	Презареждане на всички
+	Remove Vertex	Премахване на връх
+	Reset Panel Layout	Възстановяване на оформлението на панелите
+	Reset keeps the interface language.	Възстановяването запазва езика на интерфейса.
+	Reset to Defaults	Връщане към стандартните настройки
+	SVG drawings (SVG, SVGZ)	Чертежи SVG (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	GIS файлове (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Файлове за печат (PLT, HPGL)
+	Save new drawings as	Запазване на новите чертежи като
+	Saved Path	Запазен път
+	Scale List...	Списък с мащаби...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Екранните лупи, екранните четци и записващите програми следват системния курсор.
+	Select Similar	Избор на подобни
+	Select objects first, then choose a command	Първо изберете обекти, после изберете команда
+	Selection	Селекция
+	Send Hatches to Back	Изпращане на щриховките отзад
+	Send Under Objects	Изпращане под обектите
+	Set Current Viewport	Задаване на текущ изглед
+	Set Table Cell Style	Задаване на стил на клетка на таблица
+	Settings...	Настройки...
+	Show Annotative Objects	Показване на анотативните обекти
+	Show Quick Properties for selected objects	Показване на бързите свойства за избраните обекти
+	Show and hide the tools of this category	Показване и скриване на инструментите от тази категория
+	Show command prompting near the crosshairs	Показване на подканата за команда близо до кръстчето
+	Show in Tool Sets	Показване в наборите инструменти
+	Snap Overrides	Заместване на прихващането
+	Snap type	Тип на прихващането
+	Snap, grid, polar tracking and Dynamic Input:	Прихващане, мрежа, полярно проследяване и динамично въвеждане:
+	Solid Editing	Редактиране на плътни тела
+	Spline Edit	Редактиране на сплайн
+	Stretch Vertex	Разтягане на връх
+	Synchronize Multiple-scale Positions	Синхронизиране на позициите при множество мащаби
+	Table Breaks	Прекъсвания на таблицата
+	Table Cell Style	Стил на клетка на таблица
+	Temporary track point	Временна следа точка
+	Text Objects Only	Само текстови обекти
+	Thaw Layer	Размразяване на слой
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Апертурата е колко близо трябва да е курсорът до точка, за да я намери прихващането към обекти.
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Десен бутон, зависещ от времето: бързо щракване е Enter, задържането отваря менюто
+	To	До
+	Tolerance...	Толеранс...
+	Track orthogonally only	Проследяване само ортогонално
+	Track using all polar angle settings	Проследяване по всички настроени полярни ъгли
+	Turn On Layer	Включване на слой
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Когато е изключено, десен бутон по време на команда винаги отваря контекстното меню.
+	Units Conversion	Преобразуване на единици
+	Unload	Разреждане
+	Unloaded	Незаредени
+	Unlock viewport	Отключване на изгледа
+	Unreferenced	Без препратки
+	Unresolved	Неразрешени
+	Update Data Links	Актуализиране на връзките към данни
+	Use for this layout	Използване за този лист
+	Display plot styles	Показване на стиловете на печат
+	No plot style tables.	Няма таблици със стилове на печат.
+	A built-in table: editing it keeps an edited copy in the drawing.	Вградена таблица: при редактиране в чертежа се запазва редактирано копие.
+	Keep an editable copy of this table in the drawing	Запазване на редактируемо копие на тази таблица в чертежа
+	Layout {name}: {table}	Лист {name}: {table}
+	Grayscale	Черно-бяло
+	Screening	Растериране
+	Use object linetype	Използване на типа линия на обекта
+	Use object lineweight	Използване на дебелината на линията на обекта
+	Remove	Премахване
+	Add	Добавяне
+	Open a drawing first.	Първо отворете чертеж.
+	Plot table type	Тип таблица за печат
+	Color-dependent	Зависима от цвета
+	Named	Именувана
+	Plus/minus	Плюс/минус
+	Point	Точка
+	Point Filters	Филтри за точки
+	Point Style...	Стил на точка...
+	Polar Array	Полярен масив
+	Polar Tracking	Полярно проследяване
+	Polar Tracking (F10)	Полярно проследяване (F10)
+	Polar Tracking On (F10)	Полярно проследяване включено (F10)
+	Polar: {distance} < {angle}°	Полярно: {distance} < {angle}°
+	Polygon	Многоъгълник
+	Polygonal	Многоъгълен
+	Polyline	Полилиния
+	Position X	Позиция X
+	Position Y	Позиция Y
+	Position Z	Позиция Z
+	Precision	Точност
+	Previous	Предишен
+	Previous Layer	Предишен слой
+	Primitives	Примитиви
+	Print	Печат
+	Print...	Печат...
+	Properties	Свойства
+	Properties Inspector	Инспектор на свойствата
+	Properties:	Свойства:
+	Proxy	Прокси
+	Purge	Почистване
+	Pyramid	Пирамида
+	Quadrant	Квадрант
+	Query Entities	Заявка за обекти
+	Quick	Бързо
+	Quick Dimension	Бърз размер
+	Quick Properties	Бързи свойства
+	Quick Select	Бърз избор
+	Quick Select Properties	Свойства на бързия избор
+	Quick Select...	Бърз избор...
+	QuickCalc	QuickCalc
+	Quit Forja	Изход от Forja
+	Radius	Радиус
+	Raster Image	Растерно изображение
+	Ray	Лъч
+	Read-only	Само за четене
+	Real name	Истинско име
+	Realtime	В реално време
+	Reassociate Dimensions	Повторно асоцииране на размерите
+	Recent	Скорошни
+	Recover...	Възстановяване...
+	Rectangle	Правоъгълник
+	Rectangular	Правоъгълен
+	Rectangular Array	Правоъгълен масив
+	Red	Червено
+	Redo	Повторение
+	Redo (⇧⌘Z)	Повтаряне (⇧⌘Z)
+	Redraw	Прерисуване
+	Regen	Прегенериране
+	Regen All	Прегенериране на всички
+	Region	Област
+	Region/Mass Properties	Свойства на област/маса
+	Relative	Относителен
+	Remove Leader	Премахване на водеща линия
+	Remove the viewport override	Премахване на заместването на изгледа
+	Add to Working Set	Добавяне към работния набор
+	Edit Reference In-Place	Редактиране на препратката на място
+	Save Reference Edits	Запазване на редакциите на препратката
+	Website	Уебсайт
+	Working Set	Работен набор
+	Xref and Block In-place Editing	Редактиране на място на външни препратки и блокове
+	Rename Dimension Style	Преименуване на размерен стил
+	Rename Layer	Преименуване на слой
+	Rename Layer State	Преименуване на състояние на слоевете
+	Rename Layout	Преименуване на лист
+	Rename Text Style	Преименуване на текстов стил
+	Rename...	Преименуване...
+	Repeat {command}	Повтаряне на {command}
+	Replace Block...	Замяна на блок...
+	Requires a point (x,y, @dx,dy or @d<a).	Изисква се точка (x,y, @dx,dy или @d<a).
+	Reset Palettes	Възстановяване на палитрите
+	Restore	Възстановяване
+	Restore Layer State	Възстановяване на състояние на слоевете
+	Reverse	Обръщане
+	Reverse the order	Обръщане на реда
+	Revision Cloud	Облак за ревизия
+	Revolve	Завъртане на профил
+	Right	Надясно
+	Rotate	Завъртане
+	Rotation	Завъртане
+	S	S
+	Save	Запазване
+	Save (⌘S)	Запазване (⌘S)
+	Save As	Запазване като
+	Save As...	Запазване като...
+	Save Layer State	Запазване на състояние на слоевете
+	Save State	Запазване на състоянието
+	Scale	Мащабиране
+	Search for layer	Търсене на слой
+	Search for parameter	Търсене на параметър
+	Second and next points:	Втора и следващи точки:
+	Select	Избор
+	Select 2D polyline	Изберете 2D полилиния
+	Select All	Избиране на всичко
+	Select Objects	Избиране на обекти
+	Select a 2D polyline.	Изберете 2D полилиния.
+	Select a block reference.	Изберете препратка към блок.
+	Select a circle or arc.	Изберете окръжност или дъга.
+	Select a closed polyline	Изберете затворена полилиния
+	Select a closed polyline, circle, ellipse or closed spline.	Изберете затворена полилиния, окръжност, елипса или затворен сплайн.
+	Select a closed polyline.	Изберете затворена полилиния.
+	Select a curve as the path.	Изберете крива за път.
+	Select a dimension constraint type	Изберете тип размерно ограничение
+	Select a line object	Изберете линеен обект
+	Select a line object.	Изберете линеен обект.
+	Select a line or an arc.	Изберете линия или дъга.
+	Select a line or polyline segment	Изберете линия или сегмент от полилиния
+	Select a line, arc or open polyline.	Изберете линия, дъга или отворена полилиния.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Изберете линия, дъга, окръжност, полилиния, елипса или сплайн за път.
+	Select a line, circle, arc or polyline segment.	Изберете линия, окръжност, дъга или сегмент от полилиния.
+	Select a line.	Изберете линия.
+	Select a polyline.	Изберете полилиния.
+	Select a text, mtext, attribute definition or dimension.	Изберете текст, mtext, дефиниция на атрибут или размер.
+	Select an annotation object	Изберете обект за анотации
+	Select an arc or circle	Изберете дъга или окръжност
+	Select an arc.	Изберете дъга.
+	Select an object	Изберете обект
+	Select an object to change	Изберете обект за промяна
+	Select an object to measure	Изберете обект за измерване
+	Select an object.	Изберете обект.
+	Select an open curve.	Изберете отворена крива.
+	Select an open line, arc, polyline, ellipse arc or spline.	Изберете отворена линия, дъга, полилиния, елиптична дъга или сплайн.
+	Select arc or circle	Изберете дъга или окръжност
+	Select arc or polyline arc segment	Изберете дъга или дъгов сегмент от полилиния
+	Select arc style	Изберете стил на дъгата
+	Select arc, circle, line	Изберете дъга, окръжност, линия
+	Select at least two objects to join.	Изберете поне два обекта за съединяване.
+	Select circle or arc to add center mark	Изберете окръжност или дъга за добавяне на осов маркер
+	Select closed objects (regions, closed polylines, circles).	Изберете затворени обекти (области, затворени полилинии, окръжности).
+	Select first line	Изберете първата линия
+	Select first line or arc	Изберете първата линия или дъга
+	Select first object	Изберете първия обект
+	Select first point	Изберете първата точка
+	Select nested objects to copy	Изберете вложени обекти за копиране
+	Select object	Изберете обект
+	Select object to dimension	Изберете обект за поставяне на размер
+	Select object to divide	Изберете обект за разделяне
+	Select object to extend or shift-select to trim	Изберете обект за удължаване или с Shift за подрязване
+	Select object to measure	Изберете обект за измерване
+	Select object to offset	Изберете обект за отместване
+	Select object to trim or shift-select to extend	Изберете обект за подрязване или с Shift за удължаване
+	Select objects	Изберете обекти
+	Select objects (crossing window first corner)	Изберете обекти (първи ъгъл на прозорец с пресичане)
+	Select objects to array.	Изберете обекти за масив.
+	Select objects to stretch by crossing-window or crossing-polygon...	Изберете обекти за разтягане с прозорец или многоъгълник с пресичане...
+	Select objects:	Изберете обекти:
+	Select one polyline (Multiple is available through the JSON form).	Изберете една полилиния (Множествен избор е достъпен чрез JSON формата).
+	Select path curve	Изберете крива на пътя
+	Select point or object	Изберете точка или обект
+	Select polyline	Изберете полилиния
+	Select second line	Изберете втората линия
+	Select second line or shift-select to apply corner	Изберете втората линия или с Shift за прилагане на ъгъл
+	Select second object	Изберете втория обект
+	Select second object or shift-select to apply corner	Изберете втория обект или с Shift за прилагане на ъгъл
+	Select second point	Изберете втората точка
+	Select spline	Изберете сплайн
+	Select symmetry line	Изберете линия на симетрия
+	Select two points	Изберете две точки
+	Selection Cycling	Циклично избиране
+	Send to Back	Преместване най-отзад
+	Set Current	Задаване като текущ
+	Set Current Dimension Style	Задаване на текущ размерен стил
+	Set Current Text Style	Задаване на текущ текстов стил
+	Set Layer Properties	Задаване на свойства на слоя
+	Set Properties	Задаване на свойства
+	Set Table Cell	Задаване на клетка на таблица
+	Set Variable	Задаване на променлива
+	Set View	Задаване на гледка
+	Share	Споделяне
+	Show	Показване
+	Show All	Показване на всичко
+	Show All Constraint Bars	Показване на всички ленти с ограничения
+	Show All Dynamic Dimensions	Показване на всички динамични размери
+	Show Layer List	Показване на списъка със слоеве
+	Show/Hide Lineweight	Показване/скриване на дебелината на линиите
+	Show/Hide Transparency	Показване/скриване на прозрачността
+	Single Line Text	Едноредов текст
+	Single Point	Единична точка
+	Single...	Единичен...
+	Smooth	Изглаждане
+	Snap	Прихващане
+	Snap Mode	Режим на прихващане
+	Snap Mode (F9)	Режим на прихващане (F9)
+	Snap On (F9)	Прихващане включено (F9)
+	Snap X spacing	Стъпка на прихващане по X
+	Snap and Grid	Прихващане и мрежа
+	Solid	Плътно
+	Sort	Сортиране
+	Specify a point	Задайте точка
+	Specify a scale for the hatch pattern	Задайте мащаб на шаблона за щриховка
+	Specify a second extension line origin	Задайте начало на втората помощна линия
+	Specify an angle for the hatch pattern	Задайте ъгъл на шаблона за щриховка
+	Specify angle end point	Задайте крайна точка на ъгъла
+	Specify angle of dimension line	Задайте ъгъл на размерната линия
+	Specify angle of dimension text	Задайте ъгъл на размерния текст
+	Specify angle start point	Задайте начална точка на ъгъла
+	Specify angle vertex	Задайте връх на ъгъла
+	Specify angle vertex point	Задайте точка на върха на ъгъла
+	Specify arc length dimension location	Задайте разположение на размера на дължината на дъгата
+	Specify axis endpoint of ellipse	Задайте крайна точка на оста на елипсата
+	Specify base diameter	Задайте диаметър на основата
+	Specify base point	Задайте базова точка
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Задайте базова точка или преместване (влачете със средния бутон на мишката за панорамиране в реално време)
+	Specify base radius	Задайте радиус на основата
+	Specify center of donut	Задайте център на пръстена
+	Specify center of ellipse	Задайте център на елипсата
+	Specify center of polygon	Задайте център на многоъгълника
+	Specify center point for circle	Задайте центъра на окръжността
+	Specify center point of arc	Задайте центъра на дъгата
+	Specify center point of array	Задайте центъра на масива
+	Specify center point of base	Задайте центъра на основата
+	Specify corner of viewport	Задайте ъгъл на изгледа
+	Specify corner of window, enter a scale factor (nX or nXP)	Задайте ъгъл на прозореца или въведете мащабен коефициент (nX или nXP)
+	Specify diameter of circle	Задайте диаметър на окръжността
+	Specify dimension arc line location	Задайте разположение на размерната дъга
+	Specify dimension line location	Задайте разположение на размерната линия
+	Specify distance between turns	Задайте разстояние между навивките
+	Specify distance to other axis	Задайте разстояние до другата ос
+	Specify end angle	Задайте краен ъгъл
+	Specify end point of arc	Задайте крайна точка на дъгата
+	Specify end point of arc (hold Ctrl to switch direction)	Задайте крайна точка на дъгата (задръжте Ctrl за смяна на посоката)
+	Specify ending width	Задайте крайна ширина
+	Specify ending width for next segment	Задайте крайна ширина за следващия сегмент
+	Specify endpoint of arc	Задайте крайна точка на дъгата
+	Specify endpoint of axis	Задайте крайна точка на оста
+	Specify endpoint of line	Задайте крайна точка на линията
+	Specify feature location	Задайте разположение на елемента
+	Specify fillet radius	Задайте радиус на закръглението
+	Specify fillet radius for rectangles	Задайте радиус на закръглението за правоъгълници
+	Specify first angle endpoint	Задайте първата крайна точка на ъгъла
+	Specify first chamfer distance	Задайте първо разстояние на фаската
+	Specify first chamfer distance for rectangles	Задайте първо разстояние на фаската за правоъгълници
+	Specify first constraint point	Задайте първата точка на ограничението
+	Specify first corner	Задайте първия ъгъл
+	Specify first corner point	Задайте първата ъглова точка
+	Specify first destination point	Задайте първата целева точка
+	Specify first end point of circle's diameter	Задайте първата крайна точка на диаметъра на окръжността
+	Specify first endpoint of edge	Задайте първата крайна точка на ръба
+	Specify first extension line origin	Задайте начало на първата помощна линия
+	Specify first point	Задайте първата точка
+	Specify first point of mirror line	Задайте първата точка на линията на огледалото
+	Specify first point on circle	Задайте първата точка на окръжността
+	Specify first point on circle: _tan to	Задайте първата точка на окръжността: _tan до
+	Specify first source point	Задайте първата изходна точка
+	Specify height	Задайте височина
+	Specify helix height	Задайте височина на спиралата
+	Specify included angle	Задайте включен ъгъл
+	Specify insertion base point	Задайте базова точка на вмъкване
+	Specify insertion point	Задайте точка на вмъкване
+	Specify inside diameter of donut	Задайте вътрешен диаметър на пръстена
+	Specify leader arrowhead location	Задайте разположение на стрелката на водещата линия
+	Specify leader endpoint	Задайте крайна точка на водещата линия
+	Specify leader landing location	Задайте разположение на края на водещата линия
+	Specify length for rectangles	Задайте дължина за правоъгълници
+	Specify length of chord	Задайте дължина на хордата
+	Specify length of segment	Задайте дължина на сегмента
+	Specify line width for rectangles	Задайте ширина на линията за правоъгълници
+	Specify location for new vertex	Задайте местоположение на новия връх
+	Specify minimum length of arc	Задайте минимална дължина на дъгата
+	Specify new end point	Задайте нова крайна точка
+	Specify new location for marked vertex	Задайте ново местоположение на маркирания връх
+	Specify new width for all segments	Задайте нова ширина за всички сегменти
+	Specify next point	Задайте следващата точка
+	Specify offset distance	Задайте разстояние на отместване
+	Specify opposite corner	Задайте срещуположния ъгъл
+	Specify other corner point	Задайте другата ъглова точка
+	Specify other endpoint of axis	Задайте другата крайна точка на оста
+	Specify outside diameter of donut	Задайте външен диаметър на пръстена
+	Specify point	Задайте точка
+	Specify point on object for first tangent of circle	Задайте точка върху обекта за първата допирателна на окръжността
+	Specify point on object for second tangent of circle	Задайте точка върху обекта за втората допирателна на окръжността
+	Specify point on side to offset	Задайте точка от страната на отместването
+	Specify radius of arc	Задайте радиус на дъгата
+	Specify radius of circle	Задайте радиус на окръжността
+	Specify rotation angle	Задайте ъгъл на завъртане
+	Specify rotation angle of text	Задайте ъгъл на завъртане на текста
+	Specify scale factor	Задайте мащабен коефициент
+	Specify second angle endpoint	Задайте втората крайна точка на ъгъла
+	Specify second break point	Задайте втората точка на прекъсване
+	Specify second chamfer distance for rectangles	Задайте второ разстояние на фаската за правоъгълници
+	Specify second constraint point	Задайте втората точка на ограничението
+	Specify second destination point	Задайте втората целева точка
+	Specify second end point of circle's diameter	Задайте втората крайна точка на диаметъра на окръжността
+	Specify second endpoint of edge	Задайте втората крайна точка на ръба
+	Specify second extension line origin	Задайте начало на втората помощна линия
+	Specify second point	Задайте втората точка
+	Specify second point of arc	Задайте втората точка на дъгата
+	Specify second point of mirror line	Задайте втората точка на линията на огледалото
+	Specify second point on circle	Задайте втората точка на окръжността
+	Specify second point on circle: _tan to	Задайте втората точка на окръжността: _tan до
+	Specify second point or <use first point as displacement>	Задайте втора точка или <използване на първата точка като преместване>
+	Specify second source point	Задайте втората изходна точка
+	Specify side to offset	Задайте страна за отместване
+	Specify start angle	Задайте начален ъгъл
+	Specify start point	Задайте начална точка
+	Specify start point of arc	Задайте начална точка на дъгата
+	Specify start point of polyline	Задайте начална точка на полилинията
+	Specify start point of text	Задайте начална точка на текста
+	Specify starting width	Задайте начална ширина
+	Specify starting width for next segment	Задайте начална ширина за следващия сегмент
+	Specify tangent direction for the start point of arc	Задайте посока на допирателната в началната точка на дъгата
+	Specify the elevation for rectangles	Задайте кота за правоъгълници
+	Specify thickness for rectangles	Задайте дебелина за правоъгълници
+	Specify third point on circle	Задайте третата точка на окръжността
+	Specify third point on circle: _tan to	Задайте третата точка на окръжността: _tan до
+	Specify third source point or <continue>	Задайте третата изходна точка или <продължаване>
+	Specify through point	Задайте през коя точка
+	Specify top diameter	Задайте горен диаметър
+	Specify top radius	Задайте горен радиус
+	Specify total angle	Задайте общ ъгъл
+	Specify total length	Задайте обща дължина
+	Specify width for rectangles	Задайте ширина за правоъгълници
+	Sphere	Сфера
+	Spline	Сплайн
+	Stack (type 1/2 then select)	Подреждане (въведете 1/2, после изберете)
+	Standard	Стандартен
+	Start	Начало
+	Start Width	Начална ширина
+	Start X	Начало X
+	Start Y	Начало Y
+	Start angle	Начален ъгъл
+	Start, Center, Angle	Начало, център, ъгъл
+	Start, Center, End	Начало, център, край
+	Start, Center, Length	Начало, център, дължина
+	Start, End, Angle	Начало, край, ъгъл
+	Start, End, Direction	Начало, край, посока
+	Start, End, Radius	Начало, край, радиус
+	Status	Състояние
+	Status Bar	Лента на състоянието
+	Stretch	Разтягане
+	Style: Standard	Стил: Стандартен
+	Subtract	Изваждане
+	Sweep	Плъзгане
+	Switch Drawing	Превключване на чертежа
+	Switch Layout	Превключване на листа
+	Switch between model space in a viewport and paper space	Превключване между пространството на модела в изглед и пространството на листа
+	Symmetric	Симетрично
+	Synchronize Attributes	Синхронизиране на атрибутите
+	Toggle PICKADD (off: each pick replaces the selection)	Превключване на PICKADD (изкл.: всеки избор замества селекцията)
+	Toggle PICKADD (on: picks add to the selection)	Превключване на PICKADD (вкл.: изборите се добавят към селекцията)
+	TOP	ОТГОРЕ
+	Table	Таблица
+	Table Style...	Стил на таблица...
+	Table style	Стил на таблица
+	Table...	Таблица...
+	Tan, Tan, Radius	Допирателна, допирателна, радиус
+	Tan, Tan, Tan	Допирателна, допирателна, допирателна
+	Tangent	Допирателна
+	Text	Текст
+	Text Editor	Текстов редактор
+	Text Height	Височина на текста
+	Text Style...	Текстов стил...
+	Text height	Височина на текста
+	Text override	Заместване на текста
+	Text style	Текстов стил
+	Thaw All Layers	Размразяване на всички слоеве
+	There is nothing here yet.	Тук още няма нищо.
+	Thickness	Дебелина
+	Time	Време
+	To get started, create or open a drawing.	За да започнете, създайте или отворете чертеж.
+	Tool Bar	Лента с инструменти
+	Tool Sets	Набори инструменти
+	Tools	Инструменти
+	Torus	Торус
+	Trace	Трасиране
+	Transparency	Прозрачност
+	Trim	Подрязване
+	True Color	Истински цвят
+	Turn All Layers On	Включване на всички слоеве
+	Turn Off Layer	Изключване на слой
+	Turn Quick Properties off (QPMODE)	Изключване на бързите свойства (QPMODE)
+	Type	Тип
+	Type a command	Въведете команда
+	Type text; Enter starts a new paragraph	Въведете текст; Enter започва нов абзац
+	UCS Icon	Икона на ПКС
+	Undo	Отмяна
+	Undo (⌘Z)	Отмяна (⌘Z)
+	Ungroup	Разгрупиране
+	Union	Обединение
+	Unisolate Layer	Отмяна на изолирането на слой
+	Units...	Единици...
+	Unlock Layer	Отключване на слой
+	Unmerge Cells	Разделяне на клетки
+	Unsaved Layer State	Незапазено състояние на слоевете
+	Up	Нагоре
+	Update	Актуализиране
+	Use System Setting	Използване на системната настройка
+	User	Потребител
+	User Parameters	Потребителски параметри
+	User Preferences	Потребителски предпочитания
+	Username	Потребителско име
+	VP Color	Цвят в изгледа
+	VP Freeze	Замразяване в изгледа
+	Value	Стойност
+	Value:	Стойност:
+	Variables	Променливи
+	Version	Версия
+	Version 2000	Версия 2000
+	Version 2004	Версия 2004
+	Version 2007	Версия 2007
+	Version 2010	Версия 2010
+	Version 2013	Версия 2013
+	Version 2018	Версия 2018
+	Version {version}	Версия {version}
+	Vertical	Вертикално
+	VerticalDistance	Вертикално разстояние
+	View	Изглед
+	ViewCube	ViewCube
+	Viewport	Изглед
+	Viewport Layer Freeze	Замразяване на слой в изглед
+	Viewport Properties	Свойства на изгледа
+	Viewport is locked	Изгледът е заключен
+	Viewport scale	Мащаб на изгледа
+	Viewport {id}	Изглед {id}
+	Viewports	Изгледи
+	Volume	Обем
+	W	W
+	WCS	ГКС
+	White	Бяло
+	Width factor	Коефициент на ширината
+	Window	Прозорец
+	Wipeout	Wipeout
+	Workspace Switching	Превключване на работното пространство
+	Write Block	Запис на блок
+	X	X
+	Xline	Xline
+	Y	Y
+	Yellow	Жълто
+	Yes	Да
+	Zoom	Мащаб
+	Zoom All	Мащабиране на всичко
+	Zoom Dynamic	Динамично мащабиране
+	Zoom Extents	Мащабиране до границите
+	Zoom In	Увеличаване
+	Zoom Object	Мащабиране към обект
+	Zoom Out	Намаляване
+	Zoom Previous	Предишно мащабиране
+	Zoom Realtime	Мащабиране в реално време
+	Zoom Window	Мащабиране на прозорец
+	error	грешка
+	min	мин
+	objects	обекти
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (ограничение {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind} ограничение {name} = {expression}  (двойно щракване за редактиране)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Нов потребителски параметър
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩ за завършване
+@plural	{n} commit	{n} ревизия|{n} ревизии
+@plural	{n} contributor	{n} сътрудник|{n} сътрудници
+	Drawing as bytes	Чертеж като байтове
+	Services	Услуги
+	Hide Forja	Скриване на Forja
+	Hide Others	Скриване на другите
+	Accessibility	Достъпност
+	Show System Cursor	Показване на системния курсор
+	Animation Effects	Анимационни ефекти
+	Animation effects	Анимационни ефекти
+	3D Mouse...	3D мишка...
+	3D Mouse	3D мишка
+	Calibrate 3D Mouse	Калибриране на 3D мишката
+	3D Mouse Navigation	Навигация с 3D мишка
+	3D mouse input is unavailable on this platform	Въвеждането от 3D мишка не е налично на тази платформа
+	No supported 3D mouse found	Не е намерена поддържана 3D мишка
+	Release the 3D mouse to calibrate its resting position	Пуснете 3D мишката, за да калибрирате нейната позиция в покой
+	3D mouse connected	3D мишката е свързана
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D мишката е заета, вероятно от 3DxWare или поради липсващи разрешения на устройството
+	3D mouse disconnected	3D мишката е изключена
+	3D mouse input could not be started	Въвеждането от 3D мишка не можа да бъде стартирано
+	Enable 3D mouse navigation	Включване на навигацията с 3D мишка
+	Pan sensitivity	Чувствителност на панорамирането
+	Zoom sensitivity	Чувствителност на мащабирането
+	Reverse zoom direction	Обръщане на посоката на мащабиране
+	Calibrate	Калибриране
+	Move sideways to pan; push/pull or twist to zoom.	Преместете настрани за панорамиране; натиснете/дръпнете или завъртете за мащабиране.
+	Left device button: zoom extents. Right device button: calibrate.	Ляв бутон на устройството: мащабиране до границите. Десен бутон на устройството: калибриране.
+	Hatch Pattern	Шаблон за щриховка
+	Search for pattern	Търсене на шаблон
+	Not a number or distance: {text}	Не е число или разстояние: {text}
+	Query Texts	Заявка за текстове
+	Analyze Shapes	Анализ на форми
+	Check for Updates…	Проверка за актуализации…
+	Forja is up to date.	Forja е актуална.
+	Could not check for updates.	Проверката за актуализации не успя.
+	Find All	Намиране на всички
+	Find what:	Какво да се търси:
+	Match case	Съвпадение на главни и малки букви
+	Replace	Замяна
+	Replace All	Замяна на всички
+	Replace with:	Замяна с:
+	Replacement text	Текст за замяна
+	Results	Резултати
+	Searches the current space.	Търси в текущото пространство.
+	Text to find	Текст за търсене
+	Whole words	Цели думи
+	Nothing found	Нищо не е намерено
+	Ctrl+Enter to apply	Ctrl+Enter за прилагане
+	Edit Text	Редактиране на текст
+	The drawing changed. Close the window and open it again.	Чертежът е променен. Затворете прозореца и го отворете отново.
+	A bracket with its layouts	Скоба с нейните листове
+	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	Зададена от вас клавишна комбинация има предимство пред тази на Forja. Промените се прилагат веднага и се запазват за следващия път.
+	Add: Pick points	Добавяне: избор на точки
+	Add: Select objects	Добавяне: избор на обекти
+	Add…	Добавяне…
+	Alias	Псевдоним
+	Alias file: {file}	Файл с псевдоними: {file}
+	Aliases are saved in your Forja profile and survive restarts.	Псевдонимите се запазват във вашия профил на Forja и се запазват след рестартиране.
+	Associative	Асоциативен
+	Back to Forja's shortcut	Обратно към комбинацията на Forja
+	Back to drawing	Обратно към чертежа
+	Backup copies are off, so the current file will be replaced.	Резервните копия са изключени, затова текущият файл ще бъде заменен.
+	Block to create or edit	Блок за създаване или редактиране
+	Bottom left	Долу вляво
+	Bottom right	Долу вдясно
+	Boundaries	Граници
+	Boundaries picked: {n}	Избрани граници: {n}
+	Centered	Центрирано
+	Choose the command the alias starts.	Изберете командата, която се стартира от псевдонима.
+	Click the ruler to add a tab stop, right-click to remove one	Щракнете върху линийката, за да добавите табулатор, и с десния бутон, за да премахнете такъв
+	Click to set new origin	Щракнете, за да зададете нова начална точка
+	Close Block Editor	Затваряне на редактора на блокове
+	Color 1	Цвят 1
+	Color 2	Цвят 2
+	Command	Команда
+	Command Mode	Режим на команда
+	Create separate hatches	Създаване на отделни щриховки
+	Crossing selection color:	Цвят на пресичащата селекция:
+	Curved	Извито
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 и по-стари ги запазват. Използвайте „Запазване като“, за да ги запазите в чертежа.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF ги запазва. Използвайте „Запазване като“, за да ги запазите в чертежа.
+	Default Mode	Режим по подразбиране
+	Default to boundary extents	По подразбиране по границите на обхвата
+	Define each corner of the selection window with a separate click.	Определете всеки ъгъл на прозореца за селекция с отделно щракване.
+	Discard	Отхвърляне
+	Don't Save	Не записвай
+	Drawing (inches)	Чертеж (инчове)
+	Drawing (mm)	Чертеж (mm)
+	ENTER	ENTER
+	Edit Block Definition	Редактиране на дефиницията на блок
+	Edit Mode	Режим на редактиране
+	Edit…	Редактиране…
+	Exclude:	Изключване:
+	Font	Шрифт
+	Grips	Дръжки
+	Groups	Групи
+	Hatch and Gradient	Щриховка и градиент
+	Hatch origin	Начало на щриховката
+	Hatches	Щриховки
+	Hemispherical	Полусферично
+	Ignore	Игнориране
+	Imperial (inches)	Имперски (инчове)
+	Imperial units	Имперски единици
+	Import and replace	Импортиране и замяна
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Импортиране: тук няма файлов диалог; изпълнете ALIASEDIT със съдържанието на файла чрез параметъра text.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Импортирането на файл заменя вашите {n} псевдонима и всички промени, които още не са приложени.
+	Import…	Импортиране…
+	Indicate selection area	Показване на областта на селекцията
+	Interface scale	Мащаб на интерфейса
+	Inverted	Обърнато
+	Island	Остров
+	Island detection	Откриване на острови
+	Italic	Курсив
+	Justify	Двустранно подравняване
+	Keep my aliases	Запазване на моите псевдоними
+	Keyboard Shortcuts	Клавишни комбинации
+	Longer click duration:	По-дълга продължителност на щракването:
+	Menu	Меню
+	Metric (millimetres)	Метрични (милиметри)
+	Metric units	Метрични единици
+	More than {n} aliases.	Повече от {n} псевдонима.
+	Multiline text	Многоредов текст
+	Needs Ctrl, Alt or a function key	Изисква Ctrl, Alt или функционален клавиш
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Новите чертежи и първият чертеж при стартиране използват тези единици, освен ако не е зададен шаблон по подразбиране (QNEWTEMPLATE).
+	New block	Нов блок
+	No alias file loaded. REINIT replaces these aliases with a file's.	Не е зареден файл с псевдоними. REINIT заменя тези псевдоними с тези от файл.
+	No objects selected and no command running:	Няма избрани обекти и не се изпълнява команда:
+	Object grouping	Групиране на обекти
+	Object selection limit for display of grips	Ограничение на избраните обекти за показване на дръжки
+	Objects on locked layers	Обекти в заключени слоеве
+	Objects selected and no command running:	Има избрани обекти и не се изпълнява команда:
+	Open in Block Editor	Отваряне в редактора на блокове
+	Origin: {x}, {y}	Начало: {x}, {y}
+	Outer	Външен
+	Overline	Надчертаване
+	Preferences	Настройки
+	Press the keys	Натиснете клавишите
+	Preview	Преглед
+	Repeat last command	Повтаряне на последната команда
+	Replaces the shortcut of {commands}	Заменя клавишната комбинация на {commands}
+	Right-Click Customization	Персонализиране на десния бутон
+	Right-Click Customization...	Персонализиране на десния бутон...
+	Run ALIASEDIT with the file's contents using its text parameter.	Изпълнете ALIASEDIT със съдържанието на файла чрез параметъра text.
+	Sample drawing	Примерен чертеж
+	Save Anyway	Запазване въпреки това
+	Save Block	Запазване на блок
+	Save Block As	Запазване на блок като
+	Save alias	Запазване на псевдонима
+	Save cancelled: {path} was not changed.	Запазването е отменено: {path} не е променен.
+	Save changes to block "{name}"?	Да се запазят ли промените в блока „{name}“?
+	Save changes to {name}?	Да се запазят ли промените в {name}?
+	Saving {name} will remove content	Запазването на {name} ще премахне съдържание
+	Select boundaries to remove	Изберете граници за премахване
+	Select using two clicks only	Избор само с две щраквания
+	Selection Area Effect	Ефект на областта на селекцията
+	Selection Preview Filter	Филтър за визуализация на селекцията
+	Selection area opacity:	Непрозрачност на областта на селекцията:
+	Selection effect color	Цвят на ефекта на селекцията
+	Selection modes	Режими на селекция
+	Selection preview	Визуализация на селекцията
+	Shape	Фигура
+	Shortcut Menu	Контекстно меню
+	Shortcut Menu: always enabled	Контекстно меню: винаги разрешено
+	Shortcut Menu: enabled when command options are present	Контекстно меню: разрешено, когато има опции на командата
+	Show grips	Показване на дръжките
+	Specified origin	Зададено начало
+	Spherical	Сферично
+	Tables	Таблици
+	Text color	Цвят на текста
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Текущият файл не изглежда цялостен, затова {name} остава непроменен и текущият файл ще бъде заменен.
+	The current file is kept as {name} until the next save.	Текущият файл се пази като {name} до следващото запазване.
+	There is nothing here yet. To get started, create or open a drawing.	Тук още няма нищо. За да започнете, създайте или отворете чертеж.
+	This format can't keep these objects yet: {objects}.	Този формат още не може да запази тези обекти: {objects}.
+	Top left	Горе вляво
+	Top right	Горе вдясно
+	Turn on time-sensitive right-click	Включване на десен бутон, зависещ от времето
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Когато е изключено, десният бутон, докато се изпълнява команда, прави това, което е зададено в „Персонализиране на десния бутон“ за режим на команда.
+	Type an alias name.	Въведете име на псевдоним.
+	Underline	Подчертаване
+	Units of new drawings	Единици на новите чертежи
+	Unsaved changes	Незапазени промени
+	Use current origin	Използване на текущото начало
+	Visual Effect Settings	Настройки на визуалните ефекти
+	Visual Effect Settings...	Настройки на визуалните ефекти...
+	When a command is active	Когато командата е активна
+	When no command is active	Когато няма активна команда
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Докато се изпълнява команда, бързото щракване е Enter, а по-дългото отваря контекстното меню.
+	While a command runs:	Докато се изпълнява команда:
+	Window selection color:	Цвят на обхващащата селекция:
+	Xrefs	Външни препратки
+	Your changes will be lost if you don't save them.	Промените ви ще бъдат загубени, ако не ги запазите.
+	built-in	вграден
+	milliseconds	милисекунди
+	overrides built-in	замества вградения
+	{alias} is already defined; select it and use Edit.	{alias} вече е дефиниран; изберете го и използвайте „Редактиране“.
+	{command} is an unknown command.	{command} е непозната команда.
+	{count} more types	Още {count} типа
+	{n} more warnings; see the command line.	Още {n} предупреждения; вижте командния ред.
+	Align Multileaders	Подравняване на мултиизноски
+	Analyze Usage	Анализ на използването
+	Break-line Symbol	Символ за прекъсване на линия
+	Change	Промяна
+	Change Properties	Промяна на свойствата
+	Clear Recent Files	Изчистване на скорошните файлове
+	Clip Xref	Изрязване на външна препратка
+	Collect	Събиране
+	Collect Multileaders	Събиране на мултиизноски
+	Convert Text to Mtext	Преобразуване на текст в многоредов текст
+	Customize	Персонализиране
+	DView	DView
+	Drag Dynamic Grip	Плъзгане на динамична дръжка
+	Dynamic Block Data	Данни на динамичен блок
+	Dynamic Block Grips	Дръжки на динамичен блок
+	Dynamic Block Reference	Препратка към динамичен блок
+	Edit Command Aliases (PGP)...	Редактиране на псевдонимите на командите (PGP)...
+	Edit Multileader	Редактиране на мултиизноска
+	Evaluate LISP	Изчисляване на LISP
+	Explode Attributes to Text	Разбиване на атрибутите на текст
+	Express Tools	Express Tools
+	Hatch Pick	Избор на щриховка
+	Implied Loops	Подразбиращи се контури
+	Keyboard Shortcuts...	Клавишни комбинации...
+	Load Application...	Зареждане на приложение...
+	Move/Copy/Rotate	Преместване/копиране/завъртане
+	Multiple Insert	Множествено вмъкване
+	Open Recent	Отваряне на скорошен
+	Raster Image Reference...	Препратка към растерно изображение...
+	Raster Images	Растерни изображения
+	Run Script...	Изпълнение на скрипт...
+	Save Layout as Template	Запазване на оформлението като шаблон
+	Set Dynamic Property	Задаване на динамично свойство
+	Sheet Books to PDF...	Книги с листове към PDF...
+	Units	Мерни единици
+	Xref	Външна препратка
+	Xref Clip Frame	Рамка за изрязване на външна препратка
+	Add a drawing file as a block library	Добавяне на чертеж като библиотека с блокове
+	Add a folder of drawings or a drawing file to use its blocks.	Добавете папка с чертежи или файл на чертеж, за да използвате неговите блокове.
+	Block Libraries	Библиотеки с блокове
+	Block Library	Библиотека с блокове
+	Blocks Palette	Палитра с блокове
+	Click a block, then pick its insertion point.	Щракнете върху блок, после изберете точката му на вмъкване.
+	Current Drawing	Текущ чертеж
+	Details	Подробности
+	Extra Large Icons	Много големи икони
+	Folder or file	Папка или файл
+	Import Library Block	Импортиране на блок от библиотека
+	Insert and Explode	Вмъкване и разбиване
+	Large Icons	Големи икони
+	Libraries	Библиотеки
+	Medium Icons	Средни икони
+	No block matches the filter.	Няма блок, който отговаря на филтъра.
+	This block is already in the drawing, so its definition is used.	Този блок вече е в чертежа, затова се използва неговата дефиниция.
+	Open Library...	Отваряне на библиотека...
+	Read the library again	Прочитане на библиотеката отново
+	Reading the library...	Четене на библиотеката...
+	Refresh	Обновяване
+	Remove from the list	Премахване от списъка
+	Repeat Placement	Повтаряне на поставянето
+	Small Icons	Малки икони
+	This drawing has no blocks.	Този чертеж няма блокове.
+	This library has no drawings or blocks.	Тази библиотека няма чертежи или блокове.
+	Only the first {n} are shown.	Показани са само първите {n}.
+	Additional Tools	Допълнителни инструменти
+	Every library linetype is loaded.	Всички типове линии от библиотеката са заредени.
+	Global scale factor	Глобален мащабен коефициент
+	Point Size	Размер на точката
+	This drawing has no layouts.	Този чертеж няма листове с оформление.
+	Printer/plotter	Принтер/плотер
+	Paper size	Размер на хартията
+	Orientation	Ориентация
+	Plot area	Област за печат
+	Plot offset	Отместване на печата
+	Window <	Прозорец <
+	Apply to Layout	Прилагане към оформлението
+	Geometric	Геометрични
+	Constraint bar transparency (%)	Прозрачност на лентата с ограничения (%)
+	Dimensional	Размерни
+	Distance tolerance	Допуск за разстояние
+	Angle tolerance (degrees)	Допуск за ъгъл (градуси)
+	Current	Текущ
+	Draw new objects with the selected linetype	Чертане на нови обекти с избрания тип линия
+	New style name	Име на новия стил
+	PDF on the paper chosen below	PDF на хартията, избрана по-долу
+	Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm	Разстояние от долния ляв ъгъл на печатаемата област; стойностите са от −100000 до 100000 mm
+	Paper units per drawing unit, or a ratio such as 1:50	Единици на хартията за единица на чертежа или съотношение като 1:50
+	Plot objects with their transparency (PLOTTRANSPARENCYOVERRIDE can override it)	Печат на обектите с тяхната прозрачност (PLOTTRANSPARENCYOVERRIDE може да я замени)
+	Pick the window's corners in the drawing	Изберете ъглите на прозореца в чертежа
+	Save these settings in the layout's page setup	Запазване на тези настройки в настройката на страницата на оформлението
+	The sheet as these settings plot it	Листът, както го отпечатват тези настройки
+	From File...	От файл...
+	Hide ViewCube	Скриване на ViewCube
+	Hide UCS Icon	Скриване на иконата на UCS
+	Coordinate system	Координатна система
+	UCS icon: World Coordinate System	Икона на UCS: световна координатна система
+	Forja draws in the World Coordinate System; user coordinate systems aren't available yet.	Forja чертае в световната координатна система; потребителските координатни системи още не са налични.
+	Insertion scale	Мащаб на вмъкване
+	Units to scale inserted content	Единици за мащабиране на вмъкнатото съдържание
+	Sample output	Примерен изход
+	Forja did not close normally. These drawings were autosaved:	Forja не се затвори нормално. Тези чертежи бяха запазени автоматично:
+	Later	По-късно
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Forja can't draw again until it restarts.	Графичното устройство спря да работи (нулиране на драйвера или графичен процесор, който не отговаря). Forja не може да чертае отново, докато не се рестартира.
+	Nothing needed autosaving.	Нищо не се нуждаеше от автоматично запазване.
+	A recovery copy of the open drawing with unsaved changes was autosaved.	Автоматично беше запазено копие за възстановяване на отворения чертеж с незапазени промени.
+	Dismiss	Отхвърляне
+	Forja could not write a recovery copy, so recent changes would be lost if the app stopped now.	Forja не успя да запише копие за възстановяване, така че последните промени биха се загубили, ако приложението спре сега.
+	Keep the files and ask again next time	Запазване на файловете и питане отново следващия път
+	Part of Forja failed, and the app kept running.	Част от Forja даде грешка, но приложението продължи да работи.
+	Part of Forja keeps failing, so it can't continue.	Част от Forja непрекъснато дава грешка, затова не може да продължи.
+	Close Forja	Затваряне на Forja
+	This drawing has no blocks with attributes.	Този чертеж няма блокове с атрибути.
+	Block:	Блок:
+	Sync	Синхронизиране
+	Tag	Таг
+	Prompt	Подкана
+	Mode	Режим
+	Move Up	Преместване нагоре
+	Move Down	Преместване надолу
+	Bring every reference in line with these definitions	Приведете всяка препратка в съответствие с тези дефиниции
+	This drawing has no named viewport configurations.	Този чертеж няма именувани конфигурации на изгледи.
+	Delete the saved configuration	Изтриване на запазената конфигурация
+	landscape	пейзаж
+	Forja page	Страница на Forja
+	GitHub	GitHub
+	Report an issue	Съобщаване за проблем
+	Part of the Nodalia suite of open engineering tools.	Част от пакета Nodalia с инструменти с отворен код за инженерство.
+	Open source. No telemetry.	С отворен код. Без телеметрия.
+	Alignment	Трасе
+	Alignment Station and Offset	Станция и отместване на трасето
+	Alignment from PIs	Трасе от върхове на счупване (PI)
+	Alignment from Polyline	Трасе от полилиния
+	Civil	Строителство
+	Contours	Хоризонтали
+	Create TIN Surface	Създаване на TIN повърхнина
+	Create from Points of Intersection	Създаване от пресечни точки
+	Create from Polyline	Създаване от полилиния
+	Cross Section	Напречно сечение
+	Define Profile	Дефиниране на профил
+	Define Vertical Alignment	Дефиниране на вертикално трасе
+	Elevation at Point	Кота в точка
+	Elevation at Station	Кота на станция
+	Export LandXML...	Експортиране на LandXML...
+	Export Survey Points...	Експортиране на геодезически точки...
+	Ground Profile	Профил на терена
+	Import LandXML...	Импортиране на LandXML...
+	Import Survey Points...	Импортиране на геодезически точки...
+	Profile	Профил
+	Profile Elevation	Кота на профила
+	Station Labels	Етикети на станциите
+	Station and Offset	Станция и отместване
+	Surface	Повърхнина
+	Surface Contours	Хоризонтали на повърхнината
+	Surface Elevation	Кота на повърхнината
+	Surface Volume	Обем на повърхнината
+	Import OBJ Mesh...	Импортиране на OBJ мрежа...
+	Import STL Mesh...	Импортиране на STL мрежа...
+	Export OBJ Mesh...	Експортиране на OBJ мрежа...
+	Export STL Mesh...	Експортиране на STL мрежа...
+	Mesh Properties	Свойства на мрежата
+	Templates	Шаблони
+	Mechanical, A3	Машиностроене, A3
+	ISO sheet in mm with a title block	ISO лист в mm с рамка със заглавие
+	Architecture plan	Архитектурен план
+	Metric, structural grid and layers	Метричен, конструктивна мрежа и слоеве
+	Civil site plan	Строителен ситуационен план
+	Metres, survey grid and C-layers	Метри, геодезическа мрежа и C-слоеве
+	Electrical, A3	Електро, A3
+	Single-line sheet with symbols	Еднолинеен лист със символи
+	Drawing Units	Единици на чертежа
+	Layer States	Състояния на слоевете
+	Layer States ({n})	Състояния на слоевете ({n})
+	No saved states yet.	Все още няма запазени състояния.
+	Restore these layer settings	Възстановяване на тези настройки на слоевете
+	Save the layers as…	Запазване на слоевете като…

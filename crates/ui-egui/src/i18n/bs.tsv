@@ -1603,3 +1603,57 @@ menu	Modify	Izmijeni
 	Bring every reference in line with these definitions	Uskladi sve reference s ovim definicijama
 	This drawing has no named viewport configurations.	Ovaj crtež nema imenovanih konfiguracija prikaza.
 	Delete the saved configuration	Izbriši spremljenu konfiguraciju
+	GIS files (GeoJSON, SHP)	GIS datoteke (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Datoteke za plotiranje (PLT, HPGL)
+	landscape	položeno
+	Forja page	Forja stranica
+	GitHub	GitHub
+	Report an issue	Prijavi problem
+	Part of the Nodalia suite of open engineering tools.	Dio Nodalia paketa otvorenih inženjerskih alata.
+	Open source. No telemetry.	Otvoreni kod. Bez telemetrije.
+	Alignment	Poravnanje
+	Alignment Station and Offset	Stacionaža i odmak trase
+	Alignment from PIs	Trasa iz tačaka presjeka
+	Alignment from Polyline	Trasa iz polilinije
+	Civil	Građevinarstvo
+	Contours	Izohipse
+	Create TIN Surface	Kreiraj TIN površ
+	Create from Points of Intersection	Kreiraj iz tačaka presjeka
+	Create from Polyline	Kreiraj iz polilinije
+	Cross Section	Poprečni presjek
+	Define Profile	Definiraj profil
+	Define Vertical Alignment	Definiraj vertikalnu trasu
+	Elevation at Point	Kota u tački
+	Elevation at Station	Kota na stacionaži
+	Export LandXML...	Izvezi LandXML...
+	Export Survey Points...	Izvezi snimljene tačke...
+	Ground Profile	Profil terena
+	Import LandXML...	Uvezi LandXML...
+	Import Survey Points...	Uvezi snimljene tačke...
+	Profile	Profil
+	Profile Elevation	Kota profila
+	Station Labels	Oznake stacionaže
+	Station and Offset	Stacionaža i odmak
+	Surface	Površ
+	Surface Contours	Izohipse površi
+	Surface Elevation	Kota površi
+	Surface Volume	Zapremina površi
+	Import OBJ Mesh...	Uvezi OBJ mrežu...
+	Import STL Mesh...	Uvezi STL mrežu...
+	Export OBJ Mesh...	Izvezi OBJ mrežu...
+	Export STL Mesh...	Izvezi STL mrežu...
+	Mesh Properties	Svojstva mreže
+	Templates	Predlošci
+	Mechanical, A3	Mašinstvo, A3
+	ISO sheet in mm with a title block	ISO list u mm sa zaglavljem crteža
+	Architecture plan	Arhitektonski plan
+	Metric, structural grid and layers	Metrički, konstruktivna mreža i slojevi
+	Civil site plan	Građevinski situacioni plan
+	Metres, survey grid and C-layers	Metri, geodetska mreža i C-slojevi
+	Electrical, A3	Elektro, A3
+	Single-line sheet with symbols	Jednopolni list sa simbolima
+	Layer States	Stanja slojeva
+	Layer States ({n})	Stanja slojeva ({n})
+	No saved states yet.	Još nema sačuvanih stanja.
+	Restore these layer settings	Vrati ove postavke slojeva
+	Save the layers as…	Sačuvaj slojeve kao…

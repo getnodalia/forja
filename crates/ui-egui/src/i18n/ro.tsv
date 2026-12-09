@@ -1,0 +1,1596 @@
+# Romanian (ro) catalog. Format: context<TAB>source<TAB>translation (see es.tsv in this folder).
+# Original translations written from the meaning of the English source; product and technology names stay as they are.
+#
+	  Cancel  	Anulare
+	  OK  	OK
+	 or [	sau [
+	% of all commits	% din toate commit-urile
+	* Wildcard Match	* Potrivire cu metacaractere
+	*VARIES*	*VARIAZĂ*
+	+  |  Top  |  2D Wireframe	+  |  Sus  |  Cadru filar 2D
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 fereastră de vizualizare
+	2 Points	2 puncte
+	2 Viewports	2 ferestre de vizualizare
+	2D Solid	Solid 2D
+	3 Points	3 puncte
+	3 Viewports	3 ferestre de vizualizare
+	3D Face	Față 3D
+	3D Operations	Operații 3D
+	3D Polyline	Polilinie 3D
+	4 Viewports	4 ferestre de vizualizare
+	< Less than	< Mai mic decât
+	<> Not Equal	<> Diferit de
+	= Equals	= Egal cu
+	> Greater than	> Mai mare decât
+	A drawing opened from a file keeps that file's format.	Un desen deschis dintr-un fișier păstrează formatul acelui fișier.
+	A variable name starts with a letter and has only letters, digits and _	Numele unei variabile începe cu o literă și conține doar litere, cifre și _
+	About	Despre
+	About Forja	Despre Forja
+	Absolute	Absolut
+	Add Current Scale	Adăugare scară curentă
+	Add Leader	Adăugare linie de indicare
+	Add Vertex	Adăugare vertex
+	Add/Delete Scales...	Adăugare/ștergere scări...
+	Additional angles	Unghiuri suplimentare
+	Align	Aliniere
+	Align Text	Aliniere text
+	Aligned	Aliniat
+	All	Toate
+	All Annotation Objects	Toate obiectele de adnotare
+	All Scales	Toate scările
+	All Used Layers	Toate straturile utilizate
+	All files	Toate fișierele
+	An array that would create more objects than this is refused.	O matrice care ar crea mai multe obiecte decât această limită este refuzată.
+	Angle	Unghi
+	Angular	Unghiular
+	Annotation Visibility	Vizibilitatea adnotărilor
+	Annotation scale	Scara adnotărilor
+	Annotative Object Scale	Scară obiect adnotativ
+	Annotative Update	Actualizare adnotativă
+	Apparent Intersection	Intersecție aparentă
+	Append to current selection set	Adăugare la setul de selecție curent
+	Apply	Aplicare
+	Apply to:	Aplicare la:
+	Apply true color	Aplicare culoare reală
+	Arc	Arc
+	Arc Length	Lungime arc
+	Area	Arie
+	Arrange Panel	Aranjare panou
+	Array	Matrice
+	Arrow size	Dimensiune săgeată
+	Attach	Atașare
+	Attach DWG...	Atașare DWG...
+	Attribute	Atribut
+	Attribute Definition	Definiție atribut
+	Attribute Display	Afișare atribute
+	Audit	Audit
+	Auto (system language)	Auto (limba sistemului)
+	Auto Constrain	Constrângere automată
+	AutoConstrain	Auto-constrângere
+	Automatic save every	Salvare automată la fiecare
+	Automatic save file location	Locația fișierului de salvare automată
+	Backup copy	Copie de rezervă
+	Create backup copy with each save	Creare copie de rezervă la fiecare salvare
+	Axis, End	Axă, capăt
+	B	B
+	Base	Bază
+	Baseline	Linie de bază
+	Batch Publish	Publicare în lot
+	Batch Publish...	Publicare în lot...
+	Binary assets added	Fișiere binare adăugate
+	Binary assets removed	Fișiere binare eliminate
+	Bind	Legare
+	Bind...	Legare...
+	Blend	Îmbinare
+	Block	Bloc
+	Block Attribute Manager...	Manager atribute bloc...
+	Block Description...	Descriere bloc...
+	Block Editor	Editor de blocuri
+	Block Reference	Referință bloc
+	Block...	Bloc...
+	Blocks	Blocuri
+	Blue	Albastru
+	Bold	Aldin
+	Boolean	Booleană
+	Boundary	Limită
+	Boundary...	Limită...
+	Box	Paralelipiped
+	Break	Întrerupere
+	Break At Point	Întrerupere în punct
+	Bring Above Objects	Aducere deasupra obiectelor
+	Bring Annotations to Front	Aducerea adnotărilor în față
+	Bring to Front	Aducere în față
+	Bulleted list	Listă cu marcatori
+	ByBlock	După bloc
+	ByColor	După culoare
+	ByLayer	După strat
+	Forja	Forja
+	Forja Help	Ajutor Forja
+	Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Forja păstrează aceste preferințe, modurile de agățare la obiecte și comutatoarele de desenare pentru contul dvs. de utilizator și le restaurează la pornire.
+	Cancel	Anulare
+	Cartesian (x, y)	Carteziene (x, y)
+	Center	Centru
+	Center Line	Linie de axă
+	Center Mark	Marcaj de centru
+	Center X	Centru X
+	Center Y	Centru Y
+	Center Z	Centru Z
+	Center, Diameter	Centru, diametru
+	Center, Radius	Centru, rază
+	Center, Start, Angle	Centru, început, unghi
+	Center, Start, End	Centru, început, sfârșit
+	Center, Start, Length	Centru, început, lungime
+	Chamfer	Șanfrenare
+	Change Space	Schimbare spațiu
+	Change to Current Layer	Schimbare la stratul curent
+	Changed: {n}	Modificate: {n}
+	Changes apply at once and are kept for next time.	Modificările se aplică imediat și sunt păstrate pentru data viitoare.
+	Circle	Cerc
+	Circumference	Circumferință
+	Clear	Golire
+	Clear Command History	Golire istoric comenzi
+	Clear History	Golire istoric
+	Clip	Clipare
+	Clip Viewport	Clipare fereastră de vizualizare
+	Clipboard	Clipboard
+	Close	Închidere
+	Maximize	Maximizare
+	Minimize	Minimizare
+	Close All	Închidere toate
+	Close All Other Drawings	Închidere toate celelalte desene
+	Close Array Editing	Închidere editare matrice
+	Close Comparison	Închidere comparație
+	Export Comparison	Exportare comparație
+	Closed	Închis
+	Coincident	Coincident
+	Collapse Palettes	Restrângere palete
+	Collapse Tool Sets	Restrângere seturi de instrumente
+	Collinear	Coliniar
+	Color	Culoare
+	Color 8	Culoare 8
+	Color 9	Culoare 9
+	Color Index	Index culoare
+	Color...	Culoare...
+	Command Aliases	Aliasuri de comenzi
+	Command History	Istoric comenzi
+	Command Line	Linie de comandă
+	Command Line History Lines	Linii de istoric ale liniei de comandă
+	Command Reference	Referință comenzi
+	Command line history	Istoricul liniei de comandă
+	Commits	Commit-uri
+	Company	Companie
+	Compare Drawings...	Comparare desene...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Proiectare și desenare asistată de calculator: o aplicație CAD open-source, dezvoltată independent și scrisă în Rust pur.
+	Concentric	Concentric
+	Cone	Con
+	Constraint Bars	Bare de constrângeri
+	Constraint Settings	Setări constrângeri
+	Construction Line	Linie de construcție
+	Contents	Cuprins
+	Continue	Continuare
+	Contributors	Contribuitori
+	Control Vertices	Vertex-uri de control
+	Convert	Conversie
+	Convert to Arc	Conversie în arc
+	Convert to Line	Conversie în linie
+	Copy	Copiere
+	Copy Full File Path	Copiere cale completă fișier
+	Copy History	Copiere istoric
+	Copy Layout	Copiere machetă
+	Copy Nested Objects	Copiere obiecte imbricate
+	Copy Selection	Copiere selecție
+	Copy as JSON	Copiere ca JSON
+	Copy with Base Point	Copiere cu punct de bază
+	Count	Număr
+	Count List	Listă de numărare
+	Count Table	Tabel de numărare
+	Create Block	Creare bloc
+	Creates a user parameter	Creează un parametru de utilizator
+	Crosshair size	Dimensiune reticul
+	Ctrl+Enter to finish	Ctrl+Enter pentru finalizare
+	Current Scale Only	Doar scara curentă
+	Current layer	Strat curent
+	Current selection	Selecție curentă
+	Current: {color}	Curent: {color}
+	Cut	Decupare
+	Cut with Base Point	Decupare cu punct de bază
+	Cyan	Cian
+	Cylinder	Cilindru
+	DWG	DWG
+	DWG Reference...	Referință DWG...
+	DXF	DXF
+	Dark	Întunecat
+	Data Extraction...	Extragere date...
+	Data Link...	Legătură de date...
+	Default	Implicit
+	Default Save Format	Format de salvare implicit
+	Default Save Version	Versiune de salvare implicită
+	Default save version	Versiune de salvare implicită
+	Define Attributes	Definire atribute
+	Define Attributes...	Definire atribute...
+	Defined width	Lățime definită
+	Degree	Grad
+	Degrees of Freedom	Grade de libertate
+	Degrees of freedom: {n}	Grade de libertate: {n}
+	Delete	Ștergere
+	Delete Column	Ștergere coloană
+	Delete Constraints	Ștergere constrângeri
+	Delete Current Scale	Ștergere scară curentă
+	Delete Dimension Style	Ștergere stil de cotare
+	Delete Duplicate Objects	Ștergere obiecte duplicate
+	Delete Layer	Ștergere strat
+	Delete Layer State	Ștergere stare strat
+	Delete Layout	Ștergere machetă
+	Delete Row	Ștergere rând
+	Delete Text Style	Ștergere stil de text
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	Descriere
+	Deselect All	Deselectare totală
+	Detach	Detașare
+	Diameter	Diametru
+	Dim scale overall	Scară generală cotare
+	Dim style	Stil de cotare
+	Dimension	Cotă
+	Dimension Break	Întrerupere cotă
+	Dimension Edit	Editare cotă
+	Dimension Objects Only	Doar obiecte de cotare
+	Dimension Space	Spațiere cote
+	Dimension Style Override	Suprascriere stil de cotare
+	Dimension Style...	Stil de cotare...
+	Dimension Text Edit	Editare text cotă
+	Dimension style	Stil de cotare
+	Dimensional Constraint	Constrângere dimensională
+	Dimensional Constraint Parameters	Parametri constrângere dimensională
+	Dimensional Constraints	Constrângeri dimensionale
+	Disassociate Dimensions	Disocierea cotelor
+	Display	Afișare
+	Display name	Nume afișat
+	Distance	Distanță
+	Divide	Divizare
+	Do not plot (click: plot)	Fără trasare (clic: trasare)
+	Donut	Inel
+	Double-click to edit the description	Dublu clic pentru a edita descrierea
+	Down	Jos
+	Drafting	Desenare
+	Drafting Settings	Setări desenare
+	Drafting Settings...	Setări desenare...
+	Draw	Desenare
+	Draw Order	Ordine de afișare
+	Drawing (DWG)	Desen (DWG)
+	Drawing (DXF)	Desen (DXF)
+	Drawing Limits	Limite desen
+	Drawing Recovery Manager...	Manager recuperare desene...
+	Drawing Template (DWT)	Șablon de desen (DWT)
+	Drawing Utilities	Utilitare desen
+	Drawings (DWG, DXF)	Desene (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Desenele fără fișier încă sunt salvate în versiunea implicită. 0 minute dezactivează salvarea automată.
+	Dynamic	Dinamic
+	Dynamic Dimensions	Cote dinamice
+	Dynamic Input	Introducere dinamică
+	Dynamic Input (F12)	Introducere dinamică (F12)
+	E	E
+	Edit	Editare
+	Edit Array	Editare matrice
+	Edit Attributes...	Editare atribute...
+	Edit Table Cell	Editare celulă tabel
+	Edit Text...	Editare text...
+	Elevation	Elevație
+	Ellipse	Elipsă
+	Elliptical Arc	Arc eliptic
+	Enable Dynamic Input (F12)	Activare introducere dinamică (F12)
+	End Object Isolation	Încheiere izolare obiecte
+	End Width	Lățime la capăt
+	End X	Capăt X
+	End Y	Capăt Y
+	End angle	Unghi final
+	Endpoint	Punct final
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Introduceți Sus, Zero sau Jos.
+	Enter a fit data option	Introduceți o opțiune de date de potrivire
+	Enter a pattern name	Introduceți un nume de model
+	Enter a vertex editing option	Introduceți o opțiune de editare a vertexului
+	Enter an option	Introduceți o opțiune
+	Enter angle of xline	Introduceți unghiul liniei de construcție
+	Enter angle of xline (0)	Introduceți unghiul liniei de construcție (0)
+	Enter area of rectangle in current units	Introduceți aria dreptunghiului în unitățile curente
+	Enter attribute prompt	Introduceți promptul atributului
+	Enter attribute tag name	Introduceți numele etichetei atributului
+	Enter attribute value	Introduceți valoarea atributului
+	Enter block name	Introduceți numele blocului
+	Enter constraint type	Introduceți tipul constrângerii
+	Enter continuity	Introduceți continuitatea
+	Enter default attribute value	Introduceți valoarea implicită a atributului
+	Enter degree of spline	Introduceți gradul spline-ului
+	Enter delta angle	Introduceți unghiul delta
+	Enter delta length	Introduceți lungimea delta
+	Enter dimension text	Introduceți textul cotei
+	Enter dimension text (<> = measurement)	Introduceți textul cotei (<> = măsurătoare)
+	Enter dimension value or [name=expression]	Introduceți valoarea cotei sau [nume=expresie]
+	Enter dimension variable name to override	Introduceți numele variabilei de cotare de suprascris
+	Enter justification type	Introduceți tipul de aliniere
+	Enter leader text	Introduceți textul liniei de indicare
+	Enter mline scale	Introduceți scara multiliniei
+	Enter mode	Introduceți modul
+	Enter name of block to insert	Introduceți numele blocului de inserat
+	Enter new text	Introduceți textul nou
+	Enter next point	Introduceți punctul următor
+	Enter number of columns	Introduceți numărul de coloane
+	Enter number of data rows	Introduceți numărul de rânduri de date
+	Enter number of items	Introduceți numărul de elemente
+	Enter number of items along path	Introduceți numărul de elemente de-a lungul traseului
+	Enter number of sides	Introduceți numărul de laturi
+	Enter number of turns	Introduceți numărul de spire
+	Enter percentage length	Introduceți lungimea procentuală
+	Enter rectangle length	Introduceți lungimea dreptunghiului
+	Enter rectangle width	Introduceți lățimea dreptunghiului
+	Enter scale factor	Introduceți factorul de scară
+	Enter text	Introduceți textul
+	Enter text (use \P for new paragraphs)	Introduceți textul (folosiți \P pentru paragrafe noi)
+	Enter the number of segments	Introduceți numărul de segmente
+	Enter twist direction of helix	Introduceți direcția de răsucire a elicei
+	Entire drawing	Desen întreg
+	Equal	Egal
+	Erase	Ștergere
+	Evaluate	Evaluare
+	Exclude from new selection set	Excludere din setul de selecție nou
+	Explode	Explodare
+	Export	Exportare
+	Export Table	Exportare tabel
+	Export to PDF...	Exportare în PDF...
+	Export...	Exportare...
+	Expression	Expresie
+	Extend	Extindere
+	Extension	Extensie
+	Extents	Extinderi
+	External Reference	Referință externă
+	External References	Referințe externe
+	Extrude	Extrudare
+	File	Fișier
+	File Tab	Filă fișier
+	Fillet	Racordare
+	Filter	Filtru
+	Filters	Filtre
+	Find and Replace	Căutare și înlocuire
+	Find...	Căutare...
+	First	Primul
+	First commit	Primul commit
+	Fit Points	Puncte de potrivire
+	Fix	Fixare
+	Flatten Objects	Aplatizare obiecte
+	Format	Format
+	Freehand	Mână liberă
+	Freeze	Înghețare
+	Freeze Layer	Înghețare strat
+	Freeze in new viewports	Înghețare în ferestre de vizualizare noi
+	Freeze/Thaw	Înghețare/dezghețare
+	Freeze/Thaw in all viewports	Înghețare/dezghețare în toate ferestrele de vizualizare
+	Freeze/Thaw in the current viewport	Înghețare/dezghețare în fereastra de vizualizare curentă
+	From	De la
+	From Template...	Din șablon...
+	General	General
+	Geometric Center	Centru geometric
+	Geometric Constraint	Constrângere geometrică
+	Geometric Constraints	Constrângeri geometrice
+	Geometry	Geometrie
+	Get Variable	Obținere variabilă
+	Get View	Obținere vizualizare
+	Get from the Drawing	Preluare din desen
+	Global	Global
+	Global width	Lățime globală
+	Grab bag	Diverse
+	Gradient	Gradient
+	Gradient...	Gradient...
+	Green	Verde
+	Grid (F7)	Grilă (F7)
+	Grid Display	Afișare grilă
+	Grid On (F7)	Grilă activată (F7)
+	Grid snap	Agățare la grilă
+	Grid spacing	Spațiere grilă
+	Grip Edit	Editare cu mânere
+	Grip Mirror	Oglindire cu mânere
+	Grip Option	Opțiune mâner
+	Grip Rotate	Rotire cu mânere
+	Grip Scale	Scalare cu mânere
+	Grip Stretch	Întindere cu mânere
+	Grip size	Dimensiune mâner
+	Group	Grup
+	Group Edit	Editare grup
+	Group Options	Opțiuni grup
+	Group Selection	Selecție grup
+	Hatch	Hașură
+	Hatch Edit	Editare hașură
+	Hatch Patterns	Modele de hașurare
+	Hatch...	Hașurare...
+	Height	Înălțime
+	Height: {height}	Înălțime: {height}
+	Helix	Elice
+	Help	Ajutor
+	Hide All	Ascundere toate
+	Hide All Constraint Bars	Ascundere toate barele de constrângeri
+	Hide All Dynamic Dimensions	Ascundere toate cotele dinamice
+	Hide Layer List	Ascundere listă straturi
+	Hide Objects	Ascundere obiecte
+	Hide Palette	Ascundere paletă
+	Hide Palettes	Ascundere palete
+	History	Istoric
+	Hold Shift to add to the selection	Țineți apăsat Shift pentru a adăuga la selecție
+	Home	Acasă
+	Horizontal	Orizontal
+	HorizontalDistance	Distanță orizontală
+	How to apply:	Mod de aplicare:
+	ID Point	Punct ID
+	Import	Importare
+	Import...	Importare...
+	In	În
+	In-window Menu Bar	Bară de meniu în fereastră
+	Include in new selection set	Includere în setul de selecție nou
+	Increment angle	Increment unghi
+	Index Color	Culoare index
+	Index color: {index}	Culoare index: {index}
+	Infer Constraints	Deducere constrângeri
+	Inquiry	Interogare
+	Insert	Inserare
+	Insert Block	Inserare bloc
+	Insert Column	Inserare coloană
+	Insert Row	Inserare rând
+	Insert Table Formula	Inserare formulă de tabel
+	Insert tab	Filă Inserare
+	Insert this block	Inserare acest bloc
+	Insertion	Inserție
+	Insertion X	Inserție X
+	Insertion Y	Inserție Y
+	Insertion Z	Inserție Z
+	Inspect Constraints	Inspectare constrângeri
+	Inspect Drawing	Inspectare desen
+	Inspection	Inspecție
+	Interface Language	Limba interfeței
+	Interface Theme	Tema interfeței
+	Interface language	Limba interfeței
+	Interface theme	Tema interfeței
+	Intersect	Intersectare
+	Intersection	Intersecție
+	Isolate	Izolare
+	Isolate Layer	Izolare strat
+	Isolate Objects	Izolare obiecte
+	Isometric Drafting	Desenare izometrică
+	Isometric Plane	Plan izometric
+	Isometric snap	Agățare izometrică
+	Jogged	Frânt
+	Jogged Linear	Liniar frânt
+	Join	Unire
+	Keep the system cursor visible over the drawing area	Păstrare cursor de sistem vizibil peste zona de desenare
+	Language	Limbă
+	Largest array	Cea mai mare matrice
+	Last	Ultimul
+	Last commit	Ultimul commit
+	Layer	Strat
+	Layer Delete	Ștergere strat
+	Layer Match	Potrivire strat
+	Layer Merge	Fuzionare straturi
+	Layer Off	Dezactivare strat
+	Layer Properties	Proprietăți strat
+	Layer Properties Manager	Manager proprietăți straturi
+	Layer Properties Manager — current viewport	Manager proprietăți straturi — fereastra de vizualizare curentă
+	Layer State	Stare strat
+	Layer States Manager...	Manager stări straturi...
+	Layer Tools	Instrumente pentru straturi
+	Layer contains objects (double-click to make current)	Stratul conține obiecte (dublu clic pentru a-l face curent)
+	Layer is empty (double-click to make current)	Stratul este gol (dublu clic pentru a-l face curent)
+	Layers	Straturi
+	Layers Palette	Paleta Straturi
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Straturi afișate: {shown} din {total}.   Strat curent: {layer}
+	Layout	Machetă
+	Layout list	Listă machete
+	Layout paper	Hârtie machetă
+	Leader	Linie de indicare
+	Leaders Only	Doar linii de indicare
+	Left	Stânga
+	Length	Lungime
+	Length X	Lungime X
+	Length Y	Lungime Y
+	Lengthen	Modificare lungime
+	Licence	Licență
+	Light	Luminos
+	Line	Linie
+	Line delta	Delta linii
+	Linear	Liniar
+	Lines +/−	Linii +/−
+	Lines added	Linii adăugate
+	Lines deleted	Linii șterse
+	Lines of Command History	Linii de istoric comenzi
+	Linetype	Tip de linie
+	Linetype Scale	Scară tip de linie
+	Linetype scale	Scară tip de linie
+	Loaded	Încărcat
+	Lock viewport	Blocare fereastră de vizualizare
+	Ltscale	Ltscale
+	Linetype...	Tip de linie...
+	Lineweight	Grosime linie
+	Lineweight...	Grosime linie...
+	List	Listă
+	List Blocks	Listare blocuri
+	List Dimension Styles	Listare stiluri de cotare
+	List Groups	Listare grupuri
+	List Layer States	Listare stări straturi
+	List Layouts	Listare machete
+	List System Variables	Listare variabile de sistem
+	List Text Styles	Listare stiluri de text
+	Load all	Încărcare toate
+	Load...	Încărcare...
+	Loaded linetypes	Tipuri de linie încărcate
+	Lock	Blocare
+	Lock Layer	Blocare strat
+	Lock/Unlock	Blocare/deblocare
+	Loft	Loft
+	MODEL	MODEL
+	MText	MText
+	Magenta	Magenta
+	Major line every	Linie principală la fiecare
+	Make Current	Setare ca curent
+	Make Object's Layer Current	Setare strat obiect ca curent
+	Make it a block of this drawing, keeping its layer names	Transformați-l într-un bloc al acestui desen, păstrând numele straturilor
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Transformați-l într-un bloc al acestui desen; straturile sale devin NAME$0$LAYER
+	Make...	Creare...
+	Match Layer	Potrivire strat
+	Match Properties	Potrivire proprietăți
+	Measure	Măsurare
+	Measure Distance	Măsurare distanță
+	Measure Geometry	Măsurare geometrie
+	Merge Cells	Îmbinare celule
+	Merged PRs	PR-uri integrate
+	Mid Between 2 Points	Mijloc între 2 puncte
+	Midpoint	Punct de mijloc
+	Mirror	Oglindire
+	Model	Model
+	Model Space (in viewport)	Spațiu model (în fereastra de vizualizare)
+	Model background	Fundal model
+	Modeling	Modelare
+	Models	Modele
+	Modify	Modificare
+	More toolbar commands	Mai multe comenzi din bara de instrumente
+	Move	Mutare
+	Multileader	Linie de indicare multiplă
+	Multileader Style...	Stil linie de indicare multiplă...
+	Multileader style	Stil linie de indicare multiplă
+	Multiline	Multilinie
+	Multiline Style...	Stil multilinie...
+	Multiline Text	Text pe mai multe rânduri
+	Multiline Text...	Text pe mai multe rânduri...
+	Multiline...	Multilinie...
+	Multiple	Multiplu
+	Multiple Point	Punct multiplu
+	My	Ale mele
+	My properties: not available yet	Proprietățile mele: indisponibile încă
+	N	N
+	Name	Nume
+	Name (A–Z)	Nume (A–Z)
+	Named Viewports...	Ferestre de vizualizare denumite...
+	Named Views...	Vizualizări denumite...
+	Nearest	Cel mai apropiat
+	New	Nou
+	New (metric)	Nou (metric)
+	New Drawing	Desen nou
+	New Drawing (⌘N)	Desen nou (⌘N)
+	New Drawing...	Desen nou...
+	New Layer	Strat nou
+	New Layout	Machetă nouă
+	New VP Freeze	Înghețare în FV nouă
+	New Viewports...	Ferestre de vizualizare noi...
+	New from Template...	Nou din șablon...
+	New layout	Machetă nouă
+	New state name	Nume stare nouă
+	Next Change	Modificarea următoare
+	No	Nu
+	No blocks defined in this drawing.	Niciun bloc definit în acest desen.
+	No contributor data was built into this copy.	Această copie nu include date despre contribuitori.
+	No external references are attached.	Nu este atașată nicio referință externă.
+	No model credits were built into this copy.	Această copie nu include credite de modele.
+	No saved layer states	Nicio stare de strat salvată
+	No selection	Nicio selecție
+	Node	Nod
+	None	Niciunul
+	Normal	Normal
+	Not Found	Negăsit
+	Not affiliated with Autodesk, Inc.	Neafiliat cu Autodesk, Inc.
+	Not available	Indisponibil
+	Not available yet	Indisponibil încă
+	Not loaded	Neîncărcat
+	Numbered list	Listă numerotată
+	OK	OK
+	Object	Obiect
+	Object Snap	Agățare la obiecte
+	Object Snap (F3)	Agățare la obiecte (F3)
+	Object Snap On (F3)	Agățare la obiecte activată (F3)
+	Object Snap Tracking	Urmărire agățare la obiecte
+	Object Snap Tracking (F11)	Urmărire agățare la obiecte (F11)
+	Object Snap Tracking Settings	Setări urmărire agățare la obiecte
+	Object snap aperture	Apertură agățare la obiecte
+	Object snap marker size	Dimensiune marcaj agățare la obiecte
+	Object type:	Tip obiect:
+	Oblique	Oblic
+	Off	Dezactivat
+	Offset	Decalare
+	On	Activat
+	On/Off	Activat/dezactivat
+	One of the Crafting Apps by the ArtCraft team and community.	Una dintre aplicațiile Crafting Apps ale echipei și comunității ArtCraft.
+	Only in this drawing: {n}	Doar în acest desen: {n}
+	Only in {name}: {n}	Doar în {name}: {n}
+	Oops	Hopa
+	Open	Deschidere
+	Open (⌘O)	Deschidere (⌘O)
+	Open Sample Drawing	Deschidere desen exemplu
+	Open Xref	Deschidere Xref
+	Open and Save	Deschidere și salvare
+	Open sample drawing	Deschidere desen exemplu
+	Open...	Deschidere...
+	Operator:	Operator:
+	Options	Opțiuni
+	Options...	Opțiuni...
+	Orbit	Orbitare
+	Ordinate	Ordonată
+	Ortho (F8)	Orto (F8)
+	Ortho Mode	Mod orto
+	Ortho Mode (F8)	Mod orto (F8)
+	Osnap Settings...	Setări Osnap...
+	Out	Ieșire
+	Over-constrained	Supraconstrâns
+	Overlay	Suprapunere
+	Override	Suprascriere
+	PAPER	HÂRTIE
+	Paste to Command Line	Lipire în linia de comandă
+	Percent	Procent
+	Pickbox size	Dimensiune casetă de selecție
+	Plotter Manager	Manager plotere
+	Plotter Manager...	Manager plotere...
+	Polar (distance < angle)	Polar (distanță < unghi)
+	PRs	PR-uri
+	Page Setup Manager	Manager configurare pagină
+	Page Setup Manager...	Manager configurare pagină...
+	Pan	Panoramare
+	Pan Down	Panoramare în jos
+	Pan Left	Panoramare la stânga
+	Pan Right	Panoramare la dreapta
+	Pan Up	Panoramare în sus
+	Paper Space	Spațiu hârtie
+	Parallel	Paralel
+	Parameters Manager	Manager parametri
+	Parametric	Parametric
+	Paste	Lipire
+	Paste as Block	Lipire ca bloc
+	Paste to Original Coordinates	Lipire la coordonatele originale
+	Path Array	Matrice pe traseu
+	Pattern	Model
+	Perpendicular	Perpendicular
+	Plot	Trasare
+	Plot (click: do not plot)	Trasare (clic: fără trasare)
+	Plot Preview	Previzualizare trasare
+	Plot Window	Fereastră de trasare
+	Plot style	Stil de trasare
+	Plot style attached to	Stil de trasare atașat la
+	Plot style table	Tabel de stiluri de trasare
+	Plot Style...	Stil de trasare...
+	Plot Style Manager	Manager stiluri de trasare
+	Plot Style Manager...	Manager stiluri de trasare...
+	Plot Styles...	Stiluri de trasare...
+	New CTB	CTB nou
+	New STB	STB nou
+	New style	Stil nou
+	Polar angle measurement	Măsurare unghi polar
+	Polar distance	Distanță polară
+	PolarSnap	PolarSnap
+	Polygonal Viewport	Fereastră de vizualizare poligonală
+	Polyline Edit	Editare polilinie
+	Previous Change	Modificarea anterioară
+	Profiles	Profiluri
+	QuickCalc Pick	Selectare QuickCalc
+	Recalculate Table Formulas	Recalculare formule tabel
+	Recent Commands	Comenzi recente
+	Recent Input	Introduceri recente
+	Rectangular snap	Agățare dreptunghiulară
+	Reference Manager	Manager referințe
+	Reference Name	Nume referință
+	References: {n}	Referințe: {n}
+	Reinitialize	Reinițializare
+	Relative to last segment	Relativ la ultimul segment
+	Reload	Reîncărcare
+	Reload All	Reîncărcare toate
+	Remove Vertex	Eliminare vertex
+	Reset Panel Layout	Resetare aspect panouri
+	Reset keeps the interface language.	Resetarea păstrează limba interfeței.
+	Reset to Defaults	Resetare la valorile implicite
+	SVG drawings (SVG, SVGZ)	Desene SVG (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	Fișiere GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Fișiere de trasare (PLT, HPGL)
+	Save new drawings as	Salvare desene noi ca
+	Saved Path	Cale salvată
+	Scale List...	Listă scări...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Lupele de ecran, cititoarele de ecran și programele de înregistrare urmăresc cursorul sistemului.
+	Select Similar	Selectare similare
+	Select objects first, then choose a command	Selectați mai întâi obiectele, apoi alegeți o comandă
+	Selection	Selecție
+	Send Hatches to Back	Trimitere hașuri în spate
+	Send Under Objects	Trimitere sub obiecte
+	Set Current Viewport	Setare fereastră de vizualizare curentă
+	Set Table Cell Style	Setare stil celulă tabel
+	Settings...	Setări...
+	Show Annotative Objects	Afișare obiecte adnotative
+	Show Quick Properties for selected objects	Afișare proprietăți rapide pentru obiectele selectate
+	Show and hide the tools of this category	Afișați sau ascundeți instrumentele acestei categorii
+	Show command prompting near the crosshairs	Afișare indicații de comandă lângă reticul
+	Show in Tool Sets	Afișare în seturi de instrumente
+	Snap Overrides	Suprascrieri agățare
+	Snap type	Tip agățare
+	Snap, grid, polar tracking and Dynamic Input:	Agățare, grilă, urmărire polară și introducere dinamică:
+	Solid Editing	Editare solide
+	Spline Edit	Editare spline
+	Stretch Vertex	Întindere vertex
+	Synchronize Multiple-scale Positions	Sincronizare poziții pentru scări multiple
+	Table Breaks	Întreruperi tabel
+	Table Cell Style	Stil celulă tabel
+	Temporary track point	Punct de urmărire temporar
+	Text Objects Only	Doar obiecte text
+	Thaw Layer	Dezghețare strat
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Apertura este distanța la care cursorul trebuie să se apropie de un punct pentru ca agățarea la obiecte să îl găsească.
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Clic dreapta sensibil la timp: un clic scurt este Enter, apăsarea prelungită deschide meniul
+	To	Până la
+	Tolerance...	Toleranță...
+	Track orthogonally only	Urmărire doar ortogonală
+	Track using all polar angle settings	Urmărire folosind toate setările de unghi polar
+	Turn On Layer	Activare strat
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Când este dezactivat, un clic dreapta în timpul unei comenzi deschide întotdeauna meniul contextual.
+	Units Conversion	Conversie unități
+	Unload	Descărcare
+	Unloaded	Descărcat
+	Unlock viewport	Deblocare fereastră de vizualizare
+	Unreferenced	Nereferențiat
+	Unresolved	Nerezolvat
+	Update Data Links	Actualizare legături de date
+	Use for this layout	Utilizare pentru această machetă
+	Display plot styles	Afișare stiluri de trasare
+	No plot style tables.	Niciun tabel de stiluri de trasare.
+	A built-in table: editing it keeps an edited copy in the drawing.	Un tabel încorporat: editarea lui păstrează o copie editată în desen.
+	Keep an editable copy of this table in the drawing	Păstrați o copie editabilă a acestui tabel în desen
+	Layout {name}: {table}	Machetă {name}: {table}
+	Grayscale	Tonuri de gri
+	Screening	Screening
+	Use object linetype	Utilizare tip de linie al obiectului
+	Use object lineweight	Utilizare grosime de linie a obiectului
+	Remove	Eliminare
+	Add	Adăugare
+	Open a drawing first.	Deschideți mai întâi un desen.
+	Plot table type	Tip tabel de trasare
+	Color-dependent	Dependent de culoare
+	Named	Denumit
+	Plus/minus	Plus/minus
+	Point	Punct
+	Point Filters	Filtre de puncte
+	Point Style...	Stil de punct...
+	Polar Array	Matrice polară
+	Polar Tracking	Urmărire polară
+	Polar Tracking (F10)	Urmărire polară (F10)
+	Polar Tracking On (F10)	Urmărire polară activată (F10)
+	Polar: {distance} < {angle}°	Polar: {distance} < {angle}°
+	Polygon	Poligon
+	Polygonal	Poligonal
+	Polyline	Polilinie
+	Position X	Poziție X
+	Position Y	Poziție Y
+	Position Z	Poziție Z
+	Precision	Precizie
+	Previous	Anterior
+	Previous Layer	Stratul anterior
+	Primitives	Primitive
+	Print	Imprimare
+	Print...	Imprimare...
+	Properties	Proprietăți
+	Properties Inspector	Inspector de proprietăți
+	Properties:	Proprietăți:
+	Proxy	Proxy
+	Purge	Curățare
+	Pyramid	Piramidă
+	Quadrant	Cadran
+	Query Entities	Interogare entități
+	Quick	Rapid
+	Quick Dimension	Cotare rapidă
+	Quick Properties	Proprietăți rapide
+	Quick Select	Selectare rapidă
+	Quick Select Properties	Proprietăți selectare rapidă
+	Quick Select...	Selectare rapidă...
+	QuickCalc	QuickCalc
+	Quit Forja	Ieșire din Forja
+	Radius	Rază
+	Raster Image	Imagine raster
+	Ray	Semidreaptă
+	Read-only	Doar în citire
+	Real name	Nume real
+	Realtime	Timp real
+	Reassociate Dimensions	Reasociere cote
+	Recent	Recente
+	Recover...	Recuperare...
+	Rectangle	Dreptunghi
+	Rectangular	Dreptunghiular
+	Rectangular Array	Matrice dreptunghiulară
+	Red	Roșu
+	Redo	Refacere
+	Redo (⇧⌘Z)	Refacere (⇧⌘Z)
+	Redraw	Redesenare
+	Regen	Regenerare
+	Regen All	Regenerare toate
+	Region	Regiune
+	Region/Mass Properties	Proprietăți regiune/masă
+	Relative	Relativ
+	Remove Leader	Eliminare linie de indicare
+	Remove the viewport override	Eliminare suprascriere fereastră de vizualizare
+	Add to Working Set	Adăugare la setul de lucru
+	Edit Reference In-Place	Editare referință pe loc
+	Save Reference Edits	Salvare editări referință
+	Website	Site web
+	Working Set	Set de lucru
+	Xref and Block In-place Editing	Editare pe loc Xref și bloc
+	Rename Dimension Style	Redenumire stil de cotare
+	Rename Layer	Redenumire strat
+	Rename Layer State	Redenumire stare strat
+	Rename Layout	Redenumire machetă
+	Rename Text Style	Redenumire stil de text
+	Rename...	Redenumire...
+	Repeat {command}	Repetare {command}
+	Replace Block...	Înlocuire bloc...
+	Requires a point (x,y, @dx,dy or @d<a).	Necesită un punct (x,y, @dx,dy sau @d<a).
+	Reset Palettes	Resetare palete
+	Restore	Restaurare
+	Restore Layer State	Restaurare stare strat
+	Reverse	Inversare
+	Reverse the order	Inversare ordine
+	Revision Cloud	Nor de revizuire
+	Revolve	Revoluție
+	Right	Dreapta
+	Rotate	Rotire
+	Rotation	Rotație
+	S	S
+	Save	Salvare
+	Save (⌘S)	Salvare (⌘S)
+	Save As	Salvare ca
+	Save As...	Salvare ca...
+	Save Layer State	Salvare stare strat
+	Save State	Salvare stare
+	Scale	Scalare
+	Search for layer	Căutare strat
+	Search for parameter	Căutare parametru
+	Second and next points:	Al doilea punct și următoarele:
+	Select	Selectare
+	Select 2D polyline	Selectare polilinie 2D
+	Select All	Selectare totală
+	Select Objects	Selectare obiecte
+	Select a 2D polyline.	Selectați o polilinie 2D.
+	Select a block reference.	Selectați o referință de bloc.
+	Select a circle or arc.	Selectați un cerc sau un arc.
+	Select a closed polyline	Selectați o polilinie închisă
+	Select a closed polyline, circle, ellipse or closed spline.	Selectați o polilinie închisă, un cerc, o elipsă sau un spline închis.
+	Select a closed polyline.	Selectați o polilinie închisă.
+	Select a curve as the path.	Selectați o curbă ca traseu.
+	Select a dimension constraint type	Selectați un tip de constrângere dimensională
+	Select a line object	Selectați un obiect linie
+	Select a line object.	Selectați un obiect linie.
+	Select a line or an arc.	Selectați o linie sau un arc.
+	Select a line or polyline segment	Selectați un segment de linie sau de polilinie
+	Select a line, arc or open polyline.	Selectați o linie, un arc sau o polilinie deschisă.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Selectați o linie, un arc, un cerc, o polilinie, o elipsă sau un spline ca traseu.
+	Select a line, circle, arc or polyline segment.	Selectați un segment de linie, cerc, arc sau polilinie.
+	Select a line.	Selectați o linie.
+	Select a polyline.	Selectați o polilinie.
+	Select a text, mtext, attribute definition or dimension.	Selectați un text, un mtext, o definiție de atribut sau o cotă.
+	Select an annotation object	Selectați un obiect de adnotare
+	Select an arc or circle	Selectați un arc sau un cerc
+	Select an arc.	Selectați un arc.
+	Select an object	Selectați un obiect
+	Select an object to change	Selectați un obiect de modificat
+	Select an object to measure	Selectați un obiect de măsurat
+	Select an object.	Selectați un obiect.
+	Select an open curve.	Selectați o curbă deschisă.
+	Select an open line, arc, polyline, ellipse arc or spline.	Selectați o linie deschisă, un arc, o polilinie, un arc de elipsă sau un spline.
+	Select arc or circle	Selectați arc sau cerc
+	Select arc or polyline arc segment	Selectați un arc sau un segment de arc de polilinie
+	Select arc style	Selectați stilul arcului
+	Select arc, circle, line	Selectați arc, cerc, linie
+	Select at least two objects to join.	Selectați cel puțin două obiecte pentru unire.
+	Select circle or arc to add center mark	Selectați cercul sau arcul la care se adaugă marcajul de centru
+	Select closed objects (regions, closed polylines, circles).	Selectați obiecte închise (regiuni, polilinii închise, cercuri).
+	Select first line	Selectați prima linie
+	Select first line or arc	Selectați prima linie sau primul arc
+	Select first object	Selectați primul obiect
+	Select first point	Selectați primul punct
+	Select nested objects to copy	Selectați obiectele imbricate de copiat
+	Select object	Selectați obiectul
+	Select object to dimension	Selectați obiectul de cotat
+	Select object to divide	Selectați obiectul de divizat
+	Select object to extend or shift-select to trim	Selectați obiectul de extins sau selectați cu Shift pentru a tăia
+	Select object to measure	Selectați obiectul de măsurat
+	Select object to offset	Selectați obiectul de decalat
+	Select object to trim or shift-select to extend	Selectați obiectul de tăiat sau selectați cu Shift pentru a extinde
+	Select objects	Selectați obiecte
+	Select objects (crossing window first corner)	Selectați obiecte (primul colț al ferestrei de intersectare)
+	Select objects to array.	Selectați obiectele pentru matrice.
+	Select objects to stretch by crossing-window or crossing-polygon...	Selectați obiectele de întins cu o fereastră de intersectare sau un poligon de intersectare...
+	Select objects:	Selectați obiecte:
+	Select one polyline (Multiple is available through the JSON form).	Selectați o singură polilinie (Multiplu este disponibil prin formularul JSON).
+	Select path curve	Selectați curba traseului
+	Select point or object	Selectați un punct sau un obiect
+	Select polyline	Selectați polilinia
+	Select second line	Selectați a doua linie
+	Select second line or shift-select to apply corner	Selectați a doua linie sau selectați cu Shift pentru a aplica colțul
+	Select second object	Selectați al doilea obiect
+	Select second object or shift-select to apply corner	Selectați al doilea obiect sau selectați cu Shift pentru a aplica colțul
+	Select second point	Selectați al doilea punct
+	Select spline	Selectați spline-ul
+	Select symmetry line	Selectați linia de simetrie
+	Select two points	Selectați două puncte
+	Selection Cycling	Parcurgere selecție
+	Send to Back	Trimitere în spate
+	Set Current	Setare ca curent
+	Set Current Dimension Style	Setare stil de cotare curent
+	Set Current Text Style	Setare stil de text curent
+	Set Layer Properties	Setare proprietăți strat
+	Set Properties	Setare proprietăți
+	Set Table Cell	Setare celulă tabel
+	Set Variable	Setare variabilă
+	Set View	Setare vizualizare
+	Share	Partajare
+	Show	Afișare
+	Show All	Afișare toate
+	Show All Constraint Bars	Afișare toate barele de constrângeri
+	Show All Dynamic Dimensions	Afișare toate cotele dinamice
+	Show Layer List	Afișare listă straturi
+	Show/Hide Lineweight	Afișare/ascundere grosime linie
+	Show/Hide Transparency	Afișare/ascundere transparență
+	Single Line Text	Text pe un singur rând
+	Single Point	Punct unic
+	Single...	Unic...
+	Smooth	Neted
+	Snap	Agățare
+	Snap Mode	Mod agățare
+	Snap Mode (F9)	Mod agățare (F9)
+	Snap On (F9)	Agățare activată (F9)
+	Snap X spacing	Spațiere agățare X
+	Snap and Grid	Agățare și grilă
+	Solid	Solid
+	Sort	Sortare
+	Specify a point	Specificați un punct
+	Specify a scale for the hatch pattern	Specificați o scară pentru modelul de hașurare
+	Specify a second extension line origin	Specificați originea celei de-a doua linii de extensie
+	Specify an angle for the hatch pattern	Specificați un unghi pentru modelul de hașurare
+	Specify angle end point	Specificați punctul final al unghiului
+	Specify angle of dimension line	Specificați unghiul liniei de cotare
+	Specify angle of dimension text	Specificați unghiul textului cotei
+	Specify angle start point	Specificați punctul de început al unghiului
+	Specify angle vertex	Specificați vârful unghiului
+	Specify angle vertex point	Specificați punctul vârfului unghiului
+	Specify arc length dimension location	Specificați poziția cotei lungimii arcului
+	Specify axis endpoint of ellipse	Specificați punctul final al axei elipsei
+	Specify base diameter	Specificați diametrul bazei
+	Specify base point	Specificați punctul de bază
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Specificați punctul de bază sau deplasarea (trageți cu butonul din mijloc al mouse-ului pentru panoramare în timp real)
+	Specify base radius	Specificați raza bazei
+	Specify center of donut	Specificați centrul inelului
+	Specify center of ellipse	Specificați centrul elipsei
+	Specify center of polygon	Specificați centrul poligonului
+	Specify center point for circle	Specificați centrul cercului
+	Specify center point of arc	Specificați centrul arcului
+	Specify center point of array	Specificați centrul matricei
+	Specify center point of base	Specificați centrul bazei
+	Specify corner of viewport	Specificați colțul ferestrei de vizualizare
+	Specify corner of window, enter a scale factor (nX or nXP)	Specificați colțul ferestrei, introduceți un factor de scară (nX sau nXP)
+	Specify diameter of circle	Specificați diametrul cercului
+	Specify dimension arc line location	Specificați poziția arcului de cotare
+	Specify dimension line location	Specificați poziția liniei de cotare
+	Specify distance between turns	Specificați distanța dintre spire
+	Specify distance to other axis	Specificați distanța până la cealaltă axă
+	Specify end angle	Specificați unghiul final
+	Specify end point of arc	Specificați punctul final al arcului
+	Specify end point of arc (hold Ctrl to switch direction)	Specificați punctul final al arcului (țineți apăsat Ctrl pentru a schimba direcția)
+	Specify ending width	Specificați lățimea finală
+	Specify ending width for next segment	Specificați lățimea finală pentru segmentul următor
+	Specify endpoint of arc	Specificați punctul final al arcului
+	Specify endpoint of axis	Specificați punctul final al axei
+	Specify endpoint of line	Specificați punctul final al liniei
+	Specify feature location	Specificați poziția elementului
+	Specify fillet radius	Specificați raza de racordare
+	Specify fillet radius for rectangles	Specificați raza de racordare pentru dreptunghiuri
+	Specify first angle endpoint	Specificați primul punct final al unghiului
+	Specify first chamfer distance	Specificați prima distanță de șanfrenare
+	Specify first chamfer distance for rectangles	Specificați prima distanță de șanfrenare pentru dreptunghiuri
+	Specify first constraint point	Specificați primul punct de constrângere
+	Specify first corner	Specificați primul colț
+	Specify first corner point	Specificați primul punct de colț
+	Specify first destination point	Specificați primul punct de destinație
+	Specify first end point of circle's diameter	Specificați primul punct final al diametrului cercului
+	Specify first endpoint of edge	Specificați primul punct final al muchiei
+	Specify first extension line origin	Specificați originea primei linii de extensie
+	Specify first point	Specificați primul punct
+	Specify first point of mirror line	Specificați primul punct al liniei de oglindire
+	Specify first point on circle	Specificați primul punct de pe cerc
+	Specify first point on circle: _tan to	Specificați primul punct de pe cerc: _tan la
+	Specify first source point	Specificați primul punct sursă
+	Specify height	Specificați înălțimea
+	Specify helix height	Specificați înălțimea elicei
+	Specify included angle	Specificați unghiul inclus
+	Specify insertion base point	Specificați punctul de bază de inserare
+	Specify insertion point	Specificați punctul de inserare
+	Specify inside diameter of donut	Specificați diametrul interior al inelului
+	Specify leader arrowhead location	Specificați poziția vârfului de săgeată al liniei de indicare
+	Specify leader endpoint	Specificați punctul final al liniei de indicare
+	Specify leader landing location	Specificați poziția de aterizare a liniei de indicare
+	Specify length for rectangles	Specificați lungimea pentru dreptunghiuri
+	Specify length of chord	Specificați lungimea coardei
+	Specify length of segment	Specificați lungimea segmentului
+	Specify line width for rectangles	Specificați grosimea liniei pentru dreptunghiuri
+	Specify location for new vertex	Specificați poziția pentru noul vertex
+	Specify minimum length of arc	Specificați lungimea minimă a arcului
+	Specify new end point	Specificați noul punct final
+	Specify new location for marked vertex	Specificați noua poziție pentru vertexul marcat
+	Specify new width for all segments	Specificați noua lățime pentru toate segmentele
+	Specify next point	Specificați punctul următor
+	Specify offset distance	Specificați distanța de decalare
+	Specify opposite corner	Specificați colțul opus
+	Specify other corner point	Specificați celălalt punct de colț
+	Specify other endpoint of axis	Specificați celălalt punct final al axei
+	Specify outside diameter of donut	Specificați diametrul exterior al inelului
+	Specify point	Specificați punctul
+	Specify point on object for first tangent of circle	Specificați punctul de pe obiect pentru prima tangentă a cercului
+	Specify point on object for second tangent of circle	Specificați punctul de pe obiect pentru a doua tangentă a cercului
+	Specify point on side to offset	Specificați punctul de pe latura de decalat
+	Specify radius of arc	Specificați raza arcului
+	Specify radius of circle	Specificați raza cercului
+	Specify rotation angle	Specificați unghiul de rotație
+	Specify rotation angle of text	Specificați unghiul de rotație al textului
+	Specify scale factor	Specificați factorul de scară
+	Specify second angle endpoint	Specificați al doilea punct final al unghiului
+	Specify second break point	Specificați al doilea punct de întrerupere
+	Specify second chamfer distance for rectangles	Specificați a doua distanță de șanfrenare pentru dreptunghiuri
+	Specify second constraint point	Specificați al doilea punct de constrângere
+	Specify second destination point	Specificați al doilea punct de destinație
+	Specify second end point of circle's diameter	Specificați al doilea punct final al diametrului cercului
+	Specify second endpoint of edge	Specificați al doilea punct final al muchiei
+	Specify second extension line origin	Specificați originea celei de-a doua linii de extensie
+	Specify second point	Specificați al doilea punct
+	Specify second point of arc	Specificați al doilea punct al arcului
+	Specify second point of mirror line	Specificați al doilea punct al liniei de oglindire
+	Specify second point on circle	Specificați al doilea punct de pe cerc
+	Specify second point on circle: _tan to	Specificați al doilea punct de pe cerc: _tan la
+	Specify second point or <use first point as displacement>	Specificați al doilea punct sau <se folosește primul punct ca deplasare>
+	Specify second source point	Specificați al doilea punct sursă
+	Specify side to offset	Specificați latura de decalat
+	Specify start angle	Specificați unghiul de început
+	Specify start point	Specificați punctul de început
+	Specify start point of arc	Specificați punctul de început al arcului
+	Specify start point of polyline	Specificați punctul de început al poliliniei
+	Specify start point of text	Specificați punctul de început al textului
+	Specify starting width	Specificați lățimea inițială
+	Specify starting width for next segment	Specificați lățimea inițială pentru segmentul următor
+	Specify tangent direction for the start point of arc	Specificați direcția tangentei pentru punctul de început al arcului
+	Specify the elevation for rectangles	Specificați elevația pentru dreptunghiuri
+	Specify thickness for rectangles	Specificați grosimea pentru dreptunghiuri
+	Specify third point on circle	Specificați al treilea punct de pe cerc
+	Specify third point on circle: _tan to	Specificați al treilea punct de pe cerc: _tan la
+	Specify third source point or <continue>	Specificați al treilea punct sursă sau <continuare>
+	Specify through point	Specificați punctul de trecere
+	Specify top diameter	Specificați diametrul superior
+	Specify top radius	Specificați raza superioară
+	Specify total angle	Specificați unghiul total
+	Specify total length	Specificați lungimea totală
+	Specify width for rectangles	Specificați lățimea pentru dreptunghiuri
+	Sphere	Sferă
+	Spline	Spline
+	Stack (type 1/2 then select)	Stivuire (tastați 1/2, apoi selectați)
+	Standard	Standard
+	Start	Început
+	Start Width	Lățime inițială
+	Start X	Început X
+	Start Y	Început Y
+	Start angle	Unghi de început
+	Start, Center, Angle	Început, centru, unghi
+	Start, Center, End	Început, centru, sfârșit
+	Start, Center, Length	Început, centru, lungime
+	Start, End, Angle	Început, sfârșit, unghi
+	Start, End, Direction	Început, sfârșit, direcție
+	Start, End, Radius	Început, sfârșit, rază
+	Status	Stare
+	Status Bar	Bară de stare
+	Stretch	Întindere
+	Style: Standard	Stil: Standard
+	Subtract	Scădere
+	Sweep	Baleiere
+	Switch Drawing	Comutare desen
+	Switch Layout	Comutare machetă
+	Switch between model space in a viewport and paper space	Comutare între spațiul model dintr-o fereastră de vizualizare și spațiul hârtie
+	Symmetric	Simetric
+	Synchronize Attributes	Sincronizare atribute
+	Toggle PICKADD (off: each pick replaces the selection)	Comutare PICKADD (dezactivat: fiecare selecție înlocuiește selecția)
+	Toggle PICKADD (on: picks add to the selection)	Comutare PICKADD (activat: selecțiile se adaugă la selecție)
+	TOP	SUS
+	Table	Tabel
+	Table Style...	Stil tabel...
+	Table style	Stil tabel
+	Table...	Tabel...
+	Tan, Tan, Radius	Tangentă, tangentă, rază
+	Tan, Tan, Tan	Tangentă, tangentă, tangentă
+	Tangent	Tangentă
+	Text	Text
+	Text Editor	Editor de text
+	Text Height	Înălțime text
+	Text Style...	Stil text...
+	Text height	Înălțime text
+	Text override	Suprascriere text
+	Text style	Stil text
+	Thaw All Layers	Dezghețare toate straturile
+	There is nothing here yet.	Nu există încă nimic aici.
+	Thickness	Grosime
+	Time	Timp
+	To get started, create or open a drawing.	Pentru a începe, creați sau deschideți un desen.
+	Tool Bar	Bară de instrumente
+	Tool Sets	Seturi de instrumente
+	Tools	Instrumente
+	Torus	Tor
+	Trace	Trace
+	Transparency	Transparență
+	Trim	Tăiere
+	True Color	Culoare reală
+	Turn All Layers On	Activare toate straturile
+	Turn Off Layer	Dezactivare strat
+	Turn Quick Properties off (QPMODE)	Dezactivare proprietăți rapide (QPMODE)
+	Type	Tip
+	Type a command	Tastați o comandă
+	Type text; Enter starts a new paragraph	Tastați textul; Enter începe un paragraf nou
+	UCS Icon	Pictogramă UCS
+	Undo	Revenire
+	Undo (⌘Z)	Revenire (⌘Z)
+	Ungroup	Degrupare
+	Union	Reuniune
+	Unisolate Layer	Anulare izolare strat
+	Units...	Unități...
+	Unlock Layer	Deblocare strat
+	Unmerge Cells	Anulare îmbinare celule
+	Unsaved Layer State	Stare strat nesalvată
+	Up	Sus
+	Update	Actualizare
+	Use System Setting	Utilizare setare sistem
+	User	Utilizator
+	User Parameters	Parametri utilizator
+	User Preferences	Preferințe utilizator
+	Username	Nume de utilizator
+	VP Color	Culoare FV
+	VP Freeze	Înghețare FV
+	Value	Valoare
+	Value:	Valoare:
+	Variables	Variabile
+	Version	Versiune
+	Version 2000	Versiunea 2000
+	Version 2004	Versiunea 2004
+	Version 2007	Versiunea 2007
+	Version 2010	Versiunea 2010
+	Version 2013	Versiunea 2013
+	Version 2018	Versiunea 2018
+	Version {version}	Versiune {version}
+	Vertical	Vertical
+	VerticalDistance	Distanță verticală
+	View	Vizualizare
+	ViewCube	ViewCube
+	Viewport	Fereastră de vizualizare
+	Viewport Layer Freeze	Înghețare strat în fereastra de vizualizare
+	Viewport Properties	Proprietăți fereastră de vizualizare
+	Viewport is locked	Fereastra de vizualizare este blocată
+	Viewport scale	Scară fereastră de vizualizare
+	Viewport {id}	Fereastră de vizualizare {id}
+	Viewports	Ferestre de vizualizare
+	Volume	Volum
+	W	W
+	WCS	WCS
+	White	Alb
+	Width factor	Factor de lățime
+	Window	Fereastră
+	Wipeout	Wipeout
+	Workspace Switching	Comutare spațiu de lucru
+	Write Block	Scriere bloc
+	X	X
+	Xline	Xline
+	Y	Y
+	Yellow	Galben
+	Yes	Da
+	Zoom	Zoom
+	Zoom All	Zoom total
+	Zoom Dynamic	Zoom dinamic
+	Zoom Extents	Zoom la extinderi
+	Zoom In	Mărire
+	Zoom Object	Zoom pe obiect
+	Zoom Out	Micșorare
+	Zoom Previous	Zoom anterior
+	Zoom Realtime	Zoom în timp real
+	Zoom Window	Zoom fereastră
+	error	eroare
+	min	min
+	objects	obiecte
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (constrângere {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	Constrângere {kind} {name} = {expression}  (dublu clic pentru editare)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Parametru de utilizator nou
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩ pentru finalizare
+@plural	{n} commit	{n} commit|{n} commit-uri|{n} de commit-uri
+@plural	{n} contributor	{n} contribuitor|{n} contribuitori|{n} de contribuitori
+	Drawing as bytes	Desen ca octeți
+	Services	Servicii
+	Hide Forja	Ascundere Forja
+	Hide Others	Ascundere celelalte
+	Accessibility	Accesibilitate
+	Show System Cursor	Afișare cursor de sistem
+	Animation Effects	Efecte de animație
+	Animation effects	Efecte de animație
+	3D Mouse...	Mouse 3D...
+	3D Mouse	Mouse 3D
+	Calibrate 3D Mouse	Calibrare mouse 3D
+	3D Mouse Navigation	Navigare cu mouse 3D
+	3D mouse input is unavailable on this platform	Introducerea cu mouse 3D nu este disponibilă pe această platformă
+	No supported 3D mouse found	Nu s-a găsit niciun mouse 3D compatibil
+	Release the 3D mouse to calibrate its resting position	Eliberați mouse-ul 3D pentru a-i calibra poziția de repaus
+	3D mouse connected	Mouse 3D conectat
+	3D mouse busy, possibly 3DxWare or missing device permissions	Mouse 3D ocupat, posibil din cauza 3DxWare sau a lipsei permisiunilor de dispozitiv
+	3D mouse disconnected	Mouse 3D deconectat
+	3D mouse input could not be started	Introducerea cu mouse 3D nu a putut fi pornită
+	Enable 3D mouse navigation	Activare navigare cu mouse 3D
+	Pan sensitivity	Sensibilitate panoramare
+	Zoom sensitivity	Sensibilitate zoom
+	Reverse zoom direction	Inversare direcție zoom
+	Calibrate	Calibrare
+	Move sideways to pan; push/pull or twist to zoom.	Deplasați lateral pentru panoramare; împingeți/trageți sau răsuciți pentru zoom.
+	Left device button: zoom extents. Right device button: calibrate.	Buton stâng al dispozitivului: zoom la extinderi. Buton drept al dispozitivului: calibrare.
+	Hatch Pattern	Model de hașurare
+	Search for pattern	Căutare model
+	Not a number or distance: {text}	Nu este un număr sau o distanță: {text}
+	Query Texts	Interogare texte
+	Analyze Shapes	Analiză forme
+	Check for Updates…	Căutare actualizări…
+	Forja is up to date.	Forja este la zi.
+	Could not check for updates.	Nu s-au putut căuta actualizări.
+	Find All	Căutare toate
+	Find what:	Căutare:
+	Match case	Potrivire majuscule/minuscule
+	Replace	Înlocuire
+	Replace All	Înlocuire toate
+	Replace with:	Înlocuire cu:
+	Replacement text	Text de înlocuire
+	Results	Rezultate
+	Searches the current space.	Caută în spațiul curent.
+	Text to find	Text de căutat
+	Whole words	Cuvinte întregi
+	Nothing found	Nu s-a găsit nimic
+	Ctrl+Enter to apply	Ctrl+Enter pentru aplicare
+	Edit Text	Editare text
+	The drawing changed. Close the window and open it again.	Desenul s-a modificat. Închideți fereastra și deschideți-o din nou.
+	A bracket with its layouts	Un suport cu machetele sale
+	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	O comandă rapidă pe care o setați are prioritate față de cea proprie Forja. Modificările se aplică imediat și sunt păstrate pentru data viitoare.
+	Add: Pick points	Adăugare: alegeți puncte
+	Add: Select objects	Adăugare: selectați obiecte
+	Add…	Adăugare…
+	Alias	Alias
+	Alias file: {file}	Fișier de aliasuri: {file}
+	Aliases are saved in your Forja profile and survive restarts.	Aliasurile sunt salvate în profilul dvs. Forja și se păstrează după repornire.
+	Associative	Asociativ
+	Back to Forja's shortcut	Înapoi la comanda rapidă Forja
+	Back to drawing	Înapoi la desen
+	Backup copies are off, so the current file will be replaced.	Copiile de rezervă sunt dezactivate, deci fișierul curent va fi înlocuit.
+	Block to create or edit	Bloc de creat sau de editat
+	Bottom left	Stânga jos
+	Bottom right	Dreapta jos
+	Boundaries	Limite
+	Boundaries picked: {n}	Limite alese: {n}
+	Centered	Centrat
+	Choose the command the alias starts.	Alegeți comanda pe care o pornește aliasul.
+	Click the ruler to add a tab stop, right-click to remove one	Faceți clic pe riglă pentru a adăuga un opritor de tabulare, clic dreapta pentru a elimina unul
+	Click to set new origin	Faceți clic pentru a seta originea nouă
+	Close Block Editor	Închidere editor de blocuri
+	Color 1	Culoare 1
+	Color 2	Culoare 2
+	Command	Comandă
+	Command Mode	Mod comandă
+	Create separate hatches	Creare hașuri separate
+	Crossing selection color:	Culoare selecție prin intersectare:
+	Curved	Curbat
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 și versiunile anterioare le păstrează. Folosiți Salvare ca pentru a le păstra în desen.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF le păstrează. Folosiți Salvare ca pentru a le păstra în desen.
+	Default Mode	Mod implicit
+	Default to boundary extents	Implicit la extinderile limitei
+	Define each corner of the selection window with a separate click.	Definiți fiecare colț al ferestrei de selecție printr-un clic separat.
+	Discard	Renunțare
+	Don't Save	Nu salva
+	Drawing (inches)	Desen (inchi)
+	Drawing (mm)	Desen (mm)
+	ENTER	ENTER
+	Edit Block Definition	Editare definiție bloc
+	Edit Mode	Mod editare
+	Edit…	Editare…
+	Exclude:	Excludere:
+	Font	Font
+	Grips	Mânere
+	Groups	Grupuri
+	Hatch and Gradient	Hașură și gradient
+	Hatch origin	Originea hașurii
+	Hatches	Hașuri
+	Hemispherical	Emisferic
+	Ignore	Ignorare
+	Imperial (inches)	Imperial (inchi)
+	Imperial units	Unități imperiale
+	Import and replace	Importare și înlocuire
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Importare: aici nu există dialog de fișiere; rulați ALIASEDIT cu conținutul fișierului folosind parametrul său text.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Importarea unui fișier înlocuiește cele {n} aliasuri ale dvs. și orice modificări încă neaplicate.
+	Import…	Importare…
+	Indicate selection area	Indicare zonă de selecție
+	Interface scale	Scara interfeței
+	Inverted	Inversat
+	Island	Insulă
+	Island detection	Detectare insule
+	Italic	Cursiv
+	Justify	Justificat
+	Keep my aliases	Păstrare aliasuri proprii
+	Keyboard Shortcuts	Comenzi rapide de la tastatură
+	Longer click duration:	Durată clic mai lung:
+	Menu	Meniu
+	Metric (millimetres)	Metric (milimetri)
+	Metric units	Unități metrice
+	More than {n} aliases.	Peste {n} aliasuri.
+	Multiline text	Text pe mai multe rânduri
+	Needs Ctrl, Alt or a function key	Necesită Ctrl, Alt sau o tastă funcțională
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Comanda Nou și primul desen la pornire folosesc aceste unități, cu excepția cazului în care este setat un șablon implicit (QNEWTEMPLATE).
+	New block	Bloc nou
+	No alias file loaded. REINIT replaces these aliases with a file's.	Niciun fișier de aliasuri încărcat. REINIT înlocuiește aceste aliasuri cu cele dintr-un fișier.
+	No objects selected and no command running:	Niciun obiect selectat și nicio comandă în execuție:
+	Object grouping	Grupare obiecte
+	Object selection limit for display of grips	Limita de selecție a obiectelor pentru afișarea mânerelor
+	Objects on locked layers	Obiecte pe straturi blocate
+	Objects selected and no command running:	Obiecte selectate și nicio comandă în execuție:
+	Open in Block Editor	Deschidere în editorul de blocuri
+	Origin: {x}, {y}	Origine: {x}, {y}
+	Outer	Exterior
+	Overline	Supraliniere
+	Preferences	Preferințe
+	Press the keys	Apăsați tastele
+	Preview	Previzualizare
+	Repeat last command	Repetare ultima comandă
+	Replaces the shortcut of {commands}	Înlocuiește comanda rapidă a {commands}
+	Right-Click Customization	Personalizare clic dreapta
+	Right-Click Customization...	Personalizare clic dreapta...
+	Run ALIASEDIT with the file's contents using its text parameter.	Rulați ALIASEDIT cu conținutul fișierului folosind parametrul său text.
+	Sample drawing	Desen exemplu
+	Save Anyway	Salvare oricum
+	Save Block	Salvare bloc
+	Save Block As	Salvare bloc ca
+	Save alias	Salvare alias
+	Save cancelled: {path} was not changed.	Salvare anulată: {path} nu a fost modificat.
+	Save changes to block "{name}"?	Salvați modificările în blocul „{name}”?
+	Save changes to {name}?	Salvați modificările în {name}?
+	Saving {name} will remove content	Salvarea {name} va elimina conținut
+	Select boundaries to remove	Selectați limitele de eliminat
+	Select using two clicks only	Selectare doar prin două clicuri
+	Selection Area Effect	Efect zonă de selecție
+	Selection Preview Filter	Filtru previzualizare selecție
+	Selection area opacity:	Opacitate zonă de selecție:
+	Selection effect color	Culoare efect de selecție
+	Selection modes	Moduri de selecție
+	Selection preview	Previzualizare selecție
+	Shape	Formă
+	Shortcut Menu	Meniu contextual
+	Shortcut Menu: always enabled	Meniu contextual: întotdeauna activat
+	Shortcut Menu: enabled when command options are present	Meniu contextual: activat când există opțiuni de comandă
+	Show grips	Afișare mânere
+	Specified origin	Origine specificată
+	Spherical	Sferic
+	Tables	Tabele
+	Text color	Culoare text
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Fișierul curent nu pare complet, așa că {name} rămâne neschimbat, iar fișierul curent va fi înlocuit.
+	The current file is kept as {name} until the next save.	Fișierul curent este păstrat ca {name} până la următoarea salvare.
+	There is nothing here yet. To get started, create or open a drawing.	Nu există încă nimic aici. Pentru a începe, creați sau deschideți un desen.
+	This format can't keep these objects yet: {objects}.	Acest format nu poate păstra încă aceste obiecte: {objects}.
+	Top left	Stânga sus
+	Top right	Dreapta sus
+	Turn on time-sensitive right-click	Activare clic dreapta sensibil la timp
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Când este dezactivat, un clic dreapta în timpul unei comenzi face ceea ce setează Personalizare clic dreapta pentru modul Comandă.
+	Type an alias name.	Introduceți un nume de alias.
+	Underline	Subliniere
+	Units of new drawings	Unitățile desenelor noi
+	Unsaved changes	Modificări nesalvate
+	Use current origin	Utilizare origine curentă
+	Visual Effect Settings	Setări efecte vizuale
+	Visual Effect Settings...	Setări efecte vizuale...
+	When a command is active	Când o comandă este activă
+	When no command is active	Când nicio comandă nu este activă
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	În timpul unei comenzi, un clic scurt este Enter, iar un clic mai lung deschide meniul contextual.
+	While a command runs:	În timpul unei comenzi:
+	Window selection color:	Culoare selecție prin fereastră:
+	Xrefs	Xrefs
+	Your changes will be lost if you don't save them.	Modificările dvs. se vor pierde dacă nu le salvați.
+	built-in	încorporat
+	milliseconds	milisecunde
+	overrides built-in	suprascrie elementul încorporat
+	{alias} is already defined; select it and use Edit.	{alias} este deja definit; selectați-l și folosiți Editare.
+	{command} is an unknown command.	{command} este o comandă necunoscută.
+	{count} more types	încă {count} tipuri
+	{n} more warnings; see the command line.	încă {n} avertismente; consultați linia de comandă.
+	Align Multileaders	Aliniere linii de indicare multiple
+	Analyze Usage	Analiză utilizare
+	Break-line Symbol	Simbol linie de întrerupere
+	Change	Modificare
+	Change Properties	Modificare proprietăți
+	Clear Recent Files	Golire fișiere recente
+	Clip Xref	Clipare Xref
+	Collect	Colectare
+	Collect Multileaders	Colectare linii de indicare multiple
+	Convert Text to Mtext	Conversie text în MText
+	Customize	Personalizare
+	DView	DView
+	Drag Dynamic Grip	Tragere mâner dinamic
+	Dynamic Block Data	Date bloc dinamic
+	Dynamic Block Grips	Mânere bloc dinamic
+	Dynamic Block Reference	Referință bloc dinamic
+	Edit Command Aliases (PGP)...	Editare aliasuri de comenzi (PGP)...
+	Edit Multileader	Editare linie de indicare multiplă
+	Evaluate LISP	Evaluare LISP
+	Explode Attributes to Text	Explodare atribute în text
+	Express Tools	Express Tools
+	Hatch Pick	Alegere hașură
+	Implied Loops	Bucle implicite
+	Keyboard Shortcuts...	Comenzi rapide de la tastatură...
+	Load Application...	Încărcare aplicație...
+	Move/Copy/Rotate	Mutare/copiere/rotire
+	Multiple Insert	Inserare multiplă
+	Open Recent	Deschidere recentă
+	Raster Image Reference...	Referință imagine raster...
+	Raster Images	Imagini raster
+	Run Script...	Rulare script...
+	Save Layout as Template	Salvare machetă ca șablon
+	Set Dynamic Property	Setare proprietate dinamică
+	Sheet Books to PDF...	Cărți de planșe în PDF...
+	Units	Unități
+	Xref	Xref
+	Xref Clip Frame	Cadru de clipare Xref
+	Add a drawing file as a block library	Adăugare fișier de desen ca bibliotecă de blocuri
+	Add a folder of drawings or a drawing file to use its blocks.	Adăugați un dosar cu desene sau un fișier de desen pentru a-i folosi blocurile.
+	Block Libraries	Biblioteci de blocuri
+	Block Library	Bibliotecă de blocuri
+	Blocks Palette	Paleta Blocuri
+	Click a block, then pick its insertion point.	Faceți clic pe un bloc, apoi alegeți punctul de inserare.
+	Current Drawing	Desen curent
+	Details	Detalii
+	Extra Large Icons	Pictograme foarte mari
+	Folder or file	Dosar sau fișier
+	Import Library Block	Importare bloc din bibliotecă
+	Insert and Explode	Inserare și explodare
+	Large Icons	Pictograme mari
+	Libraries	Biblioteci
+	Medium Icons	Pictograme medii
+	No block matches the filter.	Niciun bloc nu corespunde filtrului.
+	This block is already in the drawing, so its definition is used.	Acest bloc este deja în desen, așa că se folosește definiția lui.
+	Open Library...	Deschidere bibliotecă...
+	Read the library again	Citire din nou a bibliotecii
+	Reading the library...	Se citește biblioteca...
+	Refresh	Reîmprospătare
+	Remove from the list	Eliminare din listă
+	Repeat Placement	Repetare plasare
+	Small Icons	Pictograme mici
+	This drawing has no blocks.	Acest desen nu are blocuri.
+	This library has no drawings or blocks.	Această bibliotecă nu are desene sau blocuri.
+	Only the first {n} are shown.	Sunt afișate doar primele {n}.
+	Additional Tools	Instrumente suplimentare
+	Every library linetype is loaded.	Toate tipurile de linie din bibliotecă sunt încărcate.
+	Global scale factor	Factor de scară global
+	Point Size	Dimensiune punct
+	This drawing has no layouts.	Acest desen nu are machete.
+	Printer/plotter	Imprimantă/plotter
+	Paper size	Dimensiune hârtie
+	Orientation	Orientare
+	Plot area	Zonă de trasare
+	Plot offset	Decalaj de trasare
+	Window <	Fereastră <
+	Apply to Layout	Aplicare la machetă
+	Geometric	Geometric
+	Constraint bar transparency (%)	Transparența barei de constrângeri (%)
+	Dimensional	Dimensional
+	Distance tolerance	Toleranță distanță
+	Angle tolerance (degrees)	Toleranță unghi (grade)
+	Current	Curent
+	Draw new objects with the selected linetype	Desenare obiecte noi cu tipul de linie selectat
+	New style name	Numele noului stil
+	PDF on the paper chosen below	PDF pe hârtia aleasă mai jos
+	Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm	Distanța față de colțul din stânga jos al zonei imprimabile; valorile variază de la −100000 la 100000 mm
+	Paper units per drawing unit, or a ratio such as 1:50	Unități de hârtie per unitate de desen sau un raport precum 1:50
+	Plot objects with their transparency (PLOTTRANSPARENCYOVERRIDE can override it)	Trasare obiecte cu transparența lor (PLOTTRANSPARENCYOVERRIDE o poate suprascrie)
+	Pick the window's corners in the drawing	Alegeți colțurile ferestrei în desen
+	Save these settings in the layout's page setup	Salvare aceste setări în configurarea paginii a machetei
+	The sheet as these settings plot it	Foaia așa cum o trasează aceste setări
+	From File...	Din fișier...
+	Hide ViewCube	Ascundere ViewCube
+	Hide UCS Icon	Ascundere pictogramă UCS
+	Coordinate system	Sistem de coordonate
+	UCS icon: World Coordinate System	Pictogramă UCS: Sistem de coordonate universal
+	Forja draws in the World Coordinate System; user coordinate systems aren't available yet.	Forja desenează în sistemul de coordonate universal; sistemele de coordonate ale utilizatorului nu sunt încă disponibile.
+	Insertion scale	Scară de inserare
+	Units to scale inserted content	Unități pentru scalarea conținutului inserat
+	Sample output	Exemplu de ieșire
+	Forja did not close normally. These drawings were autosaved:	Forja nu s-a închis normal. Aceste desene au fost salvate automat:
+	Later	Mai târziu
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Forja can't draw again until it restarts.	Dispozitivul grafic a încetat să funcționeze (o resetare a driverului sau un GPU care nu a mai răspuns). Forja nu mai poate desena până la repornire.
+	Nothing needed autosaving.	Nimic nu a necesitat salvare automată.
+	A recovery copy of the open drawing with unsaved changes was autosaved.	O copie de recuperare a desenului deschis cu modificări nesalvate a fost salvată automat.
+	Dismiss	Închidere
+	Forja could not write a recovery copy, so recent changes would be lost if the app stopped now.	Forja nu a putut scrie o copie de recuperare, deci modificările recente s-ar pierde dacă aplicația s-ar opri acum.
+	Keep the files and ask again next time	Păstrare fișiere și întrebare din nou data viitoare
+	Part of Forja failed, and the app kept running.	O parte din Forja a eșuat, iar aplicația a continuat să ruleze.
+	Part of Forja keeps failing, so it can't continue.	O parte din Forja continuă să eșueze, așa că nu poate continua.
+	Close Forja	Închidere Forja
+	This drawing has no blocks with attributes.	Acest desen nu are blocuri cu atribute.
+	Block:	Bloc:
+	Sync	Sincronizare
+	Tag	Etichetă
+	Prompt	Prompt
+	Mode	Mod
+	Move Up	Mutare în sus
+	Move Down	Mutare în jos
+	Bring every reference in line with these definitions	Aducerea tuturor referințelor în acord cu aceste definiții
+	This drawing has no named viewport configurations.	Acest desen nu are configurații denumite de ferestre de vizualizare.
+	Delete the saved configuration	Ștergere configurație salvată
+	landscape	peisaj
+	Forja page	Pagină Forja
+	GitHub	GitHub
+	Report an issue	Raportați o problemă
+	Part of the Nodalia suite of open engineering tools.	Parte din suita Nodalia de instrumente inginerești deschise.
+	Open source. No telemetry.	Cod sursă deschis. Fără telemetrie.
+	Alignment	Traseu
+	Alignment Station and Offset	Pichet și decalaj traseu
+	Alignment from PIs	Traseu din PI-uri
+	Alignment from Polyline	Traseu din polilinie
+	Civil	Civil
+	Contours	Curbe de nivel
+	Create TIN Surface	Creare suprafață TIN
+	Create from Points of Intersection	Creare din puncte de intersecție
+	Create from Polyline	Creare din polilinie
+	Cross Section	Secțiune transversală
+	Define Profile	Definire profil
+	Define Vertical Alignment	Definire traseu vertical
+	Elevation at Point	Elevație în punct
+	Elevation at Station	Elevație la pichet
+	Export LandXML...	Exportare LandXML...
+	Export Survey Points...	Exportare puncte topografice...
+	Ground Profile	Profil teren
+	Import LandXML...	Importare LandXML...
+	Import Survey Points...	Importare puncte topografice...
+	Profile	Profil
+	Profile Elevation	Elevație profil
+	Station Labels	Etichete pichet
+	Station and Offset	Pichet și decalaj
+	Surface	Suprafață
+	Surface Contours	Curbe de nivel ale suprafeței
+	Surface Elevation	Elevație suprafață
+	Surface Volume	Volum suprafață
+	Import OBJ Mesh...	Importare plasă OBJ...
+	Import STL Mesh...	Importare plasă STL...
+	Export OBJ Mesh...	Exportare plasă OBJ...
+	Export STL Mesh...	Exportare plasă STL...
+	Mesh Properties	Proprietăți plasă
+	Templates	Șabloane
+	Mechanical, A3	Mecanic, A3
+	ISO sheet in mm with a title block	Foaie ISO în mm cu cartuș
+	Architecture plan	Plan de arhitectură
+	Metric, structural grid and layers	Metric, grilă structurală și straturi
+	Civil site plan	Plan de situație civil
+	Metres, survey grid and C-layers	Metri, grilă topografică și straturi C
+	Electrical, A3	Electric, A3
+	Single-line sheet with symbols	Foaie unifilară cu simboluri
+	Drawing Units	Unități desen
+	Layer States	Stări straturi
+	Layer States ({n})	Stări straturi ({n})
+	No saved states yet.	Nicio stare salvată încă.
+	Restore these layer settings	Restaurare aceste setări ale straturilor
+	Save the layers as…	Salvare straturi ca…

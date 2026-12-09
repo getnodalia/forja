@@ -2084,3 +2084,61 @@ menu	Dimension	Wymiarowanie
 	This library has no drawings or blocks.	Ta biblioteka nie ma rysunków ani bloków.
 	Only the first {n} are shown.	Wyświetlono tylko pierwsze {n}.
 	Additional Tools	Dodatkowe narzędzia
+	B	B
+	GIS files (GeoJSON, SHP)	Pliki GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Pliki wydruku (PLT, HPGL)
+	X	X
+	Y	Y
+	landscape	pozioma
+	Forja page	Strona Forja
+	GitHub	GitHub
+	Report an issue	Zgłoś problem
+	Part of the Nodalia suite of open engineering tools.	Część pakietu Nodalia otwartych narzędzi inżynierskich.
+	Open source. No telemetry.	Otwarte oprogramowanie. Bez telemetrii.
+	Alignment	Wyrównanie
+	Alignment Station and Offset	Stacja i odsunięcie trasy
+	Alignment from PIs	Trasa z wierzchołków PI
+	Alignment from Polyline	Trasa z polilinii
+	Civil	Inżynieria lądowa
+	Contours	Poziomice
+	Create TIN Surface	Utwórz powierzchnię TIN
+	Create from Points of Intersection	Utwórz z punktów przecięcia
+	Create from Polyline	Utwórz z polilinii
+	Cross Section	Przekrój poprzeczny
+	Define Profile	Zdefiniuj profil
+	Define Vertical Alignment	Zdefiniuj niweletę
+	Elevation at Point	Rzędna w punkcie
+	Elevation at Station	Rzędna na stacji
+	Export LandXML...	Eksportuj LandXML...
+	Export Survey Points...	Eksportuj punkty pomiarowe...
+	Ground Profile	Profil terenu
+	Import LandXML...	Importuj LandXML...
+	Import Survey Points...	Importuj punkty pomiarowe...
+	Profile	Profil
+	Profile Elevation	Rzędna profilu
+	Station Labels	Etykiety stacji
+	Station and Offset	Stacja i odsunięcie
+	Surface	Powierzchnia
+	Surface Contours	Poziomice powierzchni
+	Surface Elevation	Rzędna powierzchni
+	Surface Volume	Objętość powierzchni
+	Import OBJ Mesh...	Importuj siatkę OBJ...
+	Import STL Mesh...	Importuj siatkę STL...
+	Export OBJ Mesh...	Eksportuj siatkę OBJ...
+	Export STL Mesh...	Eksportuj siatkę STL...
+	Mesh Properties	Właściwości siatki
+	Templates	Szablony
+	Mechanical, A3	Mechaniczny, A3
+	ISO sheet in mm with a title block	Arkusz ISO w mm z tabliczką rysunkową
+	Architecture plan	Plan architektoniczny
+	Metric, structural grid and layers	Metryczny, siatka konstrukcyjna i warstwy
+	Civil site plan	Plan zagospodarowania terenu
+	Metres, survey grid and C-layers	Metry, siatka pomiarowa i warstwy C
+	Electrical, A3	Elektryczny, A3
+	Single-line sheet with symbols	Arkusz jednokreskowy z symbolami
+	Drawing Units	Jednostki rysunku
+	Layer States	Stany warstw
+	Layer States ({n})	Stany warstw ({n})
+	No saved states yet.	Brak zapisanych stanów.
+	Restore these layer settings	Przywróć te ustawienia warstw
+	Save the layers as…	Zapisz warstwy jako…

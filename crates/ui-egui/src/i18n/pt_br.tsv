@@ -1604,3 +1604,57 @@ menu	View	Exibir
 	Bring every reference in line with these definitions	Alinhar todas as referências com estas definições
 	This drawing has no named viewport configurations.	Este desenho não tem configurações de viewports nomeadas.
 	Delete the saved configuration	Excluir a configuração salva
+	GIS files (GeoJSON, SHP)	Arquivos GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Arquivos de plotagem (PLT, HPGL)
+	landscape	paisagem
+	Forja page	Página do Forja
+	GitHub	GitHub
+	Report an issue	Relatar um problema
+	Part of the Nodalia suite of open engineering tools.	Parte do conjunto Nodalia de ferramentas abertas de engenharia.
+	Open source. No telemetry.	Código aberto. Sem telemetria.
+	Alignment	Alinhamento
+	Alignment Station and Offset	Estaca e deslocamento do alinhamento
+	Alignment from PIs	Alinhamento a partir de PIs
+	Alignment from Polyline	Alinhamento a partir de polilinha
+	Civil	Civil
+	Contours	Curvas de nível
+	Create TIN Surface	Criar superfície TIN
+	Create from Points of Intersection	Criar a partir de pontos de interseção
+	Create from Polyline	Criar a partir de polilinha
+	Cross Section	Seção transversal
+	Define Profile	Definir perfil
+	Define Vertical Alignment	Definir alinhamento vertical
+	Elevation at Point	Elevação no ponto
+	Elevation at Station	Elevação na estaca
+	Export LandXML...	Exportar LandXML...
+	Export Survey Points...	Exportar pontos topográficos...
+	Ground Profile	Perfil do terreno
+	Import LandXML...	Importar LandXML...
+	Import Survey Points...	Importar pontos topográficos...
+	Profile	Perfil
+	Profile Elevation	Elevação do perfil
+	Station Labels	Rótulos de estaca
+	Station and Offset	Estaca e deslocamento
+	Surface	Superfície
+	Surface Contours	Curvas de nível da superfície
+	Surface Elevation	Elevação da superfície
+	Surface Volume	Volume da superfície
+	Import OBJ Mesh...	Importar malha OBJ...
+	Import STL Mesh...	Importar malha STL...
+	Export OBJ Mesh...	Exportar malha OBJ...
+	Export STL Mesh...	Exportar malha STL...
+	Mesh Properties	Propriedades da malha
+	Templates	Modelos
+	Mechanical, A3	Mecânico, A3
+	ISO sheet in mm with a title block	Folha ISO em mm com legenda
+	Architecture plan	Planta de arquitetura
+	Metric, structural grid and layers	Métrico, malha estrutural e camadas
+	Civil site plan	Implantação civil
+	Metres, survey grid and C-layers	Metros, malha topográfica e camadas C
+	Electrical, A3	Elétrico, A3
+	Single-line sheet with symbols	Folha unifilar com símbolos
+	Layer States	Estados de camada
+	Layer States ({n})	Estados de camada ({n})
+	No saved states yet.	Nenhum estado salvo ainda.
+	Restore these layer settings	Restaurar estas configurações de camada
+	Save the layers as…	Salvar as camadas como…

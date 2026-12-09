@@ -1541,3 +1541,63 @@ menu	View	عرض
 	Bring every reference in line with these definitions	مواءمة كل المراجع مع هذه التعريفات
 	This drawing has no named viewport configurations.	لا تحتوي هذه الرسمة على تكوينات إطارات عرض مسماة.
 	Delete the saved configuration	حذف التكوين المحفوظ
+	B	B
+	E	E
+	N	N
+	GIS files (GeoJSON, SHP)	ملفات GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	ملفات الطباعة (PLT, HPGL)
+	S	S
+	W	W
+	landscape	أفقي
+	Forja page	صفحة Forja
+	GitHub	GitHub
+	Report an issue	الإبلاغ عن مشكلة
+	Part of the Nodalia suite of open engineering tools.	جزء من مجموعة Nodalia لأدوات الهندسة المفتوحة.
+	Open source. No telemetry.	مفتوح المصدر. بدون قياس عن بُعد.
+	Alignment	المحاذاة
+	Alignment Station and Offset	محطة المحاذاة والإزاحة
+	Alignment from PIs	محاذاة من نقاط التقاطع
+	Alignment from Polyline	محاذاة من خط متعدد
+	Civil	مدني
+	Contours	خطوط الكنتور
+	Create TIN Surface	إنشاء سطح TIN
+	Create from Points of Intersection	إنشاء من نقاط التقاطع
+	Create from Polyline	إنشاء من خط متعدد
+	Cross Section	مقطع عرضي
+	Define Profile	تعريف المقطع الطولي
+	Define Vertical Alignment	تعريف المحاذاة الرأسية
+	Elevation at Point	المنسوب عند نقطة
+	Elevation at Station	المنسوب عند المحطة
+	Export LandXML...	تصدير LandXML...
+	Export Survey Points...	تصدير نقاط المسح...
+	Ground Profile	المقطع الطولي للأرض
+	Import LandXML...	استيراد LandXML...
+	Import Survey Points...	استيراد نقاط المسح...
+	Profile	المقطع الطولي
+	Profile Elevation	منسوب المقطع الطولي
+	Station Labels	تسميات المحطات
+	Station and Offset	المحطة والإزاحة
+	Surface	السطح
+	Surface Contours	كنتور السطح
+	Surface Elevation	منسوب السطح
+	Surface Volume	حجم السطح
+	Import OBJ Mesh...	استيراد شبكة OBJ...
+	Import STL Mesh...	استيراد شبكة STL...
+	Export OBJ Mesh...	تصدير شبكة OBJ...
+	Export STL Mesh...	تصدير شبكة STL...
+	Mesh Properties	خصائص الشبكة
+	Templates	القوالب
+	Mechanical, A3	ميكانيكي، A3
+	ISO sheet in mm with a title block	ورقة ISO بالمليمتر مع كتلة عنوان
+	Architecture plan	مخطط معماري
+	Metric, structural grid and layers	متري، شبكة إنشائية وطبقات
+	Civil site plan	مخطط موقع مدني
+	Metres, survey grid and C-layers	أمتار، شبكة مسح وطبقات C
+	Electrical, A3	كهربائي، A3
+	Single-line sheet with symbols	ورقة أحادية الخط مع رموز
+	Drawing Units	وحدات الرسم
+	Layer States	حالات الطبقات
+	Layer States ({n})	حالات الطبقات ({n})
+	No saved states yet.	لا توجد حالات محفوظة بعد.
+	Restore these layer settings	استعادة إعدادات الطبقات هذه
+	Save the layers as…	حفظ الطبقات باسم…

@@ -399,7 +399,9 @@ pub fn mono() -> FontId {
 /// shows (#513). In a Chinese interface (`language` "zh…") the Chinese font comes first, else a
 /// Japanese one, so names take their own glyph forms; in an Arabic interface an installed
 /// Arabic font follows. The embedded Georgian face loads in every language, so the language
-/// picker can show ქართული. A font embedded from nodalia-fonts comes
+/// picker can show ქართული, and so does the embedded Hebrew face (עברית); a Traditional Chinese
+/// interface puts a font with Traditional forms ([`traditional_font`]) first, and a Hebrew one adds
+/// an installed Hebrew font ([`hebrew_font`]). A font embedded from nodalia-fonts comes
 /// last, for systems without any (and the web build, which has no system fonts). A Korean
 /// interface adds a Hangul font only when the CJK font found doesn't cover Hangul
 /// ([`korean_font`]).
@@ -433,6 +435,10 @@ pub fn install_fonts(ctx: &egui::Context, language: &str) {
         if !chinese {
             paths.extend(japanese_font());
         }
+        // 繁體中文: a font with the Traditional forms leads, ahead of the Simplified-first CJK one.
+        if language == "zh-TW" {
+            paths.extend(traditional_font());
+        }
         paths.extend(cjk_font());
         paths.dedup();
         added.extend(
@@ -448,6 +454,13 @@ pub fn install_fonts(ctx: &egui::Context, language: &str) {
             && let Some(bytes) = arabic_font().and_then(|p| read_capped(p, MAX_UI_FONT_BYTES))
         {
             added.push(("system-arabic".into(), std::sync::Arc::new(egui::FontData::from_owned(bytes))));
+        }
+        // עברית: an installed Hebrew face for the Hebrew interface (the embedded one loads in every
+        // language below, so the language picker can name it).
+        if language == "he"
+            && let Some(bytes) = hebrew_font().and_then(|p| read_capped(p, MAX_UI_FONT_BYTES))
+        {
+            added.push(("system-hebrew".into(), std::sync::Arc::new(egui::FontData::from_owned(bytes))));
         }
     }
     let embedded: Vec<_> = forja_fonts::NODALIA_FONTS.iter().collect();
@@ -570,16 +583,19 @@ pub fn shows_vietnamese(language: &str) -> bool {
 /// shows (#513), with the interface's own face leading. A sans-serif face reads best, and a
 /// Chinese interface takes the face with its own glyphs ahead of a Japanese one — a Japanese face
 /// shares most ideographs but lacks the simplified-only ones (图 园 测), which would be tofu.
-/// The Georgian face follows in every language (egui's bundled faces carry no Georgian glyphs, and
-/// the picker names the language ქართული); العربية adds its Arabic face after those.
+/// The Georgian and Hebrew faces follow in every language (egui's bundled faces carry neither
+/// script, and the picker names the languages ქართული and עברית); العربية adds its Arabic face
+/// after those.
 fn embedded_ui_faces<'a>(faces: &[&'a forja_fonts::NodaliaFont], language: &str) -> Vec<&'a forja_fonts::NodaliaFont> {
     let cjk = |f: &&forja_fonts::NodaliaFont| f.style == "Regular" && f.scripts.iter().any(|s| matches!(*s, "Jpan" | "Hans" | "Hant"));
     let mut out: Vec<_> = faces.iter().copied().filter(cjk).collect();
     out.sort_by_key(|f| !f.family.contains("Gothic") && !f.family.contains("Sans"));
-    if language.starts_with("zh") {
+    if language == "zh-TW" {
+        out.sort_by_key(|f| !f.scripts.contains(&"Hant"));
+    } else if language.starts_with("zh") {
         out.sort_by_key(|f| !f.scripts.contains(&"Hans"));
     }
-    out.extend(faces.iter().copied().filter(|f| f.style == "Regular" && f.scripts.contains(&"Geor")));
+    out.extend(faces.iter().copied().filter(|f| f.style == "Regular" && f.scripts.iter().any(|s| matches!(*s, "Geor" | "Hebr"))));
     if language == "ar" {
         out.extend(faces.iter().copied().filter(|f| f.style == "Regular" && f.scripts.contains(&"Arab")));
     }
@@ -634,6 +650,88 @@ pub fn cjk_font() -> Option<&'static std::path::Path> {
     }
     #[cfg(target_arch = "wasm32")]
     None
+}
+
+/// An installed font with Traditional Chinese forms, for the 繁體中文 interface; fonts are never
+/// bundled. [`cjk_font`] may be Simplified-only (Microsoft YaHei), so this one looks for a font
+/// that has the Traditional letters first (Microsoft JhengHei, PingFang, Noto Sans CJK, WenQuanYi,
+/// AR PL UMing). Checked once.
+pub fn traditional_font() -> Option<&'static std::path::Path> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        static FOUND: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+        FOUND
+            .get_or_init(|| {
+                let candidates: &[&str] = if cfg!(target_os = "macos") {
+                    &[
+                        "/System/Library/Fonts/PingFang.ttc",
+                        "/System/Library/Fonts/STHeiti Medium.ttc",
+                        "/System/Library/Fonts/Supplemental/Songti.ttc",
+                    ]
+                } else if cfg!(windows) {
+                    &["C:\\Windows\\Fonts\\msjh.ttc", "C:\\Windows\\Fonts\\msjh.ttf", "C:\\Windows\\Fonts\\mingliu.ttc"]
+                } else {
+                    &[
+                        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+                        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+                        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+                        "/usr/share/fonts/opentype/noto/NotoSansCJKtc-Regular.otf",
+                        "/usr/local/share/fonts/noto/NotoSansCJK-Regular.ttc",
+                        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+                        "/usr/share/fonts/wqy-microhei/wqy-microhei.ttc",
+                        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+                        "/usr/share/fonts/truetype/arphic/uming.ttc",
+                        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+                    ]
+                };
+                candidates.iter().map(std::path::PathBuf::from).find(|p| p.is_file())
+            })
+            .as_deref()
+    }
+    #[cfg(target_arch = "wasm32")]
+    None
+}
+
+/// An installed font with Hebrew glyphs, for the עברית interface; fonts are never bundled (only
+/// looked for where the OS or common packages put them). Checked once.
+pub fn hebrew_font() -> Option<&'static std::path::Path> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        static FOUND: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+        FOUND
+            .get_or_init(|| {
+                let candidates: &[&str] = if cfg!(target_os = "macos") {
+                    &[
+                        "/System/Library/Fonts/ArialHB.ttc",
+                        "/System/Library/Fonts/Supplemental/Arial Hebrew.ttc",
+                        "/System/Library/Fonts/Supplemental/Arial.ttf",
+                    ]
+                } else if cfg!(windows) {
+                    &["C:\\Windows\\Fonts\\segoeui.ttf", "C:\\Windows\\Fonts\\arial.ttf", "C:\\Windows\\Fonts\\tahoma.ttf"]
+                } else {
+                    &[
+                        "/usr/share/fonts/truetype/noto/NotoSansHebrew-Regular.ttf",
+                        "/usr/share/fonts/noto/NotoSansHebrew-Regular.ttf",
+                        "/usr/share/fonts/opentype/noto/NotoSansHebrew-Regular.ttf",
+                        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+                        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+                    ]
+                };
+                candidates.iter().map(std::path::PathBuf::from).find(|p| p.is_file())
+            })
+            .as_deref()
+    }
+    #[cfg(target_arch = "wasm32")]
+    None
+}
+
+/// Whether the interface in `language` shows Hebrew letters (עברית in the language picker): in
+/// every language with the Hebrew face embedded from nodalia-fonts, in a Hebrew interface also
+/// with an installed font ([`hebrew_font`]).
+pub fn shows_hebrew(language: &str) -> bool {
+    embedded_script("Hebr") || (language == "he" && hebrew_font().is_some())
 }
 
 /// An installed font with Arabic glyphs, for the العربية interface; fonts are never bundled
@@ -819,13 +917,17 @@ pub fn shows_hangul(language: &str) -> bool {
 /// with its glyphs (installed, or the CJK face this build embedded from nodalia-fonts), Korean a
 /// font with Hangul, العربية an installed Arabic font or the embedded Arabic face, Tiếng Việt a
 /// system interface font with its tone-marked letters ([`vietnamese_font`]), ქართული the
-/// embedded Georgian face.
+/// embedded Georgian face, עברית the embedded Hebrew face or an installed one, 日本語 a Japanese or
+/// CJK font, 繁體中文 a font with Traditional forms.
 pub fn can_show(language: &str) -> bool {
     match language {
         "ko" => shows_hangul("ko"),
         "vi" => vietnamese_font().is_some(),
         "ar" => arabic_font().is_some() || embedded_script("Arab"),
         "ka" => embedded_script("Geor"),
+        "he" => shows_hebrew("he"),
+        "ja" => japanese_font().is_some() || cjk_font().is_some() || embedded_script("Jpan"),
+        "zh-TW" => traditional_font().is_some() || embedded_script("Hant"),
         l if l.starts_with("zh") => cjk_font().is_some() || embedded_script("Hans") || embedded_script("Hant"),
         _ => true,
     }
@@ -980,6 +1082,16 @@ mod tests {
         // العربية adds the Arabic face, after the CJK ones egui's bundled faces have no glyphs for.
         assert_eq!(families(&super::embedded_ui_faces(&faces, "ar")), ["BIZ UDPGothic", "Han Test Face", "Noto Sans Georgian", "Noto Sans Arabic"]);
         assert_eq!(families(&super::embedded_ui_faces(&faces, "ka")), ["BIZ UDPGothic", "Han Test Face", "Noto Sans Georgian"]);
+        // The Hebrew face loads in every interface, like the Georgian one: the picker shows עברית.
+        let hebrew = face("Noto Sans Hebrew", &["Hebr"]);
+        let more = [&japanese, &chinese, &arabic, &georgian, &hebrew];
+        assert_eq!(families(&super::embedded_ui_faces(&more, "en")), ["BIZ UDPGothic", "Han Test Face", "Noto Sans Georgian", "Noto Sans Hebrew"]);
+        assert_eq!(families(&super::embedded_ui_faces(&more, "he")), families(&super::embedded_ui_faces(&more, "en")));
+        // A Traditional Chinese interface takes a Hant face first, ahead of the Han and Japanese ones.
+        let traditional = face("Hant Test Face", &["Hant", "Latn"]);
+        let cjk = [&japanese, &chinese, &traditional];
+        assert_eq!(families(&super::embedded_ui_faces(&cjk, "zh-TW")), ["Hant Test Face", "BIZ UDPGothic", "Han Test Face"]);
+        assert_eq!(families(&super::embedded_ui_faces(&cjk, "zh")), ["Han Test Face", "BIZ UDPGothic", "Hant Test Face"]);
         // Another weight is a style of a face, not an interface face of its own.
         let bold = NodaliaFont { family: "BIZ UDPGothic", style: "Bold", scripts: &["Jpan"], bytes: &[] };
         assert!(super::embedded_ui_faces(&[&bold], "en").is_empty());
@@ -999,6 +1111,10 @@ mod tests {
         assert!(!super::embedded_script("Hans") || super::can_show("zh"));
         // ქართული rides on the embedded Georgian face alone.
         assert_eq!(super::can_show("ka"), super::embedded_script("Geor"));
+        // עברית rides on the embedded Hebrew face or an installed one.
+        assert_eq!(super::can_show("he"), super::embedded_script("Hebr") || super::hebrew_font().is_some());
+        assert_eq!(super::shows_hebrew("en"), super::embedded_script("Hebr"), "the picker shows עברית only with the embedded face");
+        assert!(!super::embedded_script("Hant") || super::can_show("zh-TW"));
         assert!(super::can_show("en") && super::can_show("uk"));
     }
 
@@ -1006,7 +1122,7 @@ mod tests {
     /// faces Forja found before them stay behind as fallbacks.
     #[test]
     fn the_suite_faces_lead_and_keep_the_fallbacks() {
-        for language in ["en", "zh-Hans", "ja", "ar"] {
+        for language in ["en", "zh-Hans", "zh-TW", "ja", "ar", "he"] {
             let ctx = egui::Context::default();
             super::install_fonts(&ctx, language);
             let mut output = ctx.run_ui(Default::default(), |_| {});

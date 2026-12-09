@@ -1612,3 +1612,57 @@ menu	View	ხედი
 	Bring every reference in line with these definitions	ყველა მითითების ამ განსაზღვრებებთან შესაბამისობაში მოყვანა
 	This drawing has no named viewport configurations.	ამ ნახაზს დასახელებული ხედების კონფიგურაციები არ აქვს.
 	Delete the saved configuration	შენახული კონფიგურაციის წაშლა
+	GIS files (GeoJSON, SHP)	GIS ფაილები (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	პლოტერის ფაილები (PLT, HPGL)
+	landscape	ალბომური
+	Forja page	Forja-ს გვერდი
+	GitHub	GitHub
+	Report an issue	პრობლემის შეტყობინება
+	Part of the Nodalia suite of open engineering tools.	Nodalia-ს ღია საინჟინრო ინსტრუმენტების ნაკრების ნაწილი.
+	Open source. No telemetry.	ღია კოდი. ტელემეტრიის გარეშე.
+	Alignment	სწორება
+	Alignment Station and Offset	ტრასის პიკეტი და წანაცვლება
+	Alignment from PIs	ტრასა გადაკვეთის წერტილებიდან
+	Alignment from Polyline	ტრასა პოლიხაზიდან
+	Civil	სამოქალაქო
+	Contours	ჰორიზონტალები
+	Create TIN Surface	TIN ზედაპირის შექმნა
+	Create from Points of Intersection	შექმნა გადაკვეთის წერტილებიდან
+	Create from Polyline	შექმნა პოლიხაზიდან
+	Cross Section	განივი კვეთა
+	Define Profile	პროფილის განსაზღვრა
+	Define Vertical Alignment	ვერტიკალური ტრასის განსაზღვრა
+	Elevation at Point	სიმაღლე წერტილში
+	Elevation at Station	სიმაღლე პიკეტზე
+	Export LandXML...	LandXML-ის ექსპორტი...
+	Export Survey Points...	საზომი წერტილების ექსპორტი...
+	Ground Profile	გრუნტის პროფილი
+	Import LandXML...	LandXML-ის იმპორტი...
+	Import Survey Points...	საზომი წერტილების იმპორტი...
+	Profile	პროფილი
+	Profile Elevation	პროფილის სიმაღლე
+	Station Labels	პიკეტების ჭდეები
+	Station and Offset	პიკეტი და წანაცვლება
+	Surface	ზედაპირი
+	Surface Contours	ზედაპირის ჰორიზონტალები
+	Surface Elevation	ზედაპირის სიმაღლე
+	Surface Volume	ზედაპირის მოცულობა
+	Import OBJ Mesh...	OBJ ბადის იმპორტი...
+	Import STL Mesh...	STL ბადის იმპორტი...
+	Export OBJ Mesh...	OBJ ბადის ექსპორტი...
+	Export STL Mesh...	STL ბადის ექსპორტი...
+	Mesh Properties	ბადის თვისებები
+	Templates	შაბლონები
+	Mechanical, A3	მექანიკური, A3
+	ISO sheet in mm with a title block	ISO ფურცელი მმ-ში ძირითადი წარწერით
+	Architecture plan	საარქიტექტურო გეგმა
+	Metric, structural grid and layers	მეტრული, კონსტრუქციული ბადე და შრეები
+	Civil site plan	სამოქალაქო გენგეგმა
+	Metres, survey grid and C-layers	მეტრები, გეოდეზიური ბადე და C შრეები
+	Electrical, A3	ელექტრული, A3
+	Single-line sheet with symbols	ერთხაზოვანი ფურცელი სიმბოლოებით
+	Layer States	შრეების მდგომარეობები
+	Layer States ({n})	შრეების მდგომარეობები ({n})
+	No saved states yet.	შენახული მდგომარეობები ჯერ არ არის.
+	Restore these layer settings	ამ შრეების პარამეტრების აღდგენა
+	Save the layers as…	შრეების შენახვა როგორც…

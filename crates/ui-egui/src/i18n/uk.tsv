@@ -1548,3 +1548,61 @@
 	Bring every reference in line with these definitions	Узгодити всі посилання з цими визначеннями
 	This drawing has no named viewport configurations.	У цьому кресленні немає іменованих конфігурацій видових екранів.
 	Delete the saved configuration	Видалити збережену конфігурацію
+	B	B
+	GIS files (GeoJSON, SHP)	Файли ГІС (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Файли плотера (PLT, HPGL)
+	X	X
+	Y	Y
+	landscape	альбомна
+	Forja page	Сторінка Forja
+	GitHub	GitHub
+	Report an issue	Повідомити про проблему
+	Part of the Nodalia suite of open engineering tools.	Частина набору відкритих інженерних інструментів Nodalia.
+	Open source. No telemetry.	Відкритий код. Без телеметрії.
+	Alignment	Вирівнювання
+	Alignment Station and Offset	Пікет і зміщення траси
+	Alignment from PIs	Траса за точками перетину
+	Alignment from Polyline	Траса за полілінією
+	Civil	Цивільне будівництво
+	Contours	Горизонталі
+	Create TIN Surface	Створити поверхню TIN
+	Create from Points of Intersection	Створити за точками перетину
+	Create from Polyline	Створити за полілінією
+	Cross Section	Поперечний переріз
+	Define Profile	Визначити профіль
+	Define Vertical Alignment	Визначити вертикальну трасу
+	Elevation at Point	Відмітка в точці
+	Elevation at Station	Відмітка на пікеті
+	Export LandXML...	Експортувати LandXML...
+	Export Survey Points...	Експортувати геодезичні точки...
+	Ground Profile	Профіль рельєфу
+	Import LandXML...	Імпортувати LandXML...
+	Import Survey Points...	Імпортувати геодезичні точки...
+	Profile	Профіль
+	Profile Elevation	Відмітка профілю
+	Station Labels	Мітки пікетів
+	Station and Offset	Пікет і зміщення
+	Surface	Поверхня
+	Surface Contours	Горизонталі поверхні
+	Surface Elevation	Відмітка поверхні
+	Surface Volume	Об'єм поверхні
+	Import OBJ Mesh...	Імпортувати сітку OBJ...
+	Import STL Mesh...	Імпортувати сітку STL...
+	Export OBJ Mesh...	Експортувати сітку OBJ...
+	Export STL Mesh...	Експортувати сітку STL...
+	Mesh Properties	Властивості сітки
+	Templates	Шаблони
+	Mechanical, A3	Машинобудування, A3
+	ISO sheet in mm with a title block	Аркуш ISO в мм зі штампом
+	Architecture plan	Архітектурний план
+	Metric, structural grid and layers	Метрична, конструктивна сітка та шари
+	Civil site plan	Ситуаційний план цивільного будівництва
+	Metres, survey grid and C-layers	Метри, геодезична сітка та шари C
+	Electrical, A3	Електрика, A3
+	Single-line sheet with symbols	Однолінійний аркуш із символами
+	Drawing Units	Одиниці креслення
+	Layer States	Стани шарів
+	Layer States ({n})	Стани шарів ({n})
+	No saved states yet.	Збережених станів поки немає.
+	Restore these layer settings	Відновити ці налаштування шарів
+	Save the layers as…	Зберегти шари як…

@@ -1,0 +1,1596 @@
+# Indonesian (id) catalog. Format: context<TAB>source<TAB>translation (see es.tsv in this folder).
+# Original translations written from the meaning of the English source; product and technology names stay as they are.
+#
+	  Cancel  	Batal
+	  OK  	OK
+	 or [	atau [
+	% of all commits	% dari semua commit
+	* Wildcard Match	* Pencocokan wildcard
+	*VARIES*	*BERVARIASI*
+	+  |  Top  |  2D Wireframe	+  |  Atas  |  Wireframe 2D
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 Viewport
+	2 Points	2 Titik
+	2 Viewports	2 Viewport
+	2D Solid	Solid 2D
+	3 Points	3 Titik
+	3 Viewports	3 Viewport
+	3D Face	Face 3D
+	3D Operations	Operasi 3D
+	3D Polyline	Polyline 3D
+	4 Viewports	4 Viewport
+	< Less than	< Kurang dari
+	<> Not Equal	<> Tidak sama dengan
+	= Equals	= Sama dengan
+	> Greater than	> Lebih besar dari
+	A drawing opened from a file keeps that file's format.	Gambar yang dibuka dari berkas mempertahankan format berkas tersebut.
+	A variable name starts with a letter and has only letters, digits and _	Nama variabel diawali dengan huruf dan hanya berisi huruf, angka, dan _
+	About	Tentang
+	About Forja	Tentang Forja
+	Absolute	Absolut
+	Add Current Scale	Tambah Skala Saat Ini
+	Add Leader	Tambah Leader
+	Add Vertex	Tambah Verteks
+	Add/Delete Scales...	Tambah/Hapus Skala...
+	Additional angles	Sudut tambahan
+	Align	Ratakan
+	Align Text	Ratakan Teks
+	Aligned	Sejajar
+	All	Semua
+	All Annotation Objects	Semua Objek Anotasi
+	All Scales	Semua Skala
+	All Used Layers	Semua Lapisan yang Digunakan
+	All files	Semua berkas
+	An array that would create more objects than this is refused.	Array yang akan membuat objek lebih banyak dari ini akan ditolak.
+	Angle	Sudut
+	Angular	Sudut
+	Annotation Visibility	Visibilitas Anotasi
+	Annotation scale	Skala anotasi
+	Annotative Object Scale	Skala Objek Anotatif
+	Annotative Update	Pembaruan Anotatif
+	Apparent Intersection	Perpotongan Semu
+	Append to current selection set	Tambahkan ke set seleksi saat ini
+	Apply	Terapkan
+	Apply to:	Terapkan ke:
+	Apply true color	Terapkan true color
+	Arc	Busur
+	Arc Length	Panjang Busur
+	Area	Luas
+	Arrange Panel	Atur Panel
+	Array	Array
+	Arrow size	Ukuran panah
+	Attach	Lampirkan
+	Attach DWG...	Lampirkan DWG...
+	Attribute	Atribut
+	Attribute Definition	Definisi Atribut
+	Attribute Display	Tampilan Atribut
+	Audit	Audit
+	Auto (system language)	Otomatis (bahasa sistem)
+	Auto Constrain	Batasi Otomatis
+	AutoConstrain	Batasan Otomatis
+	Automatic save every	Simpan otomatis setiap
+	Automatic save file location	Lokasi berkas simpan otomatis
+	Backup copy	Salinan cadangan
+	Create backup copy with each save	Buat salinan cadangan pada setiap penyimpanan
+	Axis, End	Sumbu, Ujung
+	B	B
+	Base	Dasar
+	Baseline	Baseline
+	Batch Publish	Terbitkan Batch
+	Batch Publish...	Terbitkan Batch...
+	Binary assets added	Aset biner ditambahkan
+	Binary assets removed	Aset biner dihapus
+	Bind	Ikat
+	Bind...	Ikat...
+	Blend	Blend
+	Block	Blok
+	Block Attribute Manager...	Manajer Atribut Blok...
+	Block Description...	Deskripsi Blok...
+	Block Editor	Editor Blok
+	Block Reference	Referensi Blok
+	Block...	Blok...
+	Blocks	Blok
+	Blue	Biru
+	Bold	Tebal
+	Boolean	Boolean
+	Boundary	Batas
+	Boundary...	Batas...
+	Box	Kotak
+	Break	Putus
+	Break At Point	Putus di Titik
+	Bring Above Objects	Bawa di Atas Objek
+	Bring Annotations to Front	Bawa Anotasi ke Depan
+	Bring to Front	Bawa ke Depan
+	Bulleted list	Daftar berpoin
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	Forja	Forja
+	Forja Help	Bantuan Forja
+	Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Forja menyimpan preferensi ini, mode snap objek, dan sakelar penggambaran untuk akun pengguna Anda dan memulihkannya saat dimulai.
+	Cancel	Batal
+	Cartesian (x, y)	Kartesius (x, y)
+	Center	Tengah
+	Center Line	Garis Tengah
+	Center Mark	Tanda Pusat
+	Center X	Pusat X
+	Center Y	Pusat Y
+	Center Z	Pusat Z
+	Center, Diameter	Pusat, Diameter
+	Center, Radius	Pusat, Radius
+	Center, Start, Angle	Pusat, Awal, Sudut
+	Center, Start, End	Pusat, Awal, Akhir
+	Center, Start, Length	Pusat, Awal, Panjang
+	Chamfer	Chamfer
+	Change Space	Ubah Ruang
+	Change to Current Layer	Ubah ke Lapisan Saat Ini
+	Changed: {n}	Diubah: {n}
+	Changes apply at once and are kept for next time.	Perubahan diterapkan langsung dan disimpan untuk lain kali.
+	Circle	Lingkaran
+	Circumference	Keliling
+	Clear	Hapus
+	Clear Command History	Hapus Riwayat Perintah
+	Clear History	Hapus Riwayat
+	Clip	Klip
+	Clip Viewport	Klip Viewport
+	Clipboard	Clipboard
+	Close	Tutup
+	Maximize	Maksimalkan
+	Minimize	Minimalkan
+	Close All	Tutup Semua
+	Close All Other Drawings	Tutup Semua Gambar Lainnya
+	Close Array Editing	Tutup Pengeditan Array
+	Close Comparison	Tutup Perbandingan
+	Export Comparison	Ekspor Perbandingan
+	Closed	Tertutup
+	Coincident	Koinsiden
+	Collapse Palettes	Ciutkan Palet
+	Collapse Tool Sets	Ciutkan Set Alat
+	Collinear	Kolinear
+	Color	Warna
+	Color 8	Warna 8
+	Color 9	Warna 9
+	Color Index	Indeks Warna
+	Color...	Warna...
+	Command Aliases	Alias Perintah
+	Command History	Riwayat Perintah
+	Command Line	Baris Perintah
+	Command Line History Lines	Baris Riwayat Baris Perintah
+	Command Reference	Referensi Perintah
+	Command line history	Riwayat baris perintah
+	Commits	Commit
+	Company	Perusahaan
+	Compare Drawings...	Bandingkan Gambar...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Desain dan drafting berbantuan komputer: aplikasi CAD open source, clean-room, yang ditulis sepenuhnya dalam Rust.
+	Concentric	Konsentris
+	Cone	Kerucut
+	Constraint Bars	Bilah Batasan
+	Constraint Settings	Pengaturan Batasan
+	Construction Line	Garis Konstruksi
+	Contents	Isi
+	Continue	Lanjutkan
+	Contributors	Kontributor
+	Control Vertices	Verteks Kontrol
+	Convert	Konversi
+	Convert to Arc	Konversi ke Busur
+	Convert to Line	Konversi ke Garis
+	Copy	Salin
+	Copy Full File Path	Salin Path Berkas Lengkap
+	Copy History	Salin Riwayat
+	Copy Layout	Salin Tata Letak
+	Copy Nested Objects	Salin Objek Bersarang
+	Copy Selection	Salin Seleksi
+	Copy as JSON	Salin sebagai JSON
+	Copy with Base Point	Salin dengan Titik Dasar
+	Count	Jumlah
+	Count List	Daftar Hitungan
+	Count Table	Tabel Hitungan
+	Create Block	Buat Blok
+	Creates a user parameter	Membuat parameter pengguna
+	Crosshair size	Ukuran crosshair
+	Ctrl+Enter to finish	Ctrl+Enter untuk menyelesaikan
+	Current Scale Only	Hanya Skala Saat Ini
+	Current layer	Lapisan saat ini
+	Current selection	Seleksi saat ini
+	Current: {color}	Saat ini: {color}
+	Cut	Potong
+	Cut with Base Point	Potong dengan Titik Dasar
+	Cyan	Sian
+	Cylinder	Silinder
+	DWG	DWG
+	DWG Reference...	Referensi DWG...
+	DXF	DXF
+	Dark	Gelap
+	Data Extraction...	Ekstraksi Data...
+	Data Link...	Tautan Data...
+	Default	Default
+	Default Save Format	Format Simpan Default
+	Default Save Version	Versi Simpan Default
+	Default save version	Versi simpan default
+	Define Attributes	Definisikan Atribut
+	Define Attributes...	Definisikan Atribut...
+	Defined width	Lebar yang ditentukan
+	Degree	Derajat
+	Degrees of Freedom	Derajat Kebebasan
+	Degrees of freedom: {n}	Derajat kebebasan: {n}
+	Delete	Hapus
+	Delete Column	Hapus Kolom
+	Delete Constraints	Hapus Batasan
+	Delete Current Scale	Hapus Skala Saat Ini
+	Delete Dimension Style	Hapus Gaya Dimensi
+	Delete Duplicate Objects	Hapus Objek Duplikat
+	Delete Layer	Hapus Lapisan
+	Delete Layer State	Hapus Status Lapisan
+	Delete Layout	Hapus Tata Letak
+	Delete Row	Hapus Baris
+	Delete Text Style	Hapus Gaya Teks
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	Deskripsi
+	Deselect All	Batalkan Pilihan Semua
+	Detach	Lepaskan
+	Diameter	Diameter
+	Dim scale overall	Skala dimensi keseluruhan
+	Dim style	Gaya dimensi
+	Dimension	Dimensi
+	Dimension Break	Putus Dimensi
+	Dimension Edit	Edit Dimensi
+	Dimension Objects Only	Hanya Objek Dimensi
+	Dimension Space	Spasi Dimensi
+	Dimension Style Override	Override Gaya Dimensi
+	Dimension Style...	Gaya Dimensi...
+	Dimension Text Edit	Edit Teks Dimensi
+	Dimension style	Gaya dimensi
+	Dimensional Constraint	Batasan Dimensional
+	Dimensional Constraint Parameters	Parameter Batasan Dimensional
+	Dimensional Constraints	Batasan Dimensional
+	Disassociate Dimensions	Putuskan Asosiasi Dimensi
+	Display	Tampilan
+	Display name	Nama tampilan
+	Distance	Jarak
+	Divide	Bagi
+	Do not plot (click: plot)	Jangan plot (klik: plot)
+	Donut	Donat
+	Double-click to edit the description	Klik dua kali untuk mengedit deskripsi
+	Down	Bawah
+	Drafting	Drafting
+	Drafting Settings	Pengaturan Drafting
+	Drafting Settings...	Pengaturan Drafting...
+	Draw	Gambar
+	Draw Order	Urutan Gambar
+	Drawing (DWG)	Gambar (DWG)
+	Drawing (DXF)	Gambar (DXF)
+	Drawing Limits	Batas Gambar
+	Drawing Recovery Manager...	Manajer Pemulihan Gambar...
+	Drawing Template (DWT)	Templat Gambar (DWT)
+	Drawing Utilities	Utilitas Gambar
+	Drawings (DWG, DXF)	Gambar (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Gambar yang belum memiliki berkas disimpan dalam versi default. 0 menit menonaktifkan simpan otomatis.
+	Dynamic	Dinamis
+	Dynamic Dimensions	Dimensi Dinamis
+	Dynamic Input	Input Dinamis
+	Dynamic Input (F12)	Input Dinamis (F12)
+	E	E
+	Edit	Edit
+	Edit Array	Edit Array
+	Edit Attributes...	Edit Atribut...
+	Edit Table Cell	Edit Sel Tabel
+	Edit Text...	Edit Teks...
+	Elevation	Elevasi
+	Ellipse	Elips
+	Elliptical Arc	Busur Elips
+	Enable Dynamic Input (F12)	Aktifkan Input Dinamis (F12)
+	End Object Isolation	Akhiri Isolasi Objek
+	End Width	Lebar Akhir
+	End X	X Akhir
+	End Y	Y Akhir
+	End angle	Sudut akhir
+	Endpoint	Titik Ujung
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Masukkan Atas, Nol, atau Bawah.
+	Enter a fit data option	Masukkan opsi data fit
+	Enter a pattern name	Masukkan nama pola
+	Enter a vertex editing option	Masukkan opsi pengeditan verteks
+	Enter an option	Masukkan opsi
+	Enter angle of xline	Masukkan sudut xline
+	Enter angle of xline (0)	Masukkan sudut xline (0)
+	Enter area of rectangle in current units	Masukkan luas persegi panjang dalam satuan saat ini
+	Enter attribute prompt	Masukkan prompt atribut
+	Enter attribute tag name	Masukkan nama tag atribut
+	Enter attribute value	Masukkan nilai atribut
+	Enter block name	Masukkan nama blok
+	Enter constraint type	Masukkan jenis batasan
+	Enter continuity	Masukkan kontinuitas
+	Enter default attribute value	Masukkan nilai atribut default
+	Enter degree of spline	Masukkan derajat spline
+	Enter delta angle	Masukkan sudut delta
+	Enter delta length	Masukkan panjang delta
+	Enter dimension text	Masukkan teks dimensi
+	Enter dimension text (<> = measurement)	Masukkan teks dimensi (<> = pengukuran)
+	Enter dimension value or [name=expression]	Masukkan nilai dimensi atau [nama=ekspresi]
+	Enter dimension variable name to override	Masukkan nama variabel dimensi yang akan di-override
+	Enter justification type	Masukkan jenis justifikasi
+	Enter leader text	Masukkan teks leader
+	Enter mline scale	Masukkan skala mline
+	Enter mode	Masukkan mode
+	Enter name of block to insert	Masukkan nama blok yang akan disisipkan
+	Enter new text	Masukkan teks baru
+	Enter next point	Masukkan titik berikutnya
+	Enter number of columns	Masukkan jumlah kolom
+	Enter number of data rows	Masukkan jumlah baris data
+	Enter number of items	Masukkan jumlah item
+	Enter number of items along path	Masukkan jumlah item sepanjang path
+	Enter number of sides	Masukkan jumlah sisi
+	Enter number of turns	Masukkan jumlah putaran
+	Enter percentage length	Masukkan persentase panjang
+	Enter rectangle length	Masukkan panjang persegi panjang
+	Enter rectangle width	Masukkan lebar persegi panjang
+	Enter scale factor	Masukkan faktor skala
+	Enter text	Masukkan teks
+	Enter text (use \P for new paragraphs)	Masukkan teks (gunakan \P untuk paragraf baru)
+	Enter the number of segments	Masukkan jumlah segmen
+	Enter twist direction of helix	Masukkan arah putar heliks
+	Entire drawing	Seluruh gambar
+	Equal	Sama
+	Erase	Hapus
+	Evaluate	Evaluasi
+	Exclude from new selection set	Kecualikan dari set seleksi baru
+	Explode	Urai
+	Export	Ekspor
+	Export Table	Ekspor Tabel
+	Export to PDF...	Ekspor ke PDF...
+	Export...	Ekspor...
+	Expression	Ekspresi
+	Extend	Perpanjang
+	Extension	Perpanjangan
+	Extents	Cakupan
+	External Reference	Referensi Eksternal
+	External References	Referensi Eksternal
+	Extrude	Ekstrusi
+	File	Berkas
+	File Tab	Tab Berkas
+	Fillet	Fillet
+	Filter	Filter
+	Filters	Filter
+	Find and Replace	Cari dan Ganti
+	Find...	Cari...
+	First	Pertama
+	First commit	Commit pertama
+	Fit Points	Titik Fit
+	Fix	Tetap
+	Flatten Objects	Pipihkan Objek
+	Format	Format
+	Freehand	Bebas
+	Freeze	Bekukan
+	Freeze Layer	Bekukan Lapisan
+	Freeze in new viewports	Bekukan di viewport baru
+	Freeze/Thaw	Bekukan/Cairkan
+	Freeze/Thaw in all viewports	Bekukan/Cairkan di semua viewport
+	Freeze/Thaw in the current viewport	Bekukan/Cairkan di viewport saat ini
+	From	Dari
+	From Template...	Dari Templat...
+	General	Umum
+	Geometric Center	Pusat Geometris
+	Geometric Constraint	Batasan Geometris
+	Geometric Constraints	Batasan Geometris
+	Geometry	Geometri
+	Get Variable	Ambil Variabel
+	Get View	Ambil Tampilan
+	Get from the Drawing	Ambil dari Gambar
+	Global	Global
+	Global width	Lebar global
+	Grab bag	Serba-serbi
+	Gradient	Gradien
+	Gradient...	Gradien...
+	Green	Hijau
+	Grid (F7)	Kisi (F7)
+	Grid Display	Tampilan Kisi
+	Grid On (F7)	Kisi Aktif (F7)
+	Grid snap	Snap kisi
+	Grid spacing	Jarak kisi
+	Grip Edit	Edit Grip
+	Grip Mirror	Cermin Grip
+	Grip Option	Opsi Grip
+	Grip Rotate	Putar Grip
+	Grip Scale	Skala Grip
+	Grip Stretch	Regangkan Grip
+	Grip size	Ukuran grip
+	Group	Grup
+	Group Edit	Edit Grup
+	Group Options	Opsi Grup
+	Group Selection	Seleksi grup
+	Hatch	Arsir
+	Hatch Edit	Edit Arsir
+	Hatch Patterns	Pola Arsir
+	Hatch...	Arsir...
+	Height	Tinggi
+	Height: {height}	Tinggi: {height}
+	Helix	Heliks
+	Help	Bantuan
+	Hide All	Sembunyikan Semua
+	Hide All Constraint Bars	Sembunyikan Semua Bilah Batasan
+	Hide All Dynamic Dimensions	Sembunyikan Semua Dimensi Dinamis
+	Hide Layer List	Sembunyikan Daftar Lapisan
+	Hide Objects	Sembunyikan Objek
+	Hide Palette	Sembunyikan Palet
+	Hide Palettes	Sembunyikan Palet
+	History	Riwayat
+	Hold Shift to add to the selection	Tahan Shift untuk menambahkan ke seleksi
+	Home	Beranda
+	Horizontal	Horizontal
+	HorizontalDistance	HorizontalDistance
+	How to apply:	Cara menerapkan:
+	ID Point	Titik ID
+	Import	Impor
+	Import...	Impor...
+	In	Perbesar
+	In-window Menu Bar	Bilah Menu dalam Jendela
+	Include in new selection set	Sertakan dalam set seleksi baru
+	Increment angle	Sudut inkremen
+	Index Color	Warna Indeks
+	Index color: {index}	Warna indeks: {index}
+	Infer Constraints	Simpulkan Batasan
+	Inquiry	Kueri
+	Insert	Sisipkan
+	Insert Block	Sisipkan Blok
+	Insert Column	Sisipkan Kolom
+	Insert Row	Sisipkan Baris
+	Insert Table Formula	Sisipkan Rumus Tabel
+	Insert tab	Tab Sisipkan
+	Insert this block	Sisipkan blok ini
+	Insertion	Titik sisip
+	Insertion X	Titik Sisip X
+	Insertion Y	Titik Sisip Y
+	Insertion Z	Titik Sisip Z
+	Inspect Constraints	Periksa Batasan
+	Inspect Drawing	Periksa Gambar
+	Inspection	Inspeksi
+	Interface Language	Bahasa Antarmuka
+	Interface Theme	Tema Antarmuka
+	Interface language	Bahasa antarmuka
+	Interface theme	Tema antarmuka
+	Intersect	Irisan
+	Intersection	Perpotongan
+	Isolate	Isolasi
+	Isolate Layer	Isolasi Lapisan
+	Isolate Objects	Isolasi Objek
+	Isometric Drafting	Drafting Isometrik
+	Isometric Plane	Bidang Isometrik
+	Isometric snap	Snap isometrik
+	Jogged	Berkelok
+	Jogged Linear	Linear Berkelok
+	Join	Gabung
+	Keep the system cursor visible over the drawing area	Tetap tampilkan kursor sistem di atas area gambar
+	Language	Bahasa
+	Largest array	Array terbesar
+	Last	Terakhir
+	Last commit	Commit terakhir
+	Layer	Lapisan
+	Layer Delete	Hapus Lapisan
+	Layer Match	Cocokkan Lapisan
+	Layer Merge	Gabungkan Lapisan
+	Layer Off	Matikan Lapisan
+	Layer Properties	Properti Lapisan
+	Layer Properties Manager	Manajer Properti Lapisan
+	Layer Properties Manager — current viewport	Manajer Properti Lapisan — viewport saat ini
+	Layer State	Status Lapisan
+	Layer States Manager...	Manajer Status Lapisan...
+	Layer Tools	Alat Lapisan
+	Layer contains objects (double-click to make current)	Lapisan berisi objek (klik dua kali untuk menjadikan aktif)
+	Layer is empty (double-click to make current)	Lapisan kosong (klik dua kali untuk menjadikan aktif)
+	Layers	Lapisan
+	Layers Palette	Palet Lapisan
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Lapisan ditampilkan: {shown} dari {total}.   Lapisan saat ini: {layer}
+	Layout	Tata Letak
+	Layout list	Daftar tata letak
+	Layout paper	Kertas tata letak
+	Leader	Leader
+	Leaders Only	Hanya Leader
+	Left	Kiri
+	Length	Panjang
+	Length X	Panjang X
+	Length Y	Panjang Y
+	Lengthen	Panjangkan
+	Licence	Lisensi
+	Light	Terang
+	Line	Garis
+	Line delta	Delta garis
+	Linear	Linear
+	Lines +/−	Baris +/−
+	Lines added	Baris ditambahkan
+	Lines deleted	Baris dihapus
+	Lines of Command History	Baris Riwayat Perintah
+	Linetype	Tipe Garis
+	Linetype Scale	Skala Tipe Garis
+	Linetype scale	Skala tipe garis
+	Loaded	Dimuat
+	Lock viewport	Kunci viewport
+	Ltscale	Ltscale
+	Linetype...	Tipe Garis...
+	Lineweight	Ketebalan Garis
+	Lineweight...	Ketebalan Garis...
+	List	Daftar
+	List Blocks	Daftar Blok
+	List Dimension Styles	Daftar Gaya Dimensi
+	List Groups	Daftar Grup
+	List Layer States	Daftar Status Lapisan
+	List Layouts	Daftar Tata Letak
+	List System Variables	Daftar Variabel Sistem
+	List Text Styles	Daftar Gaya Teks
+	Load all	Muat semua
+	Load...	Muat...
+	Loaded linetypes	Tipe garis yang dimuat
+	Lock	Kunci
+	Lock Layer	Kunci Lapisan
+	Lock/Unlock	Kunci/Buka Kunci
+	Loft	Loft
+	MODEL	MODEL
+	MText	MText
+	Magenta	Magenta
+	Major line every	Garis utama setiap
+	Make Current	Jadikan Aktif
+	Make Object's Layer Current	Jadikan Lapisan Objek Aktif
+	Make it a block of this drawing, keeping its layer names	Jadikan blok pada gambar ini, dengan mempertahankan nama lapisannya
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Jadikan blok pada gambar ini; lapisannya menjadi NAME$0$LAYER
+	Make...	Buat...
+	Match Layer	Cocokkan Lapisan
+	Match Properties	Cocokkan Properti
+	Measure	Ukur
+	Measure Distance	Ukur Jarak
+	Measure Geometry	Ukur Geometri
+	Merge Cells	Gabungkan Sel
+	Merged PRs	PR yang digabungkan
+	Mid Between 2 Points	Tengah di Antara 2 Titik
+	Midpoint	Titik Tengah
+	Mirror	Cermin
+	Model	Model
+	Model Space (in viewport)	Ruang Model (dalam viewport)
+	Model background	Latar belakang model
+	Modeling	Pemodelan
+	Models	Model
+	Modify	Ubah
+	More toolbar commands	Perintah bilah alat lainnya
+	Move	Pindahkan
+	Multileader	Multileader
+	Multileader Style...	Gaya Multileader...
+	Multileader style	Gaya multileader
+	Multiline	Multiline
+	Multiline Style...	Gaya Multiline...
+	Multiline Text	Teks Multiline
+	Multiline Text...	Teks Multiline...
+	Multiline...	Multiline...
+	Multiple	Ganda
+	Multiple Point	Titik Ganda
+	My	Milik Saya
+	My properties: not available yet	Properti saya: belum tersedia
+	N	N
+	Name	Nama
+	Name (A–Z)	Nama (A–Z)
+	Named Viewports...	Viewport Bernama...
+	Named Views...	Tampilan Bernama...
+	Nearest	Terdekat
+	New	Baru
+	New (metric)	Baru (metrik)
+	New Drawing	Gambar Baru
+	New Drawing (⌘N)	Gambar Baru (⌘N)
+	New Drawing...	Gambar Baru...
+	New Layer	Lapisan Baru
+	New Layout	Tata Letak Baru
+	New VP Freeze	Bekukan VP Baru
+	New Viewports...	Viewport Baru...
+	New from Template...	Baru dari Templat...
+	New layout	Tata letak baru
+	New state name	Nama status baru
+	Next Change	Perubahan Berikutnya
+	No	Tidak
+	No blocks defined in this drawing.	Tidak ada blok yang didefinisikan dalam gambar ini.
+	No contributor data was built into this copy.	Data kontributor tidak disertakan dalam salinan ini.
+	No external references are attached.	Tidak ada referensi eksternal yang dilampirkan.
+	No model credits were built into this copy.	Kredit model tidak disertakan dalam salinan ini.
+	No saved layer states	Tidak ada status lapisan tersimpan
+	No selection	Tidak ada seleksi
+	Node	Node
+	None	Tidak ada
+	Normal	Normal
+	Not Found	Tidak Ditemukan
+	Not affiliated with Autodesk, Inc.	Tidak berafiliasi dengan Autodesk, Inc.
+	Not available	Tidak tersedia
+	Not available yet	Belum tersedia
+	Not loaded	Tidak dimuat
+	Numbered list	Daftar bernomor
+	OK	OK
+	Object	Objek
+	Object Snap	Snap Objek
+	Object Snap (F3)	Snap Objek (F3)
+	Object Snap On (F3)	Snap Objek Aktif (F3)
+	Object Snap Tracking	Pelacakan Snap Objek
+	Object Snap Tracking (F11)	Pelacakan Snap Objek (F11)
+	Object Snap Tracking Settings	Pengaturan Pelacakan Snap Objek
+	Object snap aperture	Apertur snap objek
+	Object snap marker size	Ukuran penanda snap objek
+	Object type:	Jenis objek:
+	Oblique	Oblik
+	Off	Mati
+	Offset	Offset
+	On	Hidup
+	On/Off	Hidup/Mati
+	One of the Crafting Apps by the ArtCraft team and community.	Salah satu Crafting Apps oleh tim dan komunitas ArtCraft.
+	Only in this drawing: {n}	Hanya di gambar ini: {n}
+	Only in {name}: {n}	Hanya di {name}: {n}
+	Oops	Ups
+	Open	Buka
+	Open (⌘O)	Buka (⌘O)
+	Open Sample Drawing	Buka Gambar Contoh
+	Open Xref	Buka Xref
+	Open and Save	Buka dan Simpan
+	Open sample drawing	Buka gambar contoh
+	Open...	Buka...
+	Operator:	Operator:
+	Options	Opsi
+	Options...	Opsi...
+	Orbit	Orbit
+	Ordinate	Ordinat
+	Ortho (F8)	Ortho (F8)
+	Ortho Mode	Mode Ortho
+	Ortho Mode (F8)	Mode Ortho (F8)
+	Osnap Settings...	Pengaturan Osnap...
+	Out	Perkecil
+	Over-constrained	Terlalu dibatasi
+	Overlay	Overlay
+	Override	Override
+	PAPER	KERTAS
+	Paste to Command Line	Tempel ke Baris Perintah
+	Percent	Persen
+	Pickbox size	Ukuran pickbox
+	Plotter Manager	Manajer Plotter
+	Plotter Manager...	Manajer Plotter...
+	Polar (distance < angle)	Polar (jarak < sudut)
+	PRs	PR
+	Page Setup Manager	Manajer Penyiapan Halaman
+	Page Setup Manager...	Manajer Penyiapan Halaman...
+	Pan	Pan
+	Pan Down	Pan ke Bawah
+	Pan Left	Pan ke Kiri
+	Pan Right	Pan ke Kanan
+	Pan Up	Pan ke Atas
+	Paper Space	Ruang Kertas
+	Parallel	Paralel
+	Parameters Manager	Manajer Parameter
+	Parametric	Parametrik
+	Paste	Tempel
+	Paste as Block	Tempel sebagai Blok
+	Paste to Original Coordinates	Tempel ke Koordinat Asli
+	Path Array	Array Path
+	Pattern	Pola
+	Perpendicular	Tegak Lurus
+	Plot	Plot
+	Plot (click: do not plot)	Plot (klik: jangan plot)
+	Plot Preview	Pratinjau Plot
+	Plot Window	Jendela Plot
+	Plot style	Gaya plot
+	Plot style attached to	Gaya plot dilampirkan ke
+	Plot style table	Tabel gaya plot
+	Plot Style...	Gaya Plot...
+	Plot Style Manager	Manajer Gaya Plot
+	Plot Style Manager...	Manajer Gaya Plot...
+	Plot Styles...	Gaya Plot...
+	New CTB	CTB Baru
+	New STB	STB Baru
+	New style	Gaya baru
+	Polar angle measurement	Pengukuran sudut polar
+	Polar distance	Jarak polar
+	PolarSnap	PolarSnap
+	Polygonal Viewport	Viewport Poligonal
+	Polyline Edit	Edit Polyline
+	Previous Change	Perubahan Sebelumnya
+	Profiles	Profil
+	QuickCalc Pick	Pilih QuickCalc
+	Recalculate Table Formulas	Hitung Ulang Rumus Tabel
+	Recent Commands	Perintah terbaru
+	Recent Input	Input Terbaru
+	Rectangular snap	Snap persegi panjang
+	Reference Manager	Manajer Referensi
+	Reference Name	Nama Referensi
+	References: {n}	Referensi: {n}
+	Reinitialize	Inisialisasi Ulang
+	Relative to last segment	Relatif terhadap segmen terakhir
+	Reload	Muat Ulang
+	Reload All	Muat Ulang Semua
+	Remove Vertex	Hapus Verteks
+	Reset Panel Layout	Atur ulang tata letak panel
+	Reset keeps the interface language.	Pengaturan ulang mempertahankan bahasa antarmuka.
+	Reset to Defaults	Atur ulang ke default
+	SVG drawings (SVG, SVGZ)	Gambar SVG (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	Berkas GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Berkas plot (PLT, HPGL)
+	Save new drawings as	Simpan gambar baru sebagai
+	Saved Path	Path Tersimpan
+	Scale List...	Daftar Skala...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Pembesar layar, pembaca layar, dan perekam mengikuti kursor sistem.
+	Select Similar	Pilih yang Serupa
+	Select objects first, then choose a command	Pilih objek terlebih dahulu, lalu pilih perintah
+	Selection	Seleksi
+	Send Hatches to Back	Kirim Arsir ke Belakang
+	Send Under Objects	Kirim di Bawah Objek
+	Set Current Viewport	Setel Viewport Saat Ini
+	Set Table Cell Style	Setel Gaya Sel Tabel
+	Settings...	Pengaturan...
+	Show Annotative Objects	Tampilkan Objek Anotatif
+	Show Quick Properties for selected objects	Tampilkan Properti Cepat untuk objek yang dipilih
+	Show and hide the tools of this category	Tampilkan dan sembunyikan alat kategori ini
+	Show command prompting near the crosshairs	Tampilkan prompt perintah di dekat crosshair
+	Show in Tool Sets	Tampilkan di Set Alat
+	Snap Overrides	Override Snap
+	Snap type	Jenis snap
+	Snap, grid, polar tracking and Dynamic Input:	Snap, kisi, pelacakan polar, dan Input Dinamis:
+	Solid Editing	Edit Solid
+	Spline Edit	Edit Spline
+	Stretch Vertex	Regangkan Verteks
+	Synchronize Multiple-scale Positions	Sinkronkan Posisi Multiskala
+	Table Breaks	Pemisah Tabel
+	Table Cell Style	Gaya Sel Tabel
+	Temporary track point	Titik lacak sementara
+	Text Objects Only	Hanya Objek Teks
+	Thaw Layer	Cairkan Lapisan
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Apertur adalah seberapa dekat kursor harus mendekati sebuah titik agar snap objek dapat menemukannya.
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Klik kanan peka waktu: klik cepat sama dengan Enter, menahan akan membuka menu
+	To	Ke
+	Tolerance...	Toleransi...
+	Track orthogonally only	Lacak secara ortogonal saja
+	Track using all polar angle settings	Lacak menggunakan semua pengaturan sudut polar
+	Turn On Layer	Hidupkan Lapisan
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Jika dimatikan, klik kanan saat perintah berjalan selalu membuka menu pintasan.
+	Units Conversion	Konversi Satuan
+	Unload	Bongkar
+	Unloaded	Dibongkar
+	Unlock viewport	Buka kunci viewport
+	Unreferenced	Tidak direferensikan
+	Unresolved	Belum terselesaikan
+	Update Data Links	Perbarui Tautan Data
+	Use for this layout	Gunakan untuk tata letak ini
+	Display plot styles	Tampilkan gaya plot
+	No plot style tables.	Tidak ada tabel gaya plot.
+	A built-in table: editing it keeps an edited copy in the drawing.	Tabel bawaan: mengeditnya akan menyimpan salinan yang diedit di dalam gambar.
+	Keep an editable copy of this table in the drawing	Simpan salinan tabel ini yang dapat diedit di dalam gambar
+	Layout {name}: {table}	Tata letak {name}: {table}
+	Grayscale	Skala abu-abu
+	Screening	Screening
+	Use object linetype	Gunakan tipe garis objek
+	Use object lineweight	Gunakan ketebalan garis objek
+	Remove	Hapus
+	Add	Tambah
+	Open a drawing first.	Buka gambar terlebih dahulu.
+	Plot table type	Jenis tabel plot
+	Color-dependent	Bergantung warna
+	Named	Bernama
+	Plus/minus	Plus/minus
+	Point	Titik
+	Point Filters	Filter Titik
+	Point Style...	Gaya Titik...
+	Polar Array	Array Polar
+	Polar Tracking	Pelacakan Polar
+	Polar Tracking (F10)	Pelacakan Polar (F10)
+	Polar Tracking On (F10)	Pelacakan Polar Aktif (F10)
+	Polar: {distance} < {angle}°	Polar: {distance} < {angle}°
+	Polygon	Poligon
+	Polygonal	Poligonal
+	Polyline	Polyline
+	Position X	Posisi X
+	Position Y	Posisi Y
+	Position Z	Posisi Z
+	Precision	Presisi
+	Previous	Sebelumnya
+	Previous Layer	Lapisan Sebelumnya
+	Primitives	Primitif
+	Print	Cetak
+	Print...	Cetak...
+	Properties	Properti
+	Properties Inspector	Inspektur Properti
+	Properties:	Properti:
+	Proxy	Proksi
+	Purge	Bersihkan
+	Pyramid	Piramida
+	Quadrant	Kuadran
+	Query Entities	Kueri Entitas
+	Quick	Cepat
+	Quick Dimension	Dimensi Cepat
+	Quick Properties	Properti Cepat
+	Quick Select	Pilih Cepat
+	Quick Select Properties	Properti Pilih Cepat
+	Quick Select...	Pilih Cepat...
+	QuickCalc	QuickCalc
+	Quit Forja	Keluar dari Forja
+	Radius	Radius
+	Raster Image	Citra Raster
+	Ray	Sinar
+	Read-only	Hanya-baca
+	Real name	Nama asli
+	Realtime	Waktu Nyata
+	Reassociate Dimensions	Asosiasikan Ulang Dimensi
+	Recent	Terbaru
+	Recover...	Pulihkan...
+	Rectangle	Persegi Panjang
+	Rectangular	Persegi Panjang
+	Rectangular Array	Array Persegi Panjang
+	Red	Merah
+	Redo	Ulangi
+	Redo (⇧⌘Z)	Ulangi (⇧⌘Z)
+	Redraw	Gambar Ulang
+	Regen	Regen
+	Regen All	Regen Semua
+	Region	Region
+	Region/Mass Properties	Region/Properti Massa
+	Relative	Relatif
+	Remove Leader	Hapus Leader
+	Remove the viewport override	Hapus override viewport
+	Add to Working Set	Tambah ke Set Kerja
+	Edit Reference In-Place	Edit Referensi di Tempat
+	Save Reference Edits	Simpan Edit Referensi
+	Website	Situs web
+	Working Set	Set Kerja
+	Xref and Block In-place Editing	Pengeditan Xref dan Blok di Tempat
+	Rename Dimension Style	Ubah Nama Gaya Dimensi
+	Rename Layer	Ubah Nama Lapisan
+	Rename Layer State	Ubah Nama Status Lapisan
+	Rename Layout	Ubah Nama Tata Letak
+	Rename Text Style	Ubah Nama Gaya Teks
+	Rename...	Ubah Nama...
+	Repeat {command}	Ulangi {command}
+	Replace Block...	Ganti Blok...
+	Requires a point (x,y, @dx,dy or @d<a).	Memerlukan sebuah titik (x,y, @dx,dy, atau @d<a).
+	Reset Palettes	Atur Ulang Palet
+	Restore	Pulihkan
+	Restore Layer State	Pulihkan Status Lapisan
+	Reverse	Balikkan
+	Reverse the order	Balikkan urutan
+	Revision Cloud	Awan Revisi
+	Revolve	Revolusi
+	Right	Kanan
+	Rotate	Putar
+	Rotation	Rotasi
+	S	S
+	Save	Simpan
+	Save (⌘S)	Simpan (⌘S)
+	Save As	Simpan sebagai
+	Save As...	Simpan sebagai...
+	Save Layer State	Simpan Status Lapisan
+	Save State	Simpan Status
+	Scale	Skala
+	Search for layer	Cari lapisan
+	Search for parameter	Cari parameter
+	Second and next points:	Titik kedua dan berikutnya:
+	Select	Pilih
+	Select 2D polyline	Pilih polyline 2D
+	Select All	Pilih Semua
+	Select Objects	Pilih objek
+	Select a 2D polyline.	Pilih polyline 2D.
+	Select a block reference.	Pilih referensi blok.
+	Select a circle or arc.	Pilih lingkaran atau busur.
+	Select a closed polyline	Pilih polyline tertutup
+	Select a closed polyline, circle, ellipse or closed spline.	Pilih polyline tertutup, lingkaran, elips, atau spline tertutup.
+	Select a closed polyline.	Pilih polyline tertutup.
+	Select a curve as the path.	Pilih kurva sebagai path.
+	Select a dimension constraint type	Pilih jenis batasan dimensi
+	Select a line object	Pilih objek garis
+	Select a line object.	Pilih objek garis.
+	Select a line or an arc.	Pilih garis atau busur.
+	Select a line or polyline segment	Pilih segmen garis atau polyline
+	Select a line, arc or open polyline.	Pilih garis, busur, atau polyline terbuka.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Pilih garis, busur, lingkaran, polyline, elips, atau spline sebagai path.
+	Select a line, circle, arc or polyline segment.	Pilih garis, lingkaran, busur, atau segmen polyline.
+	Select a line.	Pilih garis.
+	Select a polyline.	Pilih polyline.
+	Select a text, mtext, attribute definition or dimension.	Pilih teks, mtext, definisi atribut, atau dimensi.
+	Select an annotation object	Pilih objek anotasi
+	Select an arc or circle	Pilih busur atau lingkaran
+	Select an arc.	Pilih busur.
+	Select an object	Pilih objek
+	Select an object to change	Pilih objek yang akan diubah
+	Select an object to measure	Pilih objek yang akan diukur
+	Select an object.	Pilih objek.
+	Select an open curve.	Pilih kurva terbuka.
+	Select an open line, arc, polyline, ellipse arc or spline.	Pilih garis terbuka, busur, polyline, busur elips, atau spline.
+	Select arc or circle	Pilih busur atau lingkaran
+	Select arc or polyline arc segment	Pilih busur atau segmen busur polyline
+	Select arc style	Pilih gaya busur
+	Select arc, circle, line	Pilih busur, lingkaran, garis
+	Select at least two objects to join.	Pilih setidaknya dua objek untuk digabungkan.
+	Select circle or arc to add center mark	Pilih lingkaran atau busur untuk menambahkan tanda pusat
+	Select closed objects (regions, closed polylines, circles).	Pilih objek tertutup (region, polyline tertutup, lingkaran).
+	Select first line	Pilih garis pertama
+	Select first line or arc	Pilih garis atau busur pertama
+	Select first object	Pilih objek pertama
+	Select first point	Pilih titik pertama
+	Select nested objects to copy	Pilih objek bersarang untuk disalin
+	Select object	Pilih objek
+	Select object to dimension	Pilih objek untuk diberi dimensi
+	Select object to divide	Pilih objek yang akan dibagi
+	Select object to extend or shift-select to trim	Pilih objek yang akan diperpanjang atau pilih dengan Shift untuk memangkas
+	Select object to measure	Pilih objek yang akan diukur
+	Select object to offset	Pilih objek yang akan di-offset
+	Select object to trim or shift-select to extend	Pilih objek yang akan dipangkas atau pilih dengan Shift untuk memperpanjang
+	Select objects	Pilih objek
+	Select objects (crossing window first corner)	Pilih objek (sudut pertama jendela crossing)
+	Select objects to array.	Pilih objek untuk di-array.
+	Select objects to stretch by crossing-window or crossing-polygon...	Pilih objek yang akan diregangkan dengan jendela crossing atau poligon crossing...
+	Select objects:	Pilih objek:
+	Select one polyline (Multiple is available through the JSON form).	Pilih satu polyline (Ganda tersedia melalui bentuk JSON).
+	Select path curve	Pilih kurva path
+	Select point or object	Pilih titik atau objek
+	Select polyline	Pilih polyline
+	Select second line	Pilih garis kedua
+	Select second line or shift-select to apply corner	Pilih garis kedua atau pilih dengan Shift untuk menerapkan sudut
+	Select second object	Pilih objek kedua
+	Select second object or shift-select to apply corner	Pilih objek kedua atau pilih dengan Shift untuk menerapkan sudut
+	Select second point	Pilih titik kedua
+	Select spline	Pilih spline
+	Select symmetry line	Pilih garis simetri
+	Select two points	Pilih dua titik
+	Selection Cycling	Siklus Seleksi
+	Send to Back	Kirim ke Belakang
+	Set Current	Jadikan Aktif
+	Set Current Dimension Style	Jadikan Gaya Dimensi Aktif
+	Set Current Text Style	Jadikan Gaya Teks Aktif
+	Set Layer Properties	Setel Properti Lapisan
+	Set Properties	Setel Properti
+	Set Table Cell	Setel Sel Tabel
+	Set Variable	Setel Variabel
+	Set View	Setel Tampilan
+	Share	Bagikan
+	Show	Tampilkan
+	Show All	Tampilkan semua
+	Show All Constraint Bars	Tampilkan Semua Bilah Batasan
+	Show All Dynamic Dimensions	Tampilkan Semua Dimensi Dinamis
+	Show Layer List	Tampilkan Daftar Lapisan
+	Show/Hide Lineweight	Tampilkan/Sembunyikan Ketebalan Garis
+	Show/Hide Transparency	Tampilkan/Sembunyikan Transparansi
+	Single Line Text	Teks Satu Baris
+	Single Point	Titik Tunggal
+	Single...	Tunggal...
+	Smooth	Haluskan
+	Snap	Snap
+	Snap Mode	Mode Snap
+	Snap Mode (F9)	Mode Snap (F9)
+	Snap On (F9)	Snap Aktif (F9)
+	Snap X spacing	Jarak snap X
+	Snap and Grid	Snap dan Kisi
+	Solid	Solid
+	Sort	Urutkan
+	Specify a point	Tentukan sebuah titik
+	Specify a scale for the hatch pattern	Tentukan skala untuk pola arsir
+	Specify a second extension line origin	Tentukan titik asal garis ekstensi kedua
+	Specify an angle for the hatch pattern	Tentukan sudut untuk pola arsir
+	Specify angle end point	Tentukan titik akhir sudut
+	Specify angle of dimension line	Tentukan sudut garis dimensi
+	Specify angle of dimension text	Tentukan sudut teks dimensi
+	Specify angle start point	Tentukan titik awal sudut
+	Specify angle vertex	Tentukan verteks sudut
+	Specify angle vertex point	Tentukan titik verteks sudut
+	Specify arc length dimension location	Tentukan lokasi dimensi panjang busur
+	Specify axis endpoint of ellipse	Tentukan titik ujung sumbu elips
+	Specify base diameter	Tentukan diameter dasar
+	Specify base point	Tentukan titik dasar
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Tentukan titik dasar atau perpindahan (seret dengan tombol tengah mouse untuk pan waktu nyata)
+	Specify base radius	Tentukan radius dasar
+	Specify center of donut	Tentukan pusat donat
+	Specify center of ellipse	Tentukan pusat elips
+	Specify center of polygon	Tentukan pusat poligon
+	Specify center point for circle	Tentukan titik pusat lingkaran
+	Specify center point of arc	Tentukan titik pusat busur
+	Specify center point of array	Tentukan titik pusat array
+	Specify center point of base	Tentukan titik pusat dasar
+	Specify corner of viewport	Tentukan sudut viewport
+	Specify corner of window, enter a scale factor (nX or nXP)	Tentukan sudut jendela, masukkan faktor skala (nX atau nXP)
+	Specify diameter of circle	Tentukan diameter lingkaran
+	Specify dimension arc line location	Tentukan lokasi garis busur dimensi
+	Specify dimension line location	Tentukan lokasi garis dimensi
+	Specify distance between turns	Tentukan jarak antar putaran
+	Specify distance to other axis	Tentukan jarak ke sumbu lainnya
+	Specify end angle	Tentukan sudut akhir
+	Specify end point of arc	Tentukan titik akhir busur
+	Specify end point of arc (hold Ctrl to switch direction)	Tentukan titik akhir busur (tahan Ctrl untuk mengubah arah)
+	Specify ending width	Tentukan lebar akhir
+	Specify ending width for next segment	Tentukan lebar akhir untuk segmen berikutnya
+	Specify endpoint of arc	Tentukan titik ujung busur
+	Specify endpoint of axis	Tentukan titik ujung sumbu
+	Specify endpoint of line	Tentukan titik ujung garis
+	Specify feature location	Tentukan lokasi fitur
+	Specify fillet radius	Tentukan radius fillet
+	Specify fillet radius for rectangles	Tentukan radius fillet untuk persegi panjang
+	Specify first angle endpoint	Tentukan titik ujung pertama sudut
+	Specify first chamfer distance	Tentukan jarak chamfer pertama
+	Specify first chamfer distance for rectangles	Tentukan jarak chamfer pertama untuk persegi panjang
+	Specify first constraint point	Tentukan titik batasan pertama
+	Specify first corner	Tentukan sudut pertama
+	Specify first corner point	Tentukan titik sudut pertama
+	Specify first destination point	Tentukan titik tujuan pertama
+	Specify first end point of circle's diameter	Tentukan titik ujung pertama diameter lingkaran
+	Specify first endpoint of edge	Tentukan titik ujung pertama tepi
+	Specify first extension line origin	Tentukan titik asal garis ekstensi pertama
+	Specify first point	Tentukan titik pertama
+	Specify first point of mirror line	Tentukan titik pertama garis cermin
+	Specify first point on circle	Tentukan titik pertama pada lingkaran
+	Specify first point on circle: _tan to	Tentukan titik pertama pada lingkaran: _tan to
+	Specify first source point	Tentukan titik sumber pertama
+	Specify height	Tentukan tinggi
+	Specify helix height	Tentukan tinggi heliks
+	Specify included angle	Tentukan sudut apit
+	Specify insertion base point	Tentukan titik dasar penyisipan
+	Specify insertion point	Tentukan titik penyisipan
+	Specify inside diameter of donut	Tentukan diameter dalam donat
+	Specify leader arrowhead location	Tentukan lokasi kepala panah leader
+	Specify leader endpoint	Tentukan titik ujung leader
+	Specify leader landing location	Tentukan lokasi landing leader
+	Specify length for rectangles	Tentukan panjang untuk persegi panjang
+	Specify length of chord	Tentukan panjang tali busur
+	Specify length of segment	Tentukan panjang segmen
+	Specify line width for rectangles	Tentukan lebar garis untuk persegi panjang
+	Specify location for new vertex	Tentukan lokasi untuk verteks baru
+	Specify minimum length of arc	Tentukan panjang minimum busur
+	Specify new end point	Tentukan titik akhir baru
+	Specify new location for marked vertex	Tentukan lokasi baru untuk verteks yang ditandai
+	Specify new width for all segments	Tentukan lebar baru untuk semua segmen
+	Specify next point	Tentukan titik berikutnya
+	Specify offset distance	Tentukan jarak offset
+	Specify opposite corner	Tentukan sudut berlawanan
+	Specify other corner point	Tentukan titik sudut lainnya
+	Specify other endpoint of axis	Tentukan titik ujung lain sumbu
+	Specify outside diameter of donut	Tentukan diameter luar donat
+	Specify point	Tentukan titik
+	Specify point on object for first tangent of circle	Tentukan titik pada objek untuk tangen pertama lingkaran
+	Specify point on object for second tangent of circle	Tentukan titik pada objek untuk tangen kedua lingkaran
+	Specify point on side to offset	Tentukan titik pada sisi yang akan di-offset
+	Specify radius of arc	Tentukan radius busur
+	Specify radius of circle	Tentukan radius lingkaran
+	Specify rotation angle	Tentukan sudut rotasi
+	Specify rotation angle of text	Tentukan sudut rotasi teks
+	Specify scale factor	Tentukan faktor skala
+	Specify second angle endpoint	Tentukan titik ujung kedua sudut
+	Specify second break point	Tentukan titik putus kedua
+	Specify second chamfer distance for rectangles	Tentukan jarak chamfer kedua untuk persegi panjang
+	Specify second constraint point	Tentukan titik batasan kedua
+	Specify second destination point	Tentukan titik tujuan kedua
+	Specify second end point of circle's diameter	Tentukan titik ujung kedua diameter lingkaran
+	Specify second endpoint of edge	Tentukan titik ujung kedua tepi
+	Specify second extension line origin	Tentukan titik asal garis ekstensi kedua
+	Specify second point	Tentukan titik kedua
+	Specify second point of arc	Tentukan titik kedua busur
+	Specify second point of mirror line	Tentukan titik kedua garis cermin
+	Specify second point on circle	Tentukan titik kedua pada lingkaran
+	Specify second point on circle: _tan to	Tentukan titik kedua pada lingkaran: _tan to
+	Specify second point or <use first point as displacement>	Tentukan titik kedua atau <gunakan titik pertama sebagai perpindahan>
+	Specify second source point	Tentukan titik sumber kedua
+	Specify side to offset	Tentukan sisi yang akan di-offset
+	Specify start angle	Tentukan sudut awal
+	Specify start point	Tentukan titik awal
+	Specify start point of arc	Tentukan titik awal busur
+	Specify start point of polyline	Tentukan titik awal polyline
+	Specify start point of text	Tentukan titik awal teks
+	Specify starting width	Tentukan lebar awal
+	Specify starting width for next segment	Tentukan lebar awal untuk segmen berikutnya
+	Specify tangent direction for the start point of arc	Tentukan arah tangen untuk titik awal busur
+	Specify the elevation for rectangles	Tentukan elevasi untuk persegi panjang
+	Specify thickness for rectangles	Tentukan ketebalan untuk persegi panjang
+	Specify third point on circle	Tentukan titik ketiga pada lingkaran
+	Specify third point on circle: _tan to	Tentukan titik ketiga pada lingkaran: _tan to
+	Specify third source point or <continue>	Tentukan titik sumber ketiga atau <lanjutkan>
+	Specify through point	Tentukan titik lewat
+	Specify top diameter	Tentukan diameter atas
+	Specify top radius	Tentukan radius atas
+	Specify total angle	Tentukan sudut total
+	Specify total length	Tentukan panjang total
+	Specify width for rectangles	Tentukan lebar untuk persegi panjang
+	Sphere	Bola
+	Spline	Spline
+	Stack (type 1/2 then select)	Tumpuk (ketik 1/2 lalu pilih)
+	Standard	Standar
+	Start	Mulai
+	Start Width	Lebar Awal
+	Start X	X Awal
+	Start Y	Y Awal
+	Start angle	Sudut awal
+	Start, Center, Angle	Awal, Pusat, Sudut
+	Start, Center, End	Awal, Pusat, Akhir
+	Start, Center, Length	Awal, Pusat, Panjang
+	Start, End, Angle	Awal, Akhir, Sudut
+	Start, End, Direction	Awal, Akhir, Arah
+	Start, End, Radius	Awal, Akhir, Radius
+	Status	Status
+	Status Bar	Bilah Status
+	Stretch	Regangkan
+	Style: Standard	Gaya: Standar
+	Subtract	Kurangi
+	Sweep	Sapuan
+	Switch Drawing	Alihkan Gambar
+	Switch Layout	Alihkan Tata Letak
+	Switch between model space in a viewport and paper space	Beralih antara ruang model dalam viewport dan ruang kertas
+	Symmetric	Simetris
+	Synchronize Attributes	Sinkronkan Atribut
+	Toggle PICKADD (off: each pick replaces the selection)	Alihkan PICKADD (mati: setiap pilihan menggantikan seleksi)
+	Toggle PICKADD (on: picks add to the selection)	Alihkan PICKADD (hidup: pilihan ditambahkan ke seleksi)
+	TOP	ATAS
+	Table	Tabel
+	Table Style...	Gaya Tabel...
+	Table style	Gaya tabel
+	Table...	Tabel...
+	Tan, Tan, Radius	Tan, Tan, Radius
+	Tan, Tan, Tan	Tan, Tan, Tan
+	Tangent	Tangen
+	Text	Teks
+	Text Editor	Editor Teks
+	Text Height	Tinggi Teks
+	Text Style...	Gaya Teks...
+	Text height	Tinggi teks
+	Text override	Override teks
+	Text style	Gaya teks
+	Thaw All Layers	Cairkan Semua Lapisan
+	There is nothing here yet.	Belum ada apa pun di sini.
+	Thickness	Ketebalan
+	Time	Waktu
+	To get started, create or open a drawing.	Untuk memulai, buat atau buka gambar.
+	Tool Bar	Bilah Alat
+	Tool Sets	Set Alat
+	Tools	Alat
+	Torus	Torus
+	Trace	Trace
+	Transparency	Transparansi
+	Trim	Pangkas
+	True Color	True Color
+	Turn All Layers On	Hidupkan Semua Lapisan
+	Turn Off Layer	Matikan Lapisan
+	Turn Quick Properties off (QPMODE)	Matikan Properti Cepat (QPMODE)
+	Type	Jenis
+	Type a command	Ketik perintah
+	Type text; Enter starts a new paragraph	Ketik teks; Enter memulai paragraf baru
+	UCS Icon	Ikon UCS
+	Undo	Urungkan
+	Undo (⌘Z)	Urungkan (⌘Z)
+	Ungroup	Pisahkan Grup
+	Union	Gabungan
+	Unisolate Layer	Batalkan Isolasi Lapisan
+	Units...	Satuan...
+	Unlock Layer	Buka Kunci Lapisan
+	Unmerge Cells	Pisahkan Sel
+	Unsaved Layer State	Status Lapisan Belum Disimpan
+	Up	Atas
+	Update	Perbarui
+	Use System Setting	Gunakan Pengaturan Sistem
+	User	Pengguna
+	User Parameters	Parameter Pengguna
+	User Preferences	Preferensi Pengguna
+	Username	Nama pengguna
+	VP Color	Warna VP
+	VP Freeze	Bekukan VP
+	Value	Nilai
+	Value:	Nilai:
+	Variables	Variabel
+	Version	Versi
+	Version 2000	Versi 2000
+	Version 2004	Versi 2004
+	Version 2007	Versi 2007
+	Version 2010	Versi 2010
+	Version 2013	Versi 2013
+	Version 2018	Versi 2018
+	Version {version}	Versi {version}
+	Vertical	Vertikal
+	VerticalDistance	VerticalDistance
+	View	Tampilan
+	ViewCube	ViewCube
+	Viewport	Viewport
+	Viewport Layer Freeze	Pembekuan Lapisan Viewport
+	Viewport Properties	Properti Viewport
+	Viewport is locked	Viewport terkunci
+	Viewport scale	Skala viewport
+	Viewport {id}	Viewport {id}
+	Viewports	Viewport
+	Volume	Volume
+	W	W
+	WCS	WCS
+	White	Putih
+	Width factor	Faktor lebar
+	Window	Jendela
+	Wipeout	Wipeout
+	Workspace Switching	Peralihan Ruang Kerja
+	Write Block	Tulis Blok
+	X	X
+	Xline	Xline
+	Y	Y
+	Yellow	Kuning
+	Yes	Ya
+	Zoom	Zoom
+	Zoom All	Zoom Semua
+	Zoom Dynamic	Zoom Dinamis
+	Zoom Extents	Zoom Cakupan
+	Zoom In	Perbesar
+	Zoom Object	Zoom Objek
+	Zoom Out	Perkecil
+	Zoom Previous	Zoom Sebelumnya
+	Zoom Realtime	Zoom Waktu Nyata
+	Zoom Window	Zoom Jendela
+	error	galat
+	min	mnt
+	objects	objek
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (batasan {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	Batasan {kind} {name} = {expression}  (klik dua kali untuk mengedit)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Parameter Pengguna Baru
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩ untuk menyelesaikan
+@plural	{n} commit	{n} commit
+@plural	{n} contributor	{n} kontributor
+	Drawing as bytes	Gambar sebagai byte
+	Services	Layanan
+	Hide Forja	Sembunyikan Forja
+	Hide Others	Sembunyikan yang lain
+	Accessibility	Aksesibilitas
+	Show System Cursor	Tampilkan Kursor Sistem
+	Animation Effects	Efek Animasi
+	Animation effects	Efek animasi
+	3D Mouse...	Mouse 3D...
+	3D Mouse	Mouse 3D
+	Calibrate 3D Mouse	Kalibrasi Mouse 3D
+	3D Mouse Navigation	Navigasi Mouse 3D
+	3D mouse input is unavailable on this platform	Input mouse 3D tidak tersedia di platform ini
+	No supported 3D mouse found	Tidak ditemukan mouse 3D yang didukung
+	Release the 3D mouse to calibrate its resting position	Lepaskan mouse 3D untuk mengkalibrasi posisi diamnya
+	3D mouse connected	Mouse 3D terhubung
+	3D mouse busy, possibly 3DxWare or missing device permissions	Mouse 3D sibuk, mungkin karena 3DxWare atau izin perangkat tidak ada
+	3D mouse disconnected	Mouse 3D terputus
+	3D mouse input could not be started	Input mouse 3D tidak dapat dimulai
+	Enable 3D mouse navigation	Aktifkan navigasi mouse 3D
+	Pan sensitivity	Sensitivitas pan
+	Zoom sensitivity	Sensitivitas zoom
+	Reverse zoom direction	Balikkan arah zoom
+	Calibrate	Kalibrasi
+	Move sideways to pan; push/pull or twist to zoom.	Geser ke samping untuk pan; dorong/tarik atau putar untuk zoom.
+	Left device button: zoom extents. Right device button: calibrate.	Tombol perangkat kiri: zoom cakupan. Tombol perangkat kanan: kalibrasi.
+	Hatch Pattern	Pola Arsir
+	Search for pattern	Cari pola
+	Not a number or distance: {text}	Bukan angka atau jarak: {text}
+	Query Texts	Kueri Teks
+	Analyze Shapes	Analisis Bentuk
+	Check for Updates…	Periksa Pembaruan…
+	Forja is up to date.	Forja sudah yang terbaru.
+	Could not check for updates.	Tidak dapat memeriksa pembaruan.
+	Find All	Cari Semua
+	Find what:	Cari apa:
+	Match case	Cocokkan huruf besar/kecil
+	Replace	Ganti
+	Replace All	Ganti Semua
+	Replace with:	Ganti dengan:
+	Replacement text	Teks pengganti
+	Results	Hasil
+	Searches the current space.	Mencari di ruang saat ini.
+	Text to find	Teks yang dicari
+	Whole words	Kata utuh
+	Nothing found	Tidak ada yang ditemukan
+	Ctrl+Enter to apply	Ctrl+Enter untuk menerapkan
+	Edit Text	Edit Teks
+	The drawing changed. Close the window and open it again.	Gambar telah berubah. Tutup jendela lalu buka kembali.
+	A bracket with its layouts	Sebuah braket beserta tata letaknya
+	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	Pintasan yang Anda tetapkan lebih diutamakan daripada pintasan bawaan Forja. Perubahan diterapkan langsung dan disimpan untuk lain kali.
+	Add: Pick points	Tambah: Pilih titik
+	Add: Select objects	Tambah: Pilih objek
+	Add…	Tambah…
+	Alias	Alias
+	Alias file: {file}	Berkas alias: {file}
+	Aliases are saved in your Forja profile and survive restarts.	Alias disimpan di profil Forja Anda dan tetap ada setelah dimulai ulang.
+	Associative	Asosiatif
+	Back to Forja's shortcut	Kembali ke pintasan Forja
+	Back to drawing	Kembali ke gambar
+	Backup copies are off, so the current file will be replaced.	Salinan cadangan dimatikan, sehingga berkas saat ini akan diganti.
+	Block to create or edit	Blok yang akan dibuat atau diedit
+	Bottom left	Kiri bawah
+	Bottom right	Kanan bawah
+	Boundaries	Batas
+	Boundaries picked: {n}	Batas yang dipilih: {n}
+	Centered	Rata tengah
+	Choose the command the alias starts.	Pilih perintah yang dijalankan alias.
+	Click the ruler to add a tab stop, right-click to remove one	Klik penggaris untuk menambah tab stop, klik kanan untuk menghapusnya
+	Click to set new origin	Klik untuk menetapkan titik asal baru
+	Close Block Editor	Tutup Editor Blok
+	Color 1	Warna 1
+	Color 2	Warna 2
+	Command	Perintah
+	Command Mode	Mode Perintah
+	Create separate hatches	Buat arsir terpisah
+	Crossing selection color:	Warna seleksi crossing:
+	Curved	Lengkung
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 dan yang lebih lama tetap menyimpannya. Gunakan Simpan sebagai untuk menyimpannya di dalam gambar.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF menyimpannya. Gunakan Simpan sebagai untuk menyimpannya di dalam gambar.
+	Default Mode	Mode Default
+	Default to boundary extents	Default ke cakupan batas
+	Define each corner of the selection window with a separate click.	Tentukan setiap sudut jendela seleksi dengan klik terpisah.
+	Discard	Buang
+	Don't Save	Jangan Simpan
+	Drawing (inches)	Gambar (inci)
+	Drawing (mm)	Gambar (mm)
+	ENTER	ENTER
+	Edit Block Definition	Edit Definisi Blok
+	Edit Mode	Mode Edit
+	Edit…	Edit…
+	Exclude:	Kecualikan:
+	Font	Font
+	Grips	Grip
+	Groups	Grup
+	Hatch and Gradient	Arsir dan Gradien
+	Hatch origin	Titik asal arsir
+	Hatches	Arsir
+	Hemispherical	Hemisferis
+	Ignore	Abaikan
+	Imperial (inches)	Imperial (inci)
+	Imperial units	Satuan imperial
+	Import and replace	Impor dan ganti
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Impor: tidak ada dialog berkas di sini; jalankan ALIASEDIT dengan isi berkas menggunakan parameter text-nya.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Mengimpor berkas akan mengganti {n} alias Anda, beserta perubahan yang belum diterapkan.
+	Import…	Impor…
+	Indicate selection area	Tandai area seleksi
+	Interface scale	Skala antarmuka
+	Inverted	Terbalik
+	Island	Pulau
+	Island detection	Deteksi pulau
+	Italic	Miring
+	Justify	Justifikasi
+	Keep my aliases	Pertahankan alias saya
+	Keyboard Shortcuts	Pintasan Keyboard
+	Longer click duration:	Durasi klik lebih lama:
+	Menu	Menu
+	Metric (millimetres)	Metrik (milimeter)
+	Metric units	Satuan metrik
+	More than {n} aliases.	Lebih dari {n} alias.
+	Multiline text	Teks multiline
+	Needs Ctrl, Alt or a function key	Memerlukan Ctrl, Alt, atau tombol fungsi
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Gambar baru dan gambar pertama saat startup menggunakan satuan ini kecuali templat default ditetapkan (QNEWTEMPLATE).
+	New block	Blok baru
+	No alias file loaded. REINIT replaces these aliases with a file's.	Tidak ada berkas alias yang dimuat. REINIT mengganti alias ini dengan alias dari berkas.
+	No objects selected and no command running:	Tidak ada objek terpilih dan tidak ada perintah berjalan:
+	Object grouping	Pengelompokan objek
+	Object selection limit for display of grips	Batas seleksi objek untuk menampilkan grip
+	Objects on locked layers	Objek pada lapisan terkunci
+	Objects selected and no command running:	Objek terpilih dan tidak ada perintah berjalan:
+	Open in Block Editor	Buka di Editor Blok
+	Origin: {x}, {y}	Titik asal: {x}, {y}
+	Outer	Luar
+	Overline	Garis atas
+	Preferences	Preferensi
+	Press the keys	Tekan tombolnya
+	Preview	Pratinjau
+	Repeat last command	Ulangi perintah terakhir
+	Replaces the shortcut of {commands}	Menggantikan pintasan {commands}
+	Right-Click Customization	Kustomisasi Klik Kanan
+	Right-Click Customization...	Kustomisasi Klik Kanan...
+	Run ALIASEDIT with the file's contents using its text parameter.	Jalankan ALIASEDIT dengan isi berkas menggunakan parameter text-nya.
+	Sample drawing	Gambar contoh
+	Save Anyway	Tetap Simpan
+	Save Block	Simpan Blok
+	Save Block As	Simpan Blok Sebagai
+	Save alias	Simpan alias
+	Save cancelled: {path} was not changed.	Penyimpanan dibatalkan: {path} tidak diubah.
+	Save changes to block "{name}"?	Simpan perubahan pada blok "{name}"?
+	Save changes to {name}?	Simpan perubahan pada {name}?
+	Saving {name} will remove content	Menyimpan {name} akan menghapus konten
+	Select boundaries to remove	Pilih batas yang akan dihapus
+	Select using two clicks only	Pilih hanya dengan dua klik
+	Selection Area Effect	Efek Area Seleksi
+	Selection Preview Filter	Filter Pratinjau Seleksi
+	Selection area opacity:	Opasitas area seleksi:
+	Selection effect color	Warna efek seleksi
+	Selection modes	Mode seleksi
+	Selection preview	Pratinjau seleksi
+	Shape	Bentuk
+	Shortcut Menu	Menu Pintasan
+	Shortcut Menu: always enabled	Menu Pintasan: selalu aktif
+	Shortcut Menu: enabled when command options are present	Menu Pintasan: aktif saat ada opsi perintah
+	Show grips	Tampilkan grip
+	Specified origin	Titik asal yang ditentukan
+	Spherical	Bola
+	Tables	Tabel
+	Text color	Warna teks
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Berkas saat ini tampak tidak utuh, sehingga {name} dibiarkan apa adanya dan berkas saat ini akan diganti.
+	The current file is kept as {name} until the next save.	Berkas saat ini disimpan sebagai {name} hingga penyimpanan berikutnya.
+	There is nothing here yet. To get started, create or open a drawing.	Belum ada apa pun di sini. Untuk memulai, buat atau buka gambar.
+	This format can't keep these objects yet: {objects}.	Format ini belum dapat menyimpan objek berikut: {objects}.
+	Top left	Kiri atas
+	Top right	Kanan atas
+	Turn on time-sensitive right-click	Aktifkan klik kanan peka waktu
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Jika dimatikan, klik kanan saat perintah berjalan akan melakukan apa yang ditetapkan Kustomisasi Klik Kanan untuk Mode Perintah.
+	Type an alias name.	Ketik nama alias.
+	Underline	Garis bawah
+	Units of new drawings	Satuan gambar baru
+	Unsaved changes	Perubahan belum disimpan
+	Use current origin	Gunakan titik asal saat ini
+	Visual Effect Settings	Pengaturan Efek Visual
+	Visual Effect Settings...	Pengaturan Efek Visual...
+	When a command is active	Saat perintah aktif
+	When no command is active	Saat tidak ada perintah aktif
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Saat perintah berjalan, klik cepat sama dengan Enter dan klik lebih lama membuka menu pintasan.
+	While a command runs:	Saat perintah berjalan:
+	Window selection color:	Warna seleksi jendela:
+	Xrefs	Xref
+	Your changes will be lost if you don't save them.	Perubahan Anda akan hilang jika tidak disimpan.
+	built-in	bawaan
+	milliseconds	milidetik
+	overrides built-in	menggantikan bawaan
+	{alias} is already defined; select it and use Edit.	{alias} sudah didefinisikan; pilih lalu gunakan Edit.
+	{command} is an unknown command.	{command} bukan perintah yang dikenal.
+	{count} more types	{count} jenis lainnya
+	{n} more warnings; see the command line.	{n} peringatan lainnya; lihat baris perintah.
+	Align Multileaders	Ratakan Multileader
+	Analyze Usage	Analisis Penggunaan
+	Break-line Symbol	Simbol Garis Putus
+	Change	Ubah
+	Change Properties	Ubah Properti
+	Clear Recent Files	Hapus Daftar Berkas Terakhir
+	Clip Xref	Klip Xref
+	Collect	Kumpulkan
+	Collect Multileaders	Kumpulkan Multileader
+	Convert Text to Mtext	Konversi Teks ke Mtext
+	Customize	Kustomisasi
+	DView	DView
+	Drag Dynamic Grip	Seret Grip Dinamis
+	Dynamic Block Data	Data Blok Dinamis
+	Dynamic Block Grips	Grip Blok Dinamis
+	Dynamic Block Reference	Referensi Blok Dinamis
+	Edit Command Aliases (PGP)...	Edit Alias Perintah (PGP)...
+	Edit Multileader	Edit Multileader
+	Evaluate LISP	Evaluasi LISP
+	Explode Attributes to Text	Urai Atribut menjadi Teks
+	Express Tools	Express Tools
+	Hatch Pick	Pilih Arsir
+	Implied Loops	Loop Tersirat
+	Keyboard Shortcuts...	Pintasan Keyboard...
+	Load Application...	Muat Aplikasi...
+	Move/Copy/Rotate	Pindahkan/Salin/Putar
+	Multiple Insert	Sisipkan Ganda
+	Open Recent	Terakhir Dibuka
+	Raster Image Reference...	Referensi Citra Raster...
+	Raster Images	Citra Raster
+	Run Script...	Jalankan Skrip...
+	Save Layout as Template	Simpan Tata Letak sebagai Templat
+	Set Dynamic Property	Setel Properti Dinamis
+	Sheet Books to PDF...	Buku Lembar ke PDF...
+	Units	Satuan
+	Xref	Xref
+	Xref Clip Frame	Bingkai Klip Xref
+	Add a drawing file as a block library	Tambahkan berkas gambar sebagai pustaka blok
+	Add a folder of drawings or a drawing file to use its blocks.	Tambahkan folder berisi gambar atau sebuah berkas gambar untuk menggunakan bloknya.
+	Block Libraries	Pustaka Blok
+	Block Library	Pustaka Blok
+	Blocks Palette	Palet Blok
+	Click a block, then pick its insertion point.	Klik sebuah blok, lalu pilih titik penyisipannya.
+	Current Drawing	Gambar Saat Ini
+	Details	Detail
+	Extra Large Icons	Ikon Ekstra Besar
+	Folder or file	Folder atau berkas
+	Import Library Block	Impor Blok Pustaka
+	Insert and Explode	Sisipkan dan Urai
+	Large Icons	Ikon Besar
+	Libraries	Pustaka
+	Medium Icons	Ikon Sedang
+	No block matches the filter.	Tidak ada blok yang cocok dengan filter.
+	This block is already in the drawing, so its definition is used.	Blok ini sudah ada di gambar, sehingga definisinya yang digunakan.
+	Open Library...	Buka Pustaka...
+	Read the library again	Baca ulang pustaka
+	Reading the library...	Membaca pustaka...
+	Refresh	Segarkan
+	Remove from the list	Hapus dari daftar
+	Repeat Placement	Ulangi Penempatan
+	Small Icons	Ikon Kecil
+	This drawing has no blocks.	Gambar ini tidak memiliki blok.
+	This library has no drawings or blocks.	Pustaka ini tidak memiliki gambar atau blok.
+	Only the first {n} are shown.	Hanya {n} pertama yang ditampilkan.
+	Additional Tools	Alat Tambahan
+	Every library linetype is loaded.	Semua tipe garis pustaka sudah dimuat.
+	Global scale factor	Faktor skala global
+	Point Size	Ukuran Titik
+	This drawing has no layouts.	Gambar ini tidak memiliki tata letak.
+	Printer/plotter	Printer/plotter
+	Paper size	Ukuran kertas
+	Orientation	Orientasi
+	Plot area	Area plot
+	Plot offset	Offset plot
+	Window <	Jendela <
+	Apply to Layout	Terapkan ke Tata Letak
+	Geometric	Geometris
+	Constraint bar transparency (%)	Transparansi bilah batasan (%)
+	Dimensional	Dimensional
+	Distance tolerance	Toleransi jarak
+	Angle tolerance (degrees)	Toleransi sudut (derajat)
+	Current	Saat Ini
+	Draw new objects with the selected linetype	Gambar objek baru dengan tipe garis yang dipilih
+	New style name	Nama gaya baru
+	PDF on the paper chosen below	PDF pada kertas yang dipilih di bawah
+	Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm	Jarak dari sudut kiri bawah area cetak; nilai berkisar dari −100000 hingga 100000 mm
+	Paper units per drawing unit, or a ratio such as 1:50	Satuan kertas per satuan gambar, atau rasio seperti 1:50
+	Plot objects with their transparency (PLOTTRANSPARENCYOVERRIDE can override it)	Plot objek beserta transparansinya (PLOTTRANSPARENCYOVERRIDE dapat menimpanya)
+	Pick the window's corners in the drawing	Pilih sudut jendela di dalam gambar
+	Save these settings in the layout's page setup	Simpan pengaturan ini dalam penyiapan halaman tata letak
+	The sheet as these settings plot it	Lembar sebagaimana diplot dengan pengaturan ini
+	From File...	Dari Berkas...
+	Hide ViewCube	Sembunyikan ViewCube
+	Hide UCS Icon	Sembunyikan Ikon UCS
+	Coordinate system	Sistem koordinat
+	UCS icon: World Coordinate System	Ikon UCS: Sistem Koordinat Dunia
+	Forja draws in the World Coordinate System; user coordinate systems aren't available yet.	Forja menggambar dalam Sistem Koordinat Dunia; sistem koordinat pengguna belum tersedia.
+	Insertion scale	Skala penyisipan
+	Units to scale inserted content	Satuan untuk menskalakan konten yang disisipkan
+	Sample output	Contoh keluaran
+	Forja did not close normally. These drawings were autosaved:	Forja tidak ditutup dengan normal. Gambar berikut disimpan otomatis:
+	Later	Nanti
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Forja can't draw again until it restarts.	Perangkat grafis berhenti bekerja (driver direset atau GPU berhenti merespons). Forja tidak dapat menggambar lagi sampai dimulai ulang.
+	Nothing needed autosaving.	Tidak ada yang perlu disimpan otomatis.
+	A recovery copy of the open drawing with unsaved changes was autosaved.	Salinan pemulihan dari gambar terbuka yang memiliki perubahan belum disimpan telah disimpan otomatis.
+	Dismiss	Tutup
+	Forja could not write a recovery copy, so recent changes would be lost if the app stopped now.	Forja tidak dapat menulis salinan pemulihan, sehingga perubahan terbaru akan hilang jika aplikasi berhenti sekarang.
+	Keep the files and ask again next time	Simpan berkas dan tanyakan lagi lain kali
+	Part of Forja failed, and the app kept running.	Sebagian Forja mengalami kegagalan, tetapi aplikasi tetap berjalan.
+	Part of Forja keeps failing, so it can't continue.	Sebagian Forja terus mengalami kegagalan, sehingga tidak dapat dilanjutkan.
+	Close Forja	Tutup Forja
+	This drawing has no blocks with attributes.	Gambar ini tidak memiliki blok dengan atribut.
+	Block:	Blok:
+	Sync	Sinkronkan
+	Tag	Tag
+	Prompt	Prompt
+	Mode	Mode
+	Move Up	Naikkan
+	Move Down	Turunkan
+	Bring every reference in line with these definitions	Selaraskan setiap referensi dengan definisi ini
+	This drawing has no named viewport configurations.	Gambar ini tidak memiliki konfigurasi viewport bernama.
+	Delete the saved configuration	Hapus konfigurasi tersimpan
+	landscape	lanskap
+	Forja page	Halaman Forja
+	GitHub	GitHub
+	Report an issue	Laporkan masalah
+	Part of the Nodalia suite of open engineering tools.	Bagian dari rangkaian alat rekayasa terbuka Nodalia.
+	Open source. No telemetry.	Sumber terbuka. Tanpa telemetri.
+	Alignment	Perataan
+	Alignment Station and Offset	Stasiun dan Offset Alinyemen
+	Alignment from PIs	Alinyemen dari PI
+	Alignment from Polyline	Alinyemen dari Polyline
+	Civil	Sipil
+	Contours	Kontur
+	Create TIN Surface	Buat Permukaan TIN
+	Create from Points of Intersection	Buat dari Titik Perpotongan
+	Create from Polyline	Buat dari Polyline
+	Cross Section	Penampang Melintang
+	Define Profile	Definisikan Profil
+	Define Vertical Alignment	Definisikan Alinyemen Vertikal
+	Elevation at Point	Elevasi pada Titik
+	Elevation at Station	Elevasi pada Stasiun
+	Export LandXML...	Ekspor LandXML...
+	Export Survey Points...	Ekspor Titik Survei...
+	Ground Profile	Profil Tanah
+	Import LandXML...	Impor LandXML...
+	Import Survey Points...	Impor Titik Survei...
+	Profile	Profil
+	Profile Elevation	Elevasi Profil
+	Station Labels	Label Stasiun
+	Station and Offset	Stasiun dan Offset
+	Surface	Permukaan
+	Surface Contours	Kontur Permukaan
+	Surface Elevation	Elevasi Permukaan
+	Surface Volume	Volume Permukaan
+	Import OBJ Mesh...	Impor Mesh OBJ...
+	Import STL Mesh...	Impor Mesh STL...
+	Export OBJ Mesh...	Ekspor Mesh OBJ...
+	Export STL Mesh...	Ekspor Mesh STL...
+	Mesh Properties	Properti Mesh
+	Templates	Templat
+	Mechanical, A3	Mekanikal, A3
+	ISO sheet in mm with a title block	Lembar ISO dalam mm dengan blok judul
+	Architecture plan	Denah arsitektur
+	Metric, structural grid and layers	Metrik, kisi struktural, dan lapisan
+	Civil site plan	Rencana tapak sipil
+	Metres, survey grid and C-layers	Meter, kisi survei, dan lapisan C
+	Electrical, A3	Elektrikal, A3
+	Single-line sheet with symbols	Lembar diagram satu garis dengan simbol
+	Drawing Units	Satuan Gambar
+	Layer States	Status Lapisan
+	Layer States ({n})	Status Lapisan ({n})
+	No saved states yet.	Belum ada status tersimpan.
+	Restore these layer settings	Pulihkan pengaturan lapisan ini
+	Save the layers as…	Simpan lapisan sebagai…

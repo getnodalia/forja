@@ -1,0 +1,1596 @@
+# Norwegian Bokmål (nb) catalog. Format: context<TAB>source<TAB>translation (see es.tsv in this folder).
+# Original translations written from the meaning of the English source; product and technology names stay as they are.
+#
+	  Cancel  	Avbryt
+	  OK  	OK
+	 or [	eller [
+	% of all commits	% av alle commits
+	* Wildcard Match	* Jokertegn-treff
+	*VARIES*	*VARIERER*
+	+  |  Top  |  2D Wireframe	+  |  Topp  |  2D-trådmodell
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 visningsvindu
+	2 Points	2 punkter
+	2 Viewports	2 visningsvinduer
+	2D Solid	2D-solid
+	3 Points	3 punkter
+	3 Viewports	3 visningsvinduer
+	3D Face	3D-flate
+	3D Operations	3D-operasjoner
+	3D Polyline	3D-polylinje
+	4 Viewports	4 visningsvinduer
+	< Less than	< Mindre enn
+	<> Not Equal	<> Ikke lik
+	= Equals	= Lik
+	> Greater than	> Større enn
+	A drawing opened from a file keeps that file's format.	En tegning som åpnes fra en fil beholder filens format.
+	A variable name starts with a letter and has only letters, digits and _	Et variabelnavn begynner med en bokstav og har bare bokstaver, sifre og _
+	About	Om
+	About Forja	Om Forja
+	Absolute	Absolutt
+	Add Current Scale	Legg til gjeldende skala
+	Add Leader	Legg til henvisningslinje
+	Add Vertex	Legg til toppunkt
+	Add/Delete Scales...	Legg til/slett skalaer...
+	Additional angles	Flere vinkler
+	Align	Juster
+	Align Text	Juster tekst
+	Aligned	Justert
+	All	Alle
+	All Annotation Objects	Alle merknadsobjekter
+	All Scales	Alle skalaer
+	All Used Layers	Alle brukte lag
+	All files	Alle filer
+	An array that would create more objects than this is refused.	En matrise som ville opprettet flere objekter enn dette, avvises.
+	Angle	Vinkel
+	Angular	Vinkel
+	Annotation Visibility	Synlighet for merknader
+	Annotation scale	Merknadsskala
+	Annotative Object Scale	Skala for annotative objekter
+	Annotative Update	Annotativ oppdatering
+	Apparent Intersection	Tilsynelatende skjæringspunkt
+	Append to current selection set	Legg til i gjeldende utvalg
+	Apply	Bruk
+	Apply to:	Bruk på:
+	Apply true color	Bruk ekte farge
+	Arc	Bue
+	Arc Length	Buelengde
+	Area	Område
+	Arrange Panel	Ordne panel
+	Array	Matrise
+	Arrow size	Pilstørrelse
+	Attach	Legg ved
+	Attach DWG...	Legg ved DWG...
+	Attribute	Attributt
+	Attribute Definition	Attributtdefinisjon
+	Attribute Display	Visning av attributter
+	Audit	Kontroller
+	Auto (system language)	Auto (systemspråk)
+	Auto Constrain	Auto-begrensning
+	AutoConstrain	Automatisk begrensning
+	Automatic save every	Lagre automatisk hvert
+	Automatic save file location	Plassering for automatisk lagrede filer
+	Backup copy	Sikkerhetskopi
+	Create backup copy with each save	Lag sikkerhetskopi ved hver lagring
+	Axis, End	Akse, ende
+	B	B
+	Base	Basis
+	Baseline	Grunnlinje
+	Batch Publish	Publiser i bunt
+	Batch Publish...	Publiser i bunt...
+	Binary assets added	Binære ressurser lagt til
+	Binary assets removed	Binære ressurser fjernet
+	Bind	Bind
+	Bind...	Bind...
+	Blend	Blanding
+	Block	Blokk
+	Block Attribute Manager...	Blokkattributtbehandling...
+	Block Description...	Blokkbeskrivelse...
+	Block Editor	Blokkeditor
+	Block Reference	Blokkreferanse
+	Block...	Blokk...
+	Blocks	Blokker
+	Blue	Blå
+	Bold	Fet
+	Boolean	Boolsk
+	Boundary	Grense
+	Boundary...	Grense...
+	Box	Boks
+	Break	Bryt
+	Break At Point	Bryt ved punkt
+	Bring Above Objects	Plasser over objekter
+	Bring Annotations to Front	Flytt merknader fremst
+	Bring to Front	Flytt fremst
+	Bulleted list	Punktliste
+	ByBlock	ByBlock
+	ByColor	ByColor
+	ByLayer	ByLayer
+	Forja	Forja
+	Forja Help	Forja-hjelp
+	Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Forja husker disse innstillingene, objektfangmodusene og tegnehjelpene for brukerkontoen din og gjenoppretter dem ved oppstart.
+	Cancel	Avbryt
+	Cartesian (x, y)	Kartesisk (x, y)
+	Center	Midten
+	Center Line	Midtlinje
+	Center Mark	Midtmerke
+	Center X	Midtpunkt X
+	Center Y	Midtpunkt Y
+	Center Z	Midtpunkt Z
+	Center, Diameter	Midtpunkt, diameter
+	Center, Radius	Midtpunkt, radius
+	Center, Start, Angle	Midtpunkt, start, vinkel
+	Center, Start, End	Midtpunkt, start, slutt
+	Center, Start, Length	Midtpunkt, start, lengde
+	Chamfer	Skråkant
+	Change Space	Bytt rom
+	Change to Current Layer	Endre til gjeldende lag
+	Changed: {n}	Endret: {n}
+	Changes apply at once and are kept for next time.	Endringer trer i kraft umiddelbart og beholdes til neste gang.
+	Circle	Sirkel
+	Circumference	Omkrets
+	Clear	Fjern
+	Clear Command History	Fjern kommandohistorikk
+	Clear History	Fjern historikk
+	Clip	Klipp
+	Clip Viewport	Klipp visningsvindu
+	Clipboard	Utklippstavle
+	Close	Lukk
+	Maximize	Maksimer
+	Minimize	Minimer
+	Close All	Lukk alle
+	Close All Other Drawings	Lukk alle andre tegninger
+	Close Array Editing	Lukk matriseredigering
+	Close Comparison	Lukk sammenligning
+	Export Comparison	Eksporter sammenligning
+	Closed	Lukket
+	Coincident	Sammenfallende
+	Collapse Palettes	Fold sammen paletter
+	Collapse Tool Sets	Fold sammen verktøysett
+	Collinear	Kolineær
+	Color	Farge
+	Color 8	Farge 8
+	Color 9	Farge 9
+	Color Index	Fargeindeks
+	Color...	Farge...
+	Command Aliases	Kommandoaliaser
+	Command History	Kommandohistorikk
+	Command Line	Kommandolinje
+	Command Line History Lines	Linjer i kommandolinjehistorikken
+	Command Reference	Kommandoreferanse
+	Command line history	Kommandolinjehistorikk
+	Commits	Commits
+	Company	Selskap
+	Compare Drawings...	Sammenlign tegninger...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	Datastøttet konstruksjon og tegning: et åpen kildekode CAD-program utviklet etter clean-room-metoden, skrevet i ren Rust.
+	Concentric	Konsentrisk
+	Cone	Kjegle
+	Constraint Bars	Begrensningslinjer
+	Constraint Settings	Begrensningsinnstillinger
+	Construction Line	Konstruksjonslinje
+	Contents	Innhold
+	Continue	Fortsett
+	Contributors	Bidragsytere
+	Control Vertices	Kontrollpunkter
+	Convert	Konverter
+	Convert to Arc	Konverter til bue
+	Convert to Line	Konverter til linje
+	Copy	Kopier
+	Copy Full File Path	Kopier full filbane
+	Copy History	Kopier historikk
+	Copy Layout	Kopier oppsett
+	Copy Nested Objects	Kopier nestede objekter
+	Copy Selection	Kopier utvalg
+	Copy as JSON	Kopier som JSON
+	Copy with Base Point	Kopier med basispunkt
+	Count	Antall
+	Count List	Telleliste
+	Count Table	Telletabell
+	Create Block	Opprett blokk
+	Creates a user parameter	Oppretter en brukerparameter
+	Crosshair size	Størrelse på trådkors
+	Ctrl+Enter to finish	Ctrl+Enter for å fullføre
+	Current Scale Only	Bare gjeldende skala
+	Current layer	Gjeldende lag
+	Current selection	Gjeldende utvalg
+	Current: {color}	Gjeldende: {color}
+	Cut	Klipp ut
+	Cut with Base Point	Klipp ut med basispunkt
+	Cyan	Cyan
+	Cylinder	Sylinder
+	DWG	DWG
+	DWG Reference...	DWG-referanse...
+	DXF	DXF
+	Dark	Mørk
+	Data Extraction...	Datautvinning...
+	Data Link...	Datakobling...
+	Default	Standard
+	Default Save Format	Standard lagringsformat
+	Default Save Version	Standard lagringsversjon
+	Default save version	Standard lagringsversjon
+	Define Attributes	Definer attributter
+	Define Attributes...	Definer attributter...
+	Defined width	Definert bredde
+	Degree	Grad
+	Degrees of Freedom	Frihetsgrader
+	Degrees of freedom: {n}	Frihetsgrader: {n}
+	Delete	Slett
+	Delete Column	Slett kolonne
+	Delete Constraints	Slett begrensninger
+	Delete Current Scale	Slett gjeldende skala
+	Delete Dimension Style	Slett dimensjonsstil
+	Delete Duplicate Objects	Slett dupliserte objekter
+	Delete Layer	Slett lag
+	Delete Layer State	Slett lagtilstand
+	Delete Layout	Slett oppsett
+	Delete Row	Slett rad
+	Delete Text Style	Slett tekststil
+	Delta X	Delta X
+	Delta Y	Delta Y
+	Description	Beskrivelse
+	Deselect All	Opphev alle valg
+	Detach	Koble fra
+	Diameter	Diameter
+	Dim scale overall	Samlet dimensjonsskala
+	Dim style	Dimensjonsstil
+	Dimension	Dimensjon
+	Dimension Break	Dimensjonsbrudd
+	Dimension Edit	Rediger dimensjon
+	Dimension Objects Only	Bare dimensjonsobjekter
+	Dimension Space	Dimensjonsavstand
+	Dimension Style Override	Overstyring av dimensjonsstil
+	Dimension Style...	Dimensjonsstil...
+	Dimension Text Edit	Rediger dimensjonstekst
+	Dimension style	Dimensjonsstil
+	Dimensional Constraint	Dimensjonsbegrensning
+	Dimensional Constraint Parameters	Parametere for dimensjonsbegrensning
+	Dimensional Constraints	Dimensjonsbegrensninger
+	Disassociate Dimensions	Opphev tilknytning for dimensjoner
+	Display	Visning
+	Display name	Visningsnavn
+	Distance	Avstand
+	Divide	Del
+	Do not plot (click: plot)	Ikke plott (klikk: plott)
+	Donut	Smultring
+	Double-click to edit the description	Dobbeltklikk for å redigere beskrivelsen
+	Down	Ned
+	Drafting	Tegnehjelp
+	Drafting Settings	Innstillinger for tegnehjelp
+	Drafting Settings...	Innstillinger for tegnehjelp...
+	Draw	Tegn
+	Draw Order	Tegnerekkefølge
+	Drawing (DWG)	Tegning (DWG)
+	Drawing (DXF)	Tegning (DXF)
+	Drawing Limits	Tegningsgrenser
+	Drawing Recovery Manager...	Gjenopprettingsbehandling for tegninger...
+	Drawing Template (DWT)	Tegningsmal (DWT)
+	Drawing Utilities	Tegningsverktøy
+	Drawings (DWG, DXF)	Tegninger (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Tegninger som ikke har en fil ennå, lagres i standardversjonen. 0 minutter slår av automatisk lagring.
+	Dynamic	Dynamisk
+	Dynamic Dimensions	Dynamiske dimensjoner
+	Dynamic Input	Dynamisk inndata
+	Dynamic Input (F12)	Dynamisk inndata (F12)
+	E	E
+	Edit	Rediger
+	Edit Array	Rediger matrise
+	Edit Attributes...	Rediger attributter...
+	Edit Table Cell	Rediger tabellcelle
+	Edit Text...	Rediger tekst...
+	Elevation	Høyde
+	Ellipse	Ellipse
+	Elliptical Arc	Elliptisk bue
+	Enable Dynamic Input (F12)	Slå på dynamisk inndata (F12)
+	End Object Isolation	Avslutt objektisolering
+	End Width	Sluttbredde
+	End X	Slutt-X
+	End Y	Slutt-Y
+	End angle	Sluttvinkel
+	Endpoint	Endepunkt
+	Enter	Enter
+	Enter Top, Zero or Bottom.	Skriv inn Topp, Null eller Bunn.
+	Enter a fit data option	Angi et alternativ for tilpasningsdata
+	Enter a pattern name	Skriv inn et mønsternavn
+	Enter a vertex editing option	Angi et alternativ for redigering av toppunkt
+	Enter an option	Angi et alternativ
+	Enter angle of xline	Angi vinkel for xline
+	Enter angle of xline (0)	Angi vinkel for xline (0)
+	Enter area of rectangle in current units	Angi arealet av rektangelet i gjeldende enheter
+	Enter attribute prompt	Angi attributtmelding
+	Enter attribute tag name	Angi navn på attributtmerke
+	Enter attribute value	Angi attributtverdi
+	Enter block name	Angi blokknavn
+	Enter constraint type	Angi type begrensning
+	Enter continuity	Angi kontinuitet
+	Enter default attribute value	Angi standard attributtverdi
+	Enter degree of spline	Angi grad for splinen
+	Enter delta angle	Angi deltavinkel
+	Enter delta length	Angi deltalengde
+	Enter dimension text	Angi dimensjonstekst
+	Enter dimension text (<> = measurement)	Angi dimensjonstekst (<> = måling)
+	Enter dimension value or [name=expression]	Angi dimensjonsverdi eller [navn=uttrykk]
+	Enter dimension variable name to override	Angi navnet på dimensjonsvariabelen som skal overstyres
+	Enter justification type	Angi type justering
+	Enter leader text	Angi tekst for henvisningslinje
+	Enter mline scale	Angi skala for mlinje
+	Enter mode	Angi modus
+	Enter name of block to insert	Angi navn på blokken som skal settes inn
+	Enter new text	Angi ny tekst
+	Enter next point	Angi neste punkt
+	Enter number of columns	Angi antall kolonner
+	Enter number of data rows	Angi antall datarader
+	Enter number of items	Angi antall elementer
+	Enter number of items along path	Angi antall elementer langs banen
+	Enter number of sides	Angi antall sider
+	Enter number of turns	Angi antall omdreininger
+	Enter percentage length	Angi lengde i prosent
+	Enter rectangle length	Angi rektangelets lengde
+	Enter rectangle width	Angi rektangelets bredde
+	Enter scale factor	Angi skalafaktor
+	Enter text	Angi tekst
+	Enter text (use \P for new paragraphs)	Angi tekst (bruk \P for nye avsnitt)
+	Enter the number of segments	Angi antall segmenter
+	Enter twist direction of helix	Angi vridningsretning for spiralen
+	Entire drawing	Hele tegningen
+	Equal	Lik
+	Erase	Visk ut
+	Evaluate	Evaluer
+	Exclude from new selection set	Ekskluder fra nytt utvalg
+	Explode	Del opp
+	Export	Eksporter
+	Export Table	Eksporter tabell
+	Export to PDF...	Eksporter til PDF...
+	Export...	Eksporter...
+	Expression	Uttrykk
+	Extend	Forleng
+	Extension	Forlengelse
+	Extents	Utstrekning
+	External Reference	Ekstern referanse
+	External References	Eksterne referanser
+	Extrude	Ekstruder
+	File	Fil
+	File Tab	Filfane
+	Fillet	Avrunding
+	Filter	Filter
+	Filters	Filtre
+	Find and Replace	Søk og erstatt
+	Find...	Søk...
+	First	Første
+	First commit	Første commit
+	Fit Points	Tilpasningspunkter
+	Fix	Fast
+	Flatten Objects	Flat ut objekter
+	Format	Format
+	Freehand	Frihånd
+	Freeze	Frys
+	Freeze Layer	Frys lag
+	Freeze in new viewports	Frys i nye visningsvinduer
+	Freeze/Thaw	Frys/tin
+	Freeze/Thaw in all viewports	Frys/tin i alle visningsvinduer
+	Freeze/Thaw in the current viewport	Frys/tin i gjeldende visningsvindu
+	From	Fra
+	From Template...	Fra mal...
+	General	Generelt
+	Geometric Center	Geometrisk sentrum
+	Geometric Constraint	Geometrisk begrensning
+	Geometric Constraints	Geometriske begrensninger
+	Geometry	Geometri
+	Get Variable	Hent variabel
+	Get View	Hent visning
+	Get from the Drawing	Hent fra tegningen
+	Global	Global
+	Global width	Global bredde
+	Grab bag	Diverse
+	Gradient	Gradient
+	Gradient...	Gradient...
+	Green	Grønn
+	Grid (F7)	Rutenett (F7)
+	Grid Display	Rutenettvisning
+	Grid On (F7)	Rutenett på (F7)
+	Grid snap	Rutenettfang
+	Grid spacing	Rutenettavstand
+	Grip Edit	Rediger gripepunkt
+	Grip Mirror	Speil gripepunkt
+	Grip Option	Alternativ for gripepunkt
+	Grip Rotate	Roter gripepunkt
+	Grip Scale	Skaler gripepunkt
+	Grip Stretch	Strekk gripepunkt
+	Grip size	Gripepunktstørrelse
+	Group	Gruppe
+	Group Edit	Rediger gruppe
+	Group Options	Gruppealternativer
+	Group Selection	Gruppeutvalg
+	Hatch	Skravur
+	Hatch Edit	Rediger skravur
+	Hatch Patterns	Skravurmønstre
+	Hatch...	Skravur...
+	Height	Høyde
+	Height: {height}	Høyde: {height}
+	Helix	Spiral
+	Help	Hjelp
+	Hide All	Skjul alle
+	Hide All Constraint Bars	Skjul alle begrensningslinjer
+	Hide All Dynamic Dimensions	Skjul alle dynamiske dimensjoner
+	Hide Layer List	Skjul lagliste
+	Hide Objects	Skjul objekter
+	Hide Palette	Skjul palett
+	Hide Palettes	Skjul paletter
+	History	Historikk
+	Hold Shift to add to the selection	Hold nede Shift for å legge til i utvalget
+	Home	Hjem
+	Horizontal	Vannrett
+	HorizontalDistance	HorizontalDistance
+	How to apply:	Hvordan det brukes:
+	ID Point	ID-punkt
+	Import	Importer
+	Import...	Importer...
+	In	Inn
+	In-window Menu Bar	Menylinje i vinduet
+	Include in new selection set	Ta med i nytt utvalg
+	Increment angle	Trinnvinkel
+	Index Color	Indeksfarge
+	Index color: {index}	Indeksfarge: {index}
+	Infer Constraints	Utled begrensninger
+	Inquiry	Spørring
+	Insert	Sett inn
+	Insert Block	Sett inn blokk
+	Insert Column	Sett inn kolonne
+	Insert Row	Sett inn rad
+	Insert Table Formula	Sett inn tabellformel
+	Insert tab	Sett inn-fane
+	Insert this block	Sett inn denne blokken
+	Insertion	Innsettingspunkt
+	Insertion X	Innsettingspunkt X
+	Insertion Y	Innsettingspunkt Y
+	Insertion Z	Innsettingspunkt Z
+	Inspect Constraints	Inspiser begrensninger
+	Inspect Drawing	Inspiser tegning
+	Inspection	Inspeksjon
+	Interface Language	Grensesnittspråk
+	Interface Theme	Tema for grensesnittet
+	Interface language	Grensesnittspråk
+	Interface theme	Grensesnitttema
+	Intersect	Snitt
+	Intersection	Skjæringspunkt
+	Isolate	Isoler
+	Isolate Layer	Isoler lag
+	Isolate Objects	Isoler objekter
+	Isometric Drafting	Isometrisk tegning
+	Isometric Plane	Isometrisk plan
+	Isometric snap	Isometrisk fang
+	Jogged	Brutt
+	Jogged Linear	Lineær med brudd
+	Join	Slå sammen
+	Keep the system cursor visible over the drawing area	Vis systemmarkøren over tegneområdet
+	Language	Språk
+	Largest array	Største matrise
+	Last	Siste
+	Last commit	Siste commit
+	Layer	Lag
+	Layer Delete	Slett lag
+	Layer Match	Lagsamsvar
+	Layer Merge	Slå sammen lag
+	Layer Off	Lag av
+	Layer Properties	Lagegenskaper
+	Layer Properties Manager	Behandling av lagegenskaper
+	Layer Properties Manager — current viewport	Behandling av lagegenskaper — gjeldende visningsvindu
+	Layer State	Lagtilstand
+	Layer States Manager...	Behandling av lagtilstander...
+	Layer Tools	Lagverktøy
+	Layer contains objects (double-click to make current)	Laget inneholder objekter (dobbeltklikk for å gjøre gjeldende)
+	Layer is empty (double-click to make current)	Laget er tomt (dobbeltklikk for å gjøre gjeldende)
+	Layers	Lag
+	Layers Palette	Lagpalett
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	Viste lag: {shown} av {total}.   Gjeldende lag: {layer}
+	Layout	Oppsett
+	Layout list	Oppsettliste
+	Layout paper	Oppsettpapir
+	Leader	Henvisningslinje
+	Leaders Only	Bare henvisningslinjer
+	Left	Venstre
+	Length	Lengde
+	Length X	Lengde X
+	Length Y	Lengde Y
+	Lengthen	Endre lengde
+	Licence	Lisens
+	Light	Lys
+	Line	Linje
+	Line delta	Linjeendring
+	Linear	Lineær
+	Lines +/−	Linjer +/−
+	Lines added	Linjer lagt til
+	Lines deleted	Linjer slettet
+	Lines of Command History	Linjer i kommandohistorikken
+	Linetype	Linjetype
+	Linetype Scale	Linjetypeskala
+	Linetype scale	Linjetypeskala
+	Loaded	Lastet
+	Lock viewport	Lås visningsvindu
+	Ltscale	Ltscale
+	Linetype...	Linjetype...
+	Lineweight	Linjevekt
+	Lineweight...	Linjevekt...
+	List	Liste
+	List Blocks	List opp blokker
+	List Dimension Styles	List opp dimensjonsstiler
+	List Groups	List opp grupper
+	List Layer States	List opp lagtilstander
+	List Layouts	List opp oppsett
+	List System Variables	List opp systemvariabler
+	List Text Styles	List opp tekststiler
+	Load all	Last alle
+	Load...	Last...
+	Loaded linetypes	Lastede linjetyper
+	Lock	Lås
+	Lock Layer	Lås lag
+	Lock/Unlock	Lås/lås opp
+	Loft	Loft
+	MODEL	MODELL
+	MText	MText
+	Magenta	Magenta
+	Major line every	Hovedlinje hver
+	Make Current	Gjør gjeldende
+	Make Object's Layer Current	Gjør objektets lag gjeldende
+	Make it a block of this drawing, keeping its layer names	Gjør den til en blokk i denne tegningen og behold lagnavnene
+	Make it a block of this drawing; its layers become NAME$0$LAYER	Gjør den til en blokk i denne tegningen; lagene blir til NAME$0$LAYER
+	Make...	Lag...
+	Match Layer	Tilpass lag
+	Match Properties	Tilpass egenskaper
+	Measure	Mål
+	Measure Distance	Mål avstand
+	Measure Geometry	Mål geometri
+	Merge Cells	Slå sammen celler
+	Merged PRs	Sammenslåtte PR-er
+	Mid Between 2 Points	Midt mellom 2 punkter
+	Midpoint	Midtpunkt
+	Mirror	Speil
+	Model	Modell
+	Model Space (in viewport)	Modellrom (i visningsvindu)
+	Model background	Modellbakgrunn
+	Modeling	Modellering
+	Models	Modeller
+	Modify	Endre
+	More toolbar commands	Flere verktøylinjekommandoer
+	Move	Flytt
+	Multileader	Flerhenvisning
+	Multileader Style...	Flerhenvisningsstil...
+	Multileader style	Flerhenvisningsstil
+	Multiline	Flerlinje
+	Multiline Style...	Flerlinjestil...
+	Multiline Text	Flerlinjetekst
+	Multiline Text...	Flerlinjetekst...
+	Multiline...	Flerlinje...
+	Multiple	Flere
+	Multiple Point	Flere punkter
+	My	Mine
+	My properties: not available yet	Mine egenskaper: ikke tilgjengelig ennå
+	N	N
+	Name	Navn
+	Name (A–Z)	Navn (A–Å)
+	Named Viewports...	Navngitte visningsvinduer...
+	Named Views...	Navngitte visninger...
+	Nearest	Nærmeste
+	New	Ny
+	New (metric)	Ny (metrisk)
+	New Drawing	Ny tegning
+	New Drawing (⌘N)	Ny tegning (⌘N)
+	New Drawing...	Ny tegning...
+	New Layer	Nytt lag
+	New Layout	Nytt oppsett
+	New VP Freeze	Ny VP-frysing
+	New Viewports...	Nye visningsvinduer...
+	New from Template...	Ny fra mal...
+	New layout	Nytt oppsett
+	New state name	Nytt tilstandsnavn
+	Next Change	Neste endring
+	No	Nei
+	No blocks defined in this drawing.	Ingen blokker er definert i denne tegningen.
+	No contributor data was built into this copy.	Ingen bidragsyterdata ble bygget inn i denne kopien.
+	No external references are attached.	Ingen eksterne referanser er lagt ved.
+	No model credits were built into this copy.	Ingen modellkrediteringer ble bygget inn i denne kopien.
+	No saved layer states	Ingen lagrede lagtilstander
+	No selection	Ingen utvalg
+	Node	Node
+	None	Ingen
+	Normal	Normal
+	Not Found	Ikke funnet
+	Not affiliated with Autodesk, Inc.	Ikke tilknyttet Autodesk, Inc.
+	Not available	Ikke tilgjengelig
+	Not available yet	Ikke tilgjengelig ennå
+	Not loaded	Ikke lastet
+	Numbered list	Nummerert liste
+	OK	OK
+	Object	Objekt
+	Object Snap	Objektfang
+	Object Snap (F3)	Objektfang (F3)
+	Object Snap On (F3)	Objektfang på (F3)
+	Object Snap Tracking	Sporing for objektfang
+	Object Snap Tracking (F11)	Sporing for objektfang (F11)
+	Object Snap Tracking Settings	Innstillinger for sporing for objektfang
+	Object snap aperture	Objektfangåpning
+	Object snap marker size	Størrelse på objektfangmarkør
+	Object type:	Objekttype:
+	Oblique	Skrå
+	Off	Av
+	Offset	Forskyvning
+	On	På
+	On/Off	På/Av
+	One of the Crafting Apps by the ArtCraft team and community.	Én av Crafting Apps fra ArtCraft-teamet og fellesskapet.
+	Only in this drawing: {n}	Bare i denne tegningen: {n}
+	Only in {name}: {n}	Bare i {name}: {n}
+	Oops	Oi
+	Open	Åpne
+	Open (⌘O)	Åpne (⌘O)
+	Open Sample Drawing	Åpne eksempeltegning
+	Open Xref	Åpne xref
+	Open and Save	Åpne og lagre
+	Open sample drawing	Åpne eksempeltegning
+	Open...	Åpne...
+	Operator:	Operator:
+	Options	Alternativer
+	Options...	Alternativer...
+	Orbit	Orbit
+	Ordinate	Ordinat
+	Ortho (F8)	Ortho (F8)
+	Ortho Mode	Ortho-modus
+	Ortho Mode (F8)	Ortho-modus (F8)
+	Osnap Settings...	Osnap-innstillinger...
+	Out	Ut
+	Over-constrained	Overbegrenset
+	Overlay	Overlegg
+	Override	Overstyr
+	PAPER	PAPIR
+	Paste to Command Line	Lim inn på kommandolinjen
+	Percent	Prosent
+	Pickbox size	Størrelse på plukkboks
+	Plotter Manager	Plotterbehandling
+	Plotter Manager...	Plotterbehandling...
+	Polar (distance < angle)	Polar (avstand < vinkel)
+	PRs	PR-er
+	Page Setup Manager	Sideoppsettbehandling
+	Page Setup Manager...	Sideoppsettbehandling...
+	Pan	Panorer
+	Pan Down	Panorer ned
+	Pan Left	Panorer til venstre
+	Pan Right	Panorer til høyre
+	Pan Up	Panorer opp
+	Paper Space	Papirrom
+	Parallel	Parallell
+	Parameters Manager	Parameterbehandling
+	Parametric	Parametrisk
+	Paste	Lim inn
+	Paste as Block	Lim inn som blokk
+	Paste to Original Coordinates	Lim inn på opprinnelige koordinater
+	Path Array	Baneformet matrise
+	Pattern	Mønster
+	Perpendicular	Vinkelrett
+	Plot	Plott
+	Plot (click: do not plot)	Plott (klikk: ikke plott)
+	Plot Preview	Plottforhåndsvisning
+	Plot Window	Plottvindu
+	Plot style	Plottestil
+	Plot style attached to	Plottestil tilknyttet
+	Plot style table	Plottestiltabell
+	Plot Style...	Plottestil...
+	Plot Style Manager	Plottestilbehandling
+	Plot Style Manager...	Plottestilbehandling...
+	Plot Styles...	Plottestiler...
+	New CTB	Ny CTB
+	New STB	Ny STB
+	New style	Ny stil
+	Polar angle measurement	Måling av polarvinkel
+	Polar distance	Polaravstand
+	PolarSnap	Polarfang
+	Polygonal Viewport	Polygonalt visningsvindu
+	Polyline Edit	Rediger polylinje
+	Previous Change	Forrige endring
+	Profiles	Profiler
+	QuickCalc Pick	QuickCalc-plukk
+	Recalculate Table Formulas	Beregn tabellformler på nytt
+	Recent Commands	Nylige kommandoer
+	Recent Input	Nylig inndata
+	Rectangular snap	Rektangulær fang
+	Reference Manager	Referansebehandling
+	Reference Name	Referansenavn
+	References: {n}	Referanser: {n}
+	Reinitialize	Initialiser på nytt
+	Relative to last segment	Relativt til siste segment
+	Reload	Last inn på nytt
+	Reload All	Last inn alle på nytt
+	Remove Vertex	Fjern toppunkt
+	Reset Panel Layout	Tilbakestill panelplassering
+	Reset keeps the interface language.	Tilbakestilling beholder grensesnittspråket.
+	Reset to Defaults	Tilbakestill til standard
+	SVG drawings (SVG, SVGZ)	SVG-tegninger (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	GIS-filer (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Plottfiler (PLT, HPGL)
+	Save new drawings as	Lagre nye tegninger som
+	Saved Path	Lagret bane
+	Scale List...	Skalaliste...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	Skjermforstørrere, skjermlesere og opptaksprogrammer følger systemmarkøren.
+	Select Similar	Merk like
+	Select objects first, then choose a command	Merk objekter først, og velg deretter en kommando
+	Selection	Utvalg
+	Send Hatches to Back	Send skravurer bakerst
+	Send Under Objects	Send under objekter
+	Set Current Viewport	Gjør visningsvindu gjeldende
+	Set Table Cell Style	Angi tabellcellestil
+	Settings...	Innstillinger...
+	Show Annotative Objects	Vis annotative objekter
+	Show Quick Properties for selected objects	Vis hurtigegenskaper for merkede objekter
+	Show and hide the tools of this category	Vis og skjul verktøyene i denne kategorien
+	Show command prompting near the crosshairs	Vis kommandomeldinger nær trådkorset
+	Show in Tool Sets	Vis i verktøysett
+	Snap Overrides	Overstyring av fang
+	Snap type	Fangtype
+	Snap, grid, polar tracking and Dynamic Input:	Fang, rutenett, polarsporing og dynamisk inndata:
+	Solid Editing	Solid-redigering
+	Spline Edit	Rediger spline
+	Stretch Vertex	Strekk toppunkt
+	Synchronize Multiple-scale Positions	Synkroniser posisjoner med flere skalaer
+	Table Breaks	Tabellbrudd
+	Table Cell Style	Tabellcellestil
+	Temporary track point	Midlertidig sporingspunkt
+	Text Objects Only	Bare tekstobjekter
+	Thaw Layer	Tin lag
+	The aperture is how near the cursor must come to a point for an object snap to find it.	Åpningen angir hvor nær markøren må komme et punkt for at objektfang skal finne det.
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Tidsfølsomt høyreklikk: et raskt klikk er Enter, å holde nede åpner menyen
+	To	Til
+	Tolerance...	Toleranse...
+	Track orthogonally only	Spor bare ortogonalt
+	Track using all polar angle settings	Spor med alle polarvinkelinnstillinger
+	Turn On Layer	Slå på lag
+	Turned off, a right-click while a command runs always opens the shortcut menu.	Når dette er slått av, åpner et høyreklikk mens en kommando kjører alltid hurtigmenyen.
+	Units Conversion	Enhetskonvertering
+	Unload	Last ut
+	Unloaded	Lastet ut
+	Unlock viewport	Lås opp visningsvindu
+	Unreferenced	Uten referanse
+	Unresolved	Uløst
+	Update Data Links	Oppdater datakoblinger
+	Use for this layout	Bruk for dette oppsettet
+	Display plot styles	Vis plottestiler
+	No plot style tables.	Ingen plottestiltabeller.
+	A built-in table: editing it keeps an edited copy in the drawing.	En innebygd tabell: Redigerer du den, lagres en redigert kopi i tegningen.
+	Keep an editable copy of this table in the drawing	Behold en redigerbar kopi av denne tabellen i tegningen
+	Layout {name}: {table}	Oppsett {name}: {table}
+	Grayscale	Gråtoner
+	Screening	Rastrering
+	Use object linetype	Bruk objektets linjetype
+	Use object lineweight	Bruk objektets linjevekt
+	Remove	Fjern
+	Add	Legg til
+	Open a drawing first.	Åpne en tegning først.
+	Plot table type	Type plottabell
+	Color-dependent	Fargeavhengig
+	Named	Navngitt
+	Plus/minus	Pluss/minus
+	Point	Punkt
+	Point Filters	Punktfiltre
+	Point Style...	Punktstil...
+	Polar Array	Polarmatrise
+	Polar Tracking	Polarsporing
+	Polar Tracking (F10)	Polarsporing (F10)
+	Polar Tracking On (F10)	Polarsporing på (F10)
+	Polar: {distance} < {angle}°	Polar: {distance} < {angle}°
+	Polygon	Polygon
+	Polygonal	Polygonal
+	Polyline	Polylinje
+	Position X	Posisjon X
+	Position Y	Posisjon Y
+	Position Z	Posisjon Z
+	Precision	Presisjon
+	Previous	Forrige
+	Previous Layer	Forrige lag
+	Primitives	Primitiver
+	Print	Skriv ut
+	Print...	Skriv ut...
+	Properties	Egenskaper
+	Properties Inspector	Egenskapsinspektør
+	Properties:	Egenskaper:
+	Proxy	Proxy
+	Purge	Rydd
+	Pyramid	Pyramide
+	Quadrant	Kvadrant
+	Query Entities	Spør etter enheter
+	Quick	Hurtig
+	Quick Dimension	Hurtigdimensjon
+	Quick Properties	Hurtigegenskaper
+	Quick Select	Hurtigvalg
+	Quick Select Properties	Egenskaper for hurtigvalg
+	Quick Select...	Hurtigvalg...
+	QuickCalc	QuickCalc
+	Quit Forja	Avslutt Forja
+	Radius	Radius
+	Raster Image	Rasterbilde
+	Ray	Stråle
+	Read-only	Skrivebeskyttet
+	Real name	Ekte navn
+	Realtime	Sanntid
+	Reassociate Dimensions	Knytt dimensjoner til på nytt
+	Recent	Nylige
+	Recover...	Gjenopprett...
+	Rectangle	Rektangel
+	Rectangular	Rektangulær
+	Rectangular Array	Rektangulær matrise
+	Red	Rød
+	Redo	Gjør om
+	Redo (⇧⌘Z)	Gjør om (⇧⌘Z)
+	Redraw	Tegn på nytt
+	Regen	Regen
+	Regen All	Regen alle
+	Region	Region
+	Region/Mass Properties	Region-/masseegenskaper
+	Relative	Relativ
+	Remove Leader	Fjern henvisningslinje
+	Remove the viewport override	Fjern overstyringen for visningsvinduet
+	Add to Working Set	Legg til i arbeidssett
+	Edit Reference In-Place	Rediger referanse på stedet
+	Save Reference Edits	Lagre referanseendringer
+	Website	Nettsted
+	Working Set	Arbeidssett
+	Xref and Block In-place Editing	Redigering av xref og blokk på stedet
+	Rename Dimension Style	Gi dimensjonsstil nytt navn
+	Rename Layer	Gi lag nytt navn
+	Rename Layer State	Gi lagtilstand nytt navn
+	Rename Layout	Gi oppsett nytt navn
+	Rename Text Style	Gi tekststil nytt navn
+	Rename...	Gi nytt navn...
+	Repeat {command}	Gjenta {command}
+	Replace Block...	Erstatt blokk...
+	Requires a point (x,y, @dx,dy or @d<a).	Krever et punkt (x,y, @dx,dy eller @d<a).
+	Reset Palettes	Tilbakestill paletter
+	Restore	Gjenopprett
+	Restore Layer State	Gjenopprett lagtilstand
+	Reverse	Snu
+	Reverse the order	Snu rekkefølgen
+	Revision Cloud	Revisjonssky
+	Revolve	Revolver
+	Right	Høyre
+	Rotate	Roter
+	Rotation	Rotasjon
+	S	S
+	Save	Lagre
+	Save (⌘S)	Lagre (⌘S)
+	Save As	Lagre som
+	Save As...	Lagre som...
+	Save Layer State	Lagre lagtilstand
+	Save State	Lagre tilstand
+	Scale	Skaler
+	Search for layer	Søk etter lag
+	Search for parameter	Søk etter parameter
+	Second and next points:	Andre og neste punkter:
+	Select	Merk
+	Select 2D polyline	Merk 2D-polylinje
+	Select All	Merk alle
+	Select Objects	Merk objekter
+	Select a 2D polyline.	Merk en 2D-polylinje.
+	Select a block reference.	Merk en blokkreferanse.
+	Select a circle or arc.	Merk en sirkel eller bue.
+	Select a closed polyline	Merk en lukket polylinje
+	Select a closed polyline, circle, ellipse or closed spline.	Merk en lukket polylinje, sirkel, ellipse eller lukket spline.
+	Select a closed polyline.	Merk en lukket polylinje.
+	Select a curve as the path.	Merk en kurve som bane.
+	Select a dimension constraint type	Merk en type dimensjonsbegrensning
+	Select a line object	Merk et linjeobjekt
+	Select a line object.	Merk et linjeobjekt.
+	Select a line or an arc.	Merk en linje eller bue.
+	Select a line or polyline segment	Merk en linje eller et polylinjesegment
+	Select a line, arc or open polyline.	Merk en linje, bue eller åpen polylinje.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	Merk en linje, bue, sirkel, polylinje, ellipse eller spline som bane.
+	Select a line, circle, arc or polyline segment.	Merk en linje, sirkel, bue eller et polylinjesegment.
+	Select a line.	Merk en linje.
+	Select a polyline.	Merk en polylinje.
+	Select a text, mtext, attribute definition or dimension.	Merk en tekst, mtext, attributtdefinisjon eller dimensjon.
+	Select an annotation object	Merk et merknadsobjekt
+	Select an arc or circle	Merk en bue eller sirkel
+	Select an arc.	Merk en bue.
+	Select an object	Merk et objekt
+	Select an object to change	Merk et objekt som skal endres
+	Select an object to measure	Merk et objekt som skal måles
+	Select an object.	Merk et objekt.
+	Select an open curve.	Merk en åpen kurve.
+	Select an open line, arc, polyline, ellipse arc or spline.	Merk en åpen linje, bue, polylinje, ellipsebue eller spline.
+	Select arc or circle	Merk bue eller sirkel
+	Select arc or polyline arc segment	Merk bue eller polylinjens buesegment
+	Select arc style	Merk buestil
+	Select arc, circle, line	Merk bue, sirkel, linje
+	Select at least two objects to join.	Merk minst to objekter som skal slås sammen.
+	Select circle or arc to add center mark	Merk sirkel eller bue for å legge til midtmerke
+	Select closed objects (regions, closed polylines, circles).	Merk lukkede objekter (regioner, lukkede polylinjer, sirkler).
+	Select first line	Merk første linje
+	Select first line or arc	Merk første linje eller bue
+	Select first object	Merk første objekt
+	Select first point	Merk første punkt
+	Select nested objects to copy	Merk nestede objekter som skal kopieres
+	Select object	Merk objekt
+	Select object to dimension	Merk objekt som skal dimensjoneres
+	Select object to divide	Merk objekt som skal deles
+	Select object to extend or shift-select to trim	Merk objekt som skal forlenges, eller Shift-merk for å trimme
+	Select object to measure	Merk objekt som skal måles
+	Select object to offset	Merk objekt som skal forskyves
+	Select object to trim or shift-select to extend	Merk objekt som skal trimmes, eller Shift-merk for å forlenge
+	Select objects	Merk objekter
+	Select objects (crossing window first corner)	Merk objekter (første hjørne av kryssende vindu)
+	Select objects to array.	Merk objekter som skal settes i matrise.
+	Select objects to stretch by crossing-window or crossing-polygon...	Merk objekter som skal strekkes med kryssende vindu eller kryssende polygon...
+	Select objects:	Merk objekter:
+	Select one polyline (Multiple is available through the JSON form).	Merk én polylinje (Flere er tilgjengelig via JSON-skjemaet).
+	Select path curve	Merk banekurve
+	Select point or object	Merk punkt eller objekt
+	Select polyline	Merk polylinje
+	Select second line	Merk andre linje
+	Select second line or shift-select to apply corner	Merk andre linje, eller Shift-merk for å bruke hjørne
+	Select second object	Merk andre objekt
+	Select second object or shift-select to apply corner	Merk andre objekt, eller Shift-merk for å bruke hjørne
+	Select second point	Merk andre punkt
+	Select spline	Merk spline
+	Select symmetry line	Merk symmetrilinje
+	Select two points	Merk to punkter
+	Selection Cycling	Utvalgssyklus
+	Send to Back	Send bakerst
+	Set Current	Gjør gjeldende
+	Set Current Dimension Style	Gjør dimensjonsstil gjeldende
+	Set Current Text Style	Gjør tekststil gjeldende
+	Set Layer Properties	Angi lagegenskaper
+	Set Properties	Angi egenskaper
+	Set Table Cell	Angi tabellcelle
+	Set Variable	Angi variabel
+	Set View	Angi visning
+	Share	Del
+	Show	Vis
+	Show All	Vis alle
+	Show All Constraint Bars	Vis alle begrensningslinjer
+	Show All Dynamic Dimensions	Vis alle dynamiske dimensjoner
+	Show Layer List	Vis lagliste
+	Show/Hide Lineweight	Vis/skjul linjevekt
+	Show/Hide Transparency	Vis/skjul gjennomsiktighet
+	Single Line Text	Enlinjetekst
+	Single Point	Enkeltpunkt
+	Single...	Enkelt...
+	Smooth	Glatt
+	Snap	Fang
+	Snap Mode	Fangmodus
+	Snap Mode (F9)	Fangmodus (F9)
+	Snap On (F9)	Fang på (F9)
+	Snap X spacing	Fangavstand X
+	Snap and Grid	Fang og rutenett
+	Solid	Solid
+	Sort	Sorter
+	Specify a point	Angi et punkt
+	Specify a scale for the hatch pattern	Angi en skala for skravurmønsteret
+	Specify a second extension line origin	Angi startpunkt for andre hjelpelinje
+	Specify an angle for the hatch pattern	Angi en vinkel for skravurmønsteret
+	Specify angle end point	Angi sluttpunkt for vinkelen
+	Specify angle of dimension line	Angi vinkel for dimensjonslinjen
+	Specify angle of dimension text	Angi vinkel for dimensjonsteksten
+	Specify angle start point	Angi startpunkt for vinkelen
+	Specify angle vertex	Angi toppunkt for vinkelen
+	Specify angle vertex point	Angi toppunktet for vinkelen
+	Specify arc length dimension location	Angi plassering for buelengdedimensjon
+	Specify axis endpoint of ellipse	Angi akseendepunkt for ellipsen
+	Specify base diameter	Angi grunnflatediameter
+	Specify base point	Angi basispunkt
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	Angi basispunkt eller forskyvning (dra med midtknappen for sanntidspanorering)
+	Specify base radius	Angi grunnflateradius
+	Specify center of donut	Angi sentrum for smultringen
+	Specify center of ellipse	Angi sentrum for ellipsen
+	Specify center of polygon	Angi sentrum for polygonet
+	Specify center point for circle	Angi midtpunkt for sirkelen
+	Specify center point of arc	Angi midtpunkt for buen
+	Specify center point of array	Angi midtpunkt for matrisen
+	Specify center point of base	Angi midtpunkt for grunnflaten
+	Specify corner of viewport	Angi hjørne av visningsvinduet
+	Specify corner of window, enter a scale factor (nX or nXP)	Angi hjørne av vinduet, eller skriv inn en skalafaktor (nX eller nXP)
+	Specify diameter of circle	Angi diameter for sirkelen
+	Specify dimension arc line location	Angi plassering for dimensjonsbuelinjen
+	Specify dimension line location	Angi plassering for dimensjonslinjen
+	Specify distance between turns	Angi avstand mellom omdreininger
+	Specify distance to other axis	Angi avstand til den andre aksen
+	Specify end angle	Angi sluttvinkel
+	Specify end point of arc	Angi sluttpunkt for buen
+	Specify end point of arc (hold Ctrl to switch direction)	Angi sluttpunkt for buen (hold nede Ctrl for å bytte retning)
+	Specify ending width	Angi sluttbredde
+	Specify ending width for next segment	Angi sluttbredde for neste segment
+	Specify endpoint of arc	Angi endepunkt for buen
+	Specify endpoint of axis	Angi endepunkt for aksen
+	Specify endpoint of line	Angi endepunkt for linjen
+	Specify feature location	Angi plassering for elementet
+	Specify fillet radius	Angi avrundingsradius
+	Specify fillet radius for rectangles	Angi avrundingsradius for rektangler
+	Specify first angle endpoint	Angi første endepunkt for vinkelen
+	Specify first chamfer distance	Angi første skråkantavstand
+	Specify first chamfer distance for rectangles	Angi første skråkantavstand for rektangler
+	Specify first constraint point	Angi første begrensningspunkt
+	Specify first corner	Angi første hjørne
+	Specify first corner point	Angi første hjørnepunkt
+	Specify first destination point	Angi første målpunkt
+	Specify first end point of circle's diameter	Angi første endepunkt for sirkelens diameter
+	Specify first endpoint of edge	Angi første endepunkt for kanten
+	Specify first extension line origin	Angi startpunkt for første hjelpelinje
+	Specify first point	Angi første punkt
+	Specify first point of mirror line	Angi første punkt på speillinjen
+	Specify first point on circle	Angi første punkt på sirkelen
+	Specify first point on circle: _tan to	Angi første punkt på sirkelen: _tan to
+	Specify first source point	Angi første kildepunkt
+	Specify height	Angi høyde
+	Specify helix height	Angi spiralhøyde
+	Specify included angle	Angi åpningsvinkel
+	Specify insertion base point	Angi basispunkt for innsetting
+	Specify insertion point	Angi innsettingspunkt
+	Specify inside diameter of donut	Angi innvendig diameter for smultringen
+	Specify leader arrowhead location	Angi plassering for pilspissen på henvisningslinjen
+	Specify leader endpoint	Angi endepunkt for henvisningslinjen
+	Specify leader landing location	Angi plassering for landingen på henvisningslinjen
+	Specify length for rectangles	Angi lengde for rektangler
+	Specify length of chord	Angi lengde på korden
+	Specify length of segment	Angi lengde på segmentet
+	Specify line width for rectangles	Angi linjebredde for rektangler
+	Specify location for new vertex	Angi plassering for nytt toppunkt
+	Specify minimum length of arc	Angi minimumslengde for buen
+	Specify new end point	Angi nytt sluttpunkt
+	Specify new location for marked vertex	Angi ny plassering for det merkede toppunktet
+	Specify new width for all segments	Angi ny bredde for alle segmenter
+	Specify next point	Angi neste punkt
+	Specify offset distance	Angi forskyvningsavstand
+	Specify opposite corner	Angi motsatt hjørne
+	Specify other corner point	Angi det andre hjørnepunktet
+	Specify other endpoint of axis	Angi det andre endepunktet for aksen
+	Specify outside diameter of donut	Angi utvendig diameter for smultringen
+	Specify point	Angi punkt
+	Specify point on object for first tangent of circle	Angi punkt på objektet for sirkelens første tangent
+	Specify point on object for second tangent of circle	Angi punkt på objektet for sirkelens andre tangent
+	Specify point on side to offset	Angi punkt på siden som skal forskyves
+	Specify radius of arc	Angi radius for buen
+	Specify radius of circle	Angi radius for sirkelen
+	Specify rotation angle	Angi rotasjonsvinkel
+	Specify rotation angle of text	Angi rotasjonsvinkel for teksten
+	Specify scale factor	Angi skalafaktor
+	Specify second angle endpoint	Angi andre endepunkt for vinkelen
+	Specify second break point	Angi andre brytepunkt
+	Specify second chamfer distance for rectangles	Angi andre skråkantavstand for rektangler
+	Specify second constraint point	Angi andre begrensningspunkt
+	Specify second destination point	Angi andre målpunkt
+	Specify second end point of circle's diameter	Angi andre endepunkt for sirkelens diameter
+	Specify second endpoint of edge	Angi andre endepunkt for kanten
+	Specify second extension line origin	Angi startpunkt for andre hjelpelinje
+	Specify second point	Angi andre punkt
+	Specify second point of arc	Angi andre punkt på buen
+	Specify second point of mirror line	Angi andre punkt på speillinjen
+	Specify second point on circle	Angi andre punkt på sirkelen
+	Specify second point on circle: _tan to	Angi andre punkt på sirkelen: _tan to
+	Specify second point or <use first point as displacement>	Angi andre punkt eller <bruk første punkt som forskyvning>
+	Specify second source point	Angi andre kildepunkt
+	Specify side to offset	Angi siden som skal forskyves
+	Specify start angle	Angi startvinkel
+	Specify start point	Angi startpunkt
+	Specify start point of arc	Angi startpunkt for buen
+	Specify start point of polyline	Angi startpunkt for polylinjen
+	Specify start point of text	Angi startpunkt for teksten
+	Specify starting width	Angi startbredde
+	Specify starting width for next segment	Angi startbredde for neste segment
+	Specify tangent direction for the start point of arc	Angi tangentretning for buens startpunkt
+	Specify the elevation for rectangles	Angi høyde for rektangler
+	Specify thickness for rectangles	Angi tykkelse for rektangler
+	Specify third point on circle	Angi tredje punkt på sirkelen
+	Specify third point on circle: _tan to	Angi tredje punkt på sirkelen: _tan to
+	Specify third source point or <continue>	Angi tredje kildepunkt eller <fortsett>
+	Specify through point	Angi gjennomgangspunkt
+	Specify top diameter	Angi toppdiameter
+	Specify top radius	Angi toppradius
+	Specify total angle	Angi total vinkel
+	Specify total length	Angi total lengde
+	Specify width for rectangles	Angi bredde for rektangler
+	Sphere	Kule
+	Spline	Spline
+	Stack (type 1/2 then select)	Stable (type 1/2, deretter velg)
+	Standard	Standard
+	Start	Start
+	Start Width	Startbredde
+	Start X	Start-X
+	Start Y	Start-Y
+	Start angle	Startvinkel
+	Start, Center, Angle	Start, senter, vinkel
+	Start, Center, End	Start, senter, slutt
+	Start, Center, Length	Start, senter, lengde
+	Start, End, Angle	Start, slutt, vinkel
+	Start, End, Direction	Start, slutt, retning
+	Start, End, Radius	Start, slutt, radius
+	Status	Status
+	Status Bar	Statuslinje
+	Stretch	Strekk
+	Style: Standard	Stil: Standard
+	Subtract	Trekk fra
+	Sweep	Sveip
+	Switch Drawing	Bytt tegning
+	Switch Layout	Bytt oppsett
+	Switch between model space in a viewport and paper space	Bytt mellom modellrom i et visningsvindu og papirrom
+	Symmetric	Symmetrisk
+	Synchronize Attributes	Synkroniser attributter
+	Toggle PICKADD (off: each pick replaces the selection)	Veksle PICKADD (av: hvert valg erstatter utvalget)
+	Toggle PICKADD (on: picks add to the selection)	Veksle PICKADD (på: valg legges til i utvalget)
+	TOP	TOPP
+	Table	Tabell
+	Table Style...	Tabellstil...
+	Table style	Tabellstil
+	Table...	Tabell...
+	Tan, Tan, Radius	Tan, tan, radius
+	Tan, Tan, Tan	Tan, tan, tan
+	Tangent	Tangent
+	Text	Tekst
+	Text Editor	Tekstredigering
+	Text Height	Teksthøyde
+	Text Style...	Tekststil...
+	Text height	Teksthøyde
+	Text override	Tekstoverstyring
+	Text style	Tekststil
+	Thaw All Layers	Tin alle lag
+	There is nothing here yet.	Det er ingenting her ennå.
+	Thickness	Tykkelse
+	Time	Tid
+	To get started, create or open a drawing.	Kom i gang ved å opprette eller åpne en tegning.
+	Tool Bar	Verktøylinje
+	Tool Sets	Verktøysett
+	Tools	Verktøy
+	Torus	Torus
+	Trace	Spor
+	Transparency	Gjennomsiktighet
+	Trim	Beskjær
+	True Color	Ekte farge
+	Turn All Layers On	Slå på alle lag
+	Turn Off Layer	Slå av lag
+	Turn Quick Properties off (QPMODE)	Slå av hurtigegenskaper (QPMODE)
+	Type	Type
+	Type a command	Skriv en kommando
+	Type text; Enter starts a new paragraph	Skriv tekst; Enter starter et nytt avsnitt
+	UCS Icon	UCS-ikon
+	Undo	Angre
+	Undo (⌘Z)	Angre (⌘Z)
+	Ungroup	Opphev gruppering
+	Union	Forening
+	Unisolate Layer	Opphev isolering av lag
+	Units...	Enheter...
+	Unlock Layer	Lås opp lag
+	Unmerge Cells	Del celler
+	Unsaved Layer State	Ulagret lagtilstand
+	Up	Opp
+	Update	Oppdater
+	Use System Setting	Bruk systeminnstilling
+	User	Bruker
+	User Parameters	Brukerparametere
+	User Preferences	Brukerinnstillinger
+	Username	Brukernavn
+	VP Color	VP-farge
+	VP Freeze	VP-frys
+	Value	Verdi
+	Value:	Verdi:
+	Variables	Variabler
+	Version	Versjon
+	Version 2000	Versjon 2000
+	Version 2004	Versjon 2004
+	Version 2007	Versjon 2007
+	Version 2010	Versjon 2010
+	Version 2013	Versjon 2013
+	Version 2018	Versjon 2018
+	Version {version}	Versjon {version}
+	Vertical	Loddrett
+	VerticalDistance	Vertikal avstand
+	View	Visning
+	ViewCube	ViewCube
+	Viewport	Visningsvindu
+	Viewport Layer Freeze	Frys lag i visningsvindu
+	Viewport Properties	Egenskaper for visningsvindu
+	Viewport is locked	Visningsvinduet er låst
+	Viewport scale	Skala for visningsvindu
+	Viewport {id}	Visningsvindu {id}
+	Viewports	Visningsvinduer
+	Volume	Volum
+	W	V
+	WCS	WCS
+	White	Hvit
+	Width factor	Breddefaktor
+	Window	Vindu
+	Wipeout	Wipeout
+	Workspace Switching	Bytte av arbeidsområde
+	Write Block	Skriv blokk
+	X	X
+	Xline	Konstruksjonslinje
+	Y	Y
+	Yellow	Gul
+	Yes	Ja
+	Zoom	Zoom
+	Zoom All	Zoom alt
+	Zoom Dynamic	Zoom dynamisk
+	Zoom Extents	Zoom utstrekning
+	Zoom In	Zoom inn
+	Zoom Object	Zoom objekt
+	Zoom Out	Zoom ut
+	Zoom Previous	Zoom forrige
+	Zoom Realtime	Zoom sanntid
+	Zoom Window	Zoom vindu
+	error	feil
+	min	min
+	objects	objekter
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (begrensning {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind}-begrensning {name} = {expression}  (dobbeltklikk for å redigere)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  Ny brukerparameter
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩ for å fullføre
+@plural	{n} commit	{n} commit|{n} commits
+@plural	{n} contributor	{n} bidragsyter|{n} bidragsytere
+	Drawing as bytes	Tegning som byte
+	Services	Tjenester
+	Hide Forja	Skjul Forja
+	Hide Others	Skjul andre
+	Accessibility	Tilgjengelighet
+	Show System Cursor	Vis systemmarkør
+	Animation Effects	Animasjonseffekter
+	Animation effects	Animasjonseffekter
+	3D Mouse...	3D-mus...
+	3D Mouse	3D-mus
+	Calibrate 3D Mouse	Kalibrer 3D-mus
+	3D Mouse Navigation	3D-musnavigasjon
+	3D mouse input is unavailable on this platform	3D-musinndata er ikke tilgjengelig på denne plattformen
+	No supported 3D mouse found	Fant ingen støttet 3D-mus
+	Release the 3D mouse to calibrate its resting position	Slipp 3D-musen for å kalibrere hvilestillingen
+	3D mouse connected	3D-mus tilkoblet
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D-musen er opptatt, muligens av 3DxWare eller på grunn av manglende enhetstillatelser
+	3D mouse disconnected	3D-mus frakoblet
+	3D mouse input could not be started	Kunne ikke starte 3D-musinndata
+	Enable 3D mouse navigation	Slå på 3D-musnavigasjon
+	Pan sensitivity	Panoreringsfølsomhet
+	Zoom sensitivity	Zoomfølsomhet
+	Reverse zoom direction	Snu zoomretning
+	Calibrate	Kalibrer
+	Move sideways to pan; push/pull or twist to zoom.	Beveg sideveis for å panorere; skyv/trekk eller vri for å zoome.
+	Left device button: zoom extents. Right device button: calibrate.	Venstre enhetsknapp: zoom utstrekning. Høyre enhetsknapp: kalibrer.
+	Hatch Pattern	Skraveringsmønster
+	Search for pattern	Søk etter mønster
+	Not a number or distance: {text}	Ikke et tall eller en avstand: {text}
+	Query Texts	Spørring i tekster
+	Analyze Shapes	Analyser former
+	Check for Updates…	Se etter oppdateringer…
+	Forja is up to date.	Forja er oppdatert.
+	Could not check for updates.	Kunne ikke se etter oppdateringer.
+	Find All	Finn alle
+	Find what:	Finn:
+	Match case	Skill mellom store og små bokstaver
+	Replace	Erstatt
+	Replace All	Erstatt alle
+	Replace with:	Erstatt med:
+	Replacement text	Erstatningstekst
+	Results	Resultater
+	Searches the current space.	Søker i gjeldende rom.
+	Text to find	Tekst som skal finnes
+	Whole words	Hele ord
+	Nothing found	Fant ingenting
+	Ctrl+Enter to apply	Ctrl+Enter for å bruke
+	Edit Text	Rediger tekst
+	The drawing changed. Close the window and open it again.	Tegningen ble endret. Lukk vinduet og åpne det på nytt.
+	A bracket with its layouts	En parentes med tilhørende oppsett
+	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	En hurtigtast du angir, har forrang over Forjas egen. Endringer trer i kraft umiddelbart og huskes til neste gang.
+	Add: Pick points	Legg til: Velg punkter
+	Add: Select objects	Legg til: Velg objekter
+	Add…	Legg til…
+	Alias	Alias
+	Alias file: {file}	Aliasfil: {file}
+	Aliases are saved in your Forja profile and survive restarts.	Alias lagres i Forja-profilen din og beholdes etter omstart.
+	Associative	Assosiativ
+	Back to Forja's shortcut	Tilbake til Forjas hurtigtast
+	Back to drawing	Tilbake til tegningen
+	Backup copies are off, so the current file will be replaced.	Sikkerhetskopier er slått av, så den gjeldende filen blir erstattet.
+	Block to create or edit	Blokk som skal opprettes eller redigeres
+	Bottom left	Nederst til venstre
+	Bottom right	Nederst til høyre
+	Boundaries	Avgrensninger
+	Boundaries picked: {n}	Valgte avgrensninger: {n}
+	Centered	Sentrert
+	Choose the command the alias starts.	Velg kommandoen aliaset starter.
+	Click the ruler to add a tab stop, right-click to remove one	Klikk på linjalen for å legge til et tabulatorstopp, høyreklikk for å fjerne et
+	Click to set new origin	Klikk for å angi nytt origo
+	Close Block Editor	Lukk blokkredigering
+	Color 1	Farge 1
+	Color 2	Farge 2
+	Command	Kommando
+	Command Mode	Kommandomodus
+	Create separate hatches	Opprett separate skraveringer
+	Crossing selection color:	Farge for kryssende utvalg:
+	Curved	Buet
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 og eldre beholder dem. Bruk Lagre som for å beholde dem i tegningen.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF beholder dem. Bruk Lagre som for å beholde dem i tegningen.
+	Default Mode	Standardmodus
+	Default to boundary extents	Bruk avgrensningens utstrekning som standard
+	Define each corner of the selection window with a separate click.	Angi hvert hjørne av utvalgsvinduet med et eget klikk.
+	Discard	Forkast
+	Don't Save	Ikke lagre
+	Drawing (inches)	Tegning (tommer)
+	Drawing (mm)	Tegning (mm)
+	ENTER	ENTER
+	Edit Block Definition	Rediger blokkdefinisjon
+	Edit Mode	Redigeringsmodus
+	Edit…	Rediger…
+	Exclude:	Ekskluder:
+	Font	Skrift
+	Grips	Gripepunkter
+	Groups	Grupper
+	Hatch and Gradient	Skravur og gradient
+	Hatch origin	Skraveringsorigo
+	Hatches	Skraveringer
+	Hemispherical	Halvkuleformet
+	Ignore	Ignorer
+	Imperial (inches)	Imperial (tommer)
+	Imperial units	Imperiale enheter
+	Import and replace	Importer og erstatt
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Import: det finnes ingen fildialog her; kjør ALIASEDIT med filens innhold i tekstparameteren.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	Import av en fil erstatter dine {n} alias og alle endringer som ikke er tatt i bruk ennå.
+	Import…	Importer…
+	Indicate selection area	Vis utvalgsområde
+	Interface scale	Grensesnittskala
+	Inverted	Invertert
+	Island	Øy
+	Island detection	Øydeteksjon
+	Italic	Kursiv
+	Justify	Justering
+	Keep my aliases	Behold aliasene mine
+	Keyboard Shortcuts	Hurtigtaster
+	Longer click duration:	Lengre klikkvarighet:
+	Menu	Meny
+	Metric (millimetres)	Metrisk (millimeter)
+	Metric units	Metriske enheter
+	More than {n} aliases.	Mer enn {n} alias.
+	Multiline text	Flerlinjet tekst
+	Needs Ctrl, Alt or a function key	Krever Ctrl, Alt eller en funksjonstast
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Ny og den første tegningen ved oppstart bruker disse enhetene med mindre en standardmal er angitt (QNEWTEMPLATE).
+	New block	Ny blokk
+	No alias file loaded. REINIT replaces these aliases with a file's.	Ingen aliasfil er lastet. REINIT erstatter disse aliasene med en fils.
+	No objects selected and no command running:	Ingen objekter valgt og ingen kommando kjører:
+	Object grouping	Objektgruppering
+	Object selection limit for display of grips	Grense for antall valgte objekter for visning av gripepunkter
+	Objects on locked layers	Objekter på låste lag
+	Objects selected and no command running:	Objekter valgt og ingen kommando kjører:
+	Open in Block Editor	Åpne i blokkredigering
+	Origin: {x}, {y}	Origo: {x}, {y}
+	Outer	Ytre
+	Overline	Overstreking
+	Preferences	Innstillinger
+	Press the keys	Trykk tastene
+	Preview	Forhåndsvisning
+	Repeat last command	Gjenta forrige kommando
+	Replaces the shortcut of {commands}	Erstatter hurtigtasten for {commands}
+	Right-Click Customization	Tilpasning av høyreklikk
+	Right-Click Customization...	Tilpasning av høyreklikk...
+	Run ALIASEDIT with the file's contents using its text parameter.	Kjør ALIASEDIT med filens innhold i tekstparameteren.
+	Sample drawing	Eksempeltegning
+	Save Anyway	Lagre likevel
+	Save Block	Lagre blokk
+	Save Block As	Lagre blokk som
+	Save alias	Lagre alias
+	Save cancelled: {path} was not changed.	Lagring avbrutt: {path} ble ikke endret.
+	Save changes to block "{name}"?	Lagre endringer i blokken «{name}»?
+	Save changes to {name}?	Lagre endringer i {name}?
+	Saving {name} will remove content	Lagring av {name} fjerner innhold
+	Select boundaries to remove	Velg avgrensninger som skal fjernes
+	Select using two clicks only	Velg med bare to klikk
+	Selection Area Effect	Effekt for utvalgsområde
+	Selection Preview Filter	Filter for utvalgsforhåndsvisning
+	Selection area opacity:	Åpenhet for utvalgsområde:
+	Selection effect color	Farge for utvalgseffekt
+	Selection modes	Utvalgsmoduser
+	Selection preview	Utvalgsforhåndsvisning
+	Shape	Form
+	Shortcut Menu	Hurtigmeny
+	Shortcut Menu: always enabled	Hurtigmeny: alltid aktivert
+	Shortcut Menu: enabled when command options are present	Hurtigmeny: aktivert når kommandoalternativer finnes
+	Show grips	Vis gripepunkter
+	Specified origin	Angitt origo
+	Spherical	Kuleformet
+	Tables	Tabeller
+	Text color	Tekstfarge
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Den gjeldende filen ser ikke hel ut, så {name} beholdes som den er, og den gjeldende filen blir erstattet.
+	The current file is kept as {name} until the next save.	Den gjeldende filen beholdes som {name} til neste lagring.
+	There is nothing here yet. To get started, create or open a drawing.	Det er ingenting her ennå. Kom i gang ved å opprette eller åpne en tegning.
+	This format can't keep these objects yet: {objects}.	Dette formatet kan ikke beholde disse objektene ennå: {objects}.
+	Top left	Øverst til venstre
+	Top right	Øverst til høyre
+	Turn on time-sensitive right-click	Slå på tidsfølsomt høyreklikk
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Når det er slått av, gjør et høyreklikk mens en kommando kjører det som Tilpasning av høyreklikk angir for kommandomodus.
+	Type an alias name.	Skriv inn et aliasnavn.
+	Underline	Understreking
+	Units of new drawings	Enheter for nye tegninger
+	Unsaved changes	Ulagrede endringer
+	Use current origin	Bruk gjeldende origo
+	Visual Effect Settings	Innstillinger for visuelle effekter
+	Visual Effect Settings...	Innstillinger for visuelle effekter...
+	When a command is active	Når en kommando er aktiv
+	When no command is active	Når ingen kommando er aktiv
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Mens en kommando kjører, er et raskt klikk Enter, og et lengre klikk åpner hurtigmenyen.
+	While a command runs:	Mens en kommando kjører:
+	Window selection color:	Farge for vindusutvalg:
+	Xrefs	Xref-er
+	Your changes will be lost if you don't save them.	Endringene dine går tapt hvis du ikke lagrer dem.
+	built-in	innebygd
+	milliseconds	millisekunder
+	overrides built-in	overstyrer innebygd
+	{alias} is already defined; select it and use Edit.	{alias} er allerede definert; velg det og bruk Rediger.
+	{command} is an unknown command.	{command} er en ukjent kommando.
+	{count} more types	{count} flere typer
+	{n} more warnings; see the command line.	{n} flere advarsler; se kommandolinjen.
+	Align Multileaders	Juster flerhenvisningslinjer
+	Analyze Usage	Analyser bruk
+	Break-line Symbol	Brytlinjesymbol
+	Change	Endre
+	Change Properties	Endre egenskaper
+	Clear Recent Files	Tøm nylige filer
+	Clip Xref	Beskjær xref
+	Collect	Samle
+	Collect Multileaders	Samle flerhenvisningslinjer
+	Convert Text to Mtext	Konverter tekst til flerlinjet tekst
+	Customize	Tilpass
+	DView	DView
+	Drag Dynamic Grip	Dra dynamisk gripepunkt
+	Dynamic Block Data	Dynamiske blokkdata
+	Dynamic Block Grips	Dynamiske blokkgripepunkter
+	Dynamic Block Reference	Dynamisk blokkreferanse
+	Edit Command Aliases (PGP)...	Rediger kommandoalias (PGP)...
+	Edit Multileader	Rediger flerhenvisningslinje
+	Evaluate LISP	Evaluer LISP
+	Explode Attributes to Text	Eksploder attributter til tekst
+	Express Tools	Express Tools
+	Hatch Pick	Skraveringsvalg
+	Implied Loops	Implisitte løkker
+	Keyboard Shortcuts...	Hurtigtaster...
+	Load Application...	Last inn program...
+	Move/Copy/Rotate	Flytt/kopier/roter
+	Multiple Insert	Flere innsettinger
+	Open Recent	Åpne nylige
+	Raster Image Reference...	Rasterbildereferanse...
+	Raster Images	Rasterbilder
+	Run Script...	Kjør skript...
+	Save Layout as Template	Lagre oppsett som mal
+	Set Dynamic Property	Angi dynamisk egenskap
+	Sheet Books to PDF...	Arksamlinger til PDF...
+	Units	Enheter
+	Xref	Xref
+	Xref Clip Frame	Xref-beskjæringsramme
+	Add a drawing file as a block library	Legg til en tegningsfil som blokkbibliotek
+	Add a folder of drawings or a drawing file to use its blocks.	Legg til en mappe med tegninger eller en tegningsfil for å bruke blokkene.
+	Block Libraries	Blokkbiblioteker
+	Block Library	Blokkbibliotek
+	Blocks Palette	Blokkpalett
+	Click a block, then pick its insertion point.	Klikk på en blokk, og velg deretter innsettingspunktet.
+	Current Drawing	Gjeldende tegning
+	Details	Detaljer
+	Extra Large Icons	Ekstra store ikoner
+	Folder or file	Mappe eller fil
+	Import Library Block	Importer bibliotekblokk
+	Insert and Explode	Sett inn og eksploder
+	Large Icons	Store ikoner
+	Libraries	Biblioteker
+	Medium Icons	Mellomstore ikoner
+	No block matches the filter.	Ingen blokk samsvarer med filteret.
+	This block is already in the drawing, so its definition is used.	Denne blokken finnes allerede i tegningen, så definisjonen brukes.
+	Open Library...	Åpne bibliotek...
+	Read the library again	Les biblioteket på nytt
+	Reading the library...	Leser biblioteket...
+	Refresh	Oppdater
+	Remove from the list	Fjern fra listen
+	Repeat Placement	Gjenta plassering
+	Small Icons	Små ikoner
+	This drawing has no blocks.	Denne tegningen har ingen blokker.
+	This library has no drawings or blocks.	Dette biblioteket har ingen tegninger eller blokker.
+	Only the first {n} are shown.	Bare de første {n} vises.
+	Additional Tools	Flere verktøy
+	Every library linetype is loaded.	Alle bibliotekets linjetyper er lastet.
+	Global scale factor	Global skalafaktor
+	Point Size	Punktstørrelse
+	This drawing has no layouts.	Denne tegningen har ingen oppsett.
+	Printer/plotter	Skriver/plotter
+	Paper size	Papirstørrelse
+	Orientation	Retning
+	Plot area	Plottområde
+	Plot offset	Plottforskyvning
+	Window <	Vindu <
+	Apply to Layout	Bruk på oppsett
+	Geometric	Geometrisk
+	Constraint bar transparency (%)	Gjennomsiktighet for begrensningslinje (%)
+	Dimensional	Dimensjonell
+	Distance tolerance	Avstandstoleranse
+	Angle tolerance (degrees)	Vinkeltoleranse (grader)
+	Current	Gjeldende
+	Draw new objects with the selected linetype	Tegn nye objekter med valgt linjetype
+	New style name	Nytt stilnavn
+	PDF on the paper chosen below	PDF på papiret valgt nedenfor
+	Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm	Avstand fra nedre venstre hjørne av utskriftsområdet; verdier fra −100000 til 100000 mm
+	Paper units per drawing unit, or a ratio such as 1:50	Papirenheter per tegningsenhet, eller et forhold som 1:50
+	Plot objects with their transparency (PLOTTRANSPARENCYOVERRIDE can override it)	Plott objekter med gjennomsiktigheten sin (PLOTTRANSPARENCYOVERRIDE kan overstyre den)
+	Pick the window's corners in the drawing	Velg vinduets hjørner i tegningen
+	Save these settings in the layout's page setup	Lagre disse innstillingene i oppsettets sideoppsett
+	The sheet as these settings plot it	Arket slik disse innstillingene plotter det
+	From File...	Fra fil...
+	Hide ViewCube	Skjul ViewCube
+	Hide UCS Icon	Skjul UCS-ikon
+	Coordinate system	Koordinatsystem
+	UCS icon: World Coordinate System	UCS-ikon: verdenskoordinatsystem
+	Forja draws in the World Coordinate System; user coordinate systems aren't available yet.	Forja tegner i verdenskoordinatsystemet; brukerkoordinatsystemer er ikke tilgjengelige ennå.
+	Insertion scale	Innsettingsskala
+	Units to scale inserted content	Enheter for skalering av innsatt innhold
+	Sample output	Eksempelutdata
+	Forja did not close normally. These drawings were autosaved:	Forja ble ikke avsluttet normalt. Disse tegningene ble lagret automatisk:
+	Later	Senere
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Forja can't draw again until it restarts.	Grafikkenheten sluttet å fungere (en driver-tilbakestilling eller en GPU som sluttet å svare). Forja kan ikke tegne igjen før den startes på nytt.
+	Nothing needed autosaving.	Ingenting trengte automatisk lagring.
+	A recovery copy of the open drawing with unsaved changes was autosaved.	En gjenopprettingskopi av den åpne tegningen med ulagrede endringer ble lagret automatisk.
+	Dismiss	Lukk
+	Forja could not write a recovery copy, so recent changes would be lost if the app stopped now.	Forja kunne ikke skrive en gjenopprettingskopi, så nylige endringer ville gått tapt hvis appen stoppet nå.
+	Keep the files and ask again next time	Behold filene og spør igjen neste gang
+	Part of Forja failed, and the app kept running.	En del av Forja sluttet å fungere, men appen fortsatte å kjøre.
+	Part of Forja keeps failing, so it can't continue.	En del av Forja feiler stadig, så den kan ikke fortsette.
+	Close Forja	Lukk Forja
+	This drawing has no blocks with attributes.	Denne tegningen har ingen blokker med attributter.
+	Block:	Blokk:
+	Sync	Synk
+	Tag	Etikett
+	Prompt	Ledetekst
+	Mode	Modus
+	Move Up	Flytt opp
+	Move Down	Flytt ned
+	Bring every reference in line with these definitions	Bring alle referanser i samsvar med disse definisjonene
+	This drawing has no named viewport configurations.	Denne tegningen har ingen navngitte konfigurasjoner for visningsvinduer.
+	Delete the saved configuration	Slett den lagrede konfigurasjonen
+	landscape	liggende
+	Forja page	Forja-side
+	GitHub	GitHub
+	Report an issue	Rapporter et problem
+	Part of the Nodalia suite of open engineering tools.	En del av Nodalia-pakken med åpne ingeniørverktøy.
+	Open source. No telemetry.	Åpen kildekode. Ingen telemetri.
+	Alignment	Justering
+	Alignment Station and Offset	Stasjon og forskyvning for trasé
+	Alignment from PIs	Trasé fra skjæringspunkter
+	Alignment from Polyline	Trasé fra polylinje
+	Civil	Anlegg
+	Contours	Høydekurver
+	Create TIN Surface	Opprett TIN-flate
+	Create from Points of Intersection	Opprett fra skjæringspunkter
+	Create from Polyline	Opprett fra polylinje
+	Cross Section	Tverrsnitt
+	Define Profile	Definer profil
+	Define Vertical Alignment	Definer vertikaltrasé
+	Elevation at Point	Høyde i punkt
+	Elevation at Station	Høyde ved stasjon
+	Export LandXML...	Eksporter LandXML...
+	Export Survey Points...	Eksporter oppmålingspunkter...
+	Ground Profile	Terrengprofil
+	Import LandXML...	Importer LandXML...
+	Import Survey Points...	Importer oppmålingspunkter...
+	Profile	Profil
+	Profile Elevation	Profilhøyde
+	Station Labels	Stasjonsetiketter
+	Station and Offset	Stasjon og forskyvning
+	Surface	Flate
+	Surface Contours	Flatehøydekurver
+	Surface Elevation	Flatehøyde
+	Surface Volume	Flatevolum
+	Import OBJ Mesh...	Importer OBJ-mesh...
+	Import STL Mesh...	Importer STL-mesh...
+	Export OBJ Mesh...	Eksporter OBJ-mesh...
+	Export STL Mesh...	Eksporter STL-mesh...
+	Mesh Properties	Mesh-egenskaper
+	Templates	Maler
+	Mechanical, A3	Mekanisk, A3
+	ISO sheet in mm with a title block	ISO-ark i mm med tegningshode
+	Architecture plan	Arkitekturplan
+	Metric, structural grid and layers	Metrisk, konstruksjonsraster og lag
+	Civil site plan	Situasjonsplan for anlegg
+	Metres, survey grid and C-layers	Meter, oppmålingsraster og C-lag
+	Electrical, A3	Elektro, A3
+	Single-line sheet with symbols	Enlinjeark med symboler
+	Drawing Units	Tegningsenheter
+	Layer States	Lagtilstander
+	Layer States ({n})	Lagtilstander ({n})
+	No saved states yet.	Ingen lagrede tilstander ennå.
+	Restore these layer settings	Gjenopprett disse laginnstillingene
+	Save the layers as…	Lagre lagene som…

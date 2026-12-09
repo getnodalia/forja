@@ -1,0 +1,1596 @@
+# Hebrew (he) catalog. Format: context<TAB>source<TAB>translation (see es.tsv in this folder).
+# Original translations written from the meaning of the English source; product and technology names stay as they are.
+#
+	  Cancel  	ביטול
+	  OK  	אישור
+	 or [	או [
+	% of all commits	% מכל ה-commits
+	* Wildcard Match	* התאמת תו כללי
+	*VARIES*	*משתנה*
+	+  |  Top  |  2D Wireframe	+  |  עליון  |  מסגרת תיל דו-ממדית
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	חלון תצוגה אחד
+	2 Points	2 נקודות
+	2 Viewports	2 חלונות תצוגה
+	2D Solid	גוף מלא דו-ממדי
+	3 Points	3 נקודות
+	3 Viewports	3 חלונות תצוגה
+	3D Face	פאה תלת-ממדית
+	3D Operations	פעולות תלת-ממדיות
+	3D Polyline	פוליליין תלת-ממדי
+	4 Viewports	4 חלונות תצוגה
+	< Less than	< קטן מ
+	<> Not Equal	<> לא שווה
+	= Equals	= שווה
+	> Greater than	> גדול מ
+	A drawing opened from a file keeps that file's format.	שרטוט שנפתח מקובץ שומר על פורמט הקובץ.
+	A variable name starts with a letter and has only letters, digits and _	שם משתנה מתחיל באות ומכיל רק אותיות, ספרות ו-_
+	About	אודות
+	About Forja	אודות Forja
+	Absolute	מוחלט
+	Add Current Scale	הוספת קנה המידה הנוכחי
+	Add Leader	הוספת קו הפניה
+	Add Vertex	הוספת קודקוד
+	Add/Delete Scales...	הוספה/מחיקה של קני מידה...
+	Additional angles	זוויות נוספות
+	Align	יישור
+	Align Text	יישור טקסט
+	Aligned	מיושר
+	All	הכול
+	All Annotation Objects	כל אובייקטי ההערות
+	All Scales	כל קני המידה
+	All Used Layers	כל השכבות בשימוש
+	All files	כל הקבצים
+	An array that would create more objects than this is refused.	מערך שיוצר יותר אובייקטים מכך נדחה.
+	Angle	זווית
+	Angular	זוויתי
+	Annotation Visibility	נראות הערות
+	Annotation scale	קנה מידה להערות
+	Annotative Object Scale	קנה מידה של אובייקט בעל הערות
+	Annotative Update	עדכון בעל הערות
+	Apparent Intersection	חיתוך מדומה
+	Append to current selection set	הוספה לקבוצת הבחירה הנוכחית
+	Apply	החלה
+	Apply to:	החלה על:
+	Apply true color	החלת צבע אמיתי
+	Arc	קשת
+	Arc Length	אורך קשת
+	Area	שטח
+	Arrange Panel	סידור הלוח
+	Array	מערך
+	Arrow size	גודל חץ
+	Attach	צירוף
+	Attach DWG...	צירוף DWG...
+	Attribute	מאפיין
+	Attribute Definition	הגדרת מאפיין
+	Attribute Display	תצוגת מאפיינים
+	Audit	ביקורת
+	Auto (system language)	אוטומטי (שפת המערכת)
+	Auto Constrain	אילוץ אוטומטי
+	AutoConstrain	אילוץ אוטומטי
+	Automatic save every	שמירה אוטומטית כל
+	Automatic save file location	מיקום קובץ השמירה האוטומטית
+	Backup copy	עותק גיבוי
+	Create backup copy with each save	יצירת עותק גיבוי בכל שמירה
+	Axis, End	ציר, סוף
+	B	B
+	Base	בסיס
+	Baseline	קו בסיס
+	Batch Publish	פרסום אצווה
+	Batch Publish...	פרסום אצווה...
+	Binary assets added	נכסים בינאריים שנוספו
+	Binary assets removed	נכסים בינאריים שהוסרו
+	Bind	קישור
+	Bind...	קישור...
+	Blend	מיזוג
+	Block	בלוק
+	Block Attribute Manager...	מנהל מאפייני בלוק...
+	Block Description...	תיאור בלוק...
+	Block Editor	עורך בלוקים
+	Block Reference	הפניה לבלוק
+	Block...	בלוק...
+	Blocks	בלוקים
+	Blue	כחול
+	Bold	מודגש
+	Boolean	בוליאני
+	Boundary	גבול
+	Boundary...	גבול...
+	Box	תיבה
+	Break	שבירה
+	Break At Point	שבירה בנקודה
+	Bring Above Objects	הבא מעל אובייקטים
+	Bring Annotations to Front	הבא הערות לחזית
+	Bring to Front	הבא לחזית
+	Bulleted list	רשימת תבליטים
+	ByBlock	לפי בלוק
+	ByColor	לפי צבע
+	ByLayer	לפי שכבה
+	Forja	Forja
+	Forja Help	עזרה של Forja
+	Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Forja שומרת את ההעדפות, מצבי הצמדת האובייקט ומתגי השרטוט האלה עבור חשבון המשתמש שלך ומשחזרת אותם בהפעלה.
+	Cancel	ביטול
+	Cartesian (x, y)	קרטזי (x, y)
+	Center	מרכז
+	Center Line	קו מרכז
+	Center Mark	סימן מרכז
+	Center X	מרכז X
+	Center Y	מרכז Y
+	Center Z	מרכז Z
+	Center, Diameter	מרכז, קוטר
+	Center, Radius	מרכז, רדיוס
+	Center, Start, Angle	מרכז, התחלה, זווית
+	Center, Start, End	מרכז, התחלה, סוף
+	Center, Start, Length	מרכז, התחלה, אורך
+	Chamfer	שיפוע פינה
+	Change Space	החלפת מרחב
+	Change to Current Layer	שינוי לשכבה הנוכחית
+	Changed: {n}	שונו: {n}
+	Changes apply at once and are kept for next time.	השינויים חלים מיד ונשמרים לפעם הבאה.
+	Circle	עיגול
+	Circumference	היקף
+	Clear	ניקוי
+	Clear Command History	ניקוי היסטוריית הפקודות
+	Clear History	ניקוי היסטוריה
+	Clip	חיתוך תצוגה
+	Clip Viewport	חיתוך חלון תצוגה
+	Clipboard	לוח עריכה
+	Close	סגירה
+	Maximize	הגדלה
+	Minimize	מזעור
+	Close All	סגירת הכול
+	Close All Other Drawings	סגירת כל השרטוטים האחרים
+	Close Array Editing	סגירת עריכת מערך
+	Close Comparison	סגירת השוואה
+	Export Comparison	ייצוא השוואה
+	Closed	סגור
+	Coincident	חופף
+	Collapse Palettes	כיווץ לוחות
+	Collapse Tool Sets	כיווץ ערכות כלים
+	Collinear	קולינארי
+	Color	צבע
+	Color 8	צבע 8
+	Color 9	צבע 9
+	Color Index	אינדקס צבעים
+	Color...	צבע...
+	Command Aliases	כינויי פקודות
+	Command History	היסטוריית פקודות
+	Command Line	שורת פקודה
+	Command Line History Lines	שורות בהיסטוריית הפקודות
+	Command Reference	מדריך פקודות
+	Command line history	היסטוריית שורת הפקודה
+	Commits	Commits
+	Company	חברה
+	Compare Drawings...	השוואת שרטוטים...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	תכנון ושרטוט בעזרת מחשב: יישום CAD בקוד פתוח, שנכתב מאפס ב-Rust בלבד.
+	Concentric	קונצנטרי
+	Cone	חרוט
+	Constraint Bars	סרגלי אילוצים
+	Constraint Settings	הגדרות אילוצים
+	Construction Line	קו בנייה
+	Contents	תוכן
+	Continue	המשך
+	Contributors	תורמים
+	Control Vertices	קודקודי בקרה
+	Convert	המרה
+	Convert to Arc	המרה לקשת
+	Convert to Line	המרה לקו
+	Copy	העתקה
+	Copy Full File Path	העתקת נתיב הקובץ המלא
+	Copy History	העתקת היסטוריה
+	Copy Layout	העתקת פריסה
+	Copy Nested Objects	העתקת אובייקטים מקוננים
+	Copy Selection	העתקת הבחירה
+	Copy as JSON	העתקה כ-JSON
+	Copy with Base Point	העתקה עם נקודת בסיס
+	Count	ספירה
+	Count List	רשימת ספירה
+	Count Table	טבלת ספירה
+	Create Block	יצירת בלוק
+	Creates a user parameter	יוצר פרמטר משתמש
+	Crosshair size	גודל הצלב
+	Ctrl+Enter to finish	Ctrl+Enter לסיום
+	Current Scale Only	קנה המידה הנוכחי בלבד
+	Current layer	שכבה נוכחית
+	Current selection	בחירה נוכחית
+	Current: {color}	נוכחי: {color}
+	Cut	גזירה
+	Cut with Base Point	גזירה עם נקודת בסיס
+	Cyan	ציאן
+	Cylinder	גליל
+	DWG	DWG
+	DWG Reference...	הפניה ל-DWG...
+	DXF	DXF
+	Dark	כהה
+	Data Extraction...	חילוץ נתונים...
+	Data Link...	קישור נתונים...
+	Default	ברירת מחדל
+	Default Save Format	פורמט שמירה ברירת מחדל
+	Default Save Version	גרסת שמירה ברירת מחדל
+	Default save version	גרסת שמירה ברירת מחדל
+	Define Attributes	הגדרת מאפיינים
+	Define Attributes...	הגדרת מאפיינים...
+	Defined width	רוחב מוגדר
+	Degree	מעלה
+	Degrees of Freedom	דרגות חופש
+	Degrees of freedom: {n}	דרגות חופש: {n}
+	Delete	מחיקה
+	Delete Column	מחיקת עמודה
+	Delete Constraints	מחיקת אילוצים
+	Delete Current Scale	מחיקת קנה המידה הנוכחי
+	Delete Dimension Style	מחיקת סגנון מידות
+	Delete Duplicate Objects	מחיקת אובייקטים כפולים
+	Delete Layer	מחיקת שכבה
+	Delete Layer State	מחיקת מצב שכבות
+	Delete Layout	מחיקת פריסה
+	Delete Row	מחיקת שורה
+	Delete Text Style	מחיקת סגנון טקסט
+	Delta X	דלתא X
+	Delta Y	דלתא Y
+	Description	תיאור
+	Deselect All	ביטול כל הבחירות
+	Detach	ניתוק
+	Diameter	קוטר
+	Dim scale overall	קנה מידה כולל למידות
+	Dim style	סגנון מידות
+	Dimension	מידה
+	Dimension Break	שבירת מידה
+	Dimension Edit	עריכת מידה
+	Dimension Objects Only	אובייקטי מידה בלבד
+	Dimension Space	מרווח מידות
+	Dimension Style Override	עקיפת סגנון מידות
+	Dimension Style...	סגנון מידות...
+	Dimension Text Edit	עריכת טקסט מידה
+	Dimension style	סגנון מידות
+	Dimensional Constraint	אילוץ ממדי
+	Dimensional Constraint Parameters	פרמטרים של אילוץ ממדי
+	Dimensional Constraints	אילוצים ממדיים
+	Disassociate Dimensions	ניתוק שיוך מידות
+	Display	תצוגה
+	Display name	שם תצוגה
+	Distance	מרחק
+	Divide	חלוקה
+	Do not plot (click: plot)	אל תדפיס (לחיצה: הדפסה)
+	Donut	דונאט
+	Double-click to edit the description	לחיצה כפולה לעריכת התיאור
+	Down	למטה
+	Drafting	שרטוט
+	Drafting Settings	הגדרות שרטוט
+	Drafting Settings...	הגדרות שרטוט...
+	Draw	ציור
+	Draw Order	סדר ציור
+	Drawing (DWG)	שרטוט (DWG)
+	Drawing (DXF)	שרטוט (DXF)
+	Drawing Limits	גבולות השרטוט
+	Drawing Recovery Manager...	מנהל שחזור שרטוטים...
+	Drawing Template (DWT)	תבנית שרטוט (DWT)
+	Drawing Utilities	כלי עזר לשרטוט
+	Drawings (DWG, DXF)	שרטוטים (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	שרטוטים שעדיין אין להם קובץ נשמרים בגרסת ברירת המחדל. 0 דקות מכבה את השמירה האוטומטית.
+	Dynamic	דינמי
+	Dynamic Dimensions	מידות דינמיות
+	Dynamic Input	קלט דינמי
+	Dynamic Input (F12)	קלט דינמי (F12)
+	E	E
+	Edit	עריכה
+	Edit Array	עריכת מערך
+	Edit Attributes...	עריכת מאפיינים...
+	Edit Table Cell	עריכת תא בטבלה
+	Edit Text...	עריכת טקסט...
+	Elevation	גובה
+	Ellipse	אליפסה
+	Elliptical Arc	קשת אליפטית
+	Enable Dynamic Input (F12)	הפעלת קלט דינמי (F12)
+	End Object Isolation	סיום בידוד אובייקטים
+	End Width	רוחב סיום
+	End X	סוף X
+	End Y	סוף Y
+	End angle	זווית סיום
+	Endpoint	נקודת קצה
+	Enter	Enter
+	Enter Top, Zero or Bottom.	הזינו Top, Zero או Bottom.
+	Enter a fit data option	הזינו אפשרות של נתוני התאמה
+	Enter a pattern name	הזינו שם דוגמה
+	Enter a vertex editing option	הזינו אפשרות לעריכת קודקודים
+	Enter an option	הזינו אפשרות
+	Enter angle of xline	הזינו את זווית ה-xline
+	Enter angle of xline (0)	הזינו את זווית ה-xline (0)
+	Enter area of rectangle in current units	הזינו את שטח המלבן ביחידות הנוכחיות
+	Enter attribute prompt	הזינו את הנחיית המאפיין
+	Enter attribute tag name	הזינו את שם התג של המאפיין
+	Enter attribute value	הזינו את ערך המאפיין
+	Enter block name	הזינו את שם הבלוק
+	Enter constraint type	הזינו את סוג האילוץ
+	Enter continuity	הזינו רציפות
+	Enter default attribute value	הזינו את ערך ברירת המחדל של המאפיין
+	Enter degree of spline	הזינו את דרגת הספליין
+	Enter delta angle	הזינו זווית דלתא
+	Enter delta length	הזינו אורך דלתא
+	Enter dimension text	הזינו טקסט מידה
+	Enter dimension text (<> = measurement)	הזינו טקסט מידה (<> = מדידה)
+	Enter dimension value or [name=expression]	הזינו ערך מידה או [שם=ביטוי]
+	Enter dimension variable name to override	הזינו את שם משתנה המידה לעקיפה
+	Enter justification type	הזינו את סוג היישור
+	Enter leader text	הזינו את טקסט קו ההפניה
+	Enter mline scale	הזינו את קנה המידה של mline
+	Enter mode	הזינו מצב
+	Enter name of block to insert	הזינו את שם הבלוק להוספה
+	Enter new text	הזינו טקסט חדש
+	Enter next point	הזינו את הנקודה הבאה
+	Enter number of columns	הזינו את מספר העמודות
+	Enter number of data rows	הזינו את מספר שורות הנתונים
+	Enter number of items	הזינו את מספר הפריטים
+	Enter number of items along path	הזינו את מספר הפריטים לאורך הנתיב
+	Enter number of sides	הזינו את מספר הצלעות
+	Enter number of turns	הזינו את מספר הסיבובים
+	Enter percentage length	הזינו אורך באחוזים
+	Enter rectangle length	הזינו את אורך המלבן
+	Enter rectangle width	הזינו את רוחב המלבן
+	Enter scale factor	הזינו מקדם קנה מידה
+	Enter text	הזינו טקסט
+	Enter text (use \P for new paragraphs)	הזינו טקסט (השתמשו ב-\P לפסקאות חדשות)
+	Enter the number of segments	הזינו את מספר הקטעים
+	Enter twist direction of helix	הזינו את כיוון הפיתול של הסליל
+	Entire drawing	כל השרטוט
+	Equal	שווה
+	Erase	מחיקה
+	Evaluate	חישוב
+	Exclude from new selection set	החרגה מקבוצת הבחירה החדשה
+	Explode	פירוק
+	Export	ייצוא
+	Export Table	ייצוא טבלה
+	Export to PDF...	ייצוא ל-PDF...
+	Export...	ייצוא...
+	Expression	ביטוי
+	Extend	הארכה
+	Extension	הרחבה
+	Extents	גבולות
+	External Reference	הפניה חיצונית
+	External References	הפניות חיצוניות
+	Extrude	שחול
+	File	קובץ
+	File Tab	לשונית קובץ
+	Fillet	עיגול פינה
+	Filter	מסנן
+	Filters	מסננים
+	Find and Replace	חיפוש והחלפה
+	Find...	חיפוש...
+	First	ראשון
+	First commit	ה-commit הראשון
+	Fit Points	נקודות התאמה
+	Fix	קיבוע
+	Flatten Objects	שיטוח אובייקטים
+	Format	פורמט
+	Freehand	יד חופשית
+	Freeze	הקפאה
+	Freeze Layer	הקפאת שכבה
+	Freeze in new viewports	הקפאה בחלונות תצוגה חדשים
+	Freeze/Thaw	הקפאה/הפשרה
+	Freeze/Thaw in all viewports	הקפאה/הפשרה בכל חלונות התצוגה
+	Freeze/Thaw in the current viewport	הקפאה/הפשרה בחלון התצוגה הנוכחי
+	From	מ־
+	From Template...	מתבנית...
+	General	כללי
+	Geometric Center	מרכז גאומטרי
+	Geometric Constraint	אילוץ גאומטרי
+	Geometric Constraints	אילוצים גאומטריים
+	Geometry	גאומטריה
+	Get Variable	קבלת משתנה
+	Get View	קבלת תצוגה
+	Get from the Drawing	קבלה מהשרטוט
+	Global	גלובלי
+	Global width	רוחב גלובלי
+	Grab bag	שונות
+	Gradient	מעבר צבע
+	Gradient...	מעבר צבע...
+	Green	ירוק
+	Grid (F7)	רשת (F7)
+	Grid Display	תצוגת רשת
+	Grid On (F7)	רשת פעילה (F7)
+	Grid snap	הצמדה לרשת
+	Grid spacing	מרווח הרשת
+	Grip Edit	עריכה באמצעות ידיות
+	Grip Mirror	שיקוף באמצעות ידיות
+	Grip Option	אפשרות ידיות
+	Grip Rotate	סיבוב באמצעות ידיות
+	Grip Scale	שינוי קנה מידה באמצעות ידיות
+	Grip Stretch	מתיחה באמצעות ידיות
+	Grip size	גודל הידיות
+	Group	קבוצה
+	Group Edit	עריכת קבוצה
+	Group Options	אפשרויות קבוצה
+	Group Selection	בחירת קבוצה
+	Hatch	קווקו
+	Hatch Edit	עריכת קווקו
+	Hatch Patterns	דוגמאות קווקו
+	Hatch...	קווקו...
+	Height	גובה
+	Height: {height}	גובה: {height}
+	Helix	סליל
+	Help	עזרה
+	Hide All	הסתרת הכול
+	Hide All Constraint Bars	הסתרת כל סרגלי האילוצים
+	Hide All Dynamic Dimensions	הסתרת כל המידות הדינמיות
+	Hide Layer List	הסתרת רשימת השכבות
+	Hide Objects	הסתרת אובייקטים
+	Hide Palette	הסתרת לוח
+	Hide Palettes	הסתרת לוחות
+	History	היסטוריה
+	Hold Shift to add to the selection	החזיקו Shift כדי להוסיף לבחירה
+	Home	בית
+	Horizontal	אופקי
+	HorizontalDistance	מרחק אופקי
+	How to apply:	אופן ההחלה:
+	ID Point	נקודת זיהוי
+	Import	ייבוא
+	Import...	ייבוא...
+	In	התקרבות
+	In-window Menu Bar	שורת תפריטים בתוך החלון
+	Include in new selection set	הכללה בקבוצת הבחירה החדשה
+	Increment angle	זווית מדרגה
+	Index Color	צבע אינדקס
+	Index color: {index}	צבע אינדקס: {index}
+	Infer Constraints	הסקת אילוצים
+	Inquiry	שאילתה
+	Insert	הוספה
+	Insert Block	הוספת בלוק
+	Insert Column	הוספת עמודה
+	Insert Row	הוספת שורה
+	Insert Table Formula	הוספת נוסחת טבלה
+	Insert tab	הוספת לשונית
+	Insert this block	הוספת הבלוק הזה
+	Insertion	הוספה
+	Insertion X	הוספה X
+	Insertion Y	הוספה Y
+	Insertion Z	הוספה Z
+	Inspect Constraints	בדיקת אילוצים
+	Inspect Drawing	בדיקת השרטוט
+	Inspection	בדיקה
+	Interface Language	שפת הממשק
+	Interface Theme	ערכת נושא לממשק
+	Interface language	שפת הממשק
+	Interface theme	ערכת נושא לממשק
+	Intersect	חיתוך
+	Intersection	חיתוך
+	Isolate	בידוד
+	Isolate Layer	בידוד שכבה
+	Isolate Objects	בידוד אובייקטים
+	Isometric Drafting	שרטוט איזומטרי
+	Isometric Plane	מישור איזומטרי
+	Isometric snap	הצמדה איזומטרית
+	Jogged	מקוטע
+	Jogged Linear	לינארי מקוטע
+	Join	חיבור
+	Keep the system cursor visible over the drawing area	השארת סמן המערכת גלוי מעל אזור השרטוט
+	Language	שפה
+	Largest array	המערך הגדול ביותר
+	Last	אחרון
+	Last commit	ה-commit האחרון
+	Layer	שכבה
+	Layer Delete	מחיקת שכבה
+	Layer Match	התאמת שכבה
+	Layer Merge	מיזוג שכבות
+	Layer Off	כיבוי שכבה
+	Layer Properties	מאפייני שכבה
+	Layer Properties Manager	מנהל מאפייני שכבות
+	Layer Properties Manager — current viewport	מנהל מאפייני שכבות — חלון התצוגה הנוכחי
+	Layer State	מצב שכבות
+	Layer States Manager...	מנהל מצבי שכבות...
+	Layer Tools	כלי שכבות
+	Layer contains objects (double-click to make current)	השכבה מכילה אובייקטים (לחיצה כפולה להגדרה כנוכחית)
+	Layer is empty (double-click to make current)	השכבה ריקה (לחיצה כפולה להגדרה כנוכחית)
+	Layers	שכבות
+	Layers Palette	לוח שכבות
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	שכבות מוצגות: {shown} מתוך {total}.   שכבה נוכחית: {layer}
+	Layout	פריסה
+	Layout list	רשימת פריסות
+	Layout paper	נייר הפריסה
+	Leader	קו הפניה
+	Leaders Only	קווי הפניה בלבד
+	Left	שמאל
+	Length	אורך
+	Length X	אורך X
+	Length Y	אורך Y
+	Lengthen	הארכת אורך
+	Licence	רישיון
+	Light	בהיר
+	Line	קו
+	Line delta	שינוי בשורות
+	Linear	לינארי
+	Lines +/−	שורות +/−
+	Lines added	שורות שנוספו
+	Lines deleted	שורות שנמחקו
+	Lines of Command History	שורות בהיסטוריית הפקודות
+	Linetype	סוג קו
+	Linetype Scale	קנה מידה של סוג קו
+	Linetype scale	קנה מידה של סוג קו
+	Loaded	נטען
+	Lock viewport	נעילת חלון תצוגה
+	Ltscale	Ltscale
+	Linetype...	סוג קו...
+	Lineweight	עובי קו
+	Lineweight...	עובי קו...
+	List	רשימה
+	List Blocks	רשימת בלוקים
+	List Dimension Styles	רשימת סגנונות מידות
+	List Groups	רשימת קבוצות
+	List Layer States	רשימת מצבי שכבות
+	List Layouts	רשימת פריסות
+	List System Variables	רשימת משתני מערכת
+	List Text Styles	רשימת סגנונות טקסט
+	Load all	טעינת הכול
+	Load...	טעינה...
+	Loaded linetypes	סוגי קו שנטענו
+	Lock	נעילה
+	Lock Layer	נעילת שכבה
+	Lock/Unlock	נעילה/שחרור נעילה
+	Loft	Loft
+	MODEL	MODEL
+	MText	MText
+	Magenta	מג'נטה
+	Major line every	קו ראשי כל
+	Make Current	הגדרה כנוכחי
+	Make Object's Layer Current	הגדרת שכבת האובייקט כנוכחית
+	Make it a block of this drawing, keeping its layer names	הפיכה לבלוק של שרטוט זה, תוך שמירה על שמות השכבות שלו
+	Make it a block of this drawing; its layers become NAME$0$LAYER	הפיכה לבלוק של שרטוט זה; השכבות שלו הופכות ל-NAME$0$LAYER
+	Make...	יצירה...
+	Match Layer	התאמת שכבה
+	Match Properties	התאמת מאפיינים
+	Measure	מדידה
+	Measure Distance	מדידת מרחק
+	Measure Geometry	מדידת גאומטריה
+	Merge Cells	מיזוג תאים
+	Merged PRs	PRs ממוזגים
+	Mid Between 2 Points	אמצע בין 2 נקודות
+	Midpoint	נקודת אמצע
+	Mirror	שיקוף
+	Model	מודל
+	Model Space (in viewport)	מרחב מודל (בחלון תצוגה)
+	Model background	רקע המודל
+	Modeling	מידול
+	Models	מודלים
+	Modify	שינוי
+	More toolbar commands	עוד פקודות בסרגל הכלים
+	Move	הזזה
+	Multileader	קו הפניה מרובה
+	Multileader Style...	סגנון קו הפניה מרובה...
+	Multileader style	סגנון קו הפניה מרובה
+	Multiline	קו מרובה
+	Multiline Style...	סגנון קו מרובה...
+	Multiline Text	טקסט מרובה שורות
+	Multiline Text...	טקסט מרובה שורות...
+	Multiline...	קו מרובה...
+	Multiple	מרובה
+	Multiple Point	נקודות מרובות
+	My	שלי
+	My properties: not available yet	המאפיינים שלי: עדיין לא זמין
+	N	N
+	Name	שם
+	Name (A–Z)	שם (א–ת)
+	Named Viewports...	חלונות תצוגה בעלי שם...
+	Named Views...	תצוגות בעלות שם...
+	Nearest	הקרוב ביותר
+	New	חדש
+	New (metric)	חדש (מטרי)
+	New Drawing	שרטוט חדש
+	New Drawing (⌘N)	שרטוט חדש (⌘N)
+	New Drawing...	שרטוט חדש...
+	New Layer	שכבה חדשה
+	New Layout	פריסה חדשה
+	New VP Freeze	הקפאה בחלון תצוגה חדש
+	New Viewports...	חלונות תצוגה חדשים...
+	New from Template...	חדש מתבנית...
+	New layout	פריסה חדשה
+	New state name	שם המצב החדש
+	Next Change	השינוי הבא
+	No	לא
+	No blocks defined in this drawing.	לא הוגדרו בלוקים בשרטוט זה.
+	No contributor data was built into this copy.	לא נבנו נתוני תורמים בעותק זה.
+	No external references are attached.	לא צורפו הפניות חיצוניות.
+	No model credits were built into this copy.	לא נבנו קרדיטים של דגמים בעותק זה.
+	No saved layer states	אין מצבי שכבות שמורים
+	No selection	אין בחירה
+	Node	צומת
+	None	ללא
+	Normal	רגיל
+	Not Found	לא נמצא
+	Not affiliated with Autodesk, Inc.	אין קשר ל-Autodesk, Inc.
+	Not available	לא זמין
+	Not available yet	עדיין לא זמין
+	Not loaded	לא נטען
+	Numbered list	רשימה ממוספרת
+	OK	אישור
+	Object	אובייקט
+	Object Snap	הצמדת אובייקט
+	Object Snap (F3)	הצמדת אובייקט (F3)
+	Object Snap On (F3)	הצמדת אובייקט פעילה (F3)
+	Object Snap Tracking	מעקב הצמדת אובייקט
+	Object Snap Tracking (F11)	מעקב הצמדת אובייקט (F11)
+	Object Snap Tracking Settings	הגדרות מעקב הצמדת אובייקט
+	Object snap aperture	פתח הצמדת האובייקט
+	Object snap marker size	גודל סמן הצמדת האובייקט
+	Object type:	סוג אובייקט:
+	Oblique	נטוי
+	Off	כבוי
+	Offset	קיזוז
+	On	פעיל
+	On/Off	הפעלה/כיבוי
+	One of the Crafting Apps by the ArtCraft team and community.	אחת מיישומי Crafting של צוות ArtCraft והקהילה.
+	Only in this drawing: {n}	רק בשרטוט זה: {n}
+	Only in {name}: {n}	רק ב-{name}: {n}
+	Oops	Oops
+	Open	פתיחה
+	Open (⌘O)	פתיחה (⌘O)
+	Open Sample Drawing	פתיחת שרטוט לדוגמה
+	Open Xref	פתיחת Xref
+	Open and Save	פתיחה ושמירה
+	Open sample drawing	פתיחת שרטוט לדוגמה
+	Open...	פתיחה...
+	Operator:	אופרטור:
+	Options	אפשרויות
+	Options...	אפשרויות...
+	Orbit	הקפה
+	Ordinate	אורדינטה
+	Ortho (F8)	Ortho (F8)
+	Ortho Mode	מצב Ortho
+	Ortho Mode (F8)	מצב Ortho (F8)
+	Osnap Settings...	הגדרות Osnap...
+	Out	התרחקות
+	Over-constrained	אילוץ יתר
+	Overlay	שכבת-על
+	Override	עקיפה
+	PAPER	PAPER
+	Paste to Command Line	הדבקה בשורת הפקודה
+	Percent	אחוז
+	Pickbox size	גודל תיבת הבחירה
+	Plotter Manager	מנהל מדפסות
+	Plotter Manager...	מנהל מדפסות...
+	Polar (distance < angle)	קוטבי (מרחק < זווית)
+	PRs	PRs
+	Page Setup Manager	מנהל הגדרות עמוד
+	Page Setup Manager...	מנהל הגדרות עמוד...
+	Pan	פנורמה
+	Pan Down	פנורמה למטה
+	Pan Left	פנורמה שמאלה
+	Pan Right	פנורמה ימינה
+	Pan Up	פנורמה למעלה
+	Paper Space	מרחב נייר
+	Parallel	מקביל
+	Parameters Manager	מנהל פרמטרים
+	Parametric	פרמטרי
+	Paste	הדבקה
+	Paste as Block	הדבקה כבלוק
+	Paste to Original Coordinates	הדבקה בקואורדינטות המקוריות
+	Path Array	מערך לאורך נתיב
+	Pattern	דוגמה
+	Perpendicular	מאונך
+	Plot	הדפסה
+	Plot (click: do not plot)	הדפסה (לחיצה: אל תדפיס)
+	Plot Preview	תצוגה מקדימה להדפסה
+	Plot Window	חלון הדפסה
+	Plot style	סגנון הדפסה
+	Plot style attached to	סגנון הדפסה מצורף אל
+	Plot style table	טבלת סגנונות הדפסה
+	Plot Style...	סגנון הדפסה...
+	Plot Style Manager	מנהל סגנונות הדפסה
+	Plot Style Manager...	מנהל סגנונות הדפסה...
+	Plot Styles...	סגנונות הדפסה...
+	New CTB	CTB חדש
+	New STB	STB חדש
+	New style	סגנון חדש
+	Polar angle measurement	מדידת זווית קוטבית
+	Polar distance	מרחק קוטבי
+	PolarSnap	הצמדה קוטבית
+	Polygonal Viewport	חלון תצוגה פוליגוני
+	Polyline Edit	עריכת פוליליין
+	Previous Change	השינוי הקודם
+	Profiles	פרופילים
+	QuickCalc Pick	בחירה ב-QuickCalc
+	Recalculate Table Formulas	חישוב מחדש של נוסחאות הטבלה
+	Recent Commands	פקודות אחרונות
+	Recent Input	קלט אחרון
+	Rectangular snap	הצמדה מלבנית
+	Reference Manager	מנהל הפניות
+	Reference Name	שם ההפניה
+	References: {n}	הפניות: {n}
+	Reinitialize	אתחול מחדש
+	Relative to last segment	יחסית לקטע האחרון
+	Reload	טעינה מחדש
+	Reload All	טעינת הכול מחדש
+	Remove Vertex	הסרת קודקוד
+	Reset Panel Layout	איפוס פריסת הלוחות
+	Reset keeps the interface language.	האיפוס שומר על שפת הממשק.
+	Reset to Defaults	איפוס לברירות מחדל
+	SVG drawings (SVG, SVGZ)	שרטוטי SVG (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	קובצי GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	קובצי הדפסה (PLT, HPGL)
+	Save new drawings as	שמירת שרטוטים חדשים בתור
+	Saved Path	נתיב שמור
+	Scale List...	רשימת קני מידה...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	מגדילי מסך, קוראי מסך ומקליטים עוקבים אחרי סמן המערכת.
+	Select Similar	בחירת דומים
+	Select objects first, then choose a command	בחרו אובייקטים תחילה, ואז בחרו פקודה
+	Selection	בחירה
+	Send Hatches to Back	שליחת קווקו אחורה
+	Send Under Objects	שליחה מתחת לאובייקטים
+	Set Current Viewport	הגדרת חלון התצוגה הנוכחי
+	Set Table Cell Style	הגדרת סגנון תא בטבלה
+	Settings...	הגדרות...
+	Show Annotative Objects	הצגת אובייקטים בעלי הערות
+	Show Quick Properties for selected objects	הצגת מאפיינים מהירים לאובייקטים שנבחרו
+	Show and hide the tools of this category	הצגה והסתרה של הכלים בקטגוריה זו
+	Show command prompting near the crosshairs	הצגת הנחיות הפקודה ליד הצלב
+	Show in Tool Sets	הצגה בערכות כלים
+	Snap Overrides	עקיפות הצמדה
+	Snap type	סוג הצמדה
+	Snap, grid, polar tracking and Dynamic Input:	הצמדה, רשת, מעקב קוטבי וקלט דינמי:
+	Solid Editing	עריכת גופים מלאים
+	Spline Edit	עריכת ספליין
+	Stretch Vertex	מתיחת קודקוד
+	Synchronize Multiple-scale Positions	סנכרון מיקומים בקני מידה מרובים
+	Table Breaks	שבירות טבלה
+	Table Cell Style	סגנון תא בטבלה
+	Temporary track point	נקודת מעקב זמנית
+	Text Objects Only	אובייקטי טקסט בלבד
+	Thaw Layer	הפשרת שכבה
+	The aperture is how near the cursor must come to a point for an object snap to find it.	הפתח הוא המרחק שבו הסמן צריך להיות מנקודה כדי שהצמדת אובייקט תמצא אותה.
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	לחיצה ימנית רגישת זמן: לחיצה מהירה היא Enter, החזקה פותחת את התפריט
+	To	אל
+	Tolerance...	סובלנות...
+	Track orthogonally only	מעקב אורתוגונלי בלבד
+	Track using all polar angle settings	מעקב לפי כל הגדרות הזווית הקוטבית
+	Turn On Layer	הפעלת שכבה
+	Turned off, a right-click while a command runs always opens the shortcut menu.	כשהאפשרות כבויה, לחיצה ימנית בזמן ריצת פקודה פותחת תמיד את תפריט הקיצור.
+	Units Conversion	המרת יחידות
+	Unload	פריקה
+	Unloaded	נפרק
+	Unlock viewport	שחרור נעילת חלון תצוגה
+	Unreferenced	ללא הפניה
+	Unresolved	לא נפתר
+	Update Data Links	עדכון קישורי נתונים
+	Use for this layout	שימוש בפריסה זו
+	Display plot styles	הצגת סגנונות הדפסה
+	No plot style tables.	אין טבלאות סגנונות הדפסה.
+	A built-in table: editing it keeps an edited copy in the drawing.	טבלה מובנית: עריכתה שומרת עותק ערוך בשרטוט.
+	Keep an editable copy of this table in the drawing	שמירת עותק ניתן לעריכה של טבלה זו בשרטוט
+	Layout {name}: {table}	פריסה {name}: {table}
+	Grayscale	גווני אפור
+	Screening	הצללה
+	Use object linetype	שימוש בסוג הקו של האובייקט
+	Use object lineweight	שימוש בעובי הקו של האובייקט
+	Remove	הסרה
+	Add	הוספה
+	Open a drawing first.	פתחו שרטוט קודם.
+	Plot table type	סוג טבלת הדפסה
+	Color-dependent	תלוי צבע
+	Named	בעל שם
+	Plus/minus	פלוס/מינוס
+	Point	נקודה
+	Point Filters	מסנני נקודות
+	Point Style...	סגנון נקודה...
+	Polar Array	מערך קוטבי
+	Polar Tracking	מעקב קוטבי
+	Polar Tracking (F10)	מעקב קוטבי (F10)
+	Polar Tracking On (F10)	מעקב קוטבי פעיל (F10)
+	Polar: {distance} < {angle}°	קוטבי: {distance} < {angle}°
+	Polygon	מצולע
+	Polygonal	פוליגוני
+	Polyline	פוליליין
+	Position X	מיקום X
+	Position Y	מיקום Y
+	Position Z	מיקום Z
+	Precision	דיוק
+	Previous	הקודם
+	Previous Layer	השכבה הקודמת
+	Primitives	פרימיטיבים
+	Print	הדפסה
+	Print...	הדפסה...
+	Properties	מאפיינים
+	Properties Inspector	בודק מאפיינים
+	Properties:	מאפיינים:
+	Proxy	פרוקסי
+	Purge	טיהור
+	Pyramid	פירמידה
+	Quadrant	רבע
+	Query Entities	שאילתת ישויות
+	Quick	מהיר
+	Quick Dimension	מידה מהירה
+	Quick Properties	מאפיינים מהירים
+	Quick Select	בחירה מהירה
+	Quick Select Properties	מאפייני בחירה מהירה
+	Quick Select...	בחירה מהירה...
+	QuickCalc	QuickCalc
+	Quit Forja	יציאה מ-Forja
+	Radius	רדיוס
+	Raster Image	תמונת רסטר
+	Ray	קרן
+	Read-only	לקריאה בלבד
+	Real name	שם אמיתי
+	Realtime	בזמן אמת
+	Reassociate Dimensions	שיוך מחדש של מידות
+	Recent	אחרונים
+	Recover...	שחזור...
+	Rectangle	מלבן
+	Rectangular	מלבני
+	Rectangular Array	מערך מלבני
+	Red	אדום
+	Redo	ביצוע חוזר
+	Redo (⇧⌘Z)	ביצוע חוזר (⇧⌘Z)
+	Redraw	ציור מחדש
+	Regen	Regen
+	Regen All	Regen לכול
+	Region	אזור
+	Region/Mass Properties	מאפייני אזור/מסה
+	Relative	יחסי
+	Remove Leader	הסרת קו הפניה
+	Remove the viewport override	הסרת עקיפת חלון התצוגה
+	Add to Working Set	הוספה לערכת העבודה
+	Edit Reference In-Place	עריכת הפניה במקום
+	Save Reference Edits	שמירת עריכות הפניה
+	Website	אתר אינטרנט
+	Working Set	ערכת עבודה
+	Xref and Block In-place Editing	עריכה במקום של Xref ובלוק
+	Rename Dimension Style	שינוי שם סגנון מידות
+	Rename Layer	שינוי שם שכבה
+	Rename Layer State	שינוי שם מצב שכבות
+	Rename Layout	שינוי שם פריסה
+	Rename Text Style	שינוי שם סגנון טקסט
+	Rename...	שינוי שם...
+	Repeat {command}	חזרה על {command}
+	Replace Block...	החלפת בלוק...
+	Requires a point (x,y, @dx,dy or @d<a).	נדרשת נקודה (x,y, ‏@dx,dy או @d<a).
+	Reset Palettes	איפוס לוחות
+	Restore	שחזור
+	Restore Layer State	שחזור מצב שכבות
+	Reverse	היפוך
+	Reverse the order	היפוך הסדר
+	Revision Cloud	ענן רוויזיה
+	Revolve	סיבוב סביב ציר
+	Right	ימין
+	Rotate	סיבוב
+	Rotation	סיבוב
+	S	S
+	Save	שמירה
+	Save (⌘S)	שמירה (⌘S)
+	Save As	שמירה בשם
+	Save As...	שמירה בשם...
+	Save Layer State	שמירת מצב שכבות
+	Save State	שמירת מצב
+	Scale	קנה מידה
+	Search for layer	חיפוש שכבה
+	Search for parameter	חיפוש פרמטר
+	Second and next points:	הנקודה השנייה והבאות:
+	Select	בחירה
+	Select 2D polyline	בחירת פוליליין דו-ממדי
+	Select All	בחירת הכול
+	Select Objects	בחירת אובייקטים
+	Select a 2D polyline.	בחרו פוליליין דו-ממדי.
+	Select a block reference.	בחרו הפניה לבלוק.
+	Select a circle or arc.	בחרו מעגל או קשת.
+	Select a closed polyline	בחירת פוליליין סגור
+	Select a closed polyline, circle, ellipse or closed spline.	בחרו פוליליין סגור, מעגל, אליפסה או ספליין סגור.
+	Select a closed polyline.	בחרו פוליליין סגור.
+	Select a curve as the path.	בחרו עקומה כנתיב.
+	Select a dimension constraint type	בחרו סוג אילוץ מידה
+	Select a line object	בחירת אובייקט קו
+	Select a line object.	בחרו אובייקט קו.
+	Select a line or an arc.	בחרו קו או קשת.
+	Select a line or polyline segment	בחירת קו או קטע פוליליין
+	Select a line, arc or open polyline.	בחרו קו, קשת או פוליליין פתוח.
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	בחרו קו, קשת, מעגל, פוליליין, אליפסה או ספליין כנתיב.
+	Select a line, circle, arc or polyline segment.	בחרו קו, מעגל, קשת או קטע פוליליין.
+	Select a line.	בחרו קו.
+	Select a polyline.	בחרו פוליליין.
+	Select a text, mtext, attribute definition or dimension.	בחרו טקסט, mtext, הגדרת מאפיין או מידה.
+	Select an annotation object	בחירת אובייקט הערה
+	Select an arc or circle	בחירת קשת או מעגל
+	Select an arc.	בחרו קשת.
+	Select an object	בחירת אובייקט
+	Select an object to change	בחירת אובייקט לשינוי
+	Select an object to measure	בחירת אובייקט למדידה
+	Select an object.	בחרו אובייקט.
+	Select an open curve.	בחרו עקומה פתוחה.
+	Select an open line, arc, polyline, ellipse arc or spline.	בחרו קו פתוח, קשת, פוליליין, קשת אליפסה או ספליין.
+	Select arc or circle	בחירת קשת או מעגל
+	Select arc or polyline arc segment	בחירת קשת או קטע קשת של פוליליין
+	Select arc style	בחירת סגנון קשת
+	Select arc, circle, line	בחירת קשת, מעגל, קו
+	Select at least two objects to join.	בחרו לפחות שני אובייקטים לחיבור.
+	Select circle or arc to add center mark	בחירת מעגל או קשת להוספת סימן מרכז
+	Select closed objects (regions, closed polylines, circles).	בחרו אובייקטים סגורים (אזורים, פוליליינים סגורים, מעגלים).
+	Select first line	בחירת הקו הראשון
+	Select first line or arc	בחירת הקו או הקשת הראשונים
+	Select first object	בחירת האובייקט הראשון
+	Select first point	בחירת הנקודה הראשונה
+	Select nested objects to copy	בחירת אובייקטים מקוננים להעתקה
+	Select object	בחירת אובייקט
+	Select object to dimension	בחירת אובייקט למידה
+	Select object to divide	בחירת אובייקט לחלוקה
+	Select object to extend or shift-select to trim	בחירת אובייקט להארכה, או בחירה עם Shift לחיתוך
+	Select object to measure	בחירת אובייקט למדידה
+	Select object to offset	בחירת אובייקט לקיזוז
+	Select object to trim or shift-select to extend	בחירת אובייקט לחיתוך, או בחירה עם Shift להארכה
+	Select objects	בחירת אובייקטים
+	Select objects (crossing window first corner)	בחירת אובייקטים (פינה ראשונה של חלון חוצה)
+	Select objects to array.	בחרו אובייקטים למערך.
+	Select objects to stretch by crossing-window or crossing-polygon...	בחרו אובייקטים למתיחה באמצעות חלון חוצה או מצולע חוצה...
+	Select objects:	בחירת אובייקטים:
+	Select one polyline (Multiple is available through the JSON form).	בחרו פוליליין אחד (Multiple זמין דרך טופס ה-JSON).
+	Select path curve	בחירת עקומת נתיב
+	Select point or object	בחירת נקודה או אובייקט
+	Select polyline	בחירת פוליליין
+	Select second line	בחירת הקו השני
+	Select second line or shift-select to apply corner	בחירת הקו השני, או בחירה עם Shift להחלת פינה
+	Select second object	בחירת האובייקט השני
+	Select second object or shift-select to apply corner	בחירת האובייקט השני, או בחירה עם Shift להחלת פינה
+	Select second point	בחירת הנקודה השנייה
+	Select spline	בחירת ספליין
+	Select symmetry line	בחירת קו סימטריה
+	Select two points	בחירת שתי נקודות
+	Selection Cycling	מעבר מחזורי בין בחירות
+	Send to Back	שליחה אחורה
+	Set Current	הגדרה כנוכחי
+	Set Current Dimension Style	הגדרת סגנון המידות הנוכחי
+	Set Current Text Style	הגדרת סגנון הטקסט הנוכחי
+	Set Layer Properties	הגדרת מאפייני שכבה
+	Set Properties	הגדרת מאפיינים
+	Set Table Cell	הגדרת תא בטבלה
+	Set Variable	הגדרת משתנה
+	Set View	הגדרת תצוגה
+	Share	שיתוף
+	Show	הצגה
+	Show All	הצגת הכול
+	Show All Constraint Bars	הצגת כל סרגלי האילוצים
+	Show All Dynamic Dimensions	הצגת כל המידות הדינמיות
+	Show Layer List	הצגת רשימת השכבות
+	Show/Hide Lineweight	הצגה/הסתרה של עובי קו
+	Show/Hide Transparency	הצגה/הסתרה של שקיפות
+	Single Line Text	טקסט שורה אחת
+	Single Point	נקודה בודדת
+	Single...	בודד...
+	Smooth	החלקה
+	Snap	הצמדה
+	Snap Mode	מצב הצמדה
+	Snap Mode (F9)	מצב הצמדה (F9)
+	Snap On (F9)	הצמדה פעילה (F9)
+	Snap X spacing	מרווח הצמדה ב-X
+	Snap and Grid	הצמדה ורשת
+	Solid	גוף מלא
+	Sort	מיון
+	Specify a point	ציינו נקודה
+	Specify a scale for the hatch pattern	ציינו קנה מידה לדוגמת הקווקו
+	Specify a second extension line origin	ציינו את מוצא קו ההרחבה השני
+	Specify an angle for the hatch pattern	ציינו זווית לדוגמת הקווקו
+	Specify angle end point	ציינו את נקודת הסיום של הזווית
+	Specify angle of dimension line	ציינו את זווית קו המידה
+	Specify angle of dimension text	ציינו את זווית טקסט המידה
+	Specify angle start point	ציינו את נקודת ההתחלה של הזווית
+	Specify angle vertex	ציינו את קודקוד הזווית
+	Specify angle vertex point	ציינו את נקודת קודקוד הזווית
+	Specify arc length dimension location	ציינו את מיקום מידת אורך הקשת
+	Specify axis endpoint of ellipse	ציינו את נקודת הקצה של ציר האליפסה
+	Specify base diameter	ציינו את קוטר הבסיס
+	Specify base point	ציינו נקודת בסיס
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	ציינו נקודת בסיס או הזזה (גררו עם לחצן העכבר האמצעי לפנורמה בזמן אמת)
+	Specify base radius	ציינו את רדיוס הבסיס
+	Specify center of donut	ציינו את מרכז הדונאט
+	Specify center of ellipse	ציינו את מרכז האליפסה
+	Specify center of polygon	ציינו את מרכז המצולע
+	Specify center point for circle	ציינו את נקודת המרכז של המעגל
+	Specify center point of arc	ציינו את נקודת המרכז של הקשת
+	Specify center point of array	ציינו את נקודת המרכז של המערך
+	Specify center point of base	ציינו את נקודת המרכז של הבסיס
+	Specify corner of viewport	ציינו את פינת חלון התצוגה
+	Specify corner of window, enter a scale factor (nX or nXP)	ציינו את פינת החלון, או הזינו מקדם קנה מידה (nX או nXP)
+	Specify diameter of circle	ציינו את קוטר המעגל
+	Specify dimension arc line location	ציינו את מיקום קו קשת המידה
+	Specify dimension line location	ציינו את מיקום קו המידה
+	Specify distance between turns	ציינו את המרחק בין הסיבובים
+	Specify distance to other axis	ציינו את המרחק לציר השני
+	Specify end angle	ציינו זווית סיום
+	Specify end point of arc	ציינו את נקודת הסיום של הקשת
+	Specify end point of arc (hold Ctrl to switch direction)	ציינו את נקודת הסיום של הקשת (החזיקו Ctrl להחלפת כיוון)
+	Specify ending width	ציינו רוחב סיום
+	Specify ending width for next segment	ציינו רוחב סיום לקטע הבא
+	Specify endpoint of arc	ציינו את נקודת הקצה של הקשת
+	Specify endpoint of axis	ציינו את נקודת הקצה של הציר
+	Specify endpoint of line	ציינו את נקודת הקצה של הקו
+	Specify feature location	ציינו את מיקום התכונה
+	Specify fillet radius	ציינו רדיוס עיגול פינה
+	Specify fillet radius for rectangles	ציינו רדיוס עיגול פינה למלבנים
+	Specify first angle endpoint	ציינו את נקודת הקצה הראשונה של הזווית
+	Specify first chamfer distance	ציינו את מרחק השיפוע הראשון
+	Specify first chamfer distance for rectangles	ציינו את מרחק השיפוע הראשון למלבנים
+	Specify first constraint point	ציינו את נקודת האילוץ הראשונה
+	Specify first corner	ציינו את הפינה הראשונה
+	Specify first corner point	ציינו את נקודת הפינה הראשונה
+	Specify first destination point	ציינו את נקודת היעד הראשונה
+	Specify first end point of circle's diameter	ציינו את נקודת הקצה הראשונה של קוטר המעגל
+	Specify first endpoint of edge	ציינו את נקודת הקצה הראשונה של הצלע
+	Specify first extension line origin	ציינו את מוצא קו ההרחבה הראשון
+	Specify first point	ציינו את הנקודה הראשונה
+	Specify first point of mirror line	ציינו את הנקודה הראשונה של קו השיקוף
+	Specify first point on circle	ציינו את הנקודה הראשונה על המעגל
+	Specify first point on circle: _tan to	ציינו את הנקודה הראשונה על המעגל: _tan אל
+	Specify first source point	ציינו את נקודת המקור הראשונה
+	Specify height	ציינו גובה
+	Specify helix height	ציינו את גובה הסליל
+	Specify included angle	ציינו זווית כלולה
+	Specify insertion base point	ציינו את נקודת הבסיס להוספה
+	Specify insertion point	ציינו את נקודת ההוספה
+	Specify inside diameter of donut	ציינו את הקוטר הפנימי של הדונאט
+	Specify leader arrowhead location	ציינו את מיקום ראש החץ של קו ההפניה
+	Specify leader endpoint	ציינו את נקודת הקצה של קו ההפניה
+	Specify leader landing location	ציינו את מיקום נקודת הנחיתה של קו ההפניה
+	Specify length for rectangles	ציינו אורך למלבנים
+	Specify length of chord	ציינו את אורך המיתר
+	Specify length of segment	ציינו את אורך הקטע
+	Specify line width for rectangles	ציינו רוחב קו למלבנים
+	Specify location for new vertex	ציינו מיקום לקודקוד חדש
+	Specify minimum length of arc	ציינו את האורך המינימלי של הקשת
+	Specify new end point	ציינו נקודת קצה חדשה
+	Specify new location for marked vertex	ציינו מיקום חדש לקודקוד המסומן
+	Specify new width for all segments	ציינו רוחב חדש לכל הקטעים
+	Specify next point	ציינו את הנקודה הבאה
+	Specify offset distance	ציינו את מרחק הקיזוז
+	Specify opposite corner	ציינו את הפינה הנגדית
+	Specify other corner point	ציינו את נקודת הפינה השנייה
+	Specify other endpoint of axis	ציינו את נקודת הקצה השנייה של הציר
+	Specify outside diameter of donut	ציינו את הקוטר החיצוני של הדונאט
+	Specify point	ציינו נקודה
+	Specify point on object for first tangent of circle	ציינו נקודה על האובייקט למשיק הראשון של המעגל
+	Specify point on object for second tangent of circle	ציינו נקודה על האובייקט למשיק השני של המעגל
+	Specify point on side to offset	ציינו נקודה בצד שאליו מקזזים
+	Specify radius of arc	ציינו את רדיוס הקשת
+	Specify radius of circle	ציינו את רדיוס המעגל
+	Specify rotation angle	ציינו זווית סיבוב
+	Specify rotation angle of text	ציינו את זווית הסיבוב של הטקסט
+	Specify scale factor	ציינו מקדם קנה מידה
+	Specify second angle endpoint	ציינו את נקודת הקצה השנייה של הזווית
+	Specify second break point	ציינו את נקודת השבירה השנייה
+	Specify second chamfer distance for rectangles	ציינו את מרחק השיפוע השני למלבנים
+	Specify second constraint point	ציינו את נקודת האילוץ השנייה
+	Specify second destination point	ציינו את נקודת היעד השנייה
+	Specify second end point of circle's diameter	ציינו את נקודת הקצה השנייה של קוטר המעגל
+	Specify second endpoint of edge	ציינו את נקודת הקצה השנייה של הצלע
+	Specify second extension line origin	ציינו את מוצא קו ההרחבה השני
+	Specify second point	ציינו את הנקודה השנייה
+	Specify second point of arc	ציינו את הנקודה השנייה של הקשת
+	Specify second point of mirror line	ציינו את הנקודה השנייה של קו השיקוף
+	Specify second point on circle	ציינו את הנקודה השנייה על המעגל
+	Specify second point on circle: _tan to	ציינו את הנקודה השנייה על המעגל: _tan אל
+	Specify second point or <use first point as displacement>	ציינו את הנקודה השנייה או <שימוש בנקודה הראשונה כהזזה>
+	Specify second source point	ציינו את נקודת המקור השנייה
+	Specify side to offset	ציינו את הצד לקיזוז
+	Specify start angle	ציינו זווית התחלה
+	Specify start point	ציינו נקודת התחלה
+	Specify start point of arc	ציינו את נקודת ההתחלה של הקשת
+	Specify start point of polyline	ציינו את נקודת ההתחלה של הפוליליין
+	Specify start point of text	ציינו את נקודת ההתחלה של הטקסט
+	Specify starting width	ציינו רוחב התחלה
+	Specify starting width for next segment	ציינו רוחב התחלה לקטע הבא
+	Specify tangent direction for the start point of arc	ציינו את כיוון המשיק לנקודת ההתחלה של הקשת
+	Specify the elevation for rectangles	ציינו את הגובה למלבנים
+	Specify thickness for rectangles	ציינו עובי למלבנים
+	Specify third point on circle	ציינו את הנקודה השלישית על המעגל
+	Specify third point on circle: _tan to	ציינו את הנקודה השלישית על המעגל: _tan אל
+	Specify third source point or <continue>	ציינו את נקודת המקור השלישית או <המשך>
+	Specify through point	ציינו נקודת מעבר
+	Specify top diameter	ציינו את הקוטר העליון
+	Specify top radius	ציינו את הרדיוס העליון
+	Specify total angle	ציינו זווית כוללת
+	Specify total length	ציינו אורך כולל
+	Specify width for rectangles	ציינו רוחב למלבנים
+	Sphere	כדור
+	Spline	ספליין
+	Stack (type 1/2 then select)	ערימה (הקלידו 1/2 ואז בחרו)
+	Standard	סטנדרטי
+	Start	התחלה
+	Start Width	רוחב התחלה
+	Start X	התחלה X
+	Start Y	התחלה Y
+	Start angle	זווית התחלה
+	Start, Center, Angle	התחלה, מרכז, זווית
+	Start, Center, End	התחלה, מרכז, סוף
+	Start, Center, Length	התחלה, מרכז, אורך
+	Start, End, Angle	התחלה, סוף, זווית
+	Start, End, Direction	התחלה, סוף, כיוון
+	Start, End, Radius	התחלה, סוף, רדיוס
+	Status	סטטוס
+	Status Bar	שורת מצב
+	Stretch	מתיחה
+	Style: Standard	סגנון: סטנדרטי
+	Subtract	החסרה
+	Sweep	סחיפה
+	Switch Drawing	מעבר בין שרטוטים
+	Switch Layout	מעבר בין פריסות
+	Switch between model space in a viewport and paper space	מעבר בין מרחב מודל בחלון תצוגה למרחב נייר
+	Symmetric	סימטרי
+	Synchronize Attributes	סנכרון מאפיינים
+	Toggle PICKADD (off: each pick replaces the selection)	החלפת PICKADD (כבוי: כל בחירה מחליפה את הבחירה)
+	Toggle PICKADD (on: picks add to the selection)	החלפת PICKADD (פעיל: בחירות מתווספות לבחירה)
+	TOP	TOP
+	Table	טבלה
+	Table Style...	סגנון טבלה...
+	Table style	סגנון טבלה
+	Table...	טבלה...
+	Tan, Tan, Radius	Tan, Tan, רדיוס
+	Tan, Tan, Tan	Tan, Tan, Tan
+	Tangent	משיק
+	Text	טקסט
+	Text Editor	עורך טקסט
+	Text Height	גובה טקסט
+	Text Style...	סגנון טקסט...
+	Text height	גובה טקסט
+	Text override	עקיפת טקסט
+	Text style	סגנון טקסט
+	Thaw All Layers	הפשרת כל השכבות
+	There is nothing here yet.	אין כאן שום דבר עדיין.
+	Thickness	עובי
+	Time	זמן
+	To get started, create or open a drawing.	כדי להתחיל, צרו או פתחו שרטוט.
+	Tool Bar	סרגל כלים
+	Tool Sets	ערכות כלים
+	Tools	כלים
+	Torus	טורוס
+	Trace	התחקות
+	Transparency	שקיפות
+	Trim	חיתוך
+	True Color	צבע אמיתי
+	Turn All Layers On	הפעלת כל השכבות
+	Turn Off Layer	כיבוי שכבה
+	Turn Quick Properties off (QPMODE)	כיבוי המאפיינים המהירים (QPMODE)
+	Type	סוג
+	Type a command	הקלידו פקודה
+	Type text; Enter starts a new paragraph	הקלידו טקסט; Enter פותח פסקה חדשה
+	UCS Icon	סמל UCS
+	Undo	ביטול פעולה
+	Undo (⌘Z)	ביטול פעולה (⌘Z)
+	Ungroup	פירוק קבוצה
+	Union	איחוד
+	Unisolate Layer	ביטול בידוד שכבה
+	Units...	יחידות...
+	Unlock Layer	שחרור נעילת שכבה
+	Unmerge Cells	פיצול תאים
+	Unsaved Layer State	מצב שכבות שלא נשמר
+	Up	למעלה
+	Update	עדכון
+	Use System Setting	שימוש בהגדרת המערכת
+	User	משתמש
+	User Parameters	פרמטרי משתמש
+	User Preferences	העדפות משתמש
+	Username	שם משתמש
+	VP Color	צבע חלון תצוגה
+	VP Freeze	הקפאה בחלון תצוגה
+	Value	ערך
+	Value:	ערך:
+	Variables	משתנים
+	Version	גרסה
+	Version 2000	גרסה 2000
+	Version 2004	גרסה 2004
+	Version 2007	גרסה 2007
+	Version 2010	גרסה 2010
+	Version 2013	גרסה 2013
+	Version 2018	גרסה 2018
+	Version {version}	גרסה {version}
+	Vertical	אנכי
+	VerticalDistance	מרחק אנכי
+	View	תצוגה
+	ViewCube	ViewCube
+	Viewport	חלון תצוגה
+	Viewport Layer Freeze	הקפאת שכבה בחלון תצוגה
+	Viewport Properties	מאפייני חלון תצוגה
+	Viewport is locked	חלון התצוגה נעול
+	Viewport scale	קנה מידה של חלון התצוגה
+	Viewport {id}	חלון תצוגה {id}
+	Viewports	חלונות תצוגה
+	Volume	נפח
+	W	W
+	WCS	WCS
+	White	לבן
+	Width factor	מקדם רוחב
+	Window	חלון
+	Wipeout	Wipeout
+	Workspace Switching	החלפת סביבת עבודה
+	Write Block	כתיבת בלוק
+	X	X
+	Xline	Xline
+	Y	Y
+	Yellow	צהוב
+	Yes	כן
+	Zoom	זום
+	Zoom All	זום להכול
+	Zoom Dynamic	זום דינמי
+	Zoom Extents	זום לגבולות
+	Zoom In	התקרבות
+	Zoom Object	זום לאובייקט
+	Zoom Out	התרחקות
+	Zoom Previous	זום קודם
+	Zoom Realtime	זום בזמן אמת
+	Zoom Window	זום לחלון
+	error	שגיאה
+	min	דק׳
+	objects	אובייקטים
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind} (אילוץ {id})
+	{kind} constraint {name} = {expression}  (double-click to edit)	אילוץ {kind} ‏{name} = {expression}  (לחיצה כפולה לעריכה)
+	{name}: {distance} < {angle}°	{name}: {distance} < {angle}°
+	ƒx  New User Parameter	ƒx  פרמטר משתמש חדש
+	ΔLOC	ΔLOC
+	−Bin	−Bin
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩ לסיום
+@plural	{n} commit	{n} commit|{n} commits|{n} commits
+@plural	{n} contributor	{n} תורם|{n} תורמים|{n} תורמים
+	Drawing as bytes	שרטוט כבתים
+	Services	שירותים
+	Hide Forja	הסתרת Forja
+	Hide Others	הסתרת האחרים
+	Accessibility	נגישות
+	Show System Cursor	הצגת סמן המערכת
+	Animation Effects	אפקטי אנימציה
+	Animation effects	אפקטי אנימציה
+	3D Mouse...	עכבר תלת-ממדי...
+	3D Mouse	עכבר תלת-ממדי
+	Calibrate 3D Mouse	כיול עכבר תלת-ממדי
+	3D Mouse Navigation	ניווט בעכבר תלת-ממדי
+	3D mouse input is unavailable on this platform	קלט מעכבר תלת-ממדי אינו זמין בפלטפורמה זו
+	No supported 3D mouse found	לא נמצא עכבר תלת-ממדי נתמך
+	Release the 3D mouse to calibrate its resting position	שחררו את העכבר התלת-ממדי כדי לכייל את מצב המנוחה שלו
+	3D mouse connected	העכבר התלת-ממדי מחובר
+	3D mouse busy, possibly 3DxWare or missing device permissions	העכבר התלת-ממדי תפוס, אולי בגלל 3DxWare או הרשאות התקן חסרות
+	3D mouse disconnected	העכבר התלת-ממדי מנותק
+	3D mouse input could not be started	לא ניתן היה להפעיל קלט מעכבר תלת-ממדי
+	Enable 3D mouse navigation	הפעלת ניווט בעכבר תלת-ממדי
+	Pan sensitivity	רגישות פנורמה
+	Zoom sensitivity	רגישות זום
+	Reverse zoom direction	היפוך כיוון הזום
+	Calibrate	כיול
+	Move sideways to pan; push/pull or twist to zoom.	הזיזו הצידה לפנורמה; דחפו/משכו או סובבו לזום.
+	Left device button: zoom extents. Right device button: calibrate.	לחצן שמאלי בהתקן: זום לגבולות. לחצן ימני בהתקן: כיול.
+	Hatch Pattern	דוגמת קווקו
+	Search for pattern	חיפוש דוגמה
+	Not a number or distance: {text}	לא מספר או מרחק: {text}
+	Query Texts	שאילתת טקסטים
+	Analyze Shapes	ניתוח צורות
+	Check for Updates…	בדוק עדכונים…
+	Forja is up to date.	Forja מעודכנת.
+	Could not check for updates.	לא ניתן היה לבדוק עדכונים.
+	Find All	חיפוש הכול
+	Find what:	חיפוש:
+	Match case	התאמת רישיות
+	Replace	החלפה
+	Replace All	החלפת הכול
+	Replace with:	החלפה ב:
+	Replacement text	טקסט חלופי
+	Results	תוצאות
+	Searches the current space.	מחפש במרחב הנוכחי.
+	Text to find	טקסט לחיפוש
+	Whole words	מילים שלמות
+	Nothing found	לא נמצא דבר
+	Ctrl+Enter to apply	Ctrl+Enter להחלה
+	Edit Text	עריכת טקסט
+	The drawing changed. Close the window and open it again.	השרטוט השתנה. סגרו את החלון ופתחו אותו שוב.
+	A bracket with its layouts	תושבת עם הפריסות שלה
+	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	קיצור שתגדירו גובר על הקיצור של Forja. השינויים חלים מיד ונשמרים לפעם הבאה.
+	Add: Pick points	הוספה: בחירת נקודות
+	Add: Select objects	הוספה: בחירת אובייקטים
+	Add…	הוספה…
+	Alias	כינוי
+	Alias file: {file}	קובץ כינויים: {file}
+	Aliases are saved in your Forja profile and survive restarts.	הכינויים נשמרים בפרופיל Forja שלכם ונשארים לאחר הפעלה מחדש.
+	Associative	אסוציאטיבי
+	Back to Forja's shortcut	חזרה לקיצור של Forja
+	Back to drawing	חזרה לשרטוט
+	Backup copies are off, so the current file will be replaced.	עותקי הגיבוי כבויים, ולכן הקובץ הנוכחי יוחלף.
+	Block to create or edit	בלוק ליצירה או לעריכה
+	Bottom left	שמאל למטה
+	Bottom right	ימין למטה
+	Boundaries	גבולות
+	Boundaries picked: {n}	גבולות שנבחרו: {n}
+	Centered	ממורכז
+	Choose the command the alias starts.	בחרו את הפקודה שהכינוי מפעיל.
+	Click the ruler to add a tab stop, right-click to remove one	לחצו על הסרגל כדי להוסיף עצירת טאב, לחיצה ימנית להסרה
+	Click to set new origin	לחצו כדי להגדיר מוצא חדש
+	Close Block Editor	סגירת עורך הבלוקים
+	Color 1	צבע 1
+	Color 2	צבע 2
+	Command	פקודה
+	Command Mode	מצב פקודה
+	Create separate hatches	יצירת קווקו נפרד
+	Crossing selection color:	צבע בחירה חוצה:
+	Curved	מעוקל
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 ומטה שומרים אותם. השתמשו ב"שמירה בשם" כדי לשמור אותם בשרטוט.
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF שומר אותם. השתמשו ב"שמירה בשם" כדי לשמור אותם בשרטוט.
+	Default Mode	מצב ברירת מחדל
+	Default to boundary extents	ברירת מחדל לטווח הגבול
+	Define each corner of the selection window with a separate click.	הגדירו כל פינה של חלון הבחירה בלחיצה נפרדת.
+	Discard	השלכה
+	Don't Save	אל תשמור
+	Drawing (inches)	שרטוט (אינצ'ים)
+	Drawing (mm)	שרטוט (מ"מ)
+	ENTER	ENTER
+	Edit Block Definition	עריכת הגדרת בלוק
+	Edit Mode	מצב עריכה
+	Edit…	עריכה…
+	Exclude:	החרגה:
+	Font	גופן
+	Grips	ידיות
+	Groups	קבוצות
+	Hatch and Gradient	קווקו ומעבר צבע
+	Hatch origin	מוצא הקווקו
+	Hatches	קווקוים
+	Hemispherical	חצי כדורי
+	Ignore	התעלמות
+	Imperial (inches)	אימפריאלי (אינצ'ים)
+	Imperial units	יחידות אימפריאליות
+	Import and replace	ייבוא והחלפה
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	ייבוא: אין כאן תיבת דו-שיח לקבצים; הריצו את ALIASEDIT עם תוכן הקובץ באמצעות הפרמטר text שלו.
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	ייבוא קובץ מחליף את {n} הכינויים שלכם ואת כל השינויים שטרם הוחלו.
+	Import…	ייבוא…
+	Indicate selection area	הצגת אזור הבחירה
+	Interface scale	קנה מידה של הממשק
+	Inverted	הפוך
+	Island	אי
+	Island detection	זיהוי איים
+	Italic	נטוי
+	Justify	יישור לשני הצדדים
+	Keep my aliases	שמירת הכינויים שלי
+	Keyboard Shortcuts	קיצורי מקלדת
+	Longer click duration:	משך לחיצה ארוך יותר:
+	Menu	תפריט
+	Metric (millimetres)	מטרי (מילימטרים)
+	Metric units	יחידות מטריות
+	More than {n} aliases.	יותר מ-{n} כינויים.
+	Multiline text	טקסט מרובה שורות
+	Needs Ctrl, Alt or a function key	נדרש Ctrl, Alt או מקש פונקציה
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	שרטוט חדש והשרטוט הראשון בהפעלה משתמשים ביחידות אלה אלא אם הוגדרה תבנית ברירת מחדל (QNEWTEMPLATE).
+	New block	בלוק חדש
+	No alias file loaded. REINIT replaces these aliases with a file's.	לא נטען קובץ כינויים. REINIT מחליף את הכינויים האלה בכינויים של קובץ.
+	No objects selected and no command running:	לא נבחרו אובייקטים ולא פועלת פקודה:
+	Object grouping	קיבוץ אובייקטים
+	Object selection limit for display of grips	מגבלת בחירת אובייקטים להצגת ידיות
+	Objects on locked layers	אובייקטים בשכבות נעולות
+	Objects selected and no command running:	נבחרו אובייקטים ולא פועלת פקודה:
+	Open in Block Editor	פתיחה בעורך הבלוקים
+	Origin: {x}, {y}	מוצא: {x}, {y}
+	Outer	חיצוני
+	Overline	קו עליון
+	Preferences	העדפות
+	Press the keys	לחצו על המקשים
+	Preview	תצוגה מקדימה
+	Repeat last command	חזרה על הפקודה האחרונה
+	Replaces the shortcut of {commands}	מחליף את הקיצור של {commands}
+	Right-Click Customization	התאמה אישית של לחיצה ימנית
+	Right-Click Customization...	התאמה אישית של לחיצה ימנית...
+	Run ALIASEDIT with the file's contents using its text parameter.	הריצו את ALIASEDIT עם תוכן הקובץ באמצעות הפרמטר text שלו.
+	Sample drawing	שרטוט לדוגמה
+	Save Anyway	שמירה בכל זאת
+	Save Block	שמירת בלוק
+	Save Block As	שמירת בלוק בשם
+	Save alias	שמירת כינוי
+	Save cancelled: {path} was not changed.	השמירה בוטלה: {path} לא שונה.
+	Save changes to block "{name}"?	לשמור את השינויים בבלוק "{name}"?
+	Save changes to {name}?	לשמור את השינויים ב-{name}?
+	Saving {name} will remove content	שמירת {name} תסיר תוכן
+	Select boundaries to remove	בחרו גבולות להסרה
+	Select using two clicks only	בחירה בשתי לחיצות בלבד
+	Selection Area Effect	אפקט אזור הבחירה
+	Selection Preview Filter	מסנן תצוגה מקדימה של בחירה
+	Selection area opacity:	אטימות אזור הבחירה:
+	Selection effect color	צבע אפקט הבחירה
+	Selection modes	מצבי בחירה
+	Selection preview	תצוגה מקדימה של בחירה
+	Shape	צורה
+	Shortcut Menu	תפריט קיצור
+	Shortcut Menu: always enabled	תפריט קיצור: תמיד פעיל
+	Shortcut Menu: enabled when command options are present	תפריט קיצור: פעיל כשיש אפשרויות פקודה
+	Show grips	הצגת ידיות
+	Specified origin	מוצא שצוין
+	Spherical	כדורי
+	Tables	טבלאות
+	Text color	צבע הטקסט
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	הקובץ הנוכחי אינו נראה שלם, ולכן {name} נשאר כפי שהוא והקובץ הנוכחי יוחלף.
+	The current file is kept as {name} until the next save.	הקובץ הנוכחי נשמר בשם {name} עד לשמירה הבאה.
+	There is nothing here yet. To get started, create or open a drawing.	אין כאן שום דבר עדיין. כדי להתחיל, צרו או פתחו שרטוט.
+	This format can't keep these objects yet: {objects}.	פורמט זה עדיין אינו יכול לשמור את האובייקטים האלה: {objects}.
+	Top left	שמאל למעלה
+	Top right	ימין למעלה
+	Turn on time-sensitive right-click	הפעלת לחיצה ימנית רגישת זמן
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	כשהאפשרות כבויה, לחיצה ימנית בזמן ריצת פקודה עושה את מה שהתאמת הלחיצה הימנית מגדירה למצב פקודה.
+	Type an alias name.	הקלידו שם כינוי.
+	Underline	קו תחתון
+	Units of new drawings	יחידות של שרטוטים חדשים
+	Unsaved changes	שינויים שלא נשמרו
+	Use current origin	שימוש במוצא הנוכחי
+	Visual Effect Settings	הגדרות אפקטים חזותיים
+	Visual Effect Settings...	הגדרות אפקטים חזותיים...
+	When a command is active	כשפקודה פעילה
+	When no command is active	כשאין פקודה פעילה
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	בזמן ריצת פקודה, לחיצה מהירה היא Enter ולחיצה ארוכה יותר פותחת את תפריט הקיצור.
+	While a command runs:	בזמן ריצת פקודה:
+	Window selection color:	צבע בחירת חלון:
+	Xrefs	Xrefs
+	Your changes will be lost if you don't save them.	השינויים יאבדו אם לא יישמרו.
+	built-in	מובנה
+	milliseconds	אלפיות שנייה
+	overrides built-in	עוקף מובנה
+	{alias} is already defined; select it and use Edit.	{alias} כבר מוגדר; בחרו אותו והשתמשו בעריכה.
+	{command} is an unknown command.	{command} היא פקודה לא מוכרת.
+	{count} more types	עוד {count} סוגים
+	{n} more warnings; see the command line.	עוד {n} אזהרות; ראו את שורת הפקודה.
+	Align Multileaders	יישור קווי הפניה מרובים
+	Analyze Usage	ניתוח שימוש
+	Break-line Symbol	סמל קו שבירה
+	Change	שינוי
+	Change Properties	שינוי מאפיינים
+	Clear Recent Files	נקה קבצים אחרונים
+	Clip Xref	חיתוך Xref
+	Collect	איסוף
+	Collect Multileaders	איסוף קווי הפניה מרובים
+	Convert Text to Mtext	המרת טקסט ל-Mtext
+	Customize	התאמה אישית
+	DView	DView
+	Drag Dynamic Grip	גרירת ידית דינמית
+	Dynamic Block Data	נתוני בלוק דינמי
+	Dynamic Block Grips	ידיות בלוק דינמי
+	Dynamic Block Reference	הפניה לבלוק דינמי
+	Edit Command Aliases (PGP)...	עריכת כינויי פקודות (PGP)...
+	Edit Multileader	עריכת קו הפניה מרובה
+	Evaluate LISP	חישוב LISP
+	Explode Attributes to Text	פירוק מאפיינים לטקסט
+	Express Tools	Express Tools
+	Hatch Pick	בחירת קווקו
+	Implied Loops	לולאות מרומזות
+	Keyboard Shortcuts...	קיצורי מקלדת...
+	Load Application...	טעינת יישום...
+	Move/Copy/Rotate	הזזה/העתקה/סיבוב
+	Multiple Insert	הוספה מרובה
+	Open Recent	פתיחת אחרונים
+	Raster Image Reference...	הפניה לתמונת רסטר...
+	Raster Images	תמונות רסטר
+	Run Script...	הרצת סקריפט...
+	Save Layout as Template	שמירת פריסה כתבנית
+	Set Dynamic Property	הגדרת מאפיין דינמי
+	Sheet Books to PDF...	ספרי גיליונות ל-PDF...
+	Units	יחידות
+	Xref	Xref
+	Xref Clip Frame	מסגרת חיתוך של Xref
+	Add a drawing file as a block library	הוספת קובץ שרטוט כספריית בלוקים
+	Add a folder of drawings or a drawing file to use its blocks.	הוסיפו תיקיית שרטוטים או קובץ שרטוט כדי להשתמש בבלוקים שלו.
+	Block Libraries	ספריות בלוקים
+	Block Library	ספריית בלוקים
+	Blocks Palette	לוח בלוקים
+	Click a block, then pick its insertion point.	לחצו על בלוק ואז בחרו את נקודת ההוספה שלו.
+	Current Drawing	השרטוט הנוכחי
+	Details	פרטים
+	Extra Large Icons	סמלים גדולים במיוחד
+	Folder or file	תיקייה או קובץ
+	Import Library Block	ייבוא בלוק מספרייה
+	Insert and Explode	הוספה ופירוק
+	Large Icons	סמלים גדולים
+	Libraries	ספריות
+	Medium Icons	סמלים בינוניים
+	No block matches the filter.	אין בלוק התואם את המסנן.
+	This block is already in the drawing, so its definition is used.	הבלוק הזה כבר נמצא בשרטוט, ולכן נעשה שימוש בהגדרתו.
+	Open Library...	פתיחת ספרייה...
+	Read the library again	קריאת הספרייה מחדש
+	Reading the library...	קורא את הספרייה...
+	Refresh	רענון
+	Remove from the list	הסרה מהרשימה
+	Repeat Placement	הצבה חוזרת
+	Small Icons	סמלים קטנים
+	This drawing has no blocks.	אין בלוקים בשרטוט זה.
+	This library has no drawings or blocks.	אין שרטוטים או בלוקים בספרייה זו.
+	Only the first {n} are shown.	מוצגים רק {n} הראשונים.
+	Additional Tools	כלים נוספים
+	Every library linetype is loaded.	כל סוגי הקו שבספרייה נטענו.
+	Global scale factor	מקדם קנה מידה גלובלי
+	Point Size	גודל נקודה
+	This drawing has no layouts.	אין פריסות בשרטוט זה.
+	Printer/plotter	מדפסת/פלוטר
+	Paper size	גודל נייר
+	Orientation	כיוון
+	Plot area	אזור הדפסה
+	Plot offset	היסט הדפסה
+	Window <	חלון <
+	Apply to Layout	החלה על פריסה
+	Geometric	גאומטרי
+	Constraint bar transparency (%)	שקיפות סרגל האילוצים (%)
+	Dimensional	ממדי
+	Distance tolerance	סובלנות מרחק
+	Angle tolerance (degrees)	סובלנות זווית (מעלות)
+	Current	נוכחי
+	Draw new objects with the selected linetype	ציור אובייקטים חדשים בסוג הקו שנבחר
+	New style name	שם הסגנון החדש
+	PDF on the paper chosen below	PDF על הנייר שנבחר להלן
+	Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm	המרחק מהפינה השמאלית התחתונה של אזור ההדפסה; הערכים נעים בין −100000 ל-100000 מ"מ
+	Paper units per drawing unit, or a ratio such as 1:50	יחידות נייר ליחידת שרטוט, או יחס כגון 1:50
+	Plot objects with their transparency (PLOTTRANSPARENCYOVERRIDE can override it)	הדפסת אובייקטים עם השקיפות שלהם (PLOTTRANSPARENCYOVERRIDE יכול לעקוף אותה)
+	Pick the window's corners in the drawing	בחרו את פינות החלון בשרטוט
+	Save these settings in the layout's page setup	שמירת ההגדרות האלה בהגדרות העמוד של הפריסה
+	The sheet as these settings plot it	הגיליון כפי שהגדרות אלה מדפיסות אותו
+	From File...	מקובץ...
+	Hide ViewCube	הסתרת ViewCube
+	Hide UCS Icon	הסתרת סמל UCS
+	Coordinate system	מערכת קואורדינטות
+	UCS icon: World Coordinate System	סמל UCS: מערכת קואורדינטות עולמית
+	Forja draws in the World Coordinate System; user coordinate systems aren't available yet.	Forja משרטטת במערכת הקואורדינטות העולמית; מערכות קואורדינטות של משתמש עדיין אינן זמינות.
+	Insertion scale	קנה מידה להוספה
+	Units to scale inserted content	יחידות לקנה המידה של התוכן שמוכנס
+	Sample output	פלט לדוגמה
+	Forja did not close normally. These drawings were autosaved:	Forja לא נסגרה כרגיל. השרטוטים האלה נשמרו אוטומטית:
+	Later	מאוחר יותר
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Forja can't draw again until it restarts.	התקן הגרפיקה הפסיק לפעול (איפוס מנהל התקן או GPU שהפסיק להגיב). Forja אינה יכולה לשרטט שוב עד שתופעל מחדש.
+	Nothing needed autosaving.	שום דבר לא נזקק לשמירה אוטומטית.
+	A recovery copy of the open drawing with unsaved changes was autosaved.	עותק שחזור של השרטוט הפתוח עם שינויים שלא נשמרו נשמר אוטומטית.
+	Dismiss	סגירה
+	Forja could not write a recovery copy, so recent changes would be lost if the app stopped now.	Forja לא הצליחה לכתוב עותק שחזור, ולכן שינויים אחרונים יאבדו אם היישום יופסק עכשיו.
+	Keep the files and ask again next time	שמירת הקבצים ושאילה שוב בפעם הבאה
+	Part of Forja failed, and the app kept running.	חלק מ-Forja נכשל, והיישום המשיך לפעול.
+	Part of Forja keeps failing, so it can't continue.	חלק מ-Forja ממשיך להיכשל, ולכן אינו יכול להמשיך.
+	Close Forja	סגירת Forja
+	This drawing has no blocks with attributes.	אין בשרטוט זה בלוקים עם מאפיינים.
+	Block:	בלוק:
+	Sync	סנכרון
+	Tag	תג
+	Prompt	הנחיה
+	Mode	מצב
+	Move Up	העברה למעלה
+	Move Down	העברה למטה
+	Bring every reference in line with these definitions	יישור כל ההפניות להגדרות האלה
+	This drawing has no named viewport configurations.	אין בשרטוט זה תצורות חלונות תצוגה בעלות שם.
+	Delete the saved configuration	מחיקת התצורה השמורה
+	landscape	לרוחב
+	Forja page	דף Forja
+	GitHub	GitHub
+	Report an issue	דווח על בעיה
+	Part of the Nodalia suite of open engineering tools.	חלק מחבילת Nodalia של כלי הנדסה בקוד פתוח.
+	Open source. No telemetry.	קוד פתוח. ללא טלמטריה.
+	Alignment	יישור
+	Alignment Station and Offset	תחנה והיסט של ציר
+	Alignment from PIs	ציר מנקודות חיתוך
+	Alignment from Polyline	ציר מפוליליין
+	Civil	הנדסה אזרחית
+	Contours	קווי מתאר
+	Create TIN Surface	יצירת משטח TIN
+	Create from Points of Intersection	יצירה מנקודות חיתוך
+	Create from Polyline	יצירה מפוליליין
+	Cross Section	חתך רוחב
+	Define Profile	הגדרת פרופיל
+	Define Vertical Alignment	הגדרת תוואי אנכי
+	Elevation at Point	גובה בנקודה
+	Elevation at Station	גובה בתחנה
+	Export LandXML...	ייצוא LandXML...
+	Export Survey Points...	ייצוא נקודות מדידה...
+	Ground Profile	פרופיל קרקע
+	Import LandXML...	ייבוא LandXML...
+	Import Survey Points...	ייבוא נקודות מדידה...
+	Profile	פרופיל
+	Profile Elevation	גובה פרופיל
+	Station Labels	תוויות תחנות
+	Station and Offset	תחנה והיסט
+	Surface	משטח
+	Surface Contours	קווי מתאר של משטח
+	Surface Elevation	גובה משטח
+	Surface Volume	נפח משטח
+	Import OBJ Mesh...	ייבוא רשת OBJ...
+	Import STL Mesh...	ייבוא רשת STL...
+	Export OBJ Mesh...	ייצוא רשת OBJ...
+	Export STL Mesh...	ייצוא רשת STL...
+	Mesh Properties	מאפייני רשת
+	Templates	תבניות
+	Mechanical, A3	מכני, A3
+	ISO sheet in mm with a title block	גיליון ISO במ"מ עם בלוק כותרת
+	Architecture plan	תוכנית אדריכלית
+	Metric, structural grid and layers	מטרי, רשת קונסטרוקציה ושכבות
+	Civil site plan	תוכנית פיתוח אתר
+	Metres, survey grid and C-layers	מטרים, רשת מדידה ושכבות C
+	Electrical, A3	חשמלי, A3
+	Single-line sheet with symbols	גיליון חד-קווי עם סמלים
+	Drawing Units	יחידות שרטוט
+	Layer States	מצבי שכבות
+	Layer States ({n})	מצבי שכבות ({n})
+	No saved states yet.	אין עדיין מצבים שמורים.
+	Restore these layer settings	שחזור הגדרות השכבות האלה
+	Save the layers as…	שמירת השכבות בשם…

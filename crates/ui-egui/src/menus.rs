@@ -347,6 +347,11 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
             }
             "ar" => "No Arabic font is installed, so the interface stays in English. Install one (Noto Sans Arabic, for example) to use Arabic.",
             "ka" => "This build has no Georgian font, so the interface stays in English. Build with nodalia-fonts (its Geor face) to use Georgian.",
+            "he" => "This build has no Hebrew font, and none is installed, so the interface stays in English. Install one (Noto Sans Hebrew, for example) to use Hebrew.",
+            "ja" => "No Japanese font is installed, so the interface stays in English. Install one (Noto Sans CJK, for example) to use Japanese.",
+            "zh-TW" => {
+                "No font with Traditional Chinese forms is installed, so the interface stays in English. Install one (Noto Sans CJK, for example) to use Traditional Chinese."
+            }
             _ => "No Chinese font is installed, so the interface stays in English. Install one (Noto Sans CJK, for example) to use Chinese.",
         });
     }

@@ -1,6 +1,8 @@
 //! Display-time localization, following the sibling Nodalia apps' TSV convention.
 //! English strings remain lookup keys; command IDs, drawing data and automation stay unchanged.
 //! Add a catalog, a `LANGUAGES` row and a preference variant to introduce another language.
+//! The interface speaks the Nodalia suite's 29 languages (plus Greek, which Forja had before the
+//! suite agreed on them) and English, the source language.
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -53,9 +55,31 @@ pub enum Preference {
     Bosnian,
     #[serde(rename = "vi")]
     Vietnamese,
+    #[serde(rename = "bg")]
+    Bulgarian,
+    #[serde(rename = "da")]
+    Danish,
+    #[serde(rename = "fi")]
+    Finnish,
+    #[serde(rename = "he")]
+    Hebrew,
+    #[serde(rename = "id")]
+    Indonesian,
+    #[serde(rename = "ja")]
+    Japanese,
+    #[serde(rename = "nb")]
+    NorwegianBokmal,
+    #[serde(rename = "nl")]
+    Dutch,
+    #[serde(rename = "ro")]
+    Romanian,
+    #[serde(rename = "sr")]
+    Serbian,
+    #[serde(rename = "zh-TW")]
+    TraditionalChinese,
 }
 impl Preference {
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 32] = [
         Self::Auto,
         Self::English,
         Self::Greek,
@@ -77,12 +101,23 @@ impl Preference {
         Self::Georgian,
         Self::Bosnian,
         Self::Vietnamese,
+        Self::Bulgarian,
+        Self::Danish,
+        Self::Finnish,
+        Self::Hebrew,
+        Self::Indonesian,
+        Self::Japanese,
+        Self::NorwegianBokmal,
+        Self::Dutch,
+        Self::Romanian,
+        Self::Serbian,
+        Self::TraditionalChinese,
     ];
 
     /// Every preference in the order the Interface Language dialog lists them: Auto, then English
     /// (the source language), then the rest by the language's own name with accents folded, so
     /// Čeština sits under C and Magyar under M. Names in other scripts follow the Latin ones in
-    /// code point order: Greek, Cyrillic, Arabic, then the CJK languages. The order follows the
+    /// code point order: Greek, Cyrillic, Hebrew, Arabic, then the CJK languages. The order follows the
     /// registry's native name even where the dialog shows an English label instead (Korean
     /// without a Hangul face), so the list does not reorder when a font appears.
     pub fn for_picker() -> Vec<Self> {
@@ -128,6 +163,17 @@ impl Preference {
             Self::Georgian => "ka",
             Self::Bosnian => "bs",
             Self::Vietnamese => "vi",
+            Self::Bulgarian => "bg",
+            Self::Danish => "da",
+            Self::Finnish => "fi",
+            Self::Hebrew => "he",
+            Self::Indonesian => "id",
+            Self::Japanese => "ja",
+            Self::NorwegianBokmal => "nb",
+            Self::Dutch => "nl",
+            Self::Romanian => "ro",
+            Self::Serbian => "sr",
+            Self::TraditionalChinese => "zh-TW",
         }
     }
 
@@ -175,6 +221,32 @@ impl Preference {
                     "Vietnamese"
                 }
             }
+            Self::Bulgarian => "Български",
+            Self::Danish => "Dansk",
+            Self::Finnish => "Suomi",
+            // Hebrew letters come from the nodalia-fonts Hebrew face (loaded in every language), or in
+            // the Hebrew interface from an installed font; otherwise the English name shows.
+            Self::Hebrew => {
+                if crate::theme::shows_hebrew(CURRENT.with(Cell::get)) {
+                    "עברית"
+                } else {
+                    "Hebrew"
+                }
+            }
+            Self::Indonesian => "Bahasa Indonesia",
+            // Kana and kanji come from the CJK fonts `install_fonts` loads in every language.
+            Self::Japanese => {
+                if crate::theme::can_show("ja") {
+                    "日本語"
+                } else {
+                    "Japanese"
+                }
+            }
+            Self::NorwegianBokmal => "Norsk bokmål",
+            Self::Dutch => "Nederlands",
+            Self::Romanian => "Română",
+            Self::Serbian => "Српски",
+            Self::TraditionalChinese => "繁體中文",
         }
     }
 
@@ -189,27 +261,8 @@ impl Preference {
 
     pub fn resolve(self, locales: &[String]) -> &'static str {
         match self {
-            Self::English => "en",
-            Self::Greek => "el",
-            Self::Ukrainian => "uk",
-            Self::Polish => "pl",
-            Self::BrazilianPortuguese => "pt-BR",
-            Self::German => "de",
-            Self::Spanish => "es",
-            Self::Czech => "cs",
-            Self::Russian => "ru",
-            Self::French => "fr",
-            Self::Chinese => "zh",
-            Self::Italian => "it",
-            Self::Korean => "ko",
-            Self::Swedish => "sv",
-            Self::Arabic => "ar",
-            Self::Hungarian => "hu",
-            Self::Turkish => "tr",
-            Self::Georgian => "ka",
-            Self::Bosnian => "bs",
-            Self::Vietnamese => "vi",
             Self::Auto => locales.iter().find_map(|s| locale_language(s)).unwrap_or("en"),
+            chosen => chosen.code(),
         }
     }
 }
@@ -225,7 +278,7 @@ pub struct Language {
     catalog: OnceLock<Catalog<'static>>,
 }
 
-pub static LANGUAGES: [Language; 20] = [
+pub static LANGUAGES: [Language; 31] = [
     Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
     Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
     // Greek: one for exactly 1; other for zero and all other integer counts.
@@ -285,12 +338,71 @@ pub static LANGUAGES: [Language; 20] = [
     Language {
         code: "vi", name: "Tiếng Việt", source: include_str!("i18n/vi.tsv"), plural: plural_ko, plural_forms: 1, catalog: OnceLock::new()
     },
+    // Bulgarian integer plurals (CLDR `bg`): one (1), other.
+    Language {
+        code: "bg", name: "Български", source: include_str!("i18n/bg.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new()
+    },
+    // Danish integer plurals (CLDR `da`): one (1), other.
+    Language { code: "da", name: "Dansk", source: include_str!("i18n/da.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // Finnish integer plurals (CLDR `fi`): one (1), other.
+    Language { code: "fi", name: "Suomi", source: include_str!("i18n/fi.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // עברית (Hebrew) is right-to-left, laid out by egui's bidi pass (catalogs are in logical order).
+    // Integer plurals (CLDR `he`): one (1), two (2), other. Its letters come from the nodalia-fonts
+    // Hebrew face or an installed font (`theme::hebrew_font`).
+    Language { code: "he", name: "עברית", source: include_str!("i18n/he.tsv"), plural: plural_he, plural_forms: 3, catalog: OnceLock::new() },
+    // Indonesian doesn't inflect a noun for number, so one form.
+    Language {
+        code: "id",
+        name: "Bahasa Indonesia",
+        source: include_str!("i18n/id.tsv"),
+        plural: plural_ko,
+        plural_forms: 1,
+        catalog: OnceLock::new(),
+    },
+    // Japanese has one plural form; its glyphs come from a CJK font (`theme::can_show`).
+    Language { code: "ja", name: "日本語", source: include_str!("i18n/ja.tsv"), plural: plural_ko, plural_forms: 1, catalog: OnceLock::new() },
+    // Norwegian Bokmål (`nb`; `no` and `nn` locales select it): one (1), other.
+    Language { code: "nb", name: "Norsk bokmål", source: include_str!("i18n/nb.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // Dutch integer plurals (CLDR `nl`): one (1), other.
+    Language { code: "nl", name: "Nederlands", source: include_str!("i18n/nl.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+    // Romanian integer plurals (CLDR `ro`): one (1), few (0, 2–19, 102–119…), other.
+    Language { code: "ro", name: "Română", source: include_str!("i18n/ro.tsv"), plural: plural_ro, plural_forms: 3, catalog: OnceLock::new() },
+    // Serbian in Cyrillic: one (1, 21), few (2–4, 22–24, not 12–14), other, the Ukrainian rule for integers.
+    Language { code: "sr", name: "Српски", source: include_str!("i18n/sr.tsv"), plural: plural_uk, plural_forms: 3, catalog: OnceLock::new() },
+    // Traditional Chinese: no grammatical plural. Glyphs come from a CJK font with Traditional forms
+    // (`theme::traditional_font`).
+    Language {
+        code: "zh-TW",
+        name: "繁體中文",
+        source: include_str!("i18n/zh_tw.tsv"),
+        plural: plural_ko,
+        plural_forms: 1,
+        catalog: OnceLock::new(),
+    },
 ];
 
 /// BCP 47 and POSIX locale tags, including `uk-UA`, `uk_UA.UTF-8` and `pt_BR.UTF-8`.
-/// A catalog is chosen by the tag's primary language, so any `pt-*` tag selects `pt-BR`.
+/// A catalog is chosen by the tag's primary language, so any `pt-*` tag selects `pt-BR`. Older and
+/// wider codes map to the catalog that serves them: `no` and `nn` to Norwegian Bokmål (`nb`), `iw`
+/// to Hebrew (`he`), `in` to Indonesian (`id`), and every Serbian tag to the Cyrillic catalog
+/// (`sr`). Chinese is Traditional (`zh-TW`) for `zh-TW`, `zh-HK`, `zh-MO` and `zh-Hant…`, and
+/// Simplified (`zh`) otherwise.
 pub fn locale_language(tag: &str) -> Option<&'static str> {
-    let primary = tag.trim().split(['-', '_', '.', '@']).next()?;
+    let tag = tag.trim();
+    let mut parts = tag.split(['-', '_', '.', '@']);
+    let primary = parts.next()?;
+    if primary.eq_ignore_ascii_case("zh") {
+        // The subtag after `zh` (a script or a region), if any; `.UTF-8` and `@x` end the tag.
+        let sub = if tag.get(primary.len()..).is_some_and(|rest| rest.starts_with(['-', '_'])) { parts.next().unwrap_or_default() } else { "" };
+        let traditional = ["tw", "hk", "mo", "hant"].iter().any(|s| sub.eq_ignore_ascii_case(s));
+        return Some(if traditional { "zh-TW" } else { "zh" });
+    }
+    let primary = match primary.to_ascii_lowercase().as_str() {
+        "no" | "nn" => "nb",
+        "iw" => "he",
+        "in" => "id",
+        _ => primary,
+    };
     LANGUAGES.iter().find(|l| l.code.split('-').next().is_some_and(|p| p.eq_ignore_ascii_case(primary))).map(|l| l.code)
 }
 
@@ -428,6 +540,25 @@ pub fn plural_arabic(n: u64) -> usize {
         (_, 3..=10) => 3,
         (_, 11..=99) => 4,
         _ => 5,
+    }
+}
+
+/// Hebrew integer plurals (CLDR `he`): one (1), two (2), other.
+pub fn plural_he(n: u64) -> usize {
+    match n {
+        1 => 0,
+        2 => 1,
+        _ => 2,
+    }
+}
+
+/// Romanian integer plurals (CLDR `ro`): one (1), few (0 and 2–19, also 102–119…), other.
+pub fn plural_ro(n: u64) -> usize {
+    match n {
+        1 => 0,
+        0 => 1,
+        _ if (2..=19).contains(&(n % 100)) => 1,
+        _ => 2,
     }
 }
 

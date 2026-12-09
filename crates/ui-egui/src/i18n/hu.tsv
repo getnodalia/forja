@@ -1557,3 +1557,61 @@ menu	View	Nézet
 	Bring every reference in line with these definitions	Minden hivatkozás összehangolása ezekkel a definíciókkal
 	This drawing has no named viewport configurations.	Ebben a rajzban nincsenek elnevezett nézetablak-konfigurációk.
 	Delete the saved configuration	A mentett konfiguráció törlése
+	B	B
+	GIS files (GeoJSON, SHP)	GIS-fájlok (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Plotterfájlok (PLT, HPGL)
+	X	X
+	Y	Y
+	landscape	fekvő
+	Forja page	Forja oldal
+	GitHub	GitHub
+	Report an issue	Hibabejelentés
+	Part of the Nodalia suite of open engineering tools.	A Nodalia nyílt mérnöki eszközcsomag része.
+	Open source. No telemetry.	Nyílt forráskódú. Nincs telemetria.
+	Alignment	Igazítás
+	Alignment Station and Offset	Nyomvonal állomás és eltolás
+	Alignment from PIs	Nyomvonal metszéspontokból
+	Alignment from Polyline	Nyomvonal polivonalból
+	Civil	Építőmérnöki
+	Contours	Szintvonalak
+	Create TIN Surface	TIN felület létrehozása
+	Create from Points of Intersection	Létrehozás metszéspontokból
+	Create from Polyline	Létrehozás polivonalból
+	Cross Section	Keresztmetszet
+	Define Profile	Profil meghatározása
+	Define Vertical Alignment	Függőleges nyomvonal meghatározása
+	Elevation at Point	Magasság ponton
+	Elevation at Station	Magasság az állomáson
+	Export LandXML...	LandXML exportálása...
+	Export Survey Points...	Felmérési pontok exportálása...
+	Ground Profile	Terepprofil
+	Import LandXML...	LandXML importálása...
+	Import Survey Points...	Felmérési pontok importálása...
+	Profile	Profil
+	Profile Elevation	Profilmagasság
+	Station Labels	Állomáscímkék
+	Station and Offset	Állomás és eltolás
+	Surface	Felület
+	Surface Contours	Felület szintvonalai
+	Surface Elevation	Felület magassága
+	Surface Volume	Felület térfogata
+	Import OBJ Mesh...	OBJ háló importálása...
+	Import STL Mesh...	STL háló importálása...
+	Export OBJ Mesh...	OBJ háló exportálása...
+	Export STL Mesh...	STL háló exportálása...
+	Mesh Properties	Háló tulajdonságai
+	Templates	Sablonok
+	Mechanical, A3	Gépészeti, A3
+	ISO sheet in mm with a title block	ISO lap mm-ben, rajzfejjel
+	Architecture plan	Építészeti terv
+	Metric, structural grid and layers	Metrikus, tartószerkezeti rács és rétegek
+	Civil site plan	Építőmérnöki helyszínrajz
+	Metres, survey grid and C-layers	Méter, felmérési rács és C-rétegek
+	Electrical, A3	Elektromos, A3
+	Single-line sheet with symbols	Egyvonalas lap szimbólumokkal
+	Drawing Units	Rajzmértékegységek
+	Layer States	Rétegállapotok
+	Layer States ({n})	Rétegállapotok ({n})
+	No saved states yet.	Még nincsenek mentett állapotok.
+	Restore these layer settings	Ezen rétegbeállítások visszaállítása
+	Save the layers as…	Rétegek mentése másként…

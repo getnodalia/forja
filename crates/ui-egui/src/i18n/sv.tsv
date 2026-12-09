@@ -1610,3 +1610,57 @@ menu	Modify	Ändra
 	Bring every reference in line with these definitions	Anpassa alla referenser till de här definitionerna
 	This drawing has no named viewport configurations.	Den här ritningen har inga namngivna vyportskonfigurationer.
 	Delete the saved configuration	Ta bort den sparade konfigurationen
+	GIS files (GeoJSON, SHP)	GIS-filer (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Plotfiler (PLT, HPGL)
+	landscape	liggande
+	Forja page	Forja-sida
+	GitHub	GitHub
+	Report an issue	Rapportera ett problem
+	Part of the Nodalia suite of open engineering tools.	En del av Nodalia-sviten av öppna ingenjörsverktyg.
+	Open source. No telemetry.	Öppen källkod. Ingen telemetri.
+	Alignment	Justering
+	Alignment Station and Offset	Station och förskjutning för linjesträckning
+	Alignment from PIs	Linjesträckning från skärningspunkter
+	Alignment from Polyline	Linjesträckning från polylinje
+	Civil	Anläggning
+	Contours	Höjdkurvor
+	Create TIN Surface	Skapa TIN-yta
+	Create from Points of Intersection	Skapa från skärningspunkter
+	Create from Polyline	Skapa från polylinje
+	Cross Section	Tvärsektion
+	Define Profile	Definiera profil
+	Define Vertical Alignment	Definiera vertikal linjesträckning
+	Elevation at Point	Höjd i punkt
+	Elevation at Station	Höjd vid station
+	Export LandXML...	Exportera LandXML...
+	Export Survey Points...	Exportera inmätningspunkter...
+	Ground Profile	Markprofil
+	Import LandXML...	Importera LandXML...
+	Import Survey Points...	Importera inmätningspunkter...
+	Profile	Profil
+	Profile Elevation	Profilhöjd
+	Station Labels	Stationsetiketter
+	Station and Offset	Station och förskjutning
+	Surface	Yta
+	Surface Contours	Ytans höjdkurvor
+	Surface Elevation	Ythöjd
+	Surface Volume	Ytvolym
+	Import OBJ Mesh...	Importera OBJ-nät...
+	Import STL Mesh...	Importera STL-nät...
+	Export OBJ Mesh...	Exportera OBJ-nät...
+	Export STL Mesh...	Exportera STL-nät...
+	Mesh Properties	Nätegenskaper
+	Templates	Mallar
+	Mechanical, A3	Maskin, A3
+	ISO sheet in mm with a title block	ISO-blad i mm med titelruta
+	Architecture plan	Arkitektplan
+	Metric, structural grid and layers	Metriskt, konstruktionsrutnät och lager
+	Civil site plan	Situationsplan för anläggning
+	Metres, survey grid and C-layers	Meter, inmätningsrutnät och C-lager
+	Electrical, A3	El, A3
+	Single-line sheet with symbols	Enlinjeblad med symboler
+	Layer States	Lagertillstånd
+	Layer States ({n})	Lagertillstånd ({n})
+	No saved states yet.	Inga sparade tillstånd än.
+	Restore these layer settings	Återställ dessa lagerinställningar
+	Save the layers as…	Spara lagren som…

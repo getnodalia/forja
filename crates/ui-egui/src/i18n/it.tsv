@@ -1547,3 +1547,61 @@ menu	Modify	Edita
 	Bring every reference in line with these definitions	Allinea tutti i riferimenti a queste definizioni
 	This drawing has no named viewport configurations.	Questo disegno non ha configurazioni di viewport con nome.
 	Delete the saved configuration	Elimina la configurazione salvata
+	B	B
+	GIS files (GeoJSON, SHP)	File GIS (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	File di plottaggio (PLT, HPGL)
+	X	X
+	Y	Y
+	landscape	orizzontale
+	Forja page	Pagina Forja
+	GitHub	GitHub
+	Report an issue	Segnala un problema
+	Part of the Nodalia suite of open engineering tools.	Parte della suite Nodalia di strumenti di ingegneria open source.
+	Open source. No telemetry.	Open source. Nessuna telemetria.
+	Alignment	Allineamento
+	Alignment Station and Offset	Progressiva e offset del tracciato
+	Alignment from PIs	Tracciato da PI
+	Alignment from Polyline	Tracciato da polilinea
+	Civil	Civile
+	Contours	Curve di livello
+	Create TIN Surface	Crea superficie TIN
+	Create from Points of Intersection	Crea da punti di intersezione
+	Create from Polyline	Crea da polilinea
+	Cross Section	Sezione trasversale
+	Define Profile	Definisci profilo
+	Define Vertical Alignment	Definisci tracciato verticale
+	Elevation at Point	Quota nel punto
+	Elevation at Station	Quota alla progressiva
+	Export LandXML...	Esporta LandXML...
+	Export Survey Points...	Esporta punti di rilievo...
+	Ground Profile	Profilo del terreno
+	Import LandXML...	Importa LandXML...
+	Import Survey Points...	Importa punti di rilievo...
+	Profile	Profilo
+	Profile Elevation	Quota del profilo
+	Station Labels	Etichette delle progressive
+	Station and Offset	Progressiva e offset
+	Surface	Superficie
+	Surface Contours	Curve di livello della superficie
+	Surface Elevation	Quota della superficie
+	Surface Volume	Volume della superficie
+	Import OBJ Mesh...	Importa mesh OBJ...
+	Import STL Mesh...	Importa mesh STL...
+	Export OBJ Mesh...	Esporta mesh OBJ...
+	Export STL Mesh...	Esporta mesh STL...
+	Mesh Properties	Proprietà mesh
+	Templates	Modelli
+	Mechanical, A3	Meccanico, A3
+	ISO sheet in mm with a title block	Foglio ISO in mm con cartiglio
+	Architecture plan	Pianta architettonica
+	Metric, structural grid and layers	Metrico, griglia strutturale e layer
+	Civil site plan	Planimetria civile
+	Metres, survey grid and C-layers	Metri, griglia di rilievo e layer C
+	Electrical, A3	Elettrico, A3
+	Single-line sheet with symbols	Foglio unifilare con simboli
+	Drawing Units	Unità di disegno
+	Layer States	Stati dei layer
+	Layer States ({n})	Stati dei layer ({n})
+	No saved states yet.	Nessuno stato salvato.
+	Restore these layer settings	Ripristina queste impostazioni dei layer
+	Save the layers as…	Salva i layer come…

@@ -1559,3 +1559,58 @@ menu	View	Görünüm
 	Bring every reference in line with these definitions	Tüm referansları bu tanımlarla uyumlu hale getir
 	This drawing has no named viewport configurations.	Bu çizimde adlandırılmış görünüm penceresi yapılandırması yok.
 	Delete the saved configuration	Kayıtlı yapılandırmayı sil
+	GIS files (GeoJSON, SHP)	GIS dosyaları (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Plot dosyaları (PLT, HPGL)
+	landscape	yatay
+	Forja page	Forja sayfası
+	GitHub	GitHub
+	Report an issue	Sorun bildir
+	Part of the Nodalia suite of open engineering tools.	Nodalia açık mühendislik araçları paketinin bir parçası.
+	Open source. No telemetry.	Açık kaynak. Telemetri yok.
+	Alignment	Hizalama
+	Alignment Station and Offset	Güzergâh Stasyonu ve Ofset
+	Alignment from PIs	PI'lardan Güzergâh
+	Alignment from Polyline	Çoklu Çizgiden Güzergâh
+	Civil	İnşaat
+	Contours	Eş Yükselti Eğrileri
+	Create TIN Surface	TIN Yüzeyi Oluştur
+	Create from Points of Intersection	Kesişim Noktalarından Oluştur
+	Create from Polyline	Çoklu Çizgiden Oluştur
+	Cross Section	Enine Kesit
+	Define Profile	Profil Tanımla
+	Define Vertical Alignment	Düşey Güzergâh Tanımla
+	Elevation at Point	Noktadaki Kot
+	Elevation at Station	Stasyondaki Kot
+	Export LandXML...	LandXML Dışa Aktar...
+	Export Survey Points...	Ölçüm Noktalarını Dışa Aktar...
+	Ground Profile	Zemin Profili
+	Import LandXML...	LandXML İçe Aktar...
+	Import Survey Points...	Ölçüm Noktalarını İçe Aktar...
+	Profile	Profil
+	Profile Elevation	Profil Kotu
+	Station Labels	Stasyon Etiketleri
+	Station and Offset	Stasyon ve Ofset
+	Surface	Yüzey
+	Surface Contours	Yüzey Eş Yükselti Eğrileri
+	Surface Elevation	Yüzey Kotu
+	Surface Volume	Yüzey Hacmi
+	Import OBJ Mesh...	OBJ Ağını İçe Aktar...
+	Import STL Mesh...	STL Ağını İçe Aktar...
+	Export OBJ Mesh...	OBJ Ağını Dışa Aktar...
+	Export STL Mesh...	STL Ağını Dışa Aktar...
+	Mesh Properties	Ağ Özellikleri
+	Templates	Şablonlar
+	Mechanical, A3	Makine, A3
+	ISO sheet in mm with a title block	Başlık bloklu mm cinsinden ISO sayfası
+	Architecture plan	Mimari plan
+	Metric, structural grid and layers	Metrik, yapısal ızgara ve katmanlar
+	Civil site plan	İnşaat vaziyet planı
+	Metres, survey grid and C-layers	Metre, ölçüm ızgarası ve C katmanları
+	Electrical, A3	Elektrik, A3
+	Single-line sheet with symbols	Semboller içeren tek hatlı sayfa
+	Drawing Units	Çizim Birimleri
+	Layer States	Katman Durumları
+	Layer States ({n})	Katman Durumları ({n})
+	No saved states yet.	Henüz kayıtlı durum yok.
+	Restore these layer settings	Bu katman ayarlarını geri yükle
+	Save the layers as…	Katmanları şu adla kaydet…

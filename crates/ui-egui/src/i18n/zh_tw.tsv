@@ -1,0 +1,1596 @@
+# Traditional Chinese (Taiwan) (zh-hant) catalog. Format: context<TAB>source<TAB>translation (see es.tsv in this folder).
+# Original translations written from the meaning of the English source; product and technology names stay as they are.
+#
+	  Cancel  	取消
+	  OK  	確定
+	 or [	或 [
+	% of all commits	佔全部提交的 %
+	* Wildcard Match	* 萬用字元比對
+	*VARIES*	*各異*
+	+  |  Top  |  2D Wireframe	+  |  上  |  2D 線框
+	+Bin	+Bin
+	+LOC	+LOC
+	1 Viewport	1 個視埠
+	2 Points	2 點
+	2 Viewports	2 個視埠
+	2D Solid	2D 實體
+	3 Points	3 點
+	3 Viewports	3 個視埠
+	3D Face	3D 面
+	3D Operations	3D 操作
+	3D Polyline	3D 多段線
+	4 Viewports	4 個視埠
+	< Less than	< 小於
+	<> Not Equal	<> 不等於
+	= Equals	= 等於
+	> Greater than	> 大於
+	A drawing opened from a file keeps that file's format.	從檔案開啟的圖面會保留該檔案的格式。
+	A variable name starts with a letter and has only letters, digits and _	變數名稱以字母開頭，且只能包含字母、數字和 _
+	About	關於
+	About Forja	關於 Forja
+	Absolute	絕對
+	Add Current Scale	新增目前比例
+	Add Leader	新增引線
+	Add Vertex	新增頂點
+	Add/Delete Scales...	新增/刪除比例...
+	Additional angles	額外角度
+	Align	對齊
+	Align Text	對齊文字
+	Aligned	對齊
+	All	全部
+	All Annotation Objects	所有註解物件
+	All Scales	所有比例
+	All Used Layers	所有使用中的圖層
+	All files	所有檔案
+	An array that would create more objects than this is refused.	會建立超過此數量物件的陣列將被拒絕。
+	Angle	角度
+	Angular	角度
+	Annotation Visibility	註解可見性
+	Annotation scale	註解比例
+	Annotative Object Scale	註解性物件比例
+	Annotative Update	註解性更新
+	Apparent Intersection	外觀交點
+	Append to current selection set	附加到目前選取集
+	Apply	套用
+	Apply to:	套用至：
+	Apply true color	套用真彩色
+	Arc	弧形
+	Arc Length	弧長
+	Area	面積
+	Arrange Panel	排列面板
+	Array	陣列
+	Arrow size	箭頭大小
+	Attach	附加
+	Attach DWG...	附加 DWG...
+	Attribute	屬性
+	Attribute Definition	屬性定義
+	Attribute Display	屬性顯示
+	Audit	稽核
+	Auto (system language)	自動（系統語言）
+	Auto Constrain	自動限制
+	AutoConstrain	自動限制
+	Automatic save every	自動儲存間隔
+	Automatic save file location	自動儲存檔案位置
+	Backup copy	備份副本
+	Create backup copy with each save	每次儲存時建立備份副本
+	Axis, End	軸，端點
+	B	B
+	Base	基準
+	Baseline	基線
+	Batch Publish	批次發佈
+	Batch Publish...	批次發佈...
+	Binary assets added	新增的二進位資產
+	Binary assets removed	移除的二進位資產
+	Bind	綁定
+	Bind...	綁定...
+	Blend	混成
+	Block	區塊
+	Block Attribute Manager...	圖塊屬性管理員...
+	Block Description...	圖塊說明...
+	Block Editor	圖塊編輯器
+	Block Reference	圖塊參考
+	Block...	圖塊...
+	Blocks	塊狀
+	Blue	藍色
+	Bold	粗體
+	Boolean	布林
+	Boundary	邊界
+	Boundary...	邊界...
+	Box	方塊
+	Break	打斷
+	Break At Point	在點處打斷
+	Bring Above Objects	移到物件上方
+	Bring Annotations to Front	將註解移至最前
+	Bring to Front	移至最前
+	Bulleted list	項目符號清單
+	ByBlock	依圖塊
+	ByColor	依顏色
+	ByLayer	依圖層
+	Forja	Forja
+	Forja Help	Forja 說明
+	Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Forja 會為您的使用者帳號保留這些偏好設定、物件鎖點模式和製圖切換開關，並在啟動時還原。
+	Cancel	取消
+	Cartesian (x, y)	笛卡兒座標 (x, y)
+	Center	中心
+	Center Line	中心線
+	Center Mark	中心標記
+	Center X	中心 X
+	Center Y	中心 Y
+	Center Z	中心 Z
+	Center, Diameter	中心點，直徑
+	Center, Radius	中心點，半徑
+	Center, Start, Angle	中心點，起點，角度
+	Center, Start, End	中心點，起點，終點
+	Center, Start, Length	中心點，起點，長度
+	Chamfer	倒角
+	Change Space	變更空間
+	Change to Current Layer	變更為目前圖層
+	Changed: {n}	已變更：{n}
+	Changes apply at once and are kept for next time.	變更會立即套用，並保留供下次使用。
+	Circle	圓形
+	Circumference	圓周
+	Clear	清除
+	Clear Command History	清除指令歷程記錄
+	Clear History	清除步驟記錄
+	Clip	剪裁
+	Clip Viewport	剪裁視埠
+	Clipboard	剪貼簿
+	Close	關閉
+	Maximize	最大化
+	Minimize	最小化
+	Close All	全部關閉
+	Close All Other Drawings	關閉所有其他圖面
+	Close Array Editing	關閉陣列編輯
+	Close Comparison	關閉比較
+	Export Comparison	匯出比較
+	Closed	封閉
+	Coincident	重合
+	Collapse Palettes	收合選項板
+	Collapse Tool Sets	收合工具集
+	Collinear	共線
+	Color	顏色
+	Color 8	顏色 8
+	Color 9	顏色 9
+	Color Index	顏色索引
+	Color...	顏色...
+	Command Aliases	指令別名
+	Command History	指令歷程記錄
+	Command Line	指令列
+	Command Line History Lines	指令列歷程記錄行數
+	Command Reference	指令參考
+	Command line history	指令列歷程記錄
+	Commits	提交
+	Company	公司
+	Compare Drawings...	比較圖面...
+	Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust.	電腦輔助設計與製圖：以純 Rust 撰寫的開放原始碼、淨室式 CAD 應用程式。
+	Concentric	同心
+	Cone	錐形
+	Constraint Bars	限制列
+	Constraint Settings	限制設定
+	Construction Line	建構線
+	Contents	內容
+	Continue	繼續
+	Contributors	貢獻者
+	Control Vertices	控制頂點
+	Convert	轉換
+	Convert to Arc	轉換為弧
+	Convert to Line	轉換為直線
+	Copy	複製
+	Copy Full File Path	複製完整檔案路徑
+	Copy History	複製歷程記錄
+	Copy Layout	複製版面配置
+	Copy Nested Objects	複製巢狀物件
+	Copy Selection	複製選取內容
+	Copy as JSON	複製為 JSON
+	Copy with Base Point	含基準點複製
+	Count	計數
+	Count List	計數清單
+	Count Table	計數表格
+	Create Block	建立圖塊
+	Creates a user parameter	建立使用者參數
+	Crosshair size	十字游標大小
+	Ctrl+Enter to finish	按 Ctrl+Enter 完成
+	Current Scale Only	僅目前比例
+	Current layer	目前圖層
+	Current selection	目前選取內容
+	Current: {color}	目前：{color}
+	Cut	剪下
+	Cut with Base Point	含基準點剪下
+	Cyan	青色
+	Cylinder	圓柱體
+	DWG	DWG
+	DWG Reference...	DWG 參考...
+	DXF	DXF
+	Dark	深色
+	Data Extraction...	資料擷取...
+	Data Link...	資料連結...
+	Default	預設
+	Default Save Format	預設儲存格式
+	Default Save Version	預設儲存版本
+	Default save version	預設儲存版本
+	Define Attributes	定義屬性
+	Define Attributes...	定義屬性...
+	Defined width	定義的寬度
+	Degree	次數
+	Degrees of Freedom	自由度
+	Degrees of freedom: {n}	自由度：{n}
+	Delete	刪除
+	Delete Column	刪除欄
+	Delete Constraints	刪除限制
+	Delete Current Scale	刪除目前比例
+	Delete Dimension Style	刪除標註樣式
+	Delete Duplicate Objects	刪除重複物件
+	Delete Layer	刪除圖層
+	Delete Layer State	刪除圖層狀態
+	Delete Layout	刪除版面配置
+	Delete Row	刪除列
+	Delete Text Style	刪除文字樣式
+	Delta X	X 增量
+	Delta Y	Y 增量
+	Description	說明
+	Deselect All	取消全選
+	Detach	分離
+	Diameter	直徑
+	Dim scale overall	整體標註比例
+	Dim style	標註樣式
+	Dimension	標註
+	Dimension Break	標註打斷
+	Dimension Edit	標註編輯
+	Dimension Objects Only	僅標註物件
+	Dimension Space	標註間距
+	Dimension Style Override	標註型式取代
+	Dimension Style...	標註型式...
+	Dimension Text Edit	標註文字編輯
+	Dimension style	標註型式
+	Dimensional Constraint	標註限制條件
+	Dimensional Constraint Parameters	標註限制條件參數
+	Dimensional Constraints	標註限制條件
+	Disassociate Dimensions	解除標註關聯
+	Display	顯示
+	Display name	顯示名稱
+	Distance	距離
+	Divide	分割
+	Do not plot (click: plot)	不出圖（按一下：出圖）
+	Donut	環圈
+	Double-click to edit the description	按兩下以編輯說明
+	Down	下
+	Drafting	製圖
+	Drafting Settings	製圖設定
+	Drafting Settings...	製圖設定...
+	Draw	繪製
+	Draw Order	繪製次序
+	Drawing (DWG)	圖面 (DWG)
+	Drawing (DXF)	圖面 (DXF)
+	Drawing Limits	圖面範圍
+	Drawing Recovery Manager...	圖面修復管理員...
+	Drawing Template (DWT)	圖面範本 (DWT)
+	Drawing Utilities	圖面公用程式
+	Drawings (DWG, DXF)	圖面 (DWG, DXF)
+	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	尚無檔案的圖面會以預設版本儲存。設為 0 分鐘即關閉自動儲存。
+	Dynamic	動態
+	Dynamic Dimensions	動態標註
+	Dynamic Input	動態輸入
+	Dynamic Input (F12)	動態輸入 (F12)
+	E	E
+	Edit	編輯
+	Edit Array	編輯陣列
+	Edit Attributes...	編輯屬性...
+	Edit Table Cell	編輯表格儲存格
+	Edit Text...	編輯文字...
+	Elevation	高程
+	Ellipse	橢圓
+	Elliptical Arc	橢圓弧
+	Enable Dynamic Input (F12)	啟用動態輸入 (F12)
+	End Object Isolation	結束物件隔離
+	End Width	終點寬度
+	End X	終點 X
+	End Y	終點 Y
+	End angle	終止角度
+	Endpoint	端點
+	Enter	Enter
+	Enter Top, Zero or Bottom.	請輸入「頂端」、「零」或「底端」。
+	Enter a fit data option	輸入擬合資料選項
+	Enter a pattern name	輸入圖樣名稱
+	Enter a vertex editing option	輸入頂點編輯選項
+	Enter an option	輸入選項
+	Enter angle of xline	輸入建構線的角度
+	Enter angle of xline (0)	輸入建構線的角度 (0)
+	Enter area of rectangle in current units	以目前單位輸入矩形面積
+	Enter attribute prompt	輸入屬性提示
+	Enter attribute tag name	輸入屬性標籤名稱
+	Enter attribute value	輸入屬性值
+	Enter block name	輸入圖塊名稱
+	Enter constraint type	輸入限制條件類型
+	Enter continuity	輸入連續性
+	Enter default attribute value	輸入預設屬性值
+	Enter degree of spline	輸入雲形線的階數
+	Enter delta angle	輸入角度增量
+	Enter delta length	輸入長度增量
+	Enter dimension text	輸入標註文字
+	Enter dimension text (<> = measurement)	輸入標註文字（<> = 量測值）
+	Enter dimension value or [name=expression]	輸入標註值或 [名稱=運算式]
+	Enter dimension variable name to override	輸入要取代的標註變數名稱
+	Enter justification type	輸入對正類型
+	Enter leader text	輸入引線文字
+	Enter mline scale	輸入多重線比例
+	Enter mode	輸入模式
+	Enter name of block to insert	輸入要插入的圖塊名稱
+	Enter new text	輸入新文字
+	Enter next point	輸入下一點
+	Enter number of columns	輸入欄數
+	Enter number of data rows	輸入資料列數
+	Enter number of items	輸入項目數
+	Enter number of items along path	輸入沿路徑的項目數
+	Enter number of sides	輸入邊數
+	Enter number of turns	輸入圈數
+	Enter percentage length	輸入長度百分比
+	Enter rectangle length	輸入矩形長度
+	Enter rectangle width	輸入矩形寬度
+	Enter scale factor	輸入縮放比例
+	Enter text	輸入文字
+	Enter text (use \P for new paragraphs)	輸入文字（以 \P 表示新段落）
+	Enter the number of segments	輸入線段數
+	Enter twist direction of helix	輸入螺旋的扭轉方向
+	Entire drawing	整個圖面
+	Equal	相等
+	Erase	擦除
+	Evaluate	求值
+	Exclude from new selection set	從新選取集排除
+	Explode	分解
+	Export	匯出
+	Export Table	匯出表格
+	Export to PDF...	匯出為 PDF...
+	Export...	匯出...
+	Expression	運算式
+	Extend	延伸
+	Extension	延伸線
+	Extents	範圍
+	External Reference	外部參考
+	External References	外部參考
+	Extrude	擠出
+	File	檔案
+	File Tab	檔案索引標籤
+	Fillet	圓角
+	Filter	篩選
+	Filters	濾鏡
+	Find and Replace	尋找及取代
+	Find...	尋找...
+	First	第一個
+	First commit	首次提交
+	Fit Points	擬合點
+	Fix	固定
+	Flatten Objects	壓平物件
+	Format	格式
+	Freehand	徒手繪製
+	Freeze	凍結
+	Freeze Layer	凍結圖層
+	Freeze in new viewports	在新視埠中凍結
+	Freeze/Thaw	凍結/解凍
+	Freeze/Thaw in all viewports	在所有視埠中凍結/解凍
+	Freeze/Thaw in the current viewport	在目前視埠中凍結/解凍
+	From	從
+	From Template...	從範本...
+	General	一般
+	Geometric Center	幾何中心
+	Geometric Constraint	幾何限制條件
+	Geometric Constraints	幾何限制條件
+	Geometry	幾何圖形
+	Get Variable	取得變數
+	Get View	取得視圖
+	Get from the Drawing	從圖面取得
+	Global	全域
+	Global width	整體寬度
+	Grab bag	雜項
+	Gradient	漸層
+	Gradient...	漸層...
+	Green	綠色
+	Grid (F7)	格線 (F7)
+	Grid Display	格線顯示
+	Grid On (F7)	開啟格線 (F7)
+	Grid snap	格線鎖點
+	Grid spacing	格線間距
+	Grip Edit	夾點編輯
+	Grip Mirror	夾點鏡射
+	Grip Option	夾點選項
+	Grip Rotate	夾點旋轉
+	Grip Scale	夾點縮放
+	Grip Stretch	夾點拉伸
+	Grip size	夾點大小
+	Group	群組
+	Group Edit	群組編輯
+	Group Options	群組選項
+	Group Selection	群組選取
+	Hatch	填充線
+	Hatch Edit	填充線編輯
+	Hatch Patterns	填充線圖樣
+	Hatch...	填充線...
+	Height	高度
+	Height: {height}	高度：{height}
+	Helix	螺旋
+	Help	說明
+	Hide All	全部隱藏
+	Hide All Constraint Bars	隱藏所有限制條件列
+	Hide All Dynamic Dimensions	隱藏所有動態標註
+	Hide Layer List	隱藏圖層清單
+	Hide Objects	隱藏物件
+	Hide Palette	隱藏選項板
+	Hide Palettes	隱藏選項板
+	History	步驟記錄
+	Hold Shift to add to the selection	按住 Shift 以加入選取範圍
+	Home	首頁
+	Horizontal	水平
+	HorizontalDistance	水平距離
+	How to apply:	套用方式：
+	ID Point	識別點
+	Import	匯入
+	Import...	匯入...
+	In	放大
+	In-window Menu Bar	視窗內功能表列
+	Include in new selection set	納入新選取集
+	Increment angle	角度增量
+	Index Color	索引色彩
+	Index color: {index}	索引色彩：{index}
+	Infer Constraints	推斷限制條件
+	Inquiry	查詢
+	Insert	插入
+	Insert Block	插入圖塊
+	Insert Column	插入欄
+	Insert Row	插入列
+	Insert Table Formula	插入表格公式
+	Insert tab	插入索引標籤
+	Insert this block	插入此圖塊
+	Insertion	插入點
+	Insertion X	插入點 X
+	Insertion Y	插入點 Y
+	Insertion Z	插入點 Z
+	Inspect Constraints	檢查限制條件
+	Inspect Drawing	檢查圖面
+	Inspection	檢查
+	Interface Language	介面語言
+	Interface Theme	介面主題
+	Interface language	介面語言
+	Interface theme	介面主題
+	Intersect	交集
+	Intersection	交點
+	Isolate	隔離
+	Isolate Layer	隔離圖層
+	Isolate Objects	隔離物件
+	Isometric Drafting	等角製圖
+	Isometric Plane	等角平面
+	Isometric snap	等角鎖點
+	Jogged	轉折
+	Jogged Linear	轉折線性
+	Join	接合
+	Keep the system cursor visible over the drawing area	在繪圖區域上持續顯示系統游標
+	Language	語言
+	Largest array	最大陣列
+	Last	最後一個
+	Last commit	最近一次提交
+	Layer	圖層
+	Layer Delete	刪除圖層
+	Layer Match	圖層對應
+	Layer Merge	圖層合併
+	Layer Off	關閉圖層
+	Layer Properties	圖層特性
+	Layer Properties Manager	圖層特性管理員
+	Layer Properties Manager — current viewport	圖層特性管理員 — 目前視埠
+	Layer State	圖層狀態
+	Layer States Manager...	圖層狀態管理員...
+	Layer Tools	圖層工具
+	Layer contains objects (double-click to make current)	圖層含有物件（按兩下設為目前圖層）
+	Layer is empty (double-click to make current)	圖層為空（按兩下設為目前圖層）
+	Layers	圖層
+	Layers Palette	圖層選項板
+	Layers displayed: {shown} of {total}.   Current layer: {layer}	顯示的圖層：{shown}／{total}。   目前圖層：{layer}
+	Layout	版面配置
+	Layout list	配置清單
+	Layout paper	配置圖紙
+	Leader	引線
+	Leaders Only	僅引線
+	Left	左
+	Length	長度
+	Length X	長度 X
+	Length Y	長度 Y
+	Lengthen	拉長
+	Licence	授權
+	Light	淺色
+	Line	直線
+	Line delta	行數增減
+	Linear	線性
+	Lines +/−	行數 +/−
+	Lines added	新增行數
+	Lines deleted	刪除行數
+	Lines of Command History	指令記錄行數
+	Linetype	線型
+	Linetype Scale	線型比例
+	Linetype scale	線型比例
+	Loaded	已載入
+	Lock viewport	鎖定視埠
+	Ltscale	Ltscale
+	Linetype...	線型...
+	Lineweight	線寬
+	Lineweight...	線寬...
+	List	清單
+	List Blocks	列出圖塊
+	List Dimension Styles	列出標註型式
+	List Groups	列出群組
+	List Layer States	列出圖層狀態
+	List Layouts	列出配置
+	List System Variables	列出系統變數
+	List Text Styles	列出文字型式
+	Load all	全部載入
+	Load...	載入...
+	Loaded linetypes	已載入的線型
+	Lock	鎖定
+	Lock Layer	鎖定圖層
+	Lock/Unlock	鎖定/解鎖
+	Loft	放樣
+	MODEL	模型
+	MText	多行文字
+	Magenta	洋紅色
+	Major line every	主要格線間隔
+	Make Current	設為目前
+	Make Object's Layer Current	將物件的圖層設為目前
+	Make it a block of this drawing, keeping its layer names	將其設為此圖面的圖塊，並保留圖層名稱
+	Make it a block of this drawing; its layers become NAME$0$LAYER	將其設為此圖面的圖塊；其圖層會變成 NAME$0$LAYER
+	Make...	製作...
+	Match Layer	符合圖層
+	Match Properties	特性複製
+	Measure	量測
+	Measure Distance	量測距離
+	Measure Geometry	量測幾何圖形
+	Merge Cells	合併儲存格
+	Merged PRs	已合併的 PR
+	Mid Between 2 Points	兩點之間的中點
+	Midpoint	中點
+	Mirror	鏡射
+	Model	模型
+	Model Space (in viewport)	模型空間（視埠內）
+	Model background	模型背景
+	Modeling	建模
+	Models	模型
+	Modify	修改
+	More toolbar commands	更多工具列指令
+	Move	移動
+	Multileader	多重引線
+	Multileader Style...	多重引線型式...
+	Multileader style	多重引線型式
+	Multiline	多重線
+	Multiline Style...	多重線型式...
+	Multiline Text	多行文字
+	Multiline Text...	多行文字...
+	Multiline...	多重線...
+	Multiple	多個
+	Multiple Point	多點
+	My	我的
+	My properties: not available yet	我的特性：尚未提供
+	N	N
+	Name	名稱
+	Name (A–Z)	名稱 (A–Z)
+	Named Viewports...	具名視埠...
+	Named Views...	具名視圖...
+	Nearest	最近點
+	New	新增
+	New (metric)	新增（公制）
+	New Drawing	新增圖面
+	New Drawing (⌘N)	新增圖面 (⌘N)
+	New Drawing...	新增圖面...
+	New Layer	新增圖層
+	New Layout	新增配置
+	New VP Freeze	新視埠凍結
+	New Viewports...	新增視埠...
+	New from Template...	從範本新增...
+	New layout	新增配置
+	New state name	新狀態名稱
+	Next Change	下一個變更
+	No	否
+	No blocks defined in this drawing.	此圖面中未定義任何圖塊。
+	No contributor data was built into this copy.	此複本未內建任何貢獻者資料。
+	No external references are attached.	未附加任何外部參考。
+	No model credits were built into this copy.	此複本未內建任何模型致謝資訊。
+	No saved layer states	沒有已儲存的圖層狀態
+	No selection	未選取
+	Node	節點
+	None	無
+	Normal	正常
+	Not Found	找不到
+	Not affiliated with Autodesk, Inc.	與 Autodesk, Inc. 無關聯。
+	Not available	無法使用
+	Not available yet	尚未提供
+	Not loaded	未載入
+	Numbered list	編號清單
+	OK	確定
+	Object	物件
+	Object Snap	物件鎖點
+	Object Snap (F3)	物件鎖點 (F3)
+	Object Snap On (F3)	開啟物件鎖點 (F3)
+	Object Snap Tracking	物件鎖點追蹤
+	Object Snap Tracking (F11)	物件鎖點追蹤 (F11)
+	Object Snap Tracking Settings	物件鎖點追蹤設定
+	Object snap aperture	物件鎖點靶框
+	Object snap marker size	物件鎖點標記大小
+	Object type:	物件類型：
+	Oblique	傾斜
+	Off	關
+	Offset	位移
+	On	開
+	On/Off	開/關
+	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft 團隊與社群推出的 Crafting 應用程式之一。
+	Only in this drawing: {n}	僅在此圖面：{n}
+	Only in {name}: {n}	僅在 {name}：{n}
+	Oops	還原已刪除的物件
+	Open	開啟
+	Open (⌘O)	開啟 (⌘O)
+	Open Sample Drawing	開啟範例圖面
+	Open Xref	開啟外部參考
+	Open and Save	開啟與儲存
+	Open sample drawing	開啟範例圖面
+	Open...	開啟...
+	Operator:	運算子：
+	Options	選項
+	Options...	選項...
+	Orbit	環轉
+	Ordinate	座標
+	Ortho (F8)	正交 (F8)
+	Ortho Mode	正交模式
+	Ortho Mode (F8)	正交模式 (F8)
+	Osnap Settings...	物件鎖點設定...
+	Out	縮小
+	Over-constrained	過度限制
+	Overlay	覆疊
+	Override	取代
+	PAPER	圖紙
+	Paste to Command Line	貼到指令列
+	Percent	百分比
+	Pickbox size	拾取框大小
+	Plotter Manager	繪圖機管理員
+	Plotter Manager...	繪圖機管理員...
+	Polar (distance < angle)	極座標（距離 < 角度）
+	PRs	PR
+	Page Setup Manager	頁面設定管理員
+	Page Setup Manager...	頁面設定管理員...
+	Pan	平移
+	Pan Down	向下平移
+	Pan Left	向左平移
+	Pan Right	向右平移
+	Pan Up	向上平移
+	Paper Space	圖紙空間
+	Parallel	平行
+	Parameters Manager	參數管理員
+	Parametric	參數式
+	Paste	貼上
+	Paste as Block	貼上為圖塊
+	Paste to Original Coordinates	貼到原始座標
+	Path Array	路徑陣列
+	Pattern	圖樣
+	Perpendicular	垂直
+	Plot	出圖
+	Plot (click: do not plot)	出圖（按一下：不出圖）
+	Plot Preview	出圖預覽
+	Plot Window	出圖視窗
+	Plot style	出圖型式
+	Plot style attached to	出圖型式附加於
+	Plot style table	出圖型式表
+	Plot Style...	出圖型式...
+	Plot Style Manager	出圖型式管理員
+	Plot Style Manager...	出圖型式管理員...
+	Plot Styles...	出圖型式...
+	New CTB	新增 CTB
+	New STB	新增 STB
+	New style	新增型式
+	Polar angle measurement	極角量測
+	Polar distance	極座標距離
+	PolarSnap	極座標鎖點
+	Polygonal Viewport	多邊形視埠
+	Polyline Edit	多段線編輯
+	Previous Change	上一個變更
+	Profiles	描述檔
+	QuickCalc Pick	QuickCalc 拾取
+	Recalculate Table Formulas	重新計算表格公式
+	Recent Commands	最近使用的指令
+	Recent Input	最近輸入
+	Rectangular snap	矩形鎖點
+	Reference Manager	參考管理員
+	Reference Name	參考名稱
+	References: {n}	參考：{n}
+	Reinitialize	重新初始化
+	Relative to last segment	相對於上一線段
+	Reload	重新載入
+	Reload All	全部重新載入
+	Remove Vertex	移除頂點
+	Reset Panel Layout	重設面板配置
+	Reset keeps the interface language.	重設時會保留介面語言。
+	Reset to Defaults	重設為預設值
+	SVG drawings (SVG, SVGZ)	SVG 圖面 (SVG, SVGZ)
+	GIS files (GeoJSON, SHP)	GIS 檔案 (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	出圖檔案 (PLT, HPGL)
+	Save new drawings as	將新圖面儲存為
+	Saved Path	已儲存的路徑
+	Scale List...	比例清單...
+	Screen magnifiers, screen readers and recorders follow the system cursor.	螢幕放大鏡、螢幕閱讀程式與錄製軟體會跟隨系統游標。
+	Select Similar	選取類似物件
+	Select objects first, then choose a command	請先選取物件，再選擇指令
+	Selection	選取範圍
+	Send Hatches to Back	將填充線移至最後
+	Send Under Objects	移至物件之下
+	Set Current Viewport	設定目前視埠
+	Set Table Cell Style	設定表格儲存格型式
+	Settings...	設定...
+	Show Annotative Objects	顯示註解式物件
+	Show Quick Properties for selected objects	顯示所選物件的快速特性
+	Show and hide the tools of this category	顯示及隱藏此類別的工具
+	Show command prompting near the crosshairs	在十字游標附近顯示指令提示
+	Show in Tool Sets	顯示於工具集
+	Snap Overrides	鎖點取代
+	Snap type	鎖點類型
+	Snap, grid, polar tracking and Dynamic Input:	鎖點、格線、極座標追蹤與動態輸入：
+	Solid Editing	實體編輯
+	Spline Edit	雲形線編輯
+	Stretch Vertex	拉伸頂點
+	Synchronize Multiple-scale Positions	同步多重比例位置
+	Table Breaks	表格分割
+	Table Cell Style	表格儲存格型式
+	Temporary track point	暫時追蹤點
+	Text Objects Only	僅文字物件
+	Thaw Layer	解凍圖層
+	The aperture is how near the cursor must come to a point for an object snap to find it.	靶框是指游標必須靠近某個點到什麼程度，物件鎖點才能找到該點。
+	Time-sensitive right-click: a quick click is Enter, holding opens the menu	計時右鍵：快速按一下為 Enter，按住則開啟功能表
+	To	至
+	Tolerance...	公差...
+	Track orthogonally only	僅正交追蹤
+	Track using all polar angle settings	使用所有極角設定進行追蹤
+	Turn On Layer	開啟圖層
+	Turned off, a right-click while a command runs always opens the shortcut menu.	關閉時，指令執行中按一下滑鼠右鍵一律會開啟快顯功能表。
+	Units Conversion	單位轉換
+	Unload	卸載
+	Unloaded	已卸載
+	Unlock viewport	解除鎖定視埠
+	Unreferenced	未參考
+	Unresolved	未解析
+	Update Data Links	更新資料連結
+	Use for this layout	用於此配置
+	Display plot styles	顯示出圖型式
+	No plot style tables.	沒有出圖型式表。
+	A built-in table: editing it keeps an edited copy in the drawing.	內建的表格：編輯後會在圖面中保留一份已編輯的複本。
+	Keep an editable copy of this table in the drawing	在圖面中保留此表格的可編輯複本
+	Layout {name}: {table}	配置 {name}：{table}
+	Grayscale	灰階
+	Screening	淡顯
+	Use object linetype	使用物件線型
+	Use object lineweight	使用物件線寬
+	Remove	移除
+	Add	新增
+	Open a drawing first.	請先開啟圖面。
+	Plot table type	出圖表類型
+	Color-dependent	色彩相依
+	Named	具名
+	Plus/minus	正負
+	Point	點
+	Point Filters	點篩選
+	Point Style...	點型式...
+	Polar Array	環形陣列
+	Polar Tracking	極座標追蹤
+	Polar Tracking (F10)	極座標追蹤 (F10)
+	Polar Tracking On (F10)	開啟極座標追蹤 (F10)
+	Polar: {distance} < {angle}°	極座標：{distance} < {angle}°
+	Polygon	多邊形
+	Polygonal	多邊形
+	Polyline	多段線
+	Position X	位置 X
+	Position Y	位置 Y
+	Position Z	位置 Z
+	Precision	精確度
+	Previous	上一個
+	Previous Layer	上一個圖層
+	Primitives	基本體
+	Print	列印
+	Print...	列印...
+	Properties	特性
+	Properties Inspector	特性檢視器
+	Properties:	特性：
+	Proxy	代理
+	Purge	清除
+	Pyramid	角錐
+	Quadrant	象限點
+	Query Entities	查詢圖元
+	Quick	快速
+	Quick Dimension	快速標註
+	Quick Properties	快速特性
+	Quick Select	快速選取
+	Quick Select Properties	快速選取特性
+	Quick Select...	快速選取...
+	QuickCalc	QuickCalc
+	Quit Forja	結束 Forja
+	Radius	半徑
+	Raster Image	點陣影像
+	Ray	射線
+	Read-only	唯讀
+	Real name	真實姓名
+	Realtime	即時
+	Reassociate Dimensions	重新關聯標註
+	Recent	最近使用
+	Recover...	修復...
+	Rectangle	矩形
+	Rectangular	矩形
+	Rectangular Array	矩形陣列
+	Red	紅色
+	Redo	重做
+	Redo (⇧⌘Z)	重做 (⇧⌘Z)
+	Redraw	重繪
+	Regen	重生
+	Regen All	全部重生
+	Region	區域
+	Region/Mass Properties	區域/質量特性
+	Relative	相對
+	Remove Leader	移除引線
+	Remove the viewport override	移除視埠取代
+	Add to Working Set	加入工作集
+	Edit Reference In-Place	就地編輯參考
+	Save Reference Edits	儲存參考編輯
+	Website	網站
+	Working Set	工作集
+	Xref and Block In-place Editing	外部參考與圖塊就地編輯
+	Rename Dimension Style	重新命名標註型式
+	Rename Layer	重新命名圖層
+	Rename Layer State	重新命名圖層狀態
+	Rename Layout	重新命名配置
+	Rename Text Style	重新命名文字型式
+	Rename...	重新命名...
+	Repeat {command}	重複 {command}
+	Replace Block...	取代圖塊...
+	Requires a point (x,y, @dx,dy or @d<a).	需要一個點（x,y、@dx,dy 或 @d<a）。
+	Reset Palettes	重設選項板
+	Restore	還原
+	Restore Layer State	還原圖層狀態
+	Reverse	反向
+	Reverse the order	反轉順序
+	Revision Cloud	修訂雲形
+	Revolve	迴轉
+	Right	右
+	Rotate	旋轉
+	Rotation	旋轉
+	S	S
+	Save	儲存
+	Save (⌘S)	儲存 (⌘S)
+	Save As	另存新檔
+	Save As...	另存新檔...
+	Save Layer State	儲存圖層狀態
+	Save State	儲存狀態
+	Scale	縮放
+	Search for layer	搜尋圖層
+	Search for parameter	搜尋參數
+	Second and next points:	第二點及後續點：
+	Select	選取
+	Select 2D polyline	選取 2D 多段線
+	Select All	全選
+	Select Objects	選取物件
+	Select a 2D polyline.	請選取 2D 多段線。
+	Select a block reference.	請選取圖塊參考。
+	Select a circle or arc.	請選取圓或弧。
+	Select a closed polyline	選取封閉的多段線
+	Select a closed polyline, circle, ellipse or closed spline.	請選取封閉的多段線、圓、橢圓或封閉的雲形線。
+	Select a closed polyline.	請選取封閉的多段線。
+	Select a curve as the path.	請選取一條曲線作為路徑。
+	Select a dimension constraint type	選取標註限制條件類型
+	Select a line object	選取直線物件
+	Select a line object.	請選取直線物件。
+	Select a line or an arc.	請選取直線或弧。
+	Select a line or polyline segment	選取直線或多段線線段
+	Select a line, arc or open polyline.	請選取直線、弧或開放的多段線。
+	Select a line, arc, circle, polyline, ellipse or spline as the path.	請選取直線、弧、圓、多段線、橢圓或雲形線作為路徑。
+	Select a line, circle, arc or polyline segment.	請選取直線、圓、弧或多段線線段。
+	Select a line.	請選取直線。
+	Select a polyline.	請選取多段線。
+	Select a text, mtext, attribute definition or dimension.	請選取文字、多行文字、屬性定義或標註。
+	Select an annotation object	選取註解物件
+	Select an arc or circle	選取弧或圓
+	Select an arc.	請選取弧。
+	Select an object	選取物件
+	Select an object to change	選取要變更的物件
+	Select an object to measure	選取要量測的物件
+	Select an object.	請選取物件。
+	Select an open curve.	請選取開放的曲線。
+	Select an open line, arc, polyline, ellipse arc or spline.	請選取開放的直線、弧、多段線、橢圓弧或雲形線。
+	Select arc or circle	選取弧或圓
+	Select arc or polyline arc segment	選取弧或多段線弧線段
+	Select arc style	選取弧型式
+	Select arc, circle, line	選取弧、圓、直線
+	Select at least two objects to join.	請至少選取兩個要接合的物件。
+	Select circle or arc to add center mark	選取要加入圓心標記的圓或弧
+	Select closed objects (regions, closed polylines, circles).	請選取封閉的物件（區域、封閉的多段線、圓）。
+	Select first line	選取第一條直線
+	Select first line or arc	選取第一條直線或弧
+	Select first object	選取第一個物件
+	Select first point	選取第一點
+	Select nested objects to copy	選取要複製的巢狀物件
+	Select object	選取物件
+	Select object to dimension	選取要標註的物件
+	Select object to divide	選取要等分的物件
+	Select object to extend or shift-select to trim	選取要延伸的物件，或按住 Shift 選取以修剪
+	Select object to measure	選取要量測的物件
+	Select object to offset	選取要偏移的物件
+	Select object to trim or shift-select to extend	選取要修剪的物件，或按住 Shift 選取以延伸
+	Select objects	選取物件
+	Select objects (crossing window first corner)	選取物件（交叉視窗的第一個角點）
+	Select objects to array.	請選取要陣列的物件。
+	Select objects to stretch by crossing-window or crossing-polygon...	以交叉視窗或交叉多邊形選取要拉伸的物件...
+	Select objects:	選取物件：
+	Select one polyline (Multiple is available through the JSON form).	請選取一條多段線（「多個」可透過 JSON 形式使用）。
+	Select path curve	選取路徑曲線
+	Select point or object	選取點或物件
+	Select polyline	選取多段線
+	Select second line	選取第二條直線
+	Select second line or shift-select to apply corner	選取第二條直線，或按住 Shift 選取以套用角
+	Select second object	選取第二個物件
+	Select second object or shift-select to apply corner	選取第二個物件，或按住 Shift 選取以套用角
+	Select second point	選取第二點
+	Select spline	選取雲形線
+	Select symmetry line	選取對稱線
+	Select two points	選取兩點
+	Selection Cycling	選取循環
+	Send to Back	移至最後
+	Set Current	設為目前
+	Set Current Dimension Style	設定目前標註型式
+	Set Current Text Style	設定目前文字型式
+	Set Layer Properties	設定圖層特性
+	Set Properties	設定特性
+	Set Table Cell	設定表格儲存格
+	Set Variable	設定變數
+	Set View	設定視圖
+	Share	分享
+	Show	顯示
+	Show All	全部顯示
+	Show All Constraint Bars	顯示所有限制條件列
+	Show All Dynamic Dimensions	顯示所有動態標註
+	Show Layer List	顯示圖層清單
+	Show/Hide Lineweight	顯示/隱藏線寬
+	Show/Hide Transparency	顯示/隱藏透明度
+	Single Line Text	單行文字
+	Single Point	單點
+	Single...	單一...
+	Smooth	平滑
+	Snap	鎖點
+	Snap Mode	鎖點模式
+	Snap Mode (F9)	鎖點模式 (F9)
+	Snap On (F9)	開啟鎖點 (F9)
+	Snap X spacing	鎖點 X 間距
+	Snap and Grid	鎖點與格線
+	Solid	實體
+	Sort	排序
+	Specify a point	指定一點
+	Specify a scale for the hatch pattern	指定填充線圖樣的比例
+	Specify a second extension line origin	指定第二條延伸線原點
+	Specify an angle for the hatch pattern	指定填充線圖樣的角度
+	Specify angle end point	指定角度終點
+	Specify angle of dimension line	指定標註線的角度
+	Specify angle of dimension text	指定標註文字的角度
+	Specify angle start point	指定角度起點
+	Specify angle vertex	指定角度頂點
+	Specify angle vertex point	指定角度頂點
+	Specify arc length dimension location	指定弧長標註位置
+	Specify axis endpoint of ellipse	指定橢圓的軸端點
+	Specify base diameter	指定底部直徑
+	Specify base point	指定基準點
+	Specify base point or displacement (drag with the middle mouse button for realtime pan)	指定基準點或位移（以滑鼠中鍵拖曳可即時平移）
+	Specify base radius	指定底部半徑
+	Specify center of donut	指定環圈的圓心
+	Specify center of ellipse	指定橢圓的圓心
+	Specify center of polygon	指定多邊形的中心
+	Specify center point for circle	指定圓的圓心
+	Specify center point of arc	指定弧的圓心
+	Specify center point of array	指定陣列的中心點
+	Specify center point of base	指定底部的圓心
+	Specify corner of viewport	指定視埠的角點
+	Specify corner of window, enter a scale factor (nX or nXP)	指定視窗的角點，或輸入縮放比例 (nX 或 nXP)
+	Specify diameter of circle	指定圓的直徑
+	Specify dimension arc line location	指定標註弧線位置
+	Specify dimension line location	指定標註線位置
+	Specify distance between turns	指定圈與圈之間的距離
+	Specify distance to other axis	指定到另一軸的距離
+	Specify end angle	指定終止角度
+	Specify end point of arc	指定弧的終點
+	Specify end point of arc (hold Ctrl to switch direction)	指定弧的終點（按住 Ctrl 可切換方向）
+	Specify ending width	指定終點寬度
+	Specify ending width for next segment	指定下一線段的終點寬度
+	Specify endpoint of arc	指定弧的端點
+	Specify endpoint of axis	指定軸的端點
+	Specify endpoint of line	指定直線的端點
+	Specify feature location	指定特徵位置
+	Specify fillet radius	指定圓角半徑
+	Specify fillet radius for rectangles	指定矩形的圓角半徑
+	Specify first angle endpoint	指定第一個角度端點
+	Specify first chamfer distance	指定第一個倒角距離
+	Specify first chamfer distance for rectangles	指定矩形的第一個倒角距離
+	Specify first constraint point	指定第一個限制點
+	Specify first corner	指定第一個角點
+	Specify first corner point	指定第一個角點
+	Specify first destination point	指定第一個目的點
+	Specify first end point of circle's diameter	指定圓直徑的第一個端點
+	Specify first endpoint of edge	指定邊的第一個端點
+	Specify first extension line origin	指定第一條延伸線原點
+	Specify first point	指定第一點
+	Specify first point of mirror line	指定鏡射線的第一點
+	Specify first point on circle	指定圓上的第一點
+	Specify first point on circle: _tan to	指定圓上的第一點：_tan to
+	Specify first source point	指定第一個來源點
+	Specify height	指定高度
+	Specify helix height	指定螺旋高度
+	Specify included angle	指定包含角度
+	Specify insertion base point	指定插入基準點
+	Specify insertion point	指定插入點
+	Specify inside diameter of donut	指定環圈的內徑
+	Specify leader arrowhead location	指定引線箭頭位置
+	Specify leader endpoint	指定引線端點
+	Specify leader landing location	指定引線著陸位置
+	Specify length for rectangles	指定矩形的長度
+	Specify length of chord	指定弦長
+	Specify length of segment	指定線段長度
+	Specify line width for rectangles	指定矩形的線寬
+	Specify location for new vertex	指定新頂點的位置
+	Specify minimum length of arc	指定弧的最小長度
+	Specify new end point	指定新的終點
+	Specify new location for marked vertex	指定已標記頂點的新位置
+	Specify new width for all segments	指定所有線段的新寬度
+	Specify next point	指定下一點
+	Specify offset distance	指定偏移距離
+	Specify opposite corner	指定對角點
+	Specify other corner point	指定另一個角點
+	Specify other endpoint of axis	指定軸的另一個端點
+	Specify outside diameter of donut	指定環圈的外徑
+	Specify point	指定點
+	Specify point on object for first tangent of circle	指定物件上的點作為圓的第一個相切點
+	Specify point on object for second tangent of circle	指定物件上的點作為圓的第二個相切點
+	Specify point on side to offset	指定要偏移的一側上的點
+	Specify radius of arc	指定弧的半徑
+	Specify radius of circle	指定圓的半徑
+	Specify rotation angle	指定旋轉角度
+	Specify rotation angle of text	指定文字的旋轉角度
+	Specify scale factor	指定縮放比例
+	Specify second angle endpoint	指定第二個角度端點
+	Specify second break point	指定第二個打斷點
+	Specify second chamfer distance for rectangles	指定矩形的第二個倒角距離
+	Specify second constraint point	指定第二個限制點
+	Specify second destination point	指定第二個目的點
+	Specify second end point of circle's diameter	指定圓直徑的第二個端點
+	Specify second endpoint of edge	指定邊的第二個端點
+	Specify second extension line origin	指定第二條延伸線原點
+	Specify second point	指定第二點
+	Specify second point of arc	指定弧的第二點
+	Specify second point of mirror line	指定鏡射線的第二點
+	Specify second point on circle	指定圓上的第二點
+	Specify second point on circle: _tan to	指定圓上的第二點：_tan to
+	Specify second point or <use first point as displacement>	指定第二點或 <以第一點作為位移>
+	Specify second source point	指定第二個來源點
+	Specify side to offset	指定要偏移的一側
+	Specify start angle	指定起始角度
+	Specify start point	指定起點
+	Specify start point of arc	指定弧的起點
+	Specify start point of polyline	指定多段線的起點
+	Specify start point of text	指定文字的起點
+	Specify starting width	指定起點寬度
+	Specify starting width for next segment	指定下一線段的起點寬度
+	Specify tangent direction for the start point of arc	指定弧起點的相切方向
+	Specify the elevation for rectangles	指定矩形的高程
+	Specify thickness for rectangles	指定矩形的厚度
+	Specify third point on circle	指定圓上的第三點
+	Specify third point on circle: _tan to	指定圓上的第三點：_tan to
+	Specify third source point or <continue>	指定第三個來源點或 <繼續>
+	Specify through point	指定通過點
+	Specify top diameter	指定頂部直徑
+	Specify top radius	指定頂部半徑
+	Specify total angle	指定總角度
+	Specify total length	指定總長度
+	Specify width for rectangles	指定矩形的寬度
+	Sphere	球體
+	Spline	雲形線
+	Stack (type 1/2 then select)	堆疊（輸入 1/2 後再選取）
+	Standard	標準
+	Start	開始
+	Start Width	起點寬度
+	Start X	起點 X
+	Start Y	起點 Y
+	Start angle	起始角度
+	Start, Center, Angle	起點、圓心、角度
+	Start, Center, End	起點、圓心、終點
+	Start, Center, Length	起點、圓心、長度
+	Start, End, Angle	起點、終點、角度
+	Start, End, Direction	起點、終點、方向
+	Start, End, Radius	起點、終點、半徑
+	Status	狀態
+	Status Bar	狀態列
+	Stretch	拉伸
+	Style: Standard	型式：Standard
+	Subtract	減去
+	Sweep	掃掠
+	Switch Drawing	切換圖面
+	Switch Layout	切換配置
+	Switch between model space in a viewport and paper space	在視埠內的模型空間與圖紙空間之間切換
+	Symmetric	對稱
+	Synchronize Attributes	同步屬性
+	Toggle PICKADD (off: each pick replaces the selection)	切換 PICKADD（關：每次拾取都會取代選取範圍）
+	Toggle PICKADD (on: picks add to the selection)	切換 PICKADD（開：拾取會加入選取範圍）
+	TOP	上視
+	Table	表格
+	Table Style...	表格型式...
+	Table style	表格型式
+	Table...	表格...
+	Tan, Tan, Radius	相切、相切、半徑
+	Tan, Tan, Tan	相切、相切、相切
+	Tangent	相切
+	Text	文字
+	Text Editor	文字編輯器
+	Text Height	文字高度
+	Text Style...	文字型式...
+	Text height	文字高度
+	Text override	文字取代
+	Text style	文字型式
+	Thaw All Layers	解凍所有圖層
+	There is nothing here yet.	這裡目前還沒有內容。
+	Thickness	粗細
+	Time	時間
+	To get started, create or open a drawing.	若要開始使用，請新增或開啟圖面。
+	Tool Bar	工具列
+	Tool Sets	工具集
+	Tools	工具
+	Torus	環圈體
+	Trace	軌跡線
+	Transparency	透明度
+	Trim	修剪
+	True Color	全彩
+	Turn All Layers On	開啟所有圖層
+	Turn Off Layer	關閉圖層
+	Turn Quick Properties off (QPMODE)	關閉快速特性 (QPMODE)
+	Type	類型
+	Type a command	輸入指令
+	Type text; Enter starts a new paragraph	輸入文字；按 Enter 開始新段落
+	UCS Icon	UCS 圖示
+	Undo	復原
+	Undo (⌘Z)	復原 (⌘Z)
+	Ungroup	解散群組
+	Union	聯集
+	Unisolate Layer	取消隔離圖層
+	Units...	單位...
+	Unlock Layer	解鎖圖層
+	Unmerge Cells	取消合併儲存格
+	Unsaved Layer State	未儲存的圖層狀態
+	Up	上
+	Update	更新
+	Use System Setting	使用系統設定
+	User	使用者
+	User Parameters	使用者參數
+	User Preferences	使用者偏好設定
+	Username	使用者名稱
+	VP Color	視埠色彩
+	VP Freeze	視埠凍結
+	Value	值
+	Value:	值：
+	Variables	變數
+	Version	版本
+	Version 2000	版本 2000
+	Version 2004	版本 2004
+	Version 2007	版本 2007
+	Version 2010	版本 2010
+	Version 2013	版本 2013
+	Version 2018	版本 2018
+	Version {version}	版本 {version}
+	Vertical	垂直
+	VerticalDistance	垂直距離
+	View	檢視
+	ViewCube	ViewCube
+	Viewport	視埠
+	Viewport Layer Freeze	視埠圖層凍結
+	Viewport Properties	視埠特性
+	Viewport is locked	視埠已鎖定
+	Viewport scale	視埠比例
+	Viewport {id}	視埠 {id}
+	Viewports	視埠
+	Volume	體積
+	W	W
+	WCS	WCS
+	White	白色
+	Width factor	寬度係數
+	Window	視窗
+	Wipeout	遮蔽
+	Workspace Switching	工作空間切換
+	Write Block	寫入圖塊
+	X	X
+	Xline	建構線
+	Y	Y
+	Yellow	黃色
+	Yes	是
+	Zoom	縮放
+	Zoom All	縮放全部
+	Zoom Dynamic	縮放動態
+	Zoom Extents	縮放範圍
+	Zoom In	放大顯示
+	Zoom Object	縮放物件
+	Zoom Out	縮小顯示
+	Zoom Previous	縮放前一個
+	Zoom Realtime	即時縮放
+	Zoom Window	縮放視窗
+	error	錯誤
+	min	分鐘
+	objects	物件
+	{contributors} · {commits}	{contributors} · {commits}
+	{kind} (constraint {id})	{kind}（限制條件 {id}）
+	{kind} constraint {name} = {expression}  (double-click to edit)	{kind}限制條件 {name} = {expression}  （按兩下以編輯）
+	{name}: {distance} < {angle}°	{name}：{distance} < {angle}°
+	ƒx  New User Parameter	ƒx  新增使用者參數
+	ΔLOC	ΔLOC
+	−Bin	−二進位
+	−LOC	−LOC
+	⌘↩ to finish	⌘↩ 完成
+@plural	{n} commit	{n} 次提交
+@plural	{n} contributor	{n} 位貢獻者
+	Drawing as bytes	圖面位元組
+	Services	服務
+	Hide Forja	隱藏 Forja
+	Hide Others	隱藏其他
+	Accessibility	協助工具
+	Show System Cursor	顯示系統游標
+	Animation Effects	動畫效果
+	Animation effects	動畫效果
+	3D Mouse...	3D 滑鼠...
+	3D Mouse	3D 滑鼠
+	Calibrate 3D Mouse	校準 3D 滑鼠
+	3D Mouse Navigation	3D 滑鼠導覽
+	3D mouse input is unavailable on this platform	此平台無法使用 3D 滑鼠輸入
+	No supported 3D mouse found	找不到支援的 3D 滑鼠
+	Release the 3D mouse to calibrate its resting position	請放開 3D 滑鼠以校準其靜止位置
+	3D mouse connected	3D 滑鼠已連線
+	3D mouse busy, possibly 3DxWare or missing device permissions	3D 滑鼠忙碌中，可能是 3DxWare 佔用，或缺少裝置權限
+	3D mouse disconnected	3D 滑鼠已中斷連線
+	3D mouse input could not be started	無法啟動 3D 滑鼠輸入
+	Enable 3D mouse navigation	啟用 3D 滑鼠導覽
+	Pan sensitivity	平移靈敏度
+	Zoom sensitivity	縮放靈敏度
+	Reverse zoom direction	反轉縮放方向
+	Calibrate	校準
+	Move sideways to pan; push/pull or twist to zoom.	側向移動可平移；推拉或扭轉可縮放。
+	Left device button: zoom extents. Right device button: calibrate.	裝置左鍵：縮放範圍。裝置右鍵：校準。
+	Hatch Pattern	填充線圖樣
+	Search for pattern	搜尋圖樣
+	Not a number or distance: {text}	不是數字或距離：{text}
+	Query Texts	查詢文字
+	Analyze Shapes	分析形狀
+	Check for Updates…	檢查更新…
+	Forja is up to date.	Forja 已是最新版本。
+	Could not check for updates.	無法檢查更新。
+	Find All	全部尋找
+	Find what:	尋找目標：
+	Match case	大小寫須相符
+	Replace	取代
+	Replace All	全部取代
+	Replace with:	取代為：
+	Replacement text	取代文字
+	Results	結果
+	Searches the current space.	搜尋目前空間。
+	Text to find	要尋找的文字
+	Whole words	全字比對
+	Nothing found	找不到任何內容
+	Ctrl+Enter to apply	Ctrl+Enter 套用
+	Edit Text	編輯文字
+	The drawing changed. Close the window and open it again.	圖面已變更。請關閉視窗後重新開啟。
+	A bracket with its layouts	附有各配置的托架
+	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	您指定的快速鍵優先於 Forja 本身的快速鍵。變更會立即生效，並保留供下次使用。
+	Add: Pick points	加入：拾取點
+	Add: Select objects	加入：選取物件
+	Add…	新增…
+	Alias	別名
+	Alias file: {file}	別名檔案：{file}
+	Aliases are saved in your Forja profile and survive restarts.	別名會儲存在您的 Forja 描述檔中，重新啟動後仍會保留。
+	Associative	關聯式
+	Back to Forja's shortcut	還原為 Forja 的快速鍵
+	Back to drawing	返回圖面
+	Backup copies are off, so the current file will be replaced.	備份複本已關閉，因此目前的檔案會被取代。
+	Block to create or edit	要建立或編輯的圖塊
+	Bottom left	左下
+	Bottom right	右下
+	Boundaries	邊界
+	Boundaries picked: {n}	已拾取的邊界：{n}
+	Centered	置中
+	Choose the command the alias starts.	選擇別名要啟動的指令。
+	Click the ruler to add a tab stop, right-click to remove one	按一下尺規可新增定位點，按滑鼠右鍵可移除
+	Click to set new origin	按一下以設定新原點
+	Close Block Editor	關閉圖塊編輯器
+	Color 1	色彩 1
+	Color 2	色彩 2
+	Command	指令
+	Command Mode	指令模式
+	Create separate hatches	建立個別填充線
+	Crossing selection color:	交叉選取色彩：
+	Curved	曲線
+	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 及更早版本會保留它們。請使用「另存新檔」將它們保留在圖面中。
+	DXF keeps them. Use Save As to keep them in the drawing.	DXF 會保留它們。請使用「另存新檔」將它們保留在圖面中。
+	Default Mode	預設模式
+	Default to boundary extents	預設為邊界範圍
+	Define each corner of the selection window with a separate click.	以個別按一下來定義選取視窗的每個角點。
+	Discard	捨棄
+	Don't Save	不儲存
+	Drawing (inches)	圖面（英吋）
+	Drawing (mm)	圖面（公釐）
+	ENTER	ENTER
+	Edit Block Definition	編輯圖塊定義
+	Edit Mode	編輯模式
+	Edit…	編輯…
+	Exclude:	排除：
+	Font	字型
+	Grips	夾點
+	Groups	群組
+	Hatch and Gradient	填充線與漸層
+	Hatch origin	填充線原點
+	Hatches	填充線
+	Hemispherical	半球形
+	Ignore	略過
+	Imperial (inches)	英制（英吋）
+	Imperial units	英制單位
+	Import and replace	匯入並取代
+	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	匯入：這裡沒有檔案對話方塊；請以檔案內容搭配 text 參數執行 ALIASEDIT。
+	Importing a file replaces your {n} aliases, and any changes not applied yet.	匯入檔案會取代您的 {n} 個別名，以及所有尚未套用的變更。
+	Import…	匯入…
+	Indicate selection area	標示選取區域
+	Interface scale	介面縮放比例
+	Inverted	反轉
+	Island	孤島
+	Island detection	孤島偵測
+	Italic	斜體
+	Justify	兩端對齊
+	Keep my aliases	保留我的別名
+	Keyboard Shortcuts	鍵盤快速鍵
+	Longer click duration:	較長的按住時間：
+	Menu	功能表
+	Metric (millimetres)	公制（公釐）
+	Metric units	公制單位
+	More than {n} aliases.	超過 {n} 個別名。
+	Multiline text	多行文字
+	Needs Ctrl, Alt or a function key	需要 Ctrl、Alt 或功能鍵
+	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	除非已設定預設範本 (QNEWTEMPLATE)，否則「新增」及啟動時的第一個圖面會使用這些單位。
+	New block	新增圖塊
+	No alias file loaded. REINIT replaces these aliases with a file's.	未載入別名檔案。REINIT 會以檔案中的別名取代這些別名。
+	No objects selected and no command running:	未選取物件且沒有執行中的指令：
+	Object grouping	物件群組
+	Object selection limit for display of grips	顯示夾點的物件選取上限
+	Objects on locked layers	鎖定圖層上的物件
+	Objects selected and no command running:	已選取物件且沒有執行中的指令：
+	Open in Block Editor	在圖塊編輯器中開啟
+	Origin: {x}, {y}	原點：{x}, {y}
+	Outer	外部
+	Overline	上底線
+	Preferences	偏好設定
+	Press the keys	請按下按鍵
+	Preview	預覽
+	Repeat last command	重複上一個指令
+	Replaces the shortcut of {commands}	將取代 {commands} 的快速鍵
+	Right-Click Customization	右鍵自訂
+	Right-Click Customization...	右鍵自訂...
+	Run ALIASEDIT with the file's contents using its text parameter.	請以檔案內容搭配 text 參數執行 ALIASEDIT。
+	Sample drawing	範例圖面
+	Save Anyway	仍要儲存
+	Save Block	儲存圖塊
+	Save Block As	圖塊另存新檔
+	Save alias	儲存別名
+	Save cancelled: {path} was not changed.	已取消儲存：{path} 未變更。
+	Save changes to block "{name}"?	要儲存對圖塊「{name}」的變更嗎？
+	Save changes to {name}?	要儲存對 {name} 的變更嗎？
+	Saving {name} will remove content	儲存 {name} 會移除內容
+	Select boundaries to remove	選取要移除的邊界
+	Select using two clicks only	僅使用兩次按一下來選取
+	Selection Area Effect	選取區域效果
+	Selection Preview Filter	選取預覽篩選
+	Selection area opacity:	選取區域不透明度：
+	Selection effect color	選取效果色彩
+	Selection modes	選取模式
+	Selection preview	選取預覽
+	Shape	形狀
+	Shortcut Menu	快顯功能表
+	Shortcut Menu: always enabled	快顯功能表：一律啟用
+	Shortcut Menu: enabled when command options are present	快顯功能表：有指令選項時啟用
+	Show grips	顯示夾點
+	Specified origin	指定的原點
+	Spherical	球形
+	Tables	表格
+	Text color	文字顏色
+	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	目前的檔案看起來不完整，因此 {name} 會保持原樣，目前的檔案則會被取代。
+	The current file is kept as {name} until the next save.	在下次儲存之前，目前的檔案會保留為 {name}。
+	There is nothing here yet. To get started, create or open a drawing.	這裡目前還沒有內容。若要開始使用，請新增或開啟圖面。
+	This format can't keep these objects yet: {objects}.	此格式目前尚無法保留這些物件：{objects}。
+	Top left	左上
+	Top right	右上
+	Turn on time-sensitive right-click	啟用計時右鍵
+	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	關閉時，指令執行中按滑鼠右鍵會依「右鍵自訂」中為指令模式所設定的方式運作。
+	Type an alias name.	請輸入別名。
+	Underline	底線
+	Units of new drawings	新圖面的單位
+	Unsaved changes	未儲存的變更
+	Use current origin	使用目前原點
+	Visual Effect Settings	視覺效果設定
+	Visual Effect Settings...	視覺效果設定...
+	When a command is active	指令執行中時
+	When no command is active	沒有執行中的指令時
+	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	指令執行中，快速按一下為 Enter，較長時間按住則開啟快顯功能表。
+	While a command runs:	指令執行中：
+	Window selection color:	視窗選取色彩：
+	Xrefs	外部參考
+	Your changes will be lost if you don't save them.	若不儲存，您的變更將會遺失。
+	built-in	內建
+	milliseconds	毫秒
+	overrides built-in	覆寫內建
+	{alias} is already defined; select it and use Edit.	{alias} 已定義；請選取它並使用「編輯」。
+	{command} is an unknown command.	{command} 是未知的指令。
+	{count} more types	另有 {count} 種類型
+	{n} more warnings; see the command line.	另有 {n} 則警告；請參閱指令列。
+	Align Multileaders	對齊多重引線
+	Analyze Usage	分析使用情況
+	Break-line Symbol	折斷線符號
+	Change	變更
+	Change Properties	變更特性
+	Clear Recent Files	清除最近檔案
+	Clip Xref	裁剪外部參考
+	Collect	收集
+	Collect Multileaders	收集多重引線
+	Convert Text to Mtext	將文字轉換為多行文字
+	Customize	自訂
+	DView	DView
+	Drag Dynamic Grip	拖曳動態夾點
+	Dynamic Block Data	動態圖塊資料
+	Dynamic Block Grips	動態圖塊夾點
+	Dynamic Block Reference	動態圖塊參考
+	Edit Command Aliases (PGP)...	編輯指令別名 (PGP)...
+	Edit Multileader	編輯多重引線
+	Evaluate LISP	評估 LISP
+	Explode Attributes to Text	將屬性分解為文字
+	Express Tools	Express Tools
+	Hatch Pick	填充線拾取
+	Implied Loops	隱含迴圈
+	Keyboard Shortcuts...	鍵盤快速鍵...
+	Load Application...	載入應用程式...
+	Move/Copy/Rotate	移動/複製/旋轉
+	Multiple Insert	多重插入
+	Open Recent	最近開啟的檔案
+	Raster Image Reference...	點陣影像參考...
+	Raster Images	點陣影像
+	Run Script...	執行指令碼...
+	Save Layout as Template	將配置儲存為範本
+	Set Dynamic Property	設定動態特性
+	Sheet Books to PDF...	圖紙冊轉 PDF...
+	Units	單位
+	Xref	外部參考
+	Xref Clip Frame	外部參考裁剪框
+	Add a drawing file as a block library	將圖面檔案新增為圖塊庫
+	Add a folder of drawings or a drawing file to use its blocks.	新增圖面資料夾或圖面檔案，以使用其中的圖塊。
+	Block Libraries	圖塊庫
+	Block Library	圖塊庫
+	Blocks Palette	圖塊選項板
+	Click a block, then pick its insertion point.	按一下圖塊，然後拾取其插入點。
+	Current Drawing	目前圖面
+	Details	詳細資訊
+	Extra Large Icons	超大圖示
+	Folder or file	資料夾或檔案
+	Import Library Block	匯入庫圖塊
+	Insert and Explode	插入並分解
+	Large Icons	大圖示
+	Libraries	庫
+	Medium Icons	中圖示
+	No block matches the filter.	沒有符合篩選條件的圖塊。
+	This block is already in the drawing, so its definition is used.	此圖塊已存在於圖面中，因此會使用其定義。
+	Open Library...	開啟庫...
+	Read the library again	重新讀取庫
+	Reading the library...	正在讀取庫...
+	Refresh	重新整理
+	Remove from the list	從清單中移除
+	Repeat Placement	重複放置
+	Small Icons	小圖示
+	This drawing has no blocks.	此圖面沒有圖塊。
+	This library has no drawings or blocks.	此庫沒有圖面或圖塊。
+	Only the first {n} are shown.	僅顯示前 {n} 項。
+	Additional Tools	其他工具
+	Every library linetype is loaded.	所有庫中的線型都已載入。
+	Global scale factor	整體比例係數
+	Point Size	點大小
+	This drawing has no layouts.	此圖面沒有配置。
+	Printer/plotter	印表機/繪圖機
+	Paper size	圖紙大小
+	Orientation	方向
+	Plot area	出圖區域
+	Plot offset	出圖位移
+	Window <	視窗 <
+	Apply to Layout	套用至配置
+	Geometric	幾何
+	Constraint bar transparency (%)	限制條件列透明度 (%)
+	Dimensional	標註
+	Distance tolerance	距離公差
+	Angle tolerance (degrees)	角度公差（度）
+	Current	目前
+	Draw new objects with the selected linetype	以所選線型繪製新物件
+	New style name	新型式名稱
+	PDF on the paper chosen below	依下方所選圖紙大小輸出的 PDF
+	Distance from the printable area's lower-left corner; values range from −100000 to 100000 mm	與可列印區域左下角的距離；值範圍為 −100000 至 100000 公釐
+	Paper units per drawing unit, or a ratio such as 1:50	每個圖面單位對應的圖紙單位，或比例，例如 1:50
+	Plot objects with their transparency (PLOTTRANSPARENCYOVERRIDE can override it)	以物件的透明度出圖（PLOTTRANSPARENCYOVERRIDE 可取代此設定）
+	Pick the window's corners in the drawing	在圖面中拾取視窗的角點
+	Save these settings in the layout's page setup	將這些設定儲存於配置的頁面設定中
+	The sheet as these settings plot it	依這些設定出圖的圖紙樣貌
+	From File...	從檔案...
+	Hide ViewCube	隱藏 ViewCube
+	Hide UCS Icon	隱藏 UCS 圖示
+	Coordinate system	座標系統
+	UCS icon: World Coordinate System	UCS 圖示：世界座標系統
+	Forja draws in the World Coordinate System; user coordinate systems aren't available yet.	Forja 以世界座標系統繪圖；尚未提供使用者座標系統。
+	Insertion scale	插入比例
+	Units to scale inserted content	用於縮放所插入內容的單位
+	Sample output	輸出範例
+	Forja did not close normally. These drawings were autosaved:	Forja 未正常關閉。下列圖面已自動儲存：
+	Later	稍後
+	The graphics device stopped working (a driver reset or a GPU that stopped responding). Forja can't draw again until it restarts.	圖形裝置已停止運作（驅動程式重設或 GPU 無回應）。在重新啟動之前，Forja 無法再繪圖。
+	Nothing needed autosaving.	沒有需要自動儲存的內容。
+	A recovery copy of the open drawing with unsaved changes was autosaved.	已自動儲存含有未儲存變更之已開啟圖面的修復複本。
+	Dismiss	關閉
+	Forja could not write a recovery copy, so recent changes would be lost if the app stopped now.	Forja 無法寫入修復複本，因此若應用程式現在停止，最近的變更將會遺失。
+	Keep the files and ask again next time	保留檔案，下次再詢問
+	Part of Forja failed, and the app kept running.	Forja 的部分功能發生失敗，但應用程式仍持續執行。
+	Part of Forja keeps failing, so it can't continue.	Forja 的部分功能持續失敗，因此無法繼續。
+	Close Forja	關閉 Forja
+	This drawing has no blocks with attributes.	此圖面沒有含屬性的圖塊。
+	Block:	圖塊：
+	Sync	同步
+	Tag	標籤
+	Prompt	提示
+	Mode	模式
+	Move Up	上移
+	Move Down	下移
+	Bring every reference in line with these definitions	讓所有參考與這些定義一致
+	This drawing has no named viewport configurations.	此圖面沒有具名的視埠配置。
+	Delete the saved configuration	刪除已儲存的配置
+	landscape	橫向
+	Forja page	Forja 頁面
+	GitHub	GitHub
+	Report an issue	回報問題
+	Part of the Nodalia suite of open engineering tools.	Nodalia 開放式工程工具套件的一員。
+	Open source. No telemetry.	開放原始碼。無遙測。
+	Alignment	線形
+	Alignment Station and Offset	線形樁號與偏移
+	Alignment from PIs	從交點建立線形
+	Alignment from Polyline	從多段線建立線形
+	Civil	土木
+	Contours	等高線
+	Create TIN Surface	建立 TIN 曲面
+	Create from Points of Intersection	從交點建立
+	Create from Polyline	從多段線建立
+	Cross Section	橫斷面
+	Define Profile	定義縱斷面
+	Define Vertical Alignment	定義縱向線形
+	Elevation at Point	點的高程
+	Elevation at Station	樁號的高程
+	Export LandXML...	匯出 LandXML...
+	Export Survey Points...	匯出測量點...
+	Ground Profile	地面縱斷面
+	Import LandXML...	匯入 LandXML...
+	Import Survey Points...	匯入測量點...
+	Profile	描述檔
+	Profile Elevation	縱斷面高程
+	Station Labels	樁號標籤
+	Station and Offset	樁號與偏移
+	Surface	曲面
+	Surface Contours	曲面等高線
+	Surface Elevation	曲面高程
+	Surface Volume	曲面體積
+	Import OBJ Mesh...	匯入 OBJ 網格...
+	Import STL Mesh...	匯入 STL 網格...
+	Export OBJ Mesh...	匯出 OBJ 網格...
+	Export STL Mesh...	匯出 STL 網格...
+	Mesh Properties	網格特性
+	Templates	範本
+	Mechanical, A3	機械，A3
+	ISO sheet in mm with a title block	含標題欄、以公釐為單位的 ISO 圖紙
+	Architecture plan	建築平面圖
+	Metric, structural grid and layers	公制、結構格線與圖層
+	Civil site plan	土木基地平面圖
+	Metres, survey grid and C-layers	公尺、測量格網與 C 圖層
+	Electrical, A3	電氣，A3
+	Single-line sheet with symbols	含符號的單線圖圖紙
+	Drawing Units	圖面單位
+	Layer States	圖層狀態
+	Layer States ({n})	圖層狀態 ({n})
+	No saved states yet.	尚無已儲存的狀態。
+	Restore these layer settings	還原這些圖層設定
+	Save the layers as…	將圖層另存為…

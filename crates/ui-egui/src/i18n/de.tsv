@@ -1539,3 +1539,61 @@
 	Unreferenced	Nicht referenziert
 	Unresolved	Nicht aufgelöst
 	User Preferences	Benutzereinstellungen
+	B	B
+	GIS files (GeoJSON, SHP)	GIS-Dateien (GeoJSON, SHP)
+	Plot files (PLT, HPGL)	Plotdateien (PLT, HPGL)
+	X	X
+	Y	Y
+	landscape	Querformat
+	Forja page	Forja-Seite
+	GitHub	GitHub
+	Report an issue	Problem melden
+	Part of the Nodalia suite of open engineering tools.	Teil der Nodalia-Suite offener Engineering-Werkzeuge.
+	Open source. No telemetry.	Open Source. Keine Telemetrie.
+	Alignment	Ausrichtung
+	Alignment Station and Offset	Trassenstation und Versatz
+	Alignment from PIs	Trasse aus Schnittpunkten
+	Alignment from Polyline	Trasse aus Polylinie
+	Civil	Tiefbau
+	Contours	Höhenlinien
+	Create TIN Surface	TIN-Oberfläche erstellen
+	Create from Points of Intersection	Aus Schnittpunkten erstellen
+	Create from Polyline	Aus Polylinie erstellen
+	Cross Section	Querschnitt
+	Define Profile	Profil definieren
+	Define Vertical Alignment	Vertikale Trasse definieren
+	Elevation at Point	Höhe an Punkt
+	Elevation at Station	Höhe an Station
+	Export LandXML...	LandXML exportieren...
+	Export Survey Points...	Vermessungspunkte exportieren...
+	Ground Profile	Geländeprofil
+	Import LandXML...	LandXML importieren...
+	Import Survey Points...	Vermessungspunkte importieren...
+	Profile	Profil
+	Profile Elevation	Profilhöhe
+	Station Labels	Stationsbeschriftungen
+	Station and Offset	Station und Versatz
+	Surface	Oberfläche
+	Surface Contours	Oberflächen-Höhenlinien
+	Surface Elevation	Oberflächenhöhe
+	Surface Volume	Oberflächenvolumen
+	Import OBJ Mesh...	OBJ-Netz importieren...
+	Import STL Mesh...	STL-Netz importieren...
+	Export OBJ Mesh...	OBJ-Netz exportieren...
+	Export STL Mesh...	STL-Netz exportieren...
+	Mesh Properties	Netzeigenschaften
+	Templates	Vorlagen
+	Mechanical, A3	Maschinenbau, A3
+	ISO sheet in mm with a title block	ISO-Blatt in mm mit Schriftfeld
+	Architecture plan	Architekturplan
+	Metric, structural grid and layers	Metrisch, Konstruktionsraster und Layer
+	Civil site plan	Lageplan Tiefbau
+	Metres, survey grid and C-layers	Meter, Vermessungsraster und C-Layer
+	Electrical, A3	Elektrotechnik, A3
+	Single-line sheet with symbols	Einliniendiagramm-Blatt mit Symbolen
+	Drawing Units	Zeichnungseinheiten
+	Layer States	Layerzustände
+	Layer States ({n})	Layerzustände ({n})
+	No saved states yet.	Noch keine gespeicherten Zustände.
+	Restore these layer settings	Diese Layer-Einstellungen wiederherstellen
+	Save the layers as…	Layer speichern als…

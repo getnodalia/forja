@@ -73,8 +73,8 @@ Linux.
 - **Open files.** DXF read and write, DWG open and save, PDF plotting, SVG and PNG export.
 - **Layouts and plotting.** Paper-space layouts, scaled and locked viewports, page setups.
 - **Parametric drawing.** Geometric and dimensional constraints that re-solve after every edit.
-- **Many languages.** English, Spanish and seventeen more interface languages, switched live
-  ([details](docs/localization.md)).
+- **Many languages.** Twenty-nine interface languages (and Greek, and English), switched live: no
+  word of the interface needs to be English ([details](docs/localization.md)).
 
 The full, honest list of what works and what does not yet is in [ROADMAP.md](ROADMAP.md) and
 [docs/gaps.md](docs/gaps.md).
