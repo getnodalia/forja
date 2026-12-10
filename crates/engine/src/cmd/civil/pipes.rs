@@ -459,7 +459,7 @@ fn run_profile(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("pipeprofile", "the run has no elevations to draw"));
     }
     let len = station.last().copied().unwrap_or(0.0);
-    let th = ((len.max(1.0)) / 60.0).max(1e-6);
+    let th = ((len.max(1.0)) / 70.0).max(1e-6);
     let map = |x: f64, z: f64| Vec2::new(at.x + x, at.y + (z - zmin) * vscale);
     let style = s.doc()?.header.str("TEXTSTYLE", "Standard");
     let label = |s: &mut Session, layer: &str, at: Vec2, rot: f64, v: String| -> Result<()> {
@@ -521,8 +521,9 @@ fn run_profile(s: &mut Session, p: &Value) -> Result<Value> {
             },
             g.map_or(0.0, |g| g.slope * 100.0)
         );
-        let mid = map((x0 + x1) / 2.0, (pp.inv_up + pp.inv_down) / 2.0 - th / vscale * 2.0);
-        label(s, &format!("{prefix}-TEXT"), mid, 0.0, desc)?;
+        // Two rows below the run, so neighbouring descriptions don't sit on each other or on the pipe lines.
+        let row = if k % 2 == 0 { 2.5 } else { 4.0 };
+        label(s, &format!("{prefix}-TEXT"), Vec2::new(at.x + x0 + (x1 - x0) * 0.04, at.y - th * row), 0.0, desc)?;
     }
     Ok(json!({ "network": net.name, "structures": chain.len(), "pipes": chain.iter().filter(|c| c.1.is_some()).count(), "length": len }))
 }

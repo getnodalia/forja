@@ -3029,7 +3029,7 @@ source = "git+https://github.com/getnodalia/foundation?rev=65a463571dd29bc67bee8
 [[package]]
 name = "nodalia-dwg"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=2e37ab29b4904eb6cbcaa4bbb17e8ed05a5381e8#2e37ab29b4904eb6cbcaa4bbb17e8ed05a5381e8"
+source = "git+https://github.com/getnodalia/foundation?rev=51428eb52069e23a9678479d72368325376c02c4#51428eb52069e23a9678479d72368325376c02c4"
 dependencies = [
  "acadrust",
  "log",
