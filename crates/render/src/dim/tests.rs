@@ -44,6 +44,20 @@ fn horizontal_measures_dx() {
 }
 
 #[test]
+fn reported_measurement_includes_the_linear_scale_factor() {
+    // DIMLFAC 100 turns a 3-unit dimension into 300: the text says so and so does group 42.
+    let st = st_with(|s| s.linear_factor = 100.0);
+    let g = dimension_geometry(&lin((0.0, 0.0), (3.0, 0.0), (0.0, 2.0), 0.0), &st, 1.0);
+    assert_eq!(g.value, "300.0000");
+    assert!((g.measurement - 300.0).abs() < 1e-9, "{}", g.measurement);
+    let mut r = lin((0.0, 0.0), (0.0, 0.0), (0.0, 0.0), 0.0);
+    r.kind = DimKind::Radius;
+    r.p15 = Vec3::new(2.5, 0.0, 0.0);
+    let g = dimension_geometry(&r, &st, 1.0);
+    assert!((g.measurement - 250.0).abs() < 1e-9, "{}", g.measurement);
+}
+
+#[test]
 fn vertical_measures_dy() {
     let g = dimension_geometry(&lin((0.0, 0.0), (10.0, 3.0), (15.0, 0.0), std::f64::consts::FRAC_PI_2), &DimStyle::default(), 1.0);
     assert_eq!(g.value, "3.0000");
@@ -390,6 +404,34 @@ fn radial_and_angular_text() {
         1.0,
     );
     assert_eq!(g.value, "1.57r");
+}
+
+/// A two-line angular dimension as AutoCAD writes it: line 1 is p13 -> p14, line 2 is p15 -> the
+/// definition point, and both lines may start at the shared vertex. The measured angle is the
+/// sector that holds the arc point, whichever end of each line the file lists first.
+fn angular_2line(l1: ((f64, f64), (f64, f64)), l2: ((f64, f64), (f64, f64)), arc: (f64, f64)) -> Dimension {
+    let mut a = lin(l1.0, l1.1, l2.1, 0.0);
+    a.kind = DimKind::Angular;
+    a.p15 = Vec3::new(l2.0.0, l2.0.1, 0.0);
+    a.p16 = Vec3::new(arc.0, arc.1, 0.0);
+    a
+}
+
+#[test]
+fn two_line_angular_measures_the_sector_holding_the_arc_point() {
+    // Both lines start at the vertex (a real file from AutoCAD): 45 degrees, not a full turn.
+    let a = angular_2line(((0.0, 0.0), (10.0, 0.0)), ((0.0, 0.0), (7.0, 7.0)), (5.0, 3.0));
+    let g = dimension_geometry(&a, &DimStyle::default(), 1.0);
+    assert_eq!(g.value, "45°");
+    assert!((g.measurement - std::f64::consts::FRAC_PI_4).abs() < 1e-9, "{}", g.measurement);
+    // The same lines with their ends swapped give the same angle.
+    let b = angular_2line(((10.0, 0.0), (0.0, 0.0)), ((7.0, 7.0), (0.0, 0.0)), (5.0, 3.0));
+    assert_eq!(dimension_geometry(&b, &DimStyle::default(), 1.0).value, "45°");
+    // Lines that cross: the arc point picks one of the four sectors.
+    let x = |arc: (f64, f64)| angular_2line(((-5.0, 0.0), (5.0, 0.0)), ((-3.0, -3.0), (3.0, 3.0)), arc);
+    assert_eq!(dimension_geometry(&x((4.0, 1.0)), &DimStyle::default(), 1.0).value, "45°");
+    assert_eq!(dimension_geometry(&x((-1.0, 4.0)), &DimStyle::default(), 1.0).value, "135°");
+    assert_eq!(dimension_geometry(&x((-4.0, -1.0)), &DimStyle::default(), 1.0).value, "45°");
 }
 
 #[test]

@@ -27,7 +27,7 @@ pub(super) fn draw_jogged_radius(config: &DimConfig<'_>, g: &mut DimGeometry, te
         if !r.is_finite() {
             break 'jogged;
         }
-        g.measurement = r;
+        g.measurement = r * st.linear_factor;
         let (tw, _) = measure(&g.mtext);
         let u = (tip - center).normalized();
         let u = if u == Vec2::ZERO || !u.is_finite() { Vec2::X } else { u };
@@ -74,7 +74,7 @@ pub(super) fn draw_radius_or_diameter(config: &DimConfig<'_>, g: &mut DimGeometr
     let (center, r) = if radius { (a, a.dist(b)) } else { (a.mid(b), a.dist(b) / 2.0) };
     let meas = if radius { r } else { 2.0 * r };
     g.mtext = linear_text(meas, d, st, if radius { "R" } else { "%%c" });
-    g.measurement = meas;
+    g.measurement = meas * st.linear_factor;
     let (tw, tht) = measure(&g.mtext);
     let u = (b - center).normalized();
     let u = if u == Vec2::ZERO || !u.is_finite() { Vec2::X } else { u };
@@ -151,6 +151,60 @@ pub(super) fn draw_radius_or_diameter(config: &DimConfig<'_>, g: &mut DimGeometr
     *text_mid_out = text_mid;
 }
 
+/// The two legs of a two-line angular dimension: the points on the rays that bound the sector
+/// holding the arc point, one on each line, in line order. The lines may list their ends either
+/// way round and may both start at the shared vertex (AutoCAD writes them so), so the legs come
+/// from the lines' directions and the arc point, not from which end of a line is listed first.
+fn angular_legs(vertex: Vec2, l1: (Vec2, Vec2), l2: (Vec2, Vec2), arc_pt: Vec2) -> (Vec2, Vec2) {
+    use std::f64::consts::PI;
+    let direction = |l: (Vec2, Vec2)| {
+        let far = if l.0.dist(vertex) > l.1.dist(vertex) { l.0 } else { l.1 };
+        (far - vertex).angle()
+    };
+    let (t1, t2) = (direction(l1), direction(l2));
+    let theta = vertex.angle_to(arc_pt);
+    // (ray angle, line index); the nearest ray clockwise and the nearest counter-clockwise of the arc point.
+    let rays = [(t1, 0), (t1 + PI, 0), (t2, 1), (t2 + PI, 1)];
+    // Counter-clockwise distance from `from` to `to`, a full turn when they coincide.
+    let ccw = |from: f64, to: f64| forja_geom::ccw_sweep(from, to);
+    let nearest = |key: &dyn Fn(f64) -> f64| rays.iter().copied().min_by(|a, b| key(a.0).total_cmp(&key(b.0)));
+    // The rays just clockwise and just counter-clockwise of `angle`, never `angle` itself.
+    let around = |angle: f64| (nearest(&|a| ccw(a, angle)), nearest(&|a| ccw(angle, a)));
+    let on_ray = rays.iter().copied().find(|r| forja_geom::norm_angle(theta - r.0).min(forja_geom::norm_angle(r.0 - theta)) < 1e-9);
+    let (cw, ccw_ray) = match on_ray {
+        // The arc point sits on a leg: take the narrower of the two sectors that leg bounds.
+        Some(r) => match around(r.0) {
+            (Some(before), Some(after)) => {
+                if ccw(before.0, r.0) <= ccw(r.0, after.0) {
+                    (Some(before), Some(r))
+                } else {
+                    (Some(r), Some(after))
+                }
+            }
+            _ => (None, None),
+        },
+        None => around(theta),
+    };
+    let (Some(cw), Some(ccw_ray)) = (cw, ccw_ray) else {
+        return (l1.1, l2.0);
+    };
+    let leg = |ray: (f64, usize)| {
+        let dir = Vec2::from_angle(ray.0);
+        let line = if ray.1 == 0 { l1 } else { l2 };
+        // How far along the ray the line reaches (the legs only reach as far as the lines do).
+        // A leg the line does not reach at all runs out to the arc, so it draws no extension line.
+        let reach = [line.0, line.1].iter().map(|p| (*p - vertex).dot(dir)).fold(f64::NEG_INFINITY, f64::max);
+        vertex + dir * if reach > 1e-9 { reach } else { vertex.dist(arc_pt).max(1e-9) }
+    };
+    if cw.1 == 0 && ccw_ray.1 == 1 {
+        (leg(cw), leg(ccw_ray))
+    } else if cw.1 == 1 && ccw_ray.1 == 0 {
+        (leg(ccw_ray), leg(cw))
+    } else {
+        (l1.1, l2.0)
+    }
+}
+
 pub(super) fn draw_angular(config: &DimConfig<'_>, g: &mut DimGeometry, text_angle_out: &mut f64, text_mid_out: &mut Vec2) {
     let d = config.dimension;
     let st = config.style;
@@ -167,8 +221,14 @@ pub(super) fn draw_angular(config: &DimConfig<'_>, g: &mut DimGeometry, text_ang
     let (vertex, a1, a2, arc_pt) = if matches!(d.kind, DimKind::Angular3P) {
         (d.p15.xy(), d.p13.xy(), d.p14.xy(), d.defpt.xy())
     } else {
-        let v = forja_geom::line_line_infinite(d.p13.xy(), d.p14.xy(), d.defpt.xy(), d.p15.xy()).map(|x| x.0).unwrap_or(d.p14.xy());
-        (v, d.p14.xy(), d.p15.xy(), d.p16.xy())
+        let (l1, l2) = ((d.p13.xy(), d.p14.xy()), (d.p15.xy(), d.defpt.xy()));
+        match forja_geom::line_line_infinite(l1.0, l1.1, l2.0, l2.1).map(|x| x.0) {
+            Some(v) => {
+                let (a1, a2) = angular_legs(v, l1, l2, d.p16.xy());
+                (v, a1, a2, d.p16.xy())
+            }
+            None => (d.p14.xy(), d.p14.xy(), d.p15.xy(), d.p16.xy()),
+        }
     };
     let r = vertex.dist(arc_pt).max(1e-9);
     let s = vertex.angle_to(a1);
@@ -225,7 +285,7 @@ pub(super) fn draw_ordinate(config: &DimConfig<'_>, g: &mut DimGeometry, text_an
     let origin = d.defpt.xy();
     let meas = if x_type { (feature.x - origin.x).abs() } else { (feature.y - origin.y).abs() };
     g.mtext = linear_text(meas, d, st, "");
-    g.measurement = meas;
+    g.measurement = meas * st.linear_factor;
     let (tw, _) = measure(&g.mtext);
     g.dim(vec![feature, leader_end]);
     if x_type {
@@ -258,7 +318,7 @@ pub(super) fn draw_arc_length(config: &DimConfig<'_>, g: &mut DimGeometry, text_
     let meas = r * arc.sweep();
     // DIMARCSYM: the arc symbol before the text (0), over it (1) or none (2).
     g.mtext = linear_text(meas, d, st, if st.arc_symbol == 0 { "⌒" } else { "" });
-    g.measurement = meas;
+    g.measurement = meas * st.linear_factor;
     let mut pts = Vec::new();
     arc.tessellate(arc.radius * 1e-3, &mut pts);
     g.dim(pts);

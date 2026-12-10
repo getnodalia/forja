@@ -56,7 +56,8 @@ fn prepare_linear(config: &DimConfig<'_>, g: &mut DimGeometry, text_mid: Vec2) -
     let (f1, f2) = (foot(p1), foot(p2));
     let raw_measurement = (p2 - p1).dot(direction).abs();
     g.mtext = linear_text(raw_measurement, d, st, "");
-    g.measurement = raw_measurement;
+    // Group 42 holds the value the dimension reports: the measurement times DIMLFAC.
+    g.measurement = raw_measurement * st.linear_factor;
     let measurement = f1.dist(f2);
     if !st.suppress_ext1 {
         g.ext_n(ext_line(p1, f1, st, config.scale), false);
