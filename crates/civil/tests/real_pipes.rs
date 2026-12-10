@@ -17,7 +17,9 @@ fn files() -> Vec<PathBuf> {
     let Ok(v) = std::env::var("FORJA_REAL_PIPES") else { return Vec::new() };
     let p = PathBuf::from(v);
     if p.is_dir() {
-        let mut f: Vec<PathBuf> = std::fs::read_dir(&p).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|x| x.extension().is_some_and(|e| e.eq_ignore_ascii_case("xml"))).collect()).unwrap_or_default();
+        let mut f: Vec<PathBuf> = std::fs::read_dir(&p)
+            .map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|x| x.extension().is_some_and(|e| e.eq_ignore_ascii_case("xml"))).collect())
+            .unwrap_or_default();
         f.sort();
         f
     } else {
@@ -60,7 +62,14 @@ fn civil3d_pipe_networks_match_their_declared_geometry() {
             assert!(r.pipes.iter().all(|p| p.flow.is_finite() && p.travel.is_finite()), "non-finite result in {}", net.name);
         }
         let left = declared.len() - here.0;
-        eprintln!("{}: {} pipes read, {} match Civil 3D's length and slope, {} left out ({} warnings)", f.display(), here.0, here.1, left, doc.warnings.len());
+        eprintln!(
+            "{}: {} pipes read, {} match Civil 3D's length and slope, {} left out ({} warnings)",
+            f.display(),
+            here.0,
+            here.1,
+            left,
+            doc.warnings.len()
+        );
         total += here.0;
         matched += here.1;
         left_out += left;
