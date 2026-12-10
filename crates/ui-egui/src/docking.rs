@@ -293,6 +293,16 @@ fn sync(workspace: &mut Workspace, app: &crate::CadApp) -> Result<(), String> {
     Ok(())
 }
 
+/// Shows or hides the Tool Sets palette. The ribbon and the palette are two ways to reach the same
+/// tools, so [`crate::CadApp::keep_one_tool_surface`] uses this to leave only the chosen one.
+pub fn set_tool_sets(app: &mut crate::CadApp, on: bool) {
+    let mut workspace = app.ui.docking.clone();
+    if sync(&mut workspace, app).and_then(|()| set_visible(&mut workspace, Panel::ToolSets, on)).is_ok() {
+        publish_visibility(app, &workspace);
+        app.ui.docking = workspace;
+    }
+}
+
 fn publish_visibility(app: &mut crate::CadApp, workspace: &Workspace) {
     app.ui.show_toolsets = workspace.layout.contains(&Panel::ToolSets);
     app.ui.show_palettes = workspace.layout.contains(&Panel::Layers) || workspace.layout.contains(&Panel::Properties);
