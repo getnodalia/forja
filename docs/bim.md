@@ -60,8 +60,41 @@ silently leaves work out. It is a calculation on your prices: there is no price 
 element, `Qto_*BaseQuantities`, materials, openings cut with `IfcOpeningElement`, and doors and
 windows filling them. `IFCIN` reads walls, slabs, columns and beams whose body is an upward
 extrusion (rectangle, circle, arbitrary, indexed polycurve with lines, profiles with voids),
-through placement chains and SI or conversion-based units, with storeys and materials. Whatever
-else is in the file is counted in `warnings` with its class name; nothing is dropped silently.
+through placement chains and SI or conversion-based units, with storeys and materials. Openings
+(`IfcRelVoidsElement`) and the doors and windows that fill them (`IfcRelFillsElement`) come back
+cut into their wall, deducted from its areas and volume. Whatever else is in the file is counted
+in `warnings` with its class name; nothing is dropped silently.
+
+### Parts that are not extrusions: meshes
+
+Real IFC files hold bodies that are not extrusions: faceted B-reps, triangulated face sets,
+swept and clipped solids, mapped (instanced) geometry. `IFCIN` triangulates them and draws each
+one as a polyface mesh on layer `IFC-<CLASS>` (for example `IFC-IFCSTAIR`) that carries its class,
+name, storey and material as extended data (`FORJA_IFC`). The mesh is the geometry: MOVE and
+ROTATE act on it, DXF and DWG keep it, and `QTO` lists it under `meshes` with area and, only when
+the mesh is closed, volume (an open mesh reports `null` and is counted in `meshesOpen`; a volume
+is never invented). `IFCOUT` writes the meshes back as `IfcTriangulatedFaceSet` with the same
+class, name, storey and material. A mesh with more than 30 000 vertices or faces is split into
+several polyfaces tied by a group id (a DXF limit) and put back together on reading. Meshes are
+not parametric and `BUDGET` does not price them yet.
+
+## Price banks (BC3)
+
+`BC3IN` reads a FIEBDC-3 file (`.bc3`: a price bank or a budget, the format Spanish budgeting
+programs exchange) with its own parser: records `~V ~K ~C ~D ~T ~M` (other records are counted in
+`ignored`), the declared character set (CP850, CP437 or Windows-1252, or UTF-8 when valid),
+price labels, percentage children (`%`), indirect costs, and the rounding of each step that `~K`
+declares. Every unit of work is priced from its decomposition, so a price is what the file's own
+parts add up to; where a declared price disagrees with that, it is listed in `disagreements`.
+`assign` turns chosen codes into price rules (kind, material, level) that `BUDGET` takes as they
+are, for the units a building element is measured in (`m`, `m2`, `m3`, `u`); hours, kilograms and
+lump sums are listed but never offered as a rule. `BC3OUT` writes a budget as FIEBDC-3 (one
+chapter, a unit of work per priced line with its measured quantity, overhead, profit and VAT in
+`~K`) that reads back, with the reader, to the same total. Characters ANSI has no byte for are
+counted in `replacedChars`, and codes that had to change to be valid are listed in `renamed`.
+Only two small synthetic files were available to read (no public price bank could be fetched), so
+real banks are untested: `cargo test -p forja-bim bc3_corpus -- --ignored` with
+`FORJA_BC3_CORPUS=<folder>` runs the reader over any folder of them.
 
 ### How it was checked
 
@@ -78,7 +111,8 @@ hostile and truncated input.
 
 - Closed wall rings (draw one wall per side), arc walls, sloped or pitched elements: an element is a vertical extrusion.
 - Stairs, roofs, curtain walls, families and parametric components, levels as objects, 3D views and sections generated from the model, schedules as drawing objects.
-- `IFCIN` does not read doors, windows and openings (it reports them), non-vertical extrusions or curved profile segments. A wall that is not a straight rectangle comes back as a polygon with no measured length.
+- `IFCIN` reads non-extruded bodies as meshes (measured, not parametric); a product with no representation, and IFC roofs and other containers, are reported as not imported. A wall that is not a straight rectangle comes back as a polygon with no measured length.
+- `BUDGET` prices walls, slabs, columns and beams, not meshes. `BC3IN` ignores records other than `~V ~K ~C ~D ~T ~M` (measurements `~M` are read but not turned into quantities), and `BC3OUT` writes one chapter.
 - Door and window symbols: an opening draws its footprint only, and IFC doors and windows are written without their own geometry.
 - A wall moved by stretching does not carry its opening footprints along (they are plain polylines).
 - One element holds 16 000 characters of definition (the DXF limit for extended data): a wall with hundreds of vertices and openings must be split.

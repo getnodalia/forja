@@ -65,6 +65,15 @@ impl Unknown {
     pub fn is_ole_frame(&self) -> bool {
         self.dxf_type.eq_ignore_ascii_case("OLE2FRAME")
     }
+
+    /// The block (upper case) that draws this entity when it is a dimension kept as raw groups
+    /// (arc and large-radius dimensions): group 2 names it, as in a modelled dimension.
+    pub fn dimension_block(&self) -> Option<String> {
+        if !self.dxf_type.to_ascii_uppercase().contains("DIMENSION") {
+            return None;
+        }
+        self.tags.iter().find(|t| t.code == 2).map(|t| t.value.to_ascii_uppercase())
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
