@@ -39,6 +39,40 @@ its topology; elevations are never snapped. Volumes are exact over the triangles
 
 Offsets are positive to the right of the direction of travel.
 
+## Corridors
+
+`CORRIDOR` builds a road model along an alignment and its finished-grade profile (`PROFILESET`):
+an assembly of parts going outward from the centre line on each side, a section every `step` metres
+plus one at every element boundary, PVI, vertical curve and superelevation station, and the
+volumes between them.
+
+| Part | Meaning |
+|---|---|
+| `lane`, `shoulder`, `slope` | `width` and `slope` (rise over run going outward, a lane falling away from the crown is negative); `follow: true` takes the superelevation lane slope |
+| `step` | A vertical offset (`dx`, `dz`): a kerb or a ditch wall |
+| `daylight` | Last part: `cut` and `fill` slopes (3 means 3:1) up or down to the ground surface, up to `maxWidth` |
+
+Each section is sampled against the ground surface (`surface`, default `C-TOPO-TIN`); cut and fill
+areas are exact for the piecewise-linear ground and design lines, and volumes use the average end
+area between consecutive sections. A section where the ground is missing or the daylight cannot
+reach it (`tooWide`, `outsideSurface`) is listed in `incompleteStations`: its volume is not
+trusted. `draw` chooses the output: feature lines (`<layer>-<code>`, 3D polylines) and/or the
+corridor surface as 3D faces, which is also a surface for `SURFVOLUME`.
+
+`SUPERELEVATION` sets the lane slopes along the alignment, from a `table` of
+`[station, left, right]`, or automatically for every circular arc from the normal crown, the full
+superelevation and the runoff length (the transition is built on the spirals when there are
+spirals, and with `tangentFraction` of the runoff on the tangent when there are none). The table is
+stored with the alignment and survives DXF and DWG round trips. `CORRIDORSECTIONS` draws a section
+view per station (ground, finished grade, centre line, station and cut/fill areas) in a grid, and
+`DESIGNCHECK` reports where the alignment and profile break the criteria you give (minimum radius,
+spiral and tangent, maximum grade, minimum K of crests and sags, minimum curve length). Only the
+limits you pass are checked; Forja ships no design-speed tables and certifies nothing.
+
+Limits: volumes by average end area with no curvature correction; the section rotates about the
+centre line; the daylight marches in 0.25 m steps and can miss a narrower ground feature;
+only the top of the road is modelled, not pavement layers.
+
 ## LandXML
 
 `LANDXMLIN` and `LANDXMLOUT` read and write LandXML 1.2: survey points, TIN surfaces,
@@ -81,5 +115,5 @@ single precision, so a written mesh is rounded to `f32`.
 
 ## Not done yet
 
-Solids (extrude, revolve, Booleans), STEP, grading and corridors, pipe networks and parcels are
+Solids (extrude, revolve, Booleans), STEP, grading, pipe networks, profile views and parcels are
 not implemented; see [gaps.md](gaps.md).
