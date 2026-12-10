@@ -90,7 +90,7 @@ fn a_civil_3d_alignment_profile_and_ground_give_a_consistent_corridor() {
     let (ground, _) = element(&xml, "PntList2D", 0).unwrap();
     let g = nums(ground);
     let mut pts = Vec::new();
-    let pairs: Vec<&[f64]> = g.chunks_exact(2).collect();
+    let pairs: Vec<&[f64]> = g.as_chunks::<2>().0.iter().map(|p| p.as_slice()).collect();
     let last = pairs.len() - 1;
     for pair in pairs.iter().enumerate().filter(|(i, _)| i % 4 == 0 || *i == last).map(|(_, p)| *p) {
         for off in [-300.0, -200.0, -100.0, 0.0, 100.0, 200.0, 300.0] {
