@@ -23,6 +23,7 @@ pub mod contour;
 pub mod corridor;
 mod error;
 pub mod landxml;
+mod landxml_pipes;
 pub mod pipes;
 pub mod profile;
 pub mod survey;

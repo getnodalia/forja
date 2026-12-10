@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! LandXML 1.2 (the exchange format of civil design software): survey points, TIN surfaces,
-//! horizontal alignments (lines, curves, spirals) and the vertical profiles of an alignment.
+//! horizontal alignments (lines, curves, spirals), the vertical profiles of an alignment and
+//! pipe networks (structures and pipes, see [`crate::pipes`]).
 //!
 //! LandXML writes coordinates northing first (`N E Z`); here x is easting and y is northing.
 //! What the reader does not understand is listed in [`LandXml::warnings`], never dropped
@@ -12,6 +13,8 @@ use forja_geom::{Vec2, Vec3};
 
 use crate::alignment::{Alignment, Element};
 use crate::error::{Error, Result};
+use crate::landxml_pipes;
+use crate::pipes::Network;
 use crate::profile::{Profile, Pvi, VCurve};
 use crate::tin::Tin;
 use crate::xml::{self, Node, escape};
@@ -58,6 +61,7 @@ pub struct LandXml {
     pub points: Vec<CgPoint>,
     pub surfaces: Vec<Surface>,
     pub alignments: Vec<AlignmentEntry>,
+    pub networks: Vec<Network>,
     /// Things in the file that were not read, and why.
     pub warnings: Vec<String>,
 }
@@ -78,6 +82,10 @@ pub fn read(src: &str) -> Result<LandXml> {
             "CgPoints" => read_points(n, &mut out)?,
             "Surfaces" => read_surfaces(n, &mut out)?,
             "Alignments" => read_alignments(n, &mut out)?,
+            "PipeNetworks" => {
+                let sc = landxml_pipes::scales(root.child("Units"), out.units.metric, &out.units.linear, &mut out.warnings);
+                landxml_pipes::read(n, sc, &mut out)?;
+            }
             other => out.warnings.push(format!("<{other}> is not read")),
         }
     }
@@ -343,6 +351,9 @@ pub fn write(doc: &LandXml, date: &str, time: &str) -> String {
         }
         s.push_str("  </Alignments>\n");
     }
+    if !doc.networks.is_empty() {
+        landxml_pipes::write(&mut s, doc);
+    }
     s.push_str("</LandXML>\n");
     s
 }
@@ -351,19 +362,19 @@ fn write_units(s: &mut String, u: &Units) {
     if u.metric {
         let _ = writeln!(
             s,
-            "  <Units>\n    <Metric areaUnit=\"squareMeter\" linearUnit=\"{}\" volumeUnit=\"cubicMeter\" temperatureUnit=\"celsius\" pressureUnit=\"HPA\" angularUnit=\"decimal degrees\" directionUnit=\"decimal degrees\"/>\n  </Units>",
+            "  <Units>\n    <Metric areaUnit=\"squareMeter\" linearUnit=\"{}\" diameterUnit=\"millimeter\" volumeUnit=\"cubicMeter\" temperatureUnit=\"celsius\" pressureUnit=\"HPA\" angularUnit=\"decimal degrees\" directionUnit=\"decimal degrees\"/>\n  </Units>",
             escape(&u.linear)
         );
     } else {
         let _ = writeln!(
             s,
-            "  <Units>\n    <Imperial areaUnit=\"squareFoot\" linearUnit=\"{}\" volumeUnit=\"cubicFeet\" temperatureUnit=\"fahrenheit\" pressureUnit=\"inHG\" angularUnit=\"decimal degrees\" directionUnit=\"decimal degrees\"/>\n  </Units>",
+            "  <Units>\n    <Imperial areaUnit=\"squareFoot\" linearUnit=\"{}\" diameterUnit=\"inch\" volumeUnit=\"cubicFeet\" temperatureUnit=\"fahrenheit\" pressureUnit=\"inHG\" angularUnit=\"decimal degrees\" directionUnit=\"decimal degrees\"/>\n  </Units>",
             escape(&u.linear)
         );
     }
 }
 
-fn num(v: f64) -> String {
+pub(crate) fn num(v: f64) -> String {
     let t = format!("{v:.6}");
     let t = t.trim_end_matches('0').trim_end_matches('.');
     if t.is_empty() || t == "-0" { "0".into() } else { t.to_string() }
