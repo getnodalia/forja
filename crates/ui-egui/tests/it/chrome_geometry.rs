@@ -136,18 +136,20 @@ fn layout_tabs_and_add_button_work_with_toolsets_shown_or_hidden() {
 }
 
 #[test]
-fn compact_toolbar_overflow_keeps_help_reachable() {
+fn compact_ribbon_keeps_output_tools_reachable() {
     let mut h = harness(900.0, 560.0, 1.0, false);
-    h.get_by_label("More toolbar commands").click();
+    h.state_mut().ui.ribbon_tab = 4;
     h.run_steps(3);
-    h.get_by_label("Help").click();
+    h.get_by_label("Page Setup Manager").click();
     h.run_steps(3);
-    assert_eq!(h.state().ui.dialog.as_deref(), Some("about"));
+    assert_eq!(h.state().ui.dialog.as_deref(), Some("pagesetup"));
 }
 
 #[test]
-fn toolbar_plot_preview_opens_dialog() {
+fn ribbon_plot_preview_opens_dialog() {
     let mut h = harness(1200.0, 760.0, 1.0, false);
+    h.state_mut().ui.ribbon_tab = 4;
+    h.run_steps(3);
     h.get_by_label("Plot Preview").click();
     h.run_steps(3);
     assert_eq!(h.state().ui.dialog.as_deref(), Some("preview"));

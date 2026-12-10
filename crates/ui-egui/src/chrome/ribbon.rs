@@ -104,7 +104,11 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
         |ui| {
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
+                let hidden = app.ui.hidden_tools.clone();
                 for (name, large, small) in groups(app.ui.ribbon_tab.min(TABS.len() - 1)) {
+                    // A tool hidden in the Tool Sets palette is hidden here too.
+                    let large: Vec<&Tool> = large.iter().filter(|t| !hidden.iter().any(|h| h == t.1)).collect();
+                    let small: Vec<&Tool> = small.iter().filter(|t| !hidden.iter().any(|h| h == t.1)).collect();
                     eng::ribbon_group(ui, &look, crate::i18n::t(name), |ui| {
                         for tool in large {
                             let (icon_name, _) = crate::ndl_icons::name(tool.0);

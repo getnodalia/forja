@@ -7,7 +7,14 @@ use forja_engine::Session;
 use forja_ui_egui::{CadApp, Services};
 
 fn harness() -> Harness<'static, CadApp> {
+    harness_with_ribbon(false)
+}
+
+fn harness_with_ribbon(ribbon: bool) -> Harness<'static, CadApp> {
     let mut app = CadApp::new(Session::default(), Services::default());
+    // The palette tests turn the ribbon off: it repeats the palette's tool names.
+    app.ui.show_toolbar = ribbon;
+    app.ui.ribbon_tab = 4;
     app.integrated_titlebar = true;
     app.ui.in_window_menu = false;
     let mut h = Harness::builder().with_size(vec2(1600.0, 1000.0)).build_ui_state(
@@ -34,23 +41,22 @@ fn tab_to(h: &mut Harness<'_, CadApp>, label: &str) {
 }
 
 #[test]
-fn toolbar_tab_and_shift_tab_skip_title_drag_and_activate_once() {
-    let mut h = harness();
+fn ribbon_tab_and_shift_tab_skip_title_drag_and_activate_once() {
+    let mut h = harness_with_ribbon(true);
     // The title bar's Home button is the first control; its empty drag area is not one.
     h.key_press(Key::Tab);
     h.run_steps(2);
     assert!(h.get_by_label("Start").is_focused(), "the title drag region is not a keyboard control");
-    tab_to(&mut h, "New Drawing (⌘N)");
+    tab_to(&mut h, "Plot Preview");
     h.key_press(Key::Tab);
     h.run_steps(2);
-    assert!(h.get_by_label("Open (⌘O)").is_focused());
+    assert!(h.get_by_label("Page Setup Manager").is_focused());
     h.key_press_modifiers(Modifiers::SHIFT, Key::Tab);
     h.run_steps(2);
-    assert!(h.get_by_label("New Drawing (⌘N)").is_focused());
-    let before = h.state().session.docs.len();
+    assert!(h.get_by_label("Plot Preview").is_focused());
     h.key_press(Key::Enter);
     h.run_steps(3);
-    assert_eq!(h.state().session.docs.len(), before + 1);
+    assert_eq!(h.state().ui.dialog.as_deref(), Some("preview"));
 }
 
 #[test]

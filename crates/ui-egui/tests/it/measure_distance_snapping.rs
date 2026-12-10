@@ -76,6 +76,8 @@ fn measure(paper: bool) {
     let shots = std::env::var_os("FORJA_MEASURE_SHOTS").map(std::path::PathBuf::from);
     let mut h = harness(paper, shots.is_some());
     let dirty_before = h.state().session.state().unwrap().is_dirty();
+    h.state_mut().ui.ribbon_tab = 3;
+    h.run_steps(3);
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Measure Distance").click();
     h.run_steps(3);
     assert_eq!(h.state().session.running.as_ref().unwrap().id, "dist");

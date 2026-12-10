@@ -8,6 +8,8 @@ use forja_ui_egui::{CadApp, Services, icons, theme};
 
 fn app() -> CadApp {
     let mut app = CadApp::new(Session::default(), Services::default());
+    // These tests drive the Tool Sets palette; the ribbon repeats its tool names.
+    app.ui.show_toolbar = false;
     app.run("ui.sample", serde_json::json!({})).unwrap();
     app
 }

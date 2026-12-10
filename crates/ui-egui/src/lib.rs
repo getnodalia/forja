@@ -198,7 +198,7 @@ impl Default for UiState {
             docking: docking::default_workspace(),
 
             interface_language: i18n::Preference::default(),
-            show_toolsets: false,
+            show_toolsets: true,
             show_palettes: true,
             show_toolbar: true,
             ribbon_tab: 0,
