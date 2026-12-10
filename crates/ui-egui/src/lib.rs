@@ -102,6 +102,9 @@ pub struct UiState {
     pub show_toolsets: bool,
     pub show_palettes: bool,
     pub show_toolbar: bool,
+    /// Whether the ribbon was on at the last frame; see `keep_one_tool_surface`.
+    #[serde(skip)]
+    pub ribbon_was_on: bool,
     /// The ribbon tab showing (an index into `chrome::ribbon::TABS`).
     pub ribbon_tab: usize,
     pub show_file_tabs: bool,
@@ -201,6 +204,7 @@ impl Default for UiState {
             show_toolsets: true,
             show_palettes: true,
             show_toolbar: true,
+            ribbon_was_on: false,
             ribbon_tab: 0,
             show_file_tabs: true,
             show_status_bar: true,
@@ -883,6 +887,20 @@ impl CadApp {
     /// pass of a multi-pass frame, and also on hidden logic-only ticks where no pass runs and the
     /// pass index is zero. `current_pass_index() == 0` is therefore the frame guard: true on the
     /// first pass and every hidden tick, false on later passes.
+    /// The ribbon and the Tool Sets palette offer the same tools: showing both repeats them and
+    /// takes room from the drawing. Whichever the person turned on last stays; at startup, with
+    /// both on, the ribbon wins.
+    fn keep_one_tool_surface(&mut self) {
+        if self.ui.show_toolbar && self.ui.show_toolsets {
+            if self.ui.ribbon_was_on {
+                self.ui.show_toolbar = false;
+            } else {
+                docking::set_tool_sets(self, false);
+            }
+        }
+        self.ui.ribbon_was_on = self.ui.show_toolbar;
+    }
+
     pub fn logic(&mut self, ctx: &egui::Context) {
         // Consume-based queues: each item is handled once, whichever callback delivers it. A
         // reply arriving during a later pass is never starved until the next frame.
@@ -899,6 +917,7 @@ impl CadApp {
         if ctx.current_pass_index() != 0 {
             return;
         }
+        self.keep_one_tool_surface();
         if self.restore_modifiers.is_some() {
             ctx.request_repaint();
         }
@@ -1119,7 +1138,7 @@ impl CadApp {
             chrome::status_bar(self, ui);
         }
         let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
-        if has_doc && !self.ui.show_toolsets {
+        if has_doc && !self.ui.show_toolsets && !self.ui.show_toolbar {
             palettes::toolsets_strip(self, ui);
         }
         // The window frame around the Nodalia islands (the docked panels and the drawing): the same

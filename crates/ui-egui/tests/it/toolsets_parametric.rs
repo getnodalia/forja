@@ -12,6 +12,9 @@ fn harness() -> Harness<'static, CadApp> {
     let mut app = CadApp::new(Session::default(), Services::default());
     app.ui.in_window_menu = false;
     app.integrated_titlebar = true;
+    // These tests drive the Tool Sets palette, the alternative to the ribbon.
+    app.ui.show_toolbar = false;
+    app.ui.show_toolsets = true;
     // Tall enough that the Parametric category, last in Drafting, is on screen.
     let mut harness = Harness::builder().with_size(vec2(1280.0, 1600.0)).build_ui_state(
         |ui, app: &mut CadApp| {
