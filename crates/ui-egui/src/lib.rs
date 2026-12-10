@@ -102,6 +102,8 @@ pub struct UiState {
     pub show_toolsets: bool,
     pub show_palettes: bool,
     pub show_toolbar: bool,
+    /// The ribbon tab showing (an index into `chrome::ribbon::TABS`).
+    pub ribbon_tab: usize,
     pub show_file_tabs: bool,
     pub show_status_bar: bool,
     pub show_command_line: bool,
@@ -199,6 +201,7 @@ impl Default for UiState {
             show_toolsets: true,
             show_palettes: true,
             show_toolbar: true,
+            ribbon_tab: 0,
             show_file_tabs: true,
             show_status_bar: true,
             show_command_line: true,

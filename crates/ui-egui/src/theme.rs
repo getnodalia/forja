@@ -970,6 +970,7 @@ fn visuals(theme: Theme) -> Visuals {
         wv.weak_bg_fill = color(fill);
         wv.bg_stroke.color = color(border);
     }
+    nodalia_theme::engineering::flat_controls(&mut v);
     v.selection.bg_fill = color(p.selection_bg);
     v.selection.stroke.color = color(p.accent_text);
     v.hyperlink_color = color(p.text_link);
