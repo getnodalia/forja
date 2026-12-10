@@ -6,6 +6,9 @@
 //! * [`contour`]: contour lines of a surface, joined into polylines.
 //! * [`volume`]: exact cut and fill against a datum, and grid volume between two surfaces.
 //! * [`survey`]: survey point files (PNEZD and the other column orders), read and written.
+//! * [`corridor`]: assemblies, superelevation, daylighting and earthwork along an alignment and profile.
+//! * [`pipes`]: gravity pipe networks: rational-method flow, Manning hydraulics, hydraulic grade line,
+//!   design checks and pipe sizing.
 //! * [`alignment`]: horizontal alignments of lines, circular arcs and clothoid spirals, with
 //!   stationing, offsets and the design of tangent-tangent (PI) alignments.
 //!
@@ -17,8 +20,11 @@
 
 pub mod alignment;
 pub mod contour;
+pub mod corridor;
 mod error;
 pub mod landxml;
+mod landxml_pipes;
+pub mod pipes;
 pub mod profile;
 pub mod survey;
 pub mod tin;

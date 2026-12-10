@@ -1599,8 +1599,18 @@
 	Import Survey Points...	Importar puntos topográficos...
 	Profile	Perfil
 	Profile Elevation	Cota del perfil
+	Corridor	Corredor
+	Create Corridor	Crear corredor
+	Superelevation	Peralte
+	Section Views	Vistas de sección
+	Check Design Criteria	Comprobar criterios de diseño
 	Station Labels	Etiquetas de estación
 	Station and Offset	Estación y desfase
+	Pipe Network	Red de tuberías
+	Create Pipe Network...	Crear red de tuberías...
+	Analyze Pipe Network...	Analizar red de tuberías...
+	Size Pipes...	Dimensionar tuberías...
+	Pipe Profile View...	Vista de perfil de tuberías...
 	Surface	Superficie
 	Surface Contours	Curvas de nivel de la superficie
 	Surface Elevation	Cota de la superficie
@@ -1631,3 +1641,6 @@
 	Annotation	Anotación
 	Navigate	Navegar
 	Panels	Paneles
+	Save and Verify	Guardar y verificar
+	Import Price Bank (BC3)...	Importar base de precios (BC3)...
+	Export Budget (BC3)...	Exportar presupuesto (BC3)...

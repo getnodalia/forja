@@ -1653,8 +1653,18 @@ menu	View	视图
 	Import Survey Points...	导入测量点...
 	Profile	纵断面
 	Profile Elevation	纵断面高程
+	Corridor	廊道
+	Create Corridor	创建廊道
+	Superelevation	超高
+	Section Views	断面视图
+	Check Design Criteria	检查设计标准
 	Station Labels	桩号标注
 	Station and Offset	桩号与偏移
+	Pipe Network	管网
+	Create Pipe Network...	创建管网...
+	Analyze Pipe Network...	分析管网...
+	Size Pipes...	选择管径...
+	Pipe Profile View...	管道纵断面视图...
 	Surface	曲面
 	Surface Contours	曲面等高线
 	Surface Elevation	曲面高程
@@ -1686,3 +1696,6 @@ menu	View	视图
 	Report an issue	报告问题
 	Part of the Nodalia suite of open engineering tools.	Nodalia 开源工程工具套件的一部分。
 	Open source. No telemetry.	开源，无遥测。
+	Save and Verify	保存并验证
+	Import Price Bank (BC3)...	导入价格库 (BC3)...
+	Export Budget (BC3)...	导出预算 (BC3)...

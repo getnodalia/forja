@@ -7,6 +7,7 @@
 //! * [`geometry`]: mitred wall outlines, polygon area and the simple-polygon check.
 //! * [`quantity`]: lengths, areas and volumes of each element, and the takeoff that groups them.
 //! * [`budget`]: unit prices applied to a takeoff.
+//! * [`mesh`]: parts that arrive as triangle meshes, kept as they came and measured only when closed.
 //! * [`ifc`]: IFC4 files (ISO 16739-1, STEP physical file) written and read.
 //!
 //! Every input is hostile: sizes are capped, every number is checked for being finite, and an
@@ -15,15 +16,18 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
+pub mod bc3;
 pub mod budget;
 pub mod element;
 mod error;
 pub mod geometry;
 pub mod ifc;
+pub mod mesh;
 pub mod quantity;
 pub mod step;
 
 pub use budget::{Budget, Measure, Price, Surcharges, budget, budget_csv};
 pub use element::{Element, Form, Kind, Opening, OpeningKind, Profile};
 pub use error::{Error, Result};
+pub use mesh::Mesh;
 pub use quantity::{Quantities, Row, quantities, takeoff, takeoff_csv};

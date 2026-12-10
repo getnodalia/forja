@@ -27,6 +27,9 @@ pub(super) fn dim_block_plan(d: &Drawing) -> DimBlockPlan {
         }
         EntityKind::MLeader(m) => used.extend(m.block.as_ref().map(|b| b.block.to_ascii_uppercase())),
         EntityKind::Dimension(dm) if dims => used.extend(dm.block.as_ref().map(|n| n.to_ascii_uppercase())),
+        // Dimensions Forja keeps as raw groups (arc and large-radius dimensions) still name the
+        // block that draws them in group 2.
+        EntityKind::Unknown(u) => used.extend(u.dimension_block()),
         _ => {}
     };
     for e in spaces.iter().flat_map(|s| s.iter()) {

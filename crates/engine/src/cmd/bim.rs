@@ -20,6 +20,7 @@ use crate::EngineError;
 
 mod codec;
 mod interactive;
+mod meshes;
 use codec::{Found, metres_per_unit};
 use interactive::{Mode, Tool};
 
@@ -62,6 +63,12 @@ pub fn specs() -> Vec<CommandSpec> {
             .noundo(),
         CommandSpec::new("budget", "Budget...", run_budget)
             .params("{prices: [{code?, description?, kind?: wall|slab|column|beam, material?, level?, measure: \"unit\"|\"m\"|\"m2\"|\"m3\", price}], overhead?: %, profit?: %, tax?: %, level?, layer?, path? (CSV file; else `data` base64)} → {lines, subtotal, overhead, profit, beforeTax, tax, total, unpriced}: every price rule prices the elements it matches; elements no rule matches are listed in `unpriced`")
+            .noundo(),
+        CommandSpec::new("bc3in", "Import Price Bank (BC3)...", run_bc3in)
+            .params("{path | data: base64, level?: price label index (default 0), limit?: items listed (default 5000), assign?: [{code, kind?: wall|slab|column|beam, material?, level?}]} → {info, items: [{code, unit, description, price, declared, measure, type, composite}], prices, summary, disagreements, ignored, warnings}: a FIEBDC-3 price bank or budget, each unit of work priced from its decomposition; `prices` holds budget-ready rules only for the codes in `assign` (pass them to `budget`), and only for units a building element can be measured in (m, m2, m3, u)")
+            .noundo(),
+        CommandSpec::new("bc3out", "Export Budget (BC3)...", run_bc3out)
+            .params("{prices: [...] (as `budget`), overhead?: %, profit?: %, tax?: %, title?, level?, layer?, path? (else base64 `data`)} → {items, bytes, total, renamed, replacedChars, unpriced}: the budget as a FIEBDC-3 file (ANSI, one chapter, a unit of work per priced line with its measurement) that a budgeting program opens at the same total")
             .noundo(),
         CommandSpec::new("ifcin", "Import IFC...", run_ifcin)
             .menu(&["BIM", "Import IFC..."])
@@ -329,6 +336,8 @@ fn run_opening(s: &mut Session, p: &Value) -> Result<Value> {
 /// The elements a report covers, the handles left out, and the unit scale.
 struct Scope {
     found: Vec<Found>,
+    /// Parts that arrived as triangle meshes (IFC import): measured, not parametric.
+    meshes: Vec<meshes::MeshFound>,
     stale: Vec<Handle>,
     k: f64,
 }
@@ -337,7 +346,8 @@ fn scope(cmd: &str, s: &Session, p: &Value) -> Result<Scope> {
     let layer = str_param(p, "layer");
     let level = str_param(p, "level");
     let (found, stale) = codec::scan(s, layer, level, &s.selection())?;
-    if found.is_empty() {
+    let meshes = meshes::scan(s, layer, level, &s.selection())?;
+    if found.is_empty() && meshes.is_empty() {
         return Err(bad(
             cmd,
             if stale.is_empty() {
@@ -347,7 +357,7 @@ fn scope(cmd: &str, s: &Session, p: &Value) -> Result<Scope> {
             },
         ));
     }
-    Ok(Scope { found, stale, k: metres_per_unit(s)? })
+    Ok(Scope { found, meshes, stale, k: metres_per_unit(s)? })
 }
 
 impl Scope {
@@ -381,9 +391,24 @@ fn run_qto(s: &mut Session, p: &Value) -> Result<Value> {
             json!({ "kind": r.kind.name(), "material": r.material, "level": r.level, "count": r.count, "length": r.length, "area": r.area, "planArea": r.plan_area, "volume": r.volume })
         })
         .collect();
+    let measured: Vec<_> = sc.meshes.iter().map(|m| (m, m.mesh.measure(sc.k))).collect();
+    let mesh_rows: Vec<Value> = measured
+        .iter()
+        .map(|(m, q)| {
+            json!({
+                "class": m.mesh.class, "name": m.mesh.name, "level": m.mesh.level, "material": m.mesh.material,
+                "triangles": m.mesh.triangles.len(), "area": q.area, "closed": q.closed, "volume": q.volume, "handle": m.handles.first().map(|h| h.hex()),
+            })
+        })
+        .collect();
     let out = json!({
         "rows": json_rows,
-        "totals": { "count": rows.iter().map(|r| r.count).sum::<usize>(), "volume": rows.iter().map(|r| r.volume).sum::<f64>() },
+        "meshes": mesh_rows,
+        "totals": {
+            "count": rows.iter().map(|r| r.count).sum::<usize>(), "volume": rows.iter().map(|r| r.volume).sum::<f64>(),
+            "meshCount": measured.len(), "meshArea": measured.iter().map(|(_, q)| q.area).sum::<f64>(),
+            "meshVolume": measured.iter().filter_map(|(_, q)| q.volume).sum::<f64>(), "meshesOpen": measured.iter().filter(|(_, q)| !q.closed).count(),
+        },
         "stale": sc.stale_json(),
     });
     if p.get("path").is_some() { deliver("qto", p, forja_bim::takeoff_csv(&rows, 3), out) } else { Ok(out) }
@@ -421,17 +446,28 @@ fn parse_price(i: usize, v: &Value) -> Result<Price> {
     })
 }
 
-fn run_budget(s: &mut Session, p: &Value) -> Result<Value> {
+/// The budget the price rules of `p` make out of the elements in scope, with the scope.
+fn priced(cmd: &str, s: &Session, p: &Value) -> Result<(forja_bim::Budget, Scope, Surcharges)> {
     let list =
-        p.get("prices").and_then(Value::as_array).filter(|a| !a.is_empty()).ok_or_else(|| bad("budget", "`prices` must be a list of price rules"))?;
+        p.get("prices").and_then(Value::as_array).filter(|a| !a.is_empty()).ok_or_else(|| bad(cmd, "`prices` must be a list of price rules"))?;
     if list.len() > forja_bim::budget::MAX_PRICES {
-        return Err(bad("budget", format!("{} price rules; the limit is {}", list.len(), forja_bim::budget::MAX_PRICES)));
+        return Err(bad(cmd, format!("{} price rules; the limit is {}", list.len(), forja_bim::budget::MAX_PRICES)));
     }
     let prices = list.iter().enumerate().map(|(i, v)| parse_price(i, v)).collect::<Result<Vec<_>>>()?;
-    let surcharges =
-        Surcharges { overhead: percent("budget", p, "overhead")?, profit: percent("budget", p, "profit")?, tax: percent("budget", p, "tax")? };
-    let sc = scope("budget", s, p)?;
-    let b = forja_bim::budget(&sc.elements(), &prices, sc.k, surcharges).map_err(|e| bad("budget", e.to_string()))?;
+    let surcharges = Surcharges { overhead: percent(cmd, p, "overhead")?, profit: percent(cmd, p, "profit")?, tax: percent(cmd, p, "tax")? };
+    let sc = scope(cmd, s, p)?;
+    if sc.found.is_empty() {
+        return Err(bad(
+            cmd,
+            "a budget prices walls, slabs, columns and beams; the parts here are meshes, which are measured (QTO) but not priced yet",
+        ));
+    }
+    let b = forja_bim::budget(&sc.elements(), &prices, sc.k, surcharges).map_err(|e| bad(cmd, e.to_string()))?;
+    Ok((b, sc, surcharges))
+}
+
+fn run_budget(s: &mut Session, p: &Value) -> Result<Value> {
+    let (b, sc, _) = priced("budget", s, p)?;
     let lines: Vec<Value> = b
         .lines
         .iter()
@@ -445,6 +481,147 @@ fn run_budget(s: &mut Session, p: &Value) -> Result<Value> {
         "unpriced": b.unpriced, "unpricedHandles": unpriced_handles, "units": unit_report(sc.k), "stale": sc.stale_json(),
     });
     if p.get("path").is_some() { deliver("budget", p, forja_bim::budget_csv(&b, 2), out) } else { Ok(out) }
+}
+
+// ---------- BC3 (FIEBDC-3) ----------
+
+/// The measure a BC3 unit of work is priced per, when a building element can have one: hours,
+/// kilograms and lump sums are not something a wall or a slab is measured in.
+fn measure_of_unit(unit: &str) -> Option<Measure> {
+    match unit.trim().to_lowercase().replace('²', "2").replace('³', "3").replace('^', "").as_str() {
+        "m2" => Some(Measure::Area),
+        "m3" => Some(Measure::Volume),
+        "m" | "ml" => Some(Measure::Length),
+        "u" | "ud" | "un" | "ut" => Some(Measure::Count),
+        _ => None,
+    }
+}
+
+/// Items listed by `bc3in` unless the caller asks for fewer or more (a price bank can hold
+/// hundreds of thousands of concepts).
+const BC3_ITEM_LIMIT: usize = 5000;
+
+fn bc3_read(p: &Value) -> Result<forja_bim::bc3::Bc3> {
+    let bytes = if let Some(path) = str_param(p, "path") {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            crate::capped_read::read_capped(std::path::Path::new(path), super::file::MAX_DRAWING_BYTES)
+                .map_err(|e| bad("bc3in", format!("{path}: {e}")))?
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = path;
+            return Err(bad("bc3in", "paths are not available on the web; pass `data`"));
+        }
+    } else {
+        let data = str_param(p, "data").ok_or_else(|| bad("bc3in", "`path` or `data` (base64) is required"))?;
+        base64_decode(data).ok_or_else(|| bad("bc3in", "invalid base64"))?
+    };
+    forja_bim::bc3::Bc3::read(&bytes).map_err(|e| bad("bc3in", e.to_string()))
+}
+
+fn run_bc3in(_s: &mut Session, p: &Value) -> Result<Value> {
+    let bank = bc3_read(p)?;
+    let level = match opt_num("bc3in", p, "level")? {
+        None => 0,
+        Some(x) if x >= 0.0 && x.fract() == 0.0 && x < 1000.0 => x as usize,
+        Some(_) => return Err(bad("bc3in", "`level` is the index of a price label, from 0")),
+    };
+    let limit = match opt_num("bc3in", p, "limit")? {
+        None => BC3_ITEM_LIMIT,
+        Some(x) if x >= 0.0 && x.fract() == 0.0 && x <= 1_000_000.0 => x as usize,
+        Some(_) => return Err(bad("bc3in", "`limit` is a count of items from 0 to 1000000")),
+    };
+    let entries = bank.price_list(level);
+    // What the caller assigned: a price rule is made only for these, never for the whole bank.
+    let mut rules = Vec::new();
+    if let Some(v) = p.get("assign").filter(|v| !v.is_null()) {
+        let list = v.as_array().ok_or_else(|| bad("bc3in", "`assign` must be a list of {code, kind?, material?, level?}"))?;
+        if list.len() > forja_bim::budget::MAX_PRICES {
+            return Err(bad("bc3in", format!("{} assignments; the limit is {}", list.len(), forja_bim::budget::MAX_PRICES)));
+        }
+        for (i, a) in list.iter().enumerate() {
+            let text = |k: &str| -> Result<Option<String>> {
+                match a.get(k).filter(|x| !x.is_null()) {
+                    None => Ok(None),
+                    Some(Value::String(t)) => Ok(Some(t.clone())),
+                    Some(_) => Err(bad("bc3in", format!("assignment {}: `{k}` must be text", i + 1))),
+                }
+            };
+            let code = text("code")?.ok_or_else(|| bad("bc3in", format!("assignment {}: `code` is required", i + 1)))?;
+            let e = entries
+                .iter()
+                .find(|e| e.code == code)
+                .or_else(|| entries.iter().find(|e| e.code.eq_ignore_ascii_case(&code)))
+                .ok_or_else(|| bad("bc3in", format!("assignment {}: the bank has no priced concept `{code}`", i + 1)))?;
+            let measure = measure_of_unit(&e.unit).ok_or_else(|| {
+                bad(
+                    "bc3in",
+                    format!(
+                        "assignment {}: `{}` is priced per `{}`, which a building element is not measured in (use m, m2, m3 or u)",
+                        i + 1,
+                        e.code,
+                        e.unit
+                    ),
+                )
+            })?;
+            let mut rule = json!({ "code": e.code, "description": e.summary, "measure": measure.name(), "price": e.price });
+            if let Some(k) = text("kind")? {
+                let kind =
+                    Kind::parse(&k).ok_or_else(|| bad("bc3in", format!("assignment {}: `kind` `{k}` is not wall, slab, column or beam", i + 1)))?;
+                rule["kind"] = json!(kind.name());
+            }
+            for key in ["material", "level"] {
+                if let Some(t) = text(key)? {
+                    rule[key] = json!(t);
+                }
+            }
+            rules.push(rule);
+        }
+    }
+    let items: Vec<Value> = entries
+        .iter()
+        .take(limit)
+        .map(|e| {
+            json!({
+                "code": e.code, "unit": e.unit, "description": e.summary, "price": e.price, "declared": e.declared,
+                "measure": measure_of_unit(&e.unit).map(Measure::name), "type": e.kind, "composite": e.composite,
+            })
+        })
+        .collect();
+    let summary = bank
+        .summary(level)
+        .map(|m| json!({ "pem": m.pem, "overhead": m.overhead, "profit": m.profit, "reduction": m.reduction, "tax": m.tax, "total": m.total }));
+    let disagreements: Vec<Value> =
+        bank.disagreements(level).iter().take(200).map(|e| json!({ "code": e.code, "declared": e.declared, "price": e.price })).collect();
+    let ignored: serde_json::Map<String, Value> = bank.ignored.iter().map(|(c, n)| (c.to_string(), json!(n))).collect();
+    Ok(json!({
+        "info": {
+            "type": bank.info_type, "owner": bank.owner, "version": bank.version, "program": bank.program, "header": bank.header,
+            "labels": bank.labels, "charset": bank.charset, "currency": bank.currency, "concepts": bank.concepts.len(), "root": bank.root,
+            "level": level,
+        },
+        "items": items, "priced": entries.len(), "truncated": entries.len() > limit, "prices": rules, "summary": summary,
+        "disagreements": disagreements, "ignored": ignored, "warnings": bank.warnings,
+    }))
+}
+
+fn run_bc3out(s: &mut Session, p: &Value) -> Result<Value> {
+    let (b, sc, surcharges) = priced("bc3out", s, p)?;
+    let title = opt_text("bc3out", p, "title")?;
+    let w = forja_bim::bc3::write_budget(&b, &title, surcharges).map_err(|e| bad("bc3out", e.to_string()))?;
+    let mut out = json!({
+        "items": w.items, "bytes": w.bytes.len(), "total": b.total, "replacedChars": w.replaced_chars,
+        "renamed": w.renamed.iter().map(|(a, b)| json!({ "asked": a, "written": b })).collect::<Vec<_>>(),
+        "unpriced": b.unpriced, "stale": sc.stale_json(),
+    });
+    if let Some(path) = str_param(p, "path") {
+        write_file("bc3out", path, &w.bytes)?;
+        out["path"] = json!(path);
+    } else {
+        out["data"] = json!(base64_encode(&w.bytes));
+    }
+    Ok(out)
 }
 
 // ---------- IFC ----------
@@ -480,9 +657,16 @@ fn run_ifcin(s: &mut Session, p: &Value) -> Result<Value> {
     for e in &imported.elements {
         handles.push(codec::draw(s, "ifcin", e, None)?.hex());
     }
-    Ok(
-        json!({ "elements": handles.len(), "warnings": imported.warnings, "project": imported.project, "schema": imported.schema, "handles": handles }),
-    )
+    let mut mesh_handles = Vec::with_capacity(imported.meshes.len());
+    for m in &imported.meshes {
+        if let Some(h) = meshes::draw(s, "ifcin", m)?.first() {
+            mesh_handles.push(h.hex());
+        }
+    }
+    Ok(json!({
+        "elements": handles.len(), "meshes": mesh_handles.len(), "warnings": imported.warnings, "project": imported.project,
+        "schema": imported.schema, "handles": handles, "meshHandles": mesh_handles,
+    }))
 }
 
 fn run_ifcout(s: &mut Session, p: &Value) -> Result<Value> {
@@ -491,6 +675,8 @@ fn run_ifcout(s: &mut Session, p: &Value) -> Result<Value> {
     if let Some(name) = p.get("project").filter(|v| !v.is_null()) {
         opts.project = name.as_str().ok_or_else(|| bad("ifcout", "`project` must be text"))?.to_string();
     }
-    let text = forja_bim::ifc::write(&sc.elements(), &opts).map_err(|e: forja_bim::Error| -> EngineError { bad("ifcout", e.to_string()) })?;
-    deliver("ifcout", p, text, json!({ "elements": sc.found.len(), "stale": sc.stale_json() }))
+    let parts: Vec<forja_bim::Mesh> = sc.meshes.iter().map(|m| m.mesh.clone()).collect();
+    let text =
+        forja_bim::ifc::write_all(&sc.elements(), &parts, &opts).map_err(|e: forja_bim::Error| -> EngineError { bad("ifcout", e.to_string()) })?;
+    deliver("ifcout", p, text, json!({ "elements": sc.found.len(), "meshes": sc.meshes.len(), "stale": sc.stale_json() }))
 }

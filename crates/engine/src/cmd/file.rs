@@ -70,6 +70,9 @@ pub fn entity_codec() -> Option<&'static EntityCodec> {
 /// COMPARE (drawing comparison).
 pub mod compare;
 
+/// SAVEVERIFIED (save, read back, compare).
+mod verify;
+
 /// Decode a raster image file (PNG, JPEG, BMP, TIFF) to pixels: installed by the app with the
 /// image reader, a lower layer.
 pub type ImageHook = fn(&[u8]) -> std::result::Result<forja_doc::Raster, String>;
@@ -118,6 +121,20 @@ pub fn set_write_as(h: WriteAsHook) {
 }
 pub fn write_as() -> Option<WriteAsHook> {
     WRITE_AS.get().copied()
+}
+
+/// Compare a drawing with the one read back from its saved file: a JSON summary with `lost`,
+/// `added`, `changed` counts, `omitted` and a `list` of the first differences (installed by hosts
+/// with the file formats, a lower layer; SAVEVERIFIED needs it).
+pub type VerifyHook = fn(&Drawing, &Drawing) -> Value;
+
+static VERIFIER: OnceLock<VerifyHook> = OnceLock::new();
+
+pub fn set_verifier(h: VerifyHook) {
+    let _ = VERIFIER.set(h);
+}
+pub fn verifier() -> Option<VerifyHook> {
+    VERIFIER.get().copied()
 }
 
 /// The versions a drawing can be saved in, for messages ("2000, 2004, …, 2018").
@@ -203,6 +220,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 "{path, version?: 2000|2004|2007|2010|2013|2018, binary?: bool, portableFonts?: bool (Windows fonts for Linux ones, in this file)}",
             )
             .noundo(),
+        verify::spec(),
         CommandSpec::new("document.switch", "Switch Drawing", run_switch).params("{index}").enabled(always).noundo(),
         CommandSpec::new("document.bytes", "Drawing as bytes", run_bytes)
             .params("{format?: dxf, version?: 2000…2018, binary?: bool, portableFonts?: bool} → {data: base64}")

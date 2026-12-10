@@ -282,3 +282,29 @@ fn an_unedited_dimension_keeps_the_block_it_was_read_with() {
     let again = forja_io::read_dxf(forja_io::write_dxf(&edited).as_bytes()).unwrap();
     assert_eq!(circles(&again).0, 0);
 }
+
+#[test]
+fn a_dimension_kept_as_raw_groups_keeps_the_block_it_names() {
+    // LARGE_RADIAL_DIMENSION and ARC_DIMENSION are not modelled: they are kept verbatim, and
+    // group 2 still names the `*D` block that draws them. That block is not "stale".
+    use forja_doc::{RawTag, Unknown};
+    let mut d = Drawing::new_metric();
+    for name in ["*D9", "*D10"] {
+        let mut b = Block::new(name);
+        let h = d.new_handle();
+        b.entities.push(Entity::new(h, EntityKind::Line(Line { a: Vec3::ZERO, b: Vec3::new(2.0, 0.0, 0.0) })));
+        d.blocks.insert(name.into(), Arc::new(b));
+    }
+    let tag = |code, value: &str| RawTag { code, value: value.into() };
+    let raw = Unknown {
+        dxf_type: "LARGE_RADIAL_DIMENSION".into(),
+        tags: vec![tag(100, "AcDbDimension"), tag(2, "*D9"), tag(70, "169"), tag(100, "AcDbRadialDimensionLarge")],
+    };
+    d.add(&Space::Model, Common::default(), EntityKind::Unknown(raw)).unwrap();
+    let out = forja_io::write_dxf(&d);
+    let blocks = dim_blocks(&out);
+    assert!(blocks.contains(&"*D9".to_string()), "the raw dimension lost its block: {blocks:?}");
+    assert!(!blocks.contains(&"*D10".to_string()), "nothing names *D10: {blocks:?}");
+    // And it stays through another save.
+    assert!(dim_blocks(&resave(&out)).contains(&"*D9".to_string()));
+}
