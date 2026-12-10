@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 # default-members
 
 [workspace.package]
-version = "0.12.0"
+version = "0.13.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -16,8 +16,9 @@ forja-geom = { path = "crates/geom" }
 # DXF tags: the shared reader and writer (moved from crates/dxf; nodalia-libs#791).
 nodalia-dxf = { git = "https://github.com/getnodalia/foundation", rev = "a6eb9c3d814ac584f03725b2a0b1dabf70655b2d" }
 # nodalia-dwg with two fixes Forja kept from its own copy (a damaged model space, viewport IDs):
-# foundation branch vendor/nodalia-libs/forja-dwg-fixes, on top of upstream 7bb6c900.
-nodalia-dwg = { git = "https://github.com/getnodalia/foundation", rev = "8043b3b057530a69652d14e871cb18ad40c4e2ff" }
+# foundation branch vendor/craft-libs/forja-dwg-fixes, on top of upstream 7bb6c900, plus one commit
+# (header variables acadrust's DXF writer leaves out) on foundation's claude/project-thread-fbf1ee.
+nodalia-dwg = { git = "https://github.com/getnodalia/foundation", rev = "2e37ab29b4904eb6cbcaa4bbb17e8ed05a5381e8" }
 nodalia-shx = { git = "https://github.com/getnodalia/foundation", rev = "e41e1c689c1e89fadeaa27b93e7fce31c24f6ecb" }
 nodalia-image-codecs = { git = "https://github.com/getnodalia/foundation", rev = "ffc5a918892d57fb42f18c4dd5c7d8928403f948" }
 nodalia-mime = { git = "https://github.com/getnodalia/foundation", rev = "053092695bc2468a4eee49662e9cb67cf06b74fa" }

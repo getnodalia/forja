@@ -19,6 +19,7 @@ use crate::{EngineError, Result, Session};
 mod align;
 mod corridor;
 mod landxml;
+mod pipes;
 mod surface;
 mod survey;
 
@@ -31,6 +32,7 @@ pub fn specs() -> Vec<CommandSpec> {
     let mut v = surface::specs();
     v.extend(align::specs());
     v.extend(corridor::specs());
+    v.extend(pipes::specs());
     v.extend(landxml::specs());
     v.extend(survey::specs());
     v

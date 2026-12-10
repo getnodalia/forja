@@ -19,7 +19,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("landxmlin", "Import LandXML...", run_in)
             .menu(&["Civil", "Import LandXML..."])
             .alias(&["landxml"])
-            .params("{path | data: base64} → {points, surfaces, alignments, profiles, warnings}: survey points become POINT objects on C-TOPO-PNTS, each TIN a set of 3D faces on layer C-TOPO-<name>, each alignment a polyline with its definition and profiles; what is not read is listed in `warnings`"),
+            .params("{path | data: base64} → {points, surfaces, alignments, profiles, networks, pipes, warnings}: survey points become POINT objects on C-TOPO-PNTS, each TIN a set of 3D faces on layer C-TOPO-<name>, each alignment a polyline with its definition and profiles, each pipe network circles and lines on C-STRM-STRC and C-STRM-PIPE; what is not read is listed in `warnings`"),
         CommandSpec::new("landxmlout", "Export LandXML...", run_out)
             .menu(&["Civil", "Export LandXML..."])
             .params("{path? (else returns the XML as base64 `data`), surfaces?: [layer of 3D faces…] (default: every layer that has 3D faces), points?: bool (default true: every POINT object), units?: \"metric\"|\"imperial\"} → {path | data, points, surfaces, alignments}")
@@ -74,7 +74,13 @@ fn run_in(s: &mut Session, p: &Value) -> Result<Value> {
         profiles += a.profiles.len();
         draw_alignment(s, &layer, &a.alignment, &a.profiles, 0.001)?;
     }
+    let mut pipes = 0;
+    for n in &doc.networks {
+        pipes += super::pipes::draw_network(s, n)?.1;
+    }
     Ok(json!({
+        "networks": doc.networks.iter().map(|n| n.name.clone()).collect::<Vec<_>>(),
+        "pipes": pipes,
         "points": doc.points.len(),
         "surfaces": doc.surfaces.iter().map(|x| x.name.clone()).collect::<Vec<_>>(),
         "alignments": doc.alignments.iter().map(|x| x.alignment.name.clone()).collect::<Vec<_>>(),
@@ -110,17 +116,22 @@ fn run_out(s: &mut Session, p: &Value) -> Result<Value> {
     for (_, a, pr) in all_alignments(s)? {
         doc.alignments.push(AlignmentEntry { alignment: a, profiles: pr });
     }
+    for f in super::pipes::all_networks("landxmlout", s)? {
+        doc.networks.push(f.net);
+    }
     let (date, time) = utc_now();
     let xml = landxml::write(&doc, &date, &time);
     let counts = (doc.points.len(), doc.surfaces.len(), doc.alignments.len());
     match str_param(p, "path") {
         Some(path) => {
             write_file("landxmlout", path, xml.as_bytes())?;
-            Ok(json!({ "path": path, "bytes": xml.len(), "points": counts.0, "surfaces": counts.1, "alignments": counts.2 }))
+            Ok(
+                json!({ "path": path, "bytes": xml.len(), "points": counts.0, "surfaces": counts.1, "alignments": counts.2, "networks": doc.networks.len() }),
+            )
         }
-        None => {
-            Ok(json!({ "data": base64_encode(xml.as_bytes()), "bytes": xml.len(), "points": counts.0, "surfaces": counts.1, "alignments": counts.2 }))
-        }
+        None => Ok(
+            json!({ "data": base64_encode(xml.as_bytes()), "bytes": xml.len(), "points": counts.0, "surfaces": counts.1, "alignments": counts.2, "networks": doc.networks.len() }),
+        ),
     }
 }
 

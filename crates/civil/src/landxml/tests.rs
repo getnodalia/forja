@@ -93,6 +93,7 @@ fn writing_then_reading_returns_the_same_model() {
         points: vec![CgPoint { name: "P<1>".into(), description: "a \"b\"".into(), p: Vec3::new(1.5, 2.25, 3.0) }],
         surfaces: vec![Surface { name: "Terreno".into(), tin: tin.clone() }],
         alignments: vec![AlignmentEntry { alignment: al.clone(), profiles: vec![pr.clone()] }],
+        networks: vec![],
         warnings: vec![],
     };
     let text = write(&doc, "2026-12-02", "12:00:00");

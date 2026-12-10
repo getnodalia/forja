@@ -3906,3 +3906,36 @@ fn a_data_table_the_dwg_writer_rejects_does_not_stop_the_save() {
     assert!(read(&dwg, "t.dwg").is_ok(), "and it opens again");
     assert_eq!(unwritten.get("DATATABLE"), Some(&1), "{unwritten:?}");
 }
+
+/// Drawing variables a DWG keeps in its header come back from a DWG save: acadrust's DXF writer
+/// leaves about a hundred of them out of the text the shared DWG reader hands over, so a
+/// drawing's paper limits, user variables and shading settings vanished on save.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn dwg_save_keeps_the_header_variables_the_file_holds() {
+    use forja_doc::HVal;
+    let int = |d: &Drawing, k: &str| d.header.vars.get(k).and_then(HVal::as_i64);
+    let real = |d: &Drawing, k: &str| d.header.vars.get(k).and_then(HVal::as_f64);
+    for version in [Version::R2000, Version::R2007, Version::R2018] {
+        let mut d = Drawing::new_metric();
+        for (k, v) in [("USERI1", 7), ("USERI5", -3), ("SHADEDGE", 2), ("SHADEDIF", 55), ("LIMCHECK", 1), ("TREEDEPTH", 3020), ("CMLJUST", 1)] {
+            d.header.vars.insert(k.into(), HVal::Int(v));
+        }
+        d.header.vars.insert("USERR2".into(), HVal::Real(2.5));
+        d.header.vars.insert("CMLSCALE".into(), HVal::Real(2.0));
+        d.header.vars.insert("PLIMMAX".into(), HVal::Point(Vec3::new(594.0, 420.0, 0.0)));
+        d.header.vars.insert("PEXTMAX".into(), HVal::Point(Vec3::new(100.0, 80.0, 5.0)));
+        let back = read(&write_with(&d, "h.dwg", &SaveOptions { version: Some(version), binary: false }).unwrap(), "h.dwg").unwrap();
+        assert_eq!(int(&back, "USERI1"), Some(7), "{version:?}");
+        assert_eq!(int(&back, "USERI5"), Some(-3), "{version:?}");
+        assert_eq!(int(&back, "SHADEDGE"), Some(2), "{version:?}");
+        assert_eq!(int(&back, "SHADEDIF"), Some(55), "{version:?}");
+        assert_eq!(int(&back, "LIMCHECK"), Some(1), "{version:?}");
+        assert_eq!(int(&back, "TREEDEPTH"), Some(3020), "{version:?}");
+        assert_eq!(int(&back, "CMLJUST"), Some(1), "{version:?}");
+        assert_eq!(real(&back, "USERR2"), Some(2.5), "{version:?}");
+        assert_eq!(real(&back, "CMLSCALE"), Some(2.0), "{version:?}");
+        assert_eq!(back.header.vars.get("PLIMMAX"), Some(&HVal::Point(Vec3::new(594.0, 420.0, 0.0))), "{version:?}");
+        assert_eq!(back.header.vars.get("PEXTMAX"), Some(&HVal::Point(Vec3::new(100.0, 80.0, 5.0))), "{version:?}");
+    }
+}
