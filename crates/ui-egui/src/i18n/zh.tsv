@@ -1653,6 +1653,11 @@ menu	View	视图
 	Import Survey Points...	导入测量点...
 	Profile	纵断面
 	Profile Elevation	纵断面高程
+	Corridor	廊道
+	Create Corridor	创建廊道
+	Superelevation	超高
+	Section Views	断面视图
+	Check Design Criteria	检查设计标准
 	Station Labels	桩号标注
 	Station and Offset	桩号与偏移
 	Surface	曲面

@@ -3,6 +3,7 @@
 //! PROFILEELEV, PROFILEGROUND and CROSSSECTION. An alignment is a polyline that carries its
 //! definition as extended data of the application `FORJA_CIVIL`.
 
+use forja_civil::corridor::{SuperEntry, SuperTable};
 use forja_civil::profile::{cross_section, ground_profile};
 use forja_civil::{Alignment, Element, PiPoint, PolyPoint, Profile, Pvi, VCurve};
 use forja_doc::{EntityKind, HAlign, Handle, LwPolyline, RawTag, Text, VAlign};
@@ -96,13 +97,21 @@ fn pvi_from_json(v: &Value) -> Option<Pvi> {
 
 /// The definition as the extended data to store on the polyline.
 pub(super) fn encode(a: &Alignment, profiles: &[Profile]) -> Vec<RawTag> {
-    let doc = json!({
+    encode_with(a, profiles, None)
+}
+
+/// The definition with a superelevation table (lane slopes by station).
+pub(super) fn encode_with(a: &Alignment, profiles: &[Profile], su: Option<&SuperTable>) -> Vec<RawTag> {
+    let mut doc = json!({
         "v": 1,
         "name": a.name,
         "sta": a.start_station,
         "el": a.elements().iter().map(el_json).collect::<Vec<_>>(),
         "pr": profiles.iter().map(|p| json!({ "name": p.name, "pvi": p.pvis().iter().map(pvi_json).collect::<Vec<_>>() })).collect::<Vec<_>>(),
     });
+    if let Some(t) = su.filter(|t| !t.entries().is_empty()) {
+        doc["su"] = Value::Array(t.entries().iter().map(|e| json!([e.station, e.left, e.right])).collect());
+    }
     let text = doc.to_string();
     let mut tags = vec![RawTag { code: 1001, value: APP.into() }];
     let chars: Vec<char> = text.chars().collect();
@@ -132,6 +141,26 @@ fn decode(xdata: &[RawTag]) -> Option<Result<(Alignment, Vec<Profile>)>> {
     Some(decode_text(&text))
 }
 
+/// The superelevation table stored with an alignment, if any.
+pub(super) fn super_of(xdata: &[RawTag]) -> Option<SuperTable> {
+    let r = app_range(xdata)?;
+    let text: String = xdata.get(r.start + 1..r.end)?.iter().filter(|t| t.code == 1000).map(|t| t.value.as_str()).collect();
+    let v: Value = serde_json::from_str(&text).ok()?;
+    let rows = v.get("su")?.as_array()?;
+    if rows.len() > MAX_INPUT {
+        return None;
+    }
+    let entries = rows
+        .iter()
+        .map(|r| {
+            let a = r.as_array()?;
+            let n = |i: usize| a.get(i)?.as_f64().filter(|f| f.is_finite());
+            Some(SuperEntry { station: n(0)?, left: n(1)?, right: n(2)? })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    SuperTable::new(entries).ok()
+}
+
 fn decode_text(text: &str) -> Result<(Alignment, Vec<Profile>)> {
     let bad_def = || bad("alignment", "the alignment's stored definition is damaged; recreate it with ALIGNPI or ALIGNPOLY");
     let v: Value = serde_json::from_str(text).map_err(|_| bad_def())?;
@@ -154,7 +183,7 @@ fn decode_text(text: &str) -> Result<(Alignment, Vec<Profile>)> {
 
 // ---------- reading an alignment from the drawing ----------
 
-fn handle_param(cmd: &str, s: &Session, p: &Value) -> Result<Handle> {
+pub(super) fn handle_param(cmd: &str, s: &Session, p: &Value) -> Result<Handle> {
     let from = |v: &Value| v.as_str().and_then(Handle::parse_hex).or_else(|| v.as_u64().map(Handle));
     match p.get("handle").filter(|v| !v.is_null()) {
         Some(v) => from(v).ok_or_else(|| bad(cmd, format!("`handle`: {v} is not an object handle"))),
@@ -197,7 +226,13 @@ pub(super) fn draw_alignment(s: &mut Session, layer: &str, a: &Alignment, profil
 }
 
 fn store(s: &mut Session, h: Handle, a: &Alignment, profiles: &[Profile]) -> Result<()> {
-    let tags = encode(a, profiles);
+    let su = s.doc()?.entity(h).and_then(|e| super_of(&e.common.xdata));
+    store_with(s, h, a, profiles, su.as_ref())
+}
+
+/// Store the definition on `h`, with `su` as its superelevation (none removes any).
+pub(super) fn store_with(s: &mut Session, h: Handle, a: &Alignment, profiles: &[Profile], su: Option<&SuperTable>) -> Result<()> {
+    let tags = encode_with(a, profiles, su);
     s.doc_mut()?.modify_entity(h, |e| e.common.xdata = merge_xdata(&e.common.xdata, tags))?;
     Ok(())
 }
@@ -356,7 +391,7 @@ fn run_profileset(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(summary)
 }
 
-fn profile_of(cmd: &str, s: &Session, p: &Value, h: Handle) -> Result<Profile> {
+pub(super) fn profile_of(cmd: &str, s: &Session, p: &Value, h: Handle) -> Result<Profile> {
     let (_, profiles) = alignment_of(cmd, s, h)?;
     match str_param(p, "name") {
         Some(n) => profiles.into_iter().find(|q| q.name == n).ok_or_else(|| bad(cmd, format!("the alignment has no profile named \"{n}\""))),

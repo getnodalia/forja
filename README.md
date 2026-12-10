@@ -119,7 +119,7 @@ The desktop app also takes a JSON control channel (`--control PORT`). See [docs/
 |---|---|
 | Drafting, editing, annotation | Working; see [ROADMAP.md](ROADMAP.md) |
 | DXF and DWG | Open and save; some entities are not kept yet ([file-format-parity.md](docs/file-format-parity.md)) |
-| Civil design, LandXML, survey points, OBJ and STL meshes | Working on Forja's own engines ([docs/civil.md](docs/civil.md)) |
+| Civil design, corridors, LandXML, survey points, OBJ and STL meshes | Working on Forja's own engines ([docs/civil.md](docs/civil.md)) |
 | Building elements, quantity takeoff, budgets, IFC4 (openings, meshes), BC3 price banks | Working on Forja's own engine, with stated limits ([docs/bim.md](docs/bim.md), [parity matrix](docs/parity-matrix.md)) |
 | Nodalia Design interface | Done: islands, NDL icons and dialogs, Linux window controls |
 | Native window controls | macOS and Windows keep the system's own |
