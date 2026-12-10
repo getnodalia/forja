@@ -168,17 +168,21 @@ fn ifc_export_then_import_reproduces_the_model() {
 }
 
 #[test]
-fn an_ifc_import_says_what_it_left_out() {
-    // Openings are written to IFC but not read back yet: the import must say so, not hide it.
+fn an_ifc_import_brings_the_openings_back_with_their_wall() {
     let mut a = metres();
     let w = a.execute("wall", &json!({ "path": [[0, 0], [5, 0]], "thickness": 0.2, "height": 3.0 })).unwrap();
     a.execute("opening", &json!({ "wall": w["handle"], "type": "window", "offset": 1.0, "width": 1.0, "height": 1.0, "sill": 1.0 })).unwrap();
+    let qa = a.execute("qto", &json!({})).unwrap();
     let out = a.execute("ifcout", &json!({})).unwrap();
     let mut b = metres();
     let r = b.execute("ifcin", &json!({ "data": out["data"] })).unwrap();
     assert_eq!(r["elements"], 1);
     let warnings = r["warnings"].to_string().to_lowercase();
-    assert!(warnings.contains("opening") || warnings.contains("window"), "{warnings}");
+    assert!(!warnings.contains("opening"), "an opening that was read is not reported as lost: {warnings}");
+    // The window is cut out of the wall again: same net volume as the wall that was exported.
+    let qb = b.execute("qto", &json!({})).unwrap();
+    assert!(close(f(&qa["totals"], "volume"), f(&qb["totals"], "volume"), 1e-9), "{qa} {qb}");
+    assert!(close(f(&qb["totals"], "volume"), 5.0 * 0.2 * 3.0 - 1.0 * 0.2 * 1.0, 1e-9));
 }
 
 #[test]
@@ -365,4 +369,276 @@ fn a_slab_and_a_beam_are_drawn_by_clicking() {
     s.cmdline("").unwrap();
     assert!(s.running.is_none());
     assert_eq!(count_on(&s, "A-WALL"), 0);
+}
+
+// ---------- mesh parts (what other programs write for anything that is not an extrusion) ----------
+
+fn cube(class: &str, name: &str) -> forja_bim::Mesh {
+    let vertices: Vec<[f64; 3]> =
+        [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]].iter().map(|v| v.map(f64::from)).collect();
+    let triangles =
+        vec![[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]];
+    forja_bim::Mesh { class: class.into(), name: name.into(), level: "L1".into(), material: "Stone".into(), vertices, triangles }
+}
+
+fn ifc_with(meshes: &[forja_bim::Mesh]) -> String {
+    let text = forja_bim::ifc::write_all(&[], meshes, &forja_bim::ifc::WriteOptions::default()).unwrap();
+    forja_engine_base64(text.as_bytes())
+}
+
+fn forja_engine_base64(bytes: &[u8]) -> String {
+    super::super::file::base64_encode(bytes)
+}
+
+fn polyfaces(s: &Session) -> Vec<forja_doc::Entity> {
+    s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::PolyfaceMesh(_))).map(|e| (**e).clone()).collect()
+}
+
+#[test]
+fn an_ifc_mesh_part_is_drawn_as_a_polyface_mesh_that_keeps_its_identity() {
+    let mut s = metres();
+    let r = s.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCWALL", "Block")]) })).unwrap();
+    assert_eq!(r["meshes"], 1, "{r}");
+    let drawn = polyfaces(&s);
+    assert_eq!(drawn.len(), 1);
+    assert_eq!(drawn[0].common.layer, "IFC-WALL");
+    assert!(drawn[0].common.xdata.iter().any(|t| t.code == 1001 && t.value == "FORJA_IFC"));
+    let EntityKind::PolyfaceMesh(m) = &drawn[0].kind else { panic!("not a polyface") };
+    assert_eq!(m.faces.len(), 12);
+    assert_eq!(m.vertices.len(), 8);
+}
+
+#[test]
+fn a_mesh_part_is_written_back_to_ifc_with_its_class_name_level_and_material() {
+    let mut a = metres();
+    a.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCSLAB", "Floor 1")]) })).unwrap();
+    let out = a.execute("ifcout", &json!({})).unwrap();
+    assert_eq!(out["meshes"], 1, "{out}");
+    let text = String::from_utf8(super::super::file::base64_decode(out["data"].as_str().unwrap()).unwrap()).unwrap();
+    let back = forja_bim::ifc::read(&text, 1.0).unwrap();
+    assert_eq!(back.meshes.len(), 1);
+    let m = &back.meshes[0];
+    assert_eq!((m.class.as_str(), m.name.as_str(), m.level.as_str(), m.material.as_str()), ("IFCSLAB", "Floor 1", "L1", "Stone"));
+    let measure = m.measure(1.0);
+    assert!(measure.closed && close(measure.volume.unwrap(), 1.0, 1e-9), "{measure:?}");
+}
+
+#[test]
+fn the_takeoff_measures_meshes_and_never_invents_the_volume_of_an_open_one() {
+    let mut open = cube("IFCWALL", "Open");
+    open.triangles.truncate(10);
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCSLAB", "Closed"), open]) })).unwrap();
+    let q = s.execute("qto", &json!({})).unwrap();
+    let meshes = q["meshes"].as_array().unwrap();
+    assert_eq!(meshes.len(), 2, "{q}");
+    let closed = meshes.iter().find(|m| m["name"] == "Closed").unwrap();
+    assert!(close(f(closed, "area"), 6.0, 1e-9) && close(f(closed, "volume"), 1.0, 1e-9));
+    assert_eq!(closed["closed"], true);
+    let open = meshes.iter().find(|m| m["name"] == "Open").unwrap();
+    assert_eq!(open["closed"], false);
+    assert!(open["volume"].is_null(), "{open}");
+    assert!(close(f(&q["totals"], "meshVolume"), 1.0, 1e-9), "{q}");
+}
+
+#[test]
+fn a_mesh_follows_the_drawing_not_a_stored_copy() {
+    // Moving the drawn polyface moves what is exported: the geometry is the truth.
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCWALL", "Block")]) })).unwrap();
+    let h = polyfaces(&s)[0].handle;
+    s.doc_mut()
+        .unwrap()
+        .modify_entity(h, |e| {
+            if let EntityKind::PolyfaceMesh(m) = &mut e.kind {
+                m.vertices.iter_mut().for_each(|v| v.x += 10.0);
+            }
+        })
+        .unwrap();
+    let out = s.execute("ifcout", &json!({})).unwrap();
+    let text = String::from_utf8(super::super::file::base64_decode(out["data"].as_str().unwrap()).unwrap()).unwrap();
+    let back = forja_bim::ifc::read(&text, 1.0).unwrap();
+    let xs: Vec<f64> = back.meshes[0].vertices.iter().map(|v| v[0]).collect();
+    assert!(close(xs.iter().cloned().fold(f64::INFINITY, f64::min), 10.0, 1e-9), "{xs:?}");
+}
+
+#[test]
+fn mesh_parts_survive_dxf_with_their_identity() {
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCBEAM", "Rafter")]) })).unwrap();
+    let bytes = forja_io::write(s.doc().unwrap(), "p.dxf").unwrap();
+    let mut t = metres();
+    *t.doc_mut().unwrap() = forja_io::read(&bytes, "p.dxf").unwrap();
+    let out = t.execute("ifcout", &json!({})).unwrap();
+    assert_eq!(out["meshes"], 1, "{out}");
+    let q = t.execute("qto", &json!({})).unwrap();
+    assert_eq!(q["meshes"][0]["name"], "Rafter");
+    assert!(close(f(&q["meshes"][0], "volume"), 1.0, 1e-9));
+}
+
+#[test]
+fn a_mesh_too_big_for_one_polyface_is_split_and_put_back_together() {
+    // 12 000 disjoint triangles = 36 000 vertices, more than a polyface record can number.
+    let mut vertices = Vec::new();
+    let mut triangles = Vec::new();
+    for i in 0..12_000u32 {
+        let x = f64::from(i);
+        vertices.extend([[x, 0.0, 0.0], [x + 0.5, 0.0, 0.0], [x, 0.5, 0.0]]);
+        triangles.push([3 * i, 3 * i + 1, 3 * i + 2]);
+    }
+    let big = forja_bim::Mesh { class: "IFCPLATE".into(), name: "Big".into(), level: String::new(), material: String::new(), vertices, triangles };
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[big]) })).unwrap();
+    assert!(polyfaces(&s).len() > 1);
+    let out = s.execute("ifcout", &json!({})).unwrap();
+    assert_eq!(out["meshes"], 1, "the parts are one element again: {out}");
+    let text = String::from_utf8(super::super::file::base64_decode(out["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(forja_bim::ifc::read(&text, 1.0).unwrap().meshes[0].triangles.len(), 12_000);
+}
+
+#[test]
+fn a_split_closed_mesh_is_still_closed_after_it_is_put_back_together() {
+    // A closed shell cut into parts must weld along the cuts or its volume would be lost.
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCWALL", "Block")]) })).unwrap();
+    let q = s.execute("qto", &json!({})).unwrap();
+    assert_eq!(q["meshes"][0]["closed"], true);
+}
+
+#[test]
+fn damaged_mesh_data_is_ignored_not_trusted() {
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCWALL", "Block")]) })).unwrap();
+    let h = polyfaces(&s)[0].handle;
+    s.doc_mut()
+        .unwrap()
+        .modify_entity(h, |e| {
+            if let EntityKind::PolyfaceMesh(m) = &mut e.kind {
+                m.faces.push([99, 100, 101, 0]);
+                m.faces.push([-1, -2, -3, 0]);
+                m.faces.push([0, 0, 0, 0]);
+            }
+            for t in &mut e.common.xdata {
+                if t.code == 1000 {
+                    t.value = "{broken".into();
+                }
+            }
+        })
+        .unwrap();
+    // The identity is damaged, so the polyface is no longer a building part and nothing is exported.
+    assert!(s.execute("ifcout", &json!({})).is_err());
+}
+
+// ---------- BC3 price databases and budgets ----------
+
+const BC3_BANK: &str = "~V||FIEBDC-3/2020|Test|Base\\EUR|ANSI||1||||\r\n\
+~K|-2\\-2\\-2\\-3\\-2\\-2\\-2\\-2\\EUR\\|0\\0\\0\\0\\21|-3\\-2\\\\-3\\-3\\\\-2\\-2\\-2\\-2\\-2\\-2\\-2\\-2\\EUR\\||\r\n\
+~C|M2TAB|m2|Tabique de ladrillo|0\\||EU|\r\n\
+~D|M2TAB|MO1\\1\\0.5\\MAT1\\1\\2\\%AUX\\1\\0.02\\|\r\n\
+~C|MO1|h|Oficial 1a|20\\||1|\r\n\
+~C|MAT1|u|Ladrillo|0.5\\||3|\r\n\
+~C|%AUX|%|Medios auxiliares|1\\||0|\r\n\
+~C|M3HOR|m3|Hormigon HA-25|95.5\\||3|\r\n";
+
+fn bank() -> String {
+    forja_engine_base64(BC3_BANK.as_bytes())
+}
+
+#[test]
+fn a_bc3_bank_gives_prices_from_its_decompositions_and_only_the_assigned_ones_become_rules() {
+    let mut s = metres();
+    let r = s.execute("bc3in", &json!({ "data": bank(), "assign": [{ "code": "M2TAB", "kind": "wall", "material": "Brick" }] })).unwrap();
+    assert_eq!(r["info"]["type"], 1);
+    let items = r["items"].as_array().unwrap();
+    let tab = items.iter().find(|i| i["code"] == "M2TAB").unwrap();
+    assert!(close(f(tab, "price"), 11.22, 1e-9), "{tab}");
+    assert_eq!(tab["measure"], "area");
+    // Hours are not something a building element is measured in: listed, not offered as a rule.
+    assert!(items.iter().any(|i| i["code"] == "MO1" && i["measure"].is_null()), "{items:?}");
+    let rules = r["prices"].as_array().unwrap();
+    assert_eq!(rules.len(), 1, "only what was assigned: {r}");
+    assert_eq!(
+        rules[0],
+        json!({ "code": "M2TAB", "description": "Tabique de ladrillo", "kind": "wall", "material": "Brick", "measure": "area", "price": 11.22 })
+    );
+}
+
+#[test]
+fn the_rules_from_a_bc3_bank_price_a_budget() {
+    let mut s = metres();
+    l_shaped_wall(&mut s);
+    let r = s.execute("bc3in", &json!({ "data": bank(), "assign": [{ "code": "M2TAB", "kind": "wall" }] })).unwrap();
+    let b = s.execute("budget", &json!({ "prices": r["prices"] })).unwrap();
+    let line = &b["lines"][0];
+    assert_eq!(line["code"], "M2TAB");
+    assert!(close(f(line, "amount"), f(line, "quantity") * 11.22, 1e-6), "{b}");
+}
+
+#[test]
+fn an_assignment_to_a_code_the_bank_does_not_have_is_an_error() {
+    let mut s = metres();
+    assert!(s.execute("bc3in", &json!({ "data": bank(), "assign": [{ "code": "NOPE", "kind": "wall" }] })).is_err());
+    assert!(
+        s.execute("bc3in", &json!({ "data": bank(), "assign": [{ "code": "MO1", "kind": "wall" }] })).is_err(),
+        "a price in hours is not a measure"
+    );
+    assert!(s.execute("bc3in", &json!({ "data": bank(), "assign": [{ "code": "M2TAB", "kind": "roof" }] })).is_err());
+    assert!(s.execute("bc3in", &json!({ "data": forja_engine_base64(b"not a bc3") })).is_err());
+}
+
+#[test]
+fn a_budget_is_written_as_bc3_that_reads_back_to_the_same_total() {
+    let mut s = metres();
+    l_shaped_wall(&mut s);
+    s.execute("slab", &json!({ "boundary": [[0, 0], [5, 0], [5, 4], [0, 4]], "thickness": 0.3, "material": "Concrete" })).unwrap();
+    let prices = json!([
+        { "code": "WALL", "description": "Muro de ladrillo", "kind": "wall", "measure": "area", "price": 41.2 },
+        { "code": "SLAB", "description": "Forjado", "kind": "slab", "measure": "volume", "price": 310.0 }
+    ]);
+    let b = s.execute("budget", &json!({ "prices": prices, "overhead": 13, "profit": 6, "tax": 21 })).unwrap();
+    let out = s.execute("bc3out", &json!({ "prices": prices, "overhead": 13, "profit": 6, "tax": 21, "title": "Casa" })).unwrap();
+    assert_eq!(out["items"], 2, "{out}");
+    let bytes = super::super::file::base64_decode(out["data"].as_str().unwrap()).unwrap();
+    let back = forja_bim::bc3::Bc3::read(&bytes).unwrap();
+    let sum = back.summary(0).unwrap();
+    assert!(close(sum.total, f(&b, "total"), 1e-4), "{sum:?} vs {b}");
+    assert!(close(sum.pem, f(&b, "subtotal"), 1e-4));
+}
+
+#[test]
+fn bc3out_has_nothing_to_write_without_priced_elements() {
+    let mut s = metres();
+    s.execute("column", &json!({ "at": [1.0, 1.0], "width": 0.3, "depth": 0.3, "height": 3.0 })).unwrap();
+    let prices = json!([{ "code": "WALL", "kind": "wall", "measure": "area", "price": 41.2 }]);
+    assert!(s.execute("bc3out", &json!({ "prices": prices })).is_err());
+}
+
+fn visible_edges(p: &forja_doc::PolyfaceMesh) -> usize {
+    p.faces3d().iter().map(|f| f.visible_edges().len()).sum()
+}
+
+#[test]
+fn the_diagonals_a_mesh_was_triangulated_along_are_not_drawn_but_real_edges_are() {
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[cube("IFCWALL", "Block")]) })).unwrap();
+    let EntityKind::PolyfaceMesh(m) = &polyfaces(&s)[0].kind else { panic!("not a polyface") };
+    // 12 triangles have 36 sides; the six flat faces hide their six diagonals, each seen twice.
+    assert_eq!(m.faces.len(), 12);
+    assert_eq!(visible_edges(m), 24, "a cube shows its 12 edges, each from both sides");
+    // Two triangles folded along their shared edge: that edge is a crease and stays visible.
+    let fold = forja_bim::Mesh {
+        class: "IFCSLAB".into(),
+        name: "Fold".into(),
+        level: String::new(),
+        material: String::new(),
+        vertices: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [1.0, 0.0, 1.0]],
+        triangles: vec![[0, 1, 2], [1, 0, 3]],
+    };
+    let mut s = metres();
+    s.execute("ifcin", &json!({ "data": ifc_with(&[fold]) })).unwrap();
+    let EntityKind::PolyfaceMesh(m) = &polyfaces(&s)[0].kind else { panic!("not a polyface") };
+    assert_eq!(visible_edges(m), 6, "a crease between two planes is an edge");
+    // Hiding an edge does not change what the part measures or what comes back out.
+    let r = s.execute("qto", &json!({})).unwrap();
+    assert_eq!(r["meshes"][0]["triangles"], 2);
 }

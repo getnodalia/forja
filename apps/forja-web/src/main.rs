@@ -123,6 +123,7 @@ mod web {
         forja_engine::cmd::file::set_write_as(|d, name, o| {
             forja_io::write_with(d, name, &forja_io::SaveOptions { version: o.version, binary: o.binary }).map_err(|e| e.to_string())
         });
+        forja_engine::cmd::file::set_verifier(forja_io::roundtrip::compare_json);
         // AutoLISP's entget, entmake and entmod see entities as DXF groups.
         forja_engine::cmd::file::set_entity_codec(forja_engine::cmd::file::EntityCodec {
             groups: forja_io::entity_groups,

@@ -290,6 +290,43 @@ impl<'o> Out<'o> {
 pub const VOLATILE_HEADER: &[&str] =
     &["HANDSEED", "TDCREATE", "TDUCREATE", "TDUPDATE", "TDUUPDATE", "TDINDWG", "TDUSRTIMER", "VERSIONGUID", "FINGERPRINTGUID"];
 
+impl Difference {
+    /// Whether this is a default the writer fills in for a drawing Forja made, not something the
+    /// file failed to keep: a header variable the drawing never set, or a layout's paper units
+    /// that follow the drawing's units in memory and are written out as millimetres.
+    pub fn is_default_filled_in(&self) -> bool {
+        match (self.category, self.change) {
+            (Category::Header, Change::Added) => true,
+            (Category::Layout, Change::Changed) => self.detail == "page.paperMm: false → true",
+            _ => false,
+        }
+    }
+}
+
+/// [`compare`] with the default tolerances, as the JSON the engine reports: how many items were
+/// lost and changed (the file did not keep them), how many differences are only defaults the
+/// writer filled in (`defaults`) or things the file gained (`added`), and the first differences
+/// that matter (`list`, at most 50).
+pub fn compare_json(before: &Drawing, after: &Drawing) -> serde_json::Value {
+    let c = compare(before, after, &Options::default());
+    let all = c.total();
+    let defaults: usize = c.differences.iter().filter(|d| d.is_default_filled_in()).map(|d| d.count).sum();
+    let listed = c.differences.iter().filter(|d| !d.is_default_filled_in());
+    // Differences past the listing limit are only counted: they may be losses.
+    serde_json::json!({
+        "lost": all.lost,
+        "added": all.added.saturating_sub(defaults_of(&c, Change::Added)),
+        "changed": all.changed.saturating_sub(defaults_of(&c, Change::Changed)),
+        "defaults": defaults,
+        "omitted": c.omitted,
+        "list": listed.take(50).collect::<Vec<_>>(),
+    })
+}
+
+fn defaults_of(c: &Comparison, change: Change) -> usize {
+    c.differences.iter().filter(|d| d.change == change && d.is_default_filled_in()).map(|d| d.count).sum()
+}
+
 /// Compare `before` (the drawing as first opened) with `after` (the same drawing saved and
 /// reopened). Differences are reported as what `after` lost, gained or changed.
 pub fn compare(before: &Drawing, after: &Drawing, opts: &Options) -> Comparison {
@@ -710,6 +747,7 @@ fn referenced_blocks(cs: &[Container]) -> HashSet<String> {
             }
             EntityKind::Dimension(d) => out.extend(d.block.as_ref().map(|b| b.to_ascii_uppercase())),
             EntityKind::MLeader(m) => out.extend(m.block.as_ref().map(|b| b.block.to_ascii_uppercase())),
+            EntityKind::Unknown(u) => out.extend(u.dimension_block()),
             _ => {}
         }
     }

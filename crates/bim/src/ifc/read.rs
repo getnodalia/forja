@@ -3,20 +3,25 @@
 //! profile (what architects' tools write for straight walls, floors and posts). Anything else is
 //! counted in the warnings, never silently dropped.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use forja_geom::Vec2;
 
 use super::{MAX_ELEMENTS, UNASSIGNED_LEVEL};
-use crate::element::{Element, Form, Kind};
+
+mod mesh;
+use crate::element::{Element, Form, Kind, Opening, OpeningKind};
 use crate::error::{Error, Result};
 use crate::geometry::signed_area;
+use crate::mesh::Mesh;
 use crate::step::{Entity, StepFile, Value, parse};
 
 /// What a file held.
 #[derive(Debug, Default)]
 pub struct Imported {
     pub elements: Vec<Element>,
+    /// Parts whose body is a triangle mesh, kept as they came.
+    pub meshes: Vec<Mesh>,
     /// What was left out or approximated, one line each.
     pub warnings: Vec<String>,
     pub project: String,
@@ -284,9 +289,7 @@ fn kind_of(class: &str) -> Option<Kind> {
 fn unmodelled(class: &str) -> bool {
     matches!(
         class,
-        "IFCDOOR"
-            | "IFCWINDOW"
-            | "IFCSTAIR"
+        "IFCSTAIR"
             | "IFCSTAIRFLIGHT"
             | "IFCRAMP"
             | "IFCRAMPFLIGHT"
@@ -340,12 +343,157 @@ fn solids<'a>(file: &'a StepFile, product: &Entity, placement_xf: Xf, other: &mu
     out
 }
 
+/// The plan points of a section, enough to bound it: a circle gives its bounding square.
+fn section_points(sec: &Section) -> Vec<Vec2> {
+    match sec {
+        Section::Polygon(p) => p.clone(),
+        Section::Rect { center, width, depth, angle } => [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+            .iter()
+            .map(|(sx, sy)| *center + Vec2::new(sx * width / 2.0, sy * depth / 2.0).rotate(*angle))
+            .collect(),
+        Section::Circle { center, radius } => {
+            [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].iter().map(|(sx, sy)| *center + Vec2::new(sx * radius, sy * radius)).collect()
+        }
+    }
+}
+
+/// The corners of every extrusion in an opening's body, in file units.
+fn opening_corners(file: &StepFile, opening: &Entity) -> Option<Vec<[f64; 3]>> {
+    let place = placement(file, opening.arg(5), 0)?;
+    let mut other = 0usize;
+    let found = solids(file, opening, place, &mut other);
+    if other > 0 || found.is_empty() {
+        return None;
+    }
+    let mut corners = Vec::new();
+    for solid in found {
+        let s = solid.entity;
+        let depth = s.arg(3).as_f64().filter(|d| *d > 0.0)?;
+        let dir = point3(file, s.arg(2)).and_then(unit_vec)?;
+        let sec = section(file, s.arg(0), &mut Vec::new())?;
+        let sweep = solid.xf.rotate(dir);
+        for p in section_points(&sec) {
+            let a = solid.xf.apply([p.x, p.y, 0.0]);
+            corners.push(a);
+            corners.push([a[0] + sweep[0] * depth, a[1] + sweep[1] * depth, a[2] + sweep[2] * depth]);
+        }
+    }
+    Some(corners)
+}
+
+/// Where the openings of a wall are: the voids that cut it, with the door or window that fills each.
+struct Voids<'a> {
+    file: &'a StepFile,
+    /// Wall id → the opening elements that cut it.
+    cut: &'a HashMap<u64, Vec<u64>>,
+    /// Opening id → the door or window that fills it.
+    filled: &'a HashMap<u64, u64>,
+}
+
+impl Voids<'_> {
+    /// The openings of the wall `host` (whose centre line is `path`, base at `z0`, all in drawing
+    /// units, `f` of them per file unit), each with the id of the door or window it carries.
+    fn read(&self, host: u64, path: &[Vec2], z0: f64, f: f64, dropped: &mut usize) -> Vec<(Opening, Option<u64>)> {
+        let mut out = Vec::new();
+        // Read walls are straight: one segment, whose direction the openings are measured along.
+        let [a, b] = path else { return out };
+        let len = a.dist(*b);
+        if len <= 0.0 {
+            return out;
+        }
+        let dir = (*b - *a) / len;
+        for id in self.cut.get(&host).map(Vec::as_slice).unwrap_or(&[]) {
+            let Some(hole) = self.file.get(*id) else { continue };
+            let Some(corners) = opening_corners(self.file, hole) else {
+                *dropped += 1;
+                continue;
+            };
+            let (Some(zmin), Some(zmax)) =
+                (corners.iter().map(|c| c[2] * f).min_by(f64::total_cmp), corners.iter().map(|c| c[2] * f).max_by(f64::total_cmp))
+            else {
+                *dropped += 1;
+                continue;
+            };
+            // Along the wall, measured past its ends too, so an opening that overruns is seen.
+            let along: Vec<f64> = corners.iter().map(|c| (Vec2::new(c[0] * f, c[1] * f) - *a).dot(dir)).collect();
+            let tol = 1e-6;
+            let lo = along.iter().copied().fold(f64::INFINITY, f64::min);
+            let hi = along.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            let (lo, hi) = (if lo < 0.0 && lo > -tol { 0.0 } else { lo }, if hi > len && hi < len + tol { len } else { hi });
+            let filling = self.filled.get(id).and_then(|k| self.file.get(*k));
+            let kind = match filling.map(|e| e.name.as_str()) {
+                Some("IFCDOOR") => OpeningKind::Door,
+                Some("IFCWINDOW") => OpeningKind::Window,
+                _ => OpeningKind::Void,
+            };
+            let name = filling.and_then(|e| e.arg(2).as_str()).or_else(|| hole.arg(2).as_str()).unwrap_or("");
+            let carried = filling.filter(|_| kind != OpeningKind::Void).map(|k| k.id);
+            out.push((
+                Opening {
+                    kind,
+                    name: name.chars().filter(|c| !c.is_control()).take(255).collect(),
+                    offset: lo,
+                    width: hi - lo,
+                    height: zmax - zmin,
+                    sill: if zmin < z0 && zmin > z0 - tol { 0.0 } else { zmin - z0 },
+                },
+                carried,
+            ));
+        }
+        out
+    }
+}
+
 fn add_count(counts: &mut BTreeMap<String, usize>, key: impl Into<String>) {
     *counts.entry(key.into()).or_insert(0) += 1;
 }
 
-/// Read `text` as an IFC file. Lengths are converted to drawing units of `metres` metres each.
-pub fn read(text: &str, metres: f64) -> Result<Imported> {
+/// What the relations of a file say about each product: its level, its material, what is cut
+/// out of it and what fills each cut.
+struct Relations {
+    storey: HashMap<u64, String>,
+    material: HashMap<u64, String>,
+    cut: HashMap<u64, Vec<u64>>,
+    filled: HashMap<u64, u64>,
+}
+
+fn relations(file: &StepFile) -> Relations {
+    let mut r = Relations { storey: HashMap::new(), material: HashMap::new(), cut: HashMap::new(), filled: HashMap::new() };
+    for rel in file.iter() {
+        match rel.name.as_str() {
+            "IFCRELVOIDSELEMENT" => {
+                if let (Some(host), Some(hole)) = (rel.arg(4).as_ref(), rel.arg(5).as_ref()) {
+                    r.cut.entry(host).or_default().push(hole);
+                }
+            }
+            "IFCRELFILLSELEMENT" => {
+                if let (Some(hole), Some(fill)) = (rel.arg(4).as_ref(), rel.arg(5).as_ref()) {
+                    r.filled.insert(hole, fill);
+                }
+            }
+            "IFCRELCONTAINEDINSPATIALSTRUCTURE" => {
+                if let Some(s) = file.target(rel.arg(5)).filter(|s| s.name == "IFCBUILDINGSTOREY") {
+                    let name = s.arg(2).as_str().unwrap_or("").to_string();
+                    for id in rel.arg(4).as_list().unwrap_or(&[]).iter().filter_map(Value::as_ref) {
+                        r.storey.insert(id, name.clone());
+                    }
+                }
+            }
+            "IFCRELASSOCIATESMATERIAL" => {
+                if let Some(name) = material_name(file, rel.arg(5), 0) {
+                    for id in rel.arg(4).as_list().unwrap_or(&[]).iter().filter_map(Value::as_ref) {
+                        r.material.insert(id, name.clone());
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    r
+}
+
+/// Parse `text` as IFC: the file, its schema, and drawing units per file unit.
+fn open(text: &str, metres: f64) -> Result<(StepFile, String, f64)> {
     if !(metres.is_finite() && metres > 0.0 && metres <= 1.0e6) {
         return Err(Error::Invalid("metres per drawing unit must be a number above 0".into()));
     }
@@ -357,34 +505,17 @@ pub fn read(text: &str, metres: f64) -> Result<Imported> {
             if schema.is_empty() { "missing".to_string() } else { schema }
         )));
     }
-    let unit = length_unit(&file);
-    let f = unit / metres;
+    let f = length_unit(&file) / metres;
     if !(f.is_finite() && f > 0.0) {
         return Err(Error::Invalid("the file's length unit cannot be converted".into()));
     }
+    Ok((file, schema, f))
+}
 
-    let mut storey: HashMap<u64, String> = HashMap::new();
-    let mut material: HashMap<u64, String> = HashMap::new();
-    for rel in file.iter() {
-        match rel.name.as_str() {
-            "IFCRELCONTAINEDINSPATIALSTRUCTURE" => {
-                if let Some(s) = file.target(rel.arg(5)).filter(|s| s.name == "IFCBUILDINGSTOREY") {
-                    let name = s.arg(2).as_str().unwrap_or("").to_string();
-                    for id in rel.arg(4).as_list().unwrap_or(&[]).iter().filter_map(Value::as_ref) {
-                        storey.insert(id, name.clone());
-                    }
-                }
-            }
-            "IFCRELASSOCIATESMATERIAL" => {
-                if let Some(name) = material_name(&file, rel.arg(5), 0) {
-                    for id in rel.arg(4).as_list().unwrap_or(&[]).iter().filter_map(Value::as_ref) {
-                        material.insert(id, name.clone());
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
+/// Read `text` as an IFC file. Lengths are converted to drawing units of `metres` metres each.
+pub fn read(text: &str, metres: f64) -> Result<Imported> {
+    let (file, schema, f) = open(text, metres)?;
+    let Relations { storey, material, cut, filled } = relations(&file);
 
     let mut out = Imported {
         project: file.iter().find(|e| e.name == "IFCPROJECT").and_then(|p| p.arg(2).as_str()).unwrap_or("").to_string(),
@@ -396,19 +527,67 @@ pub fn read(text: &str, metres: f64) -> Result<Imported> {
     let mut approximated = 0usize;
     let mut not_straight = 0usize;
     let mut notes: Vec<String> = Vec::new();
+    let voids = Voids { file: &file, cut: &cut, filled: &filled };
+    // Doors and windows are counted at the end, once the walls have claimed theirs.
+    let mut loose: Vec<(&str, u64)> = Vec::new();
+    let mut claimed: Vec<u64> = Vec::new();
+    let mut dropped_openings = 0usize;
+    let mut elsewhere = 0usize;
+
+    let mut mesh_unread: BTreeSet<String> = BTreeSet::new();
+    let mut take_mesh = |product: &Entity, out: &mut Imported| -> bool {
+        let Some(place) = placement(&file, product.arg(5), 0) else { return false };
+        let Some(soup) = mesh::read_body(&file, product, place) else { return false };
+        mesh_unread.extend(soup.unread.iter().cloned());
+        let clean = |t: &str| t.chars().filter(|c| !c.is_control()).take(255).collect::<String>();
+        let level = storey.get(&product.id).filter(|l| *l != UNASSIGNED_LEVEL).cloned().unwrap_or_default();
+        // A proxy written with the class it stands for in its object type is that class again.
+        let object_type = product
+            .arg(4)
+            .as_str()
+            .filter(|t| product.name == "IFCBUILDINGELEMENTPROXY" && t.starts_with("IFC") && t.chars().all(|c| c.is_ascii_uppercase()));
+        let part = mesh::into_mesh(
+            soup,
+            f,
+            object_type.unwrap_or(&product.name),
+            clean(product.arg(2).as_str().unwrap_or("")),
+            clean(&level),
+            clean(material.get(&product.id).map_or("", String::as_str)),
+        );
+        match part.filter(|m| m.validate().is_ok()) {
+            Some(m) if out.meshes.len() < MAX_ELEMENTS => {
+                out.meshes.push(m);
+                true
+            }
+            _ => false,
+        }
+    };
 
     for product in file.iter() {
-        if unmodelled(&product.name) {
-            add_count(&mut ignored, product.name.clone());
+        if matches!(product.name.as_str(), "IFCDOOR" | "IFCWINDOW") {
+            loose.push((&product.name, product.id));
             continue;
         }
-        let Some(kind) = kind_of(&product.name) else { continue };
+        if product.name == "IFCOPENINGELEMENT" {
+            continue;
+        }
+        let kind = kind_of(&product.name);
+        let shaped = file.target(product.arg(6)).is_some_and(|s| s.name == "IFCPRODUCTDEFINITIONSHAPE");
+        let Some(kind) = kind else {
+            if (unmodelled(&product.name) || shaped) && (product.name == "IFCSPACE" || !take_mesh(product, &mut out)) {
+                add_count(&mut ignored, product.name.clone());
+            }
+            continue;
+        };
         let Some(place) = placement(&file, product.arg(5), 0) else {
             add_count(&mut skipped, format!("{} with an unreadable placement", product.name));
             continue;
         };
         let mut other = 0usize;
         let found = solids(&file, product, place, &mut other);
+        if found.is_empty() && take_mesh(product, &mut out) {
+            continue;
+        }
         if other > 0 || found.is_empty() {
             add_count(&mut skipped, format!("{} whose shape is not an extrusion", product.name));
             if found.is_empty() {
@@ -443,31 +622,7 @@ pub fn read(text: &str, metres: f64) -> Result<Imported> {
                 continue;
             };
             notes.append(&mut why);
-            let plan = |p: Vec2| {
-                let w = xf.apply([p.x, p.y, 0.0]);
-                Vec2::new(w[0] * f, w[1] * f)
-            };
-            let spin = xf.x[1].atan2(xf.x[0]);
-            let form = match sec {
-                Section::Circle { center, radius } if kind == Kind::Column => Form::Round { center: plan(center), diameter: radius * 2.0 * f },
-                Section::Circle { center, radius } => {
-                    approximated += 1;
-                    Form::Polygon {
-                        outline: (0..48).map(|i| plan(center + Vec2::from_angle(i as f64 / 48.0 * std::f64::consts::TAU) * radius)).collect(),
-                    }
-                }
-                Section::Rect { center, width, depth: d, angle } if kind == Kind::Column => {
-                    Form::Rect { center: plan(center), width: width * f, depth: d * f, rotation: angle + spin }
-                }
-                Section::Rect { center, width, depth: d, angle } => {
-                    let ring = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
-                        .iter()
-                        .map(|(sx, sy)| plan(center + Vec2::new(sx * width / 2.0, sy * d / 2.0).rotate(angle)))
-                        .collect::<Vec<_>>();
-                    shape_for(kind, ring, &mut not_straight)
-                }
-                Section::Polygon(p) => shape_for(kind, open_ring(p.into_iter().map(plan).collect()), &mut not_straight),
-            };
+            let form = section_form(kind, sec, &xf, f, &mut approximated, &mut not_straight);
             let mut name = product.arg(2).as_str().unwrap_or("").to_string();
             if count > 1 {
                 name = format!("{name} ({})", n + 1);
@@ -483,6 +638,22 @@ pub fn read(text: &str, metres: f64) -> Result<Imported> {
                 form,
                 openings: Vec::new(),
             };
+            let mut element = element;
+            if let Form::Wall { path, .. } = &element.form {
+                let openings = voids.read(product.id, path, element.z0, f, &mut dropped_openings);
+                // One at a time, so a single impossible opening does not cost the wall the rest.
+                for (o, filling) in openings {
+                    element.openings.push(o);
+                    if element.validate().is_err() {
+                        element.openings.pop();
+                        dropped_openings += 1;
+                    } else if let Some(k) = filling {
+                        claimed.push(k);
+                    }
+                }
+            } else {
+                elsewhere += cut.get(&product.id).map_or(0, Vec::len);
+            }
             match element.validate() {
                 Ok(()) => {
                     if out.elements.len() >= MAX_ELEMENTS {
@@ -498,8 +669,33 @@ pub fn read(text: &str, metres: f64) -> Result<Imported> {
     for (what, n) in skipped {
         out.warnings.push(format!("skipped {n} × {what}"));
     }
+    for (class, id) in loose {
+        if claimed.contains(&id) {
+            continue;
+        }
+        let taken = file.get(id).is_some_and(|product| take_mesh(product, &mut out));
+        if !taken {
+            add_count(&mut ignored, class);
+        }
+    }
+    if !out.meshes.is_empty() {
+        out.warnings.push(format!(
+            "{} parts are triangle meshes: they are kept as drawn and measured only when closed, but they are not parametric walls or slabs",
+            out.meshes.len()
+        ));
+    }
+    for what in &mesh_unread {
+        out.warnings.push(format!("a body of kind {what} was not read"));
+    }
+    if dropped_openings > 0 {
+        out.warnings
+            .push(format!("{dropped_openings} openings were left out (not a plain box, or they do not fit inside one straight part of their wall)"));
+    }
+    if elsewhere > 0 {
+        out.warnings.push(format!("{elsewhere} openings in walls that are not straight, or in slabs and other parts, were not read"));
+    }
     for (class, n) in ignored {
-        out.warnings.push(format!("not imported: {n} × {class} (doors, windows and other parts Forja does not model yet)"));
+        out.warnings.push(format!("not imported: {n} × {class} (parts Forja does not read yet)"));
     }
     if file.skipped > 0 {
         out.warnings.push(format!("{} complex entity instances were not read", file.skipped));
@@ -523,6 +719,35 @@ fn unit_vec(v: [f64; 3]) -> Option<[f64; 3]> {
 
 /// The form of a wall, beam or slab from its plan outline: a straight rectangle becomes a
 /// parametric wall or beam, anything else a plain polygon.
+/// The plan form a cross section gives an element of `kind`, placed by `xf` and scaled by `f`.
+/// `approximated` counts round sections drawn as polygons; `not_straight` counts shapes that
+/// could not be kept as a straight run.
+fn section_form(kind: Kind, sec: Section, xf: &Xf, f: f64, approximated: &mut usize, not_straight: &mut usize) -> Form {
+    let plan = |p: Vec2| {
+        let w = xf.apply([p.x, p.y, 0.0]);
+        Vec2::new(w[0] * f, w[1] * f)
+    };
+    let spin = xf.x[1].atan2(xf.x[0]);
+    match sec {
+        Section::Circle { center, radius } if kind == Kind::Column => Form::Round { center: plan(center), diameter: radius * 2.0 * f },
+        Section::Circle { center, radius } => {
+            *approximated += 1;
+            Form::Polygon { outline: (0..48).map(|i| plan(center + Vec2::from_angle(i as f64 / 48.0 * std::f64::consts::TAU) * radius)).collect() }
+        }
+        Section::Rect { center, width, depth: d, angle } if kind == Kind::Column => {
+            Form::Rect { center: plan(center), width: width * f, depth: d * f, rotation: angle + spin }
+        }
+        Section::Rect { center, width, depth: d, angle } => {
+            let ring = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+                .iter()
+                .map(|(sx, sy)| plan(center + Vec2::new(sx * width / 2.0, sy * d / 2.0).rotate(angle)))
+                .collect::<Vec<_>>();
+            shape_for(kind, ring, not_straight)
+        }
+        Section::Polygon(p) => shape_for(kind, open_ring(p.into_iter().map(plan).collect()), not_straight),
+    }
+}
+
 fn shape_for(kind: Kind, ring: Vec<Vec2>, not_straight: &mut usize) -> Form {
     if matches!(kind, Kind::Wall | Kind::Beam) {
         if let Some((a, b, width)) = as_rectangle(&ring) {
