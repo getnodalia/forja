@@ -1,6 +1,6 @@
 # Command inventory: AutoCAD 2D commands against Forja
 
-> **Version:** 1 · **Date:** 2026-12-11 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
+> **Version:** 2 · **Date:** 2026-12-11 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
 
 An honest, command-level comparison. It complements the menu-breadth list in
 [parity-checklist.md](parity-checklist.md) (generated, 299 of 491 menu items, most of the rest are
@@ -29,10 +29,10 @@ An honest, command-level comparison. It complements the menu-breadth list in
 | Blocks | 27 | 41 | Dynamic-block authoring (`BPARAMETER`, `BACTION`, `BGRIP`, `BVSTATE`, `BGRIPSET`, `BAUTHORPALETTE`, `BCYCLEORDER`), `ATTREDEF`, `ATTIPEDIT`, `BCOUNT`, `BATTORDER`, `BLOCKICON`, `DDATTE`, `XPLODE` |
 | Properties and inquiry | 28 | 31 | `TRANSPARENCY` and `CELTSCALE` as commands (they are settings here), `DBLIST` |
 | Utilities and settings | 35 | 42 | `RECOVERALL`, `QTEXT`, `BASEPOINT`, `VLISP`, `CLEANSCREENON/OFF`, `TOOLTIPS` |
-| Views and layouts | 17 | 34 | **`UCS`, `UCSICON`, `PLAN`**, `VPMAX`, `VPMIN`, `VIEWRES`, `MVSETUP`, `LAYOUTTEMPLATE`, `-LAYOUT`, `QVLAYOUT`, `QVLAYOUTCLOSE`, `BATCHPLOT`, `PLOTSTAMP`, `PLOTTER`, `-PLOT`, `-PAGESETUP`, `-VIEW` |
+| Views and layouts | 18 | 34 | **`UCSICON`, `PLAN`**, `VPMAX`, `VPMIN`, `VIEWRES`, `MVSETUP`, `LAYOUTTEMPLATE`, `-LAYOUT`, `QVLAYOUT`, `QVLAYOUTCLOSE`, `BATCHPLOT`, `PLOTSTAMP`, `PLOTTER`, `-PLOT`, `-PAGESETUP`, `-VIEW` |
 | Parametric | 25 | 27 | `DCCONVERT`, `DCFORM` |
 | Insert and references | 11 | 29 | `IMAGECLIP`, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY`, `PDFATTACH`, `PDFCLIP`, `PDFIMPORT`, `UNDERLAYLAYERS`, `DGNATTACH`, `DGNIMPORT`, `DWFATTACH`, `DWFCLIP`, `HYPERLINK`, `TABLELINK`, `INSERTOBJ`, `OLELINKS` |
-| **Total** | **288** | **382** | 94 missing (75 % present by name) |
+| **Total** | **289** | **382** | 93 missing (76 % present by name) |
 
 ## What matters for real 2D work, in order
 
@@ -41,7 +41,7 @@ engine command with its own tests and a place in the NDL ribbon.
 
 | # | Gap | Why it ranks here |
 |---|---|---|
-| 1 | **User coordinate systems**: `UCS` (origin, 3 point, object, view, Z axis, previous, named), `UCSICON`, `PLAN`, coordinate entry, snap, grid and ortho in the UCS | A UCS table is stored in the drawing but no UCS can be made current, so work on a rotated plan axis is not possible; every real site plan and building drawing needs it |
+| 1 | **User coordinate systems**: `UCS` is in (2D: origin, 3 point, object, Z rotation, previous, save, restore, delete, world; typed points, polar angles, readout and icon follow it; saved in UCSORG/UCSXDIR/UCSYDIR/UCSNAME). Still missing: grid, snap, ortho and polar tracking aligned to the UCS, `UCSICON` options, `PLAN`, view and face options and any UCS that tilts out of the XY plane | Work on a rotated plan axis (site plans, building drawings) is possible by typing, but the grid and ortho still follow the world axes |
 | 2 | **Text tools**: `SCALETEXT`, `JUSTIFYTEXT`, `SPELL`, `TXTEXP`, `QTEXT` | Daily annotation clean-up on imported drawings; small and well bounded |
 | 3 | **Fields**: `FIELD`, `UPDATEFIELD` (object, date, drawing property, sheet number) | Title blocks and schedules rely on them; tables already hold values only |
 | 4 | **Layer tools**: `LAYTRANS` (layer translator to a standard), `LAYWALK`, `LAYVPI`, `LAYERRECONCILE` | CAD-standard clean-up of foreign drawings |
@@ -56,3 +56,4 @@ engine command with its own tests and a place in the NDL ribbon.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-11 | First inventory: 288 of 382 listed 2D commands present by name |
+| 2 | 2026-12-11 | `UCS` (2D) added: 289 of 382 |

@@ -10,7 +10,7 @@
 //! twist, no 3D view direction and no user coordinate system yet, so the compass ring explains
 //! that instead of rotating, and the WCS menu lists the only coordinate system there is.
 
-use egui::{Color32, CursorIcon, Pos2, Rect, Sense, Stroke, pos2, vec2};
+use egui::{Color32, CursorIcon, Pos2, Rect, Sense, Stroke, Vec2, pos2, vec2};
 use serde_json::json;
 
 use crate::CadApp;
@@ -157,44 +157,82 @@ fn paint_home(p: &egui::Painter, r: Rect, hot: bool) {
     p.line_segment([c + vec2(-1.2, 2.5), c + vec2(1.2, 2.5)], st);
 }
 
-/// The UCS icon's arms (as drawn by the canvas at the lower-left corner): the X arm and the Y arm.
-pub fn ucs_arms(canvas: Rect) -> [Rect; 2] {
-    let o = pos2(canvas.left() + 36.0, canvas.bottom() - 34.0);
-    [Rect::from_min_max(o + vec2(-8.0, -8.0), o + vec2(80.0, 8.0)), Rect::from_min_max(o + vec2(-8.0, -82.0), o + vec2(8.0, 8.0))]
+/// Where the UCS icon is drawn: its origin, the screen directions of its X and Y arms and the arm
+/// length. With the X axis along the world X the icon sits in the lower-left corner as always; a
+/// rotated UCS moves it clear of the corner so both arms stay on the canvas.
+pub fn ucs_icon_frame(canvas: Rect, angle: f64) -> (Pos2, Vec2, Vec2, f32) {
+    if angle.rem_euclid(std::f64::consts::TAU) < 1e-9 {
+        return (pos2(canvas.left() + 36.0, canvas.bottom() - 34.0), vec2(1.0, 0.0), vec2(0.0, -1.0), 60.0);
+    }
+    let (s, c) = (angle.sin() as f32, angle.cos() as f32);
+    (pos2(canvas.left() + 80.0, canvas.bottom() - 80.0), vec2(c, -s), vec2(-s, -c), 45.0)
+}
+
+/// The UCS icon's clickable parts: the X arm and the Y arm (one square around a rotated icon).
+pub fn ucs_arms(canvas: Rect, angle: f64) -> [Rect; 2] {
+    let (o, _, _, len) = ucs_icon_frame(canvas, angle);
+    if angle.rem_euclid(std::f64::consts::TAU) < 1e-9 {
+        return [Rect::from_min_max(o + vec2(-8.0, -8.0), o + vec2(80.0, 8.0)), Rect::from_min_max(o + vec2(-8.0, -82.0), o + vec2(8.0, 8.0))];
+    }
+    let r = Rect::from_center_size(o, Vec2::splat(2.0 * (len + 14.0)));
+    [r, r]
 }
 
 /// Make the UCS icon clickable: hovering highlights it, a click (either button) opens the
 /// coordinate-system menu.
 pub fn ucs_icon(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
     let t = Tokens::get();
-    let [x, y] = ucs_arms(canvas);
+    let angle = app.session.ucs().angle;
+    let [x, y] = ucs_arms(canvas, angle);
     let rx = ui.interact(x, ui.scope_id().with("ucs_x"), Sense::click_and_drag());
     let ry = ui.interact(y, ui.scope_id().with("ucs_y"), Sense::click_and_drag());
     let resp = (rx | ry).on_hover_cursor(CursorIcon::PointingHand).on_hover_text(crate::tl!("UCS icon: World Coordinate System"));
     if resp.hovered() {
-        let o = pos2(x.left() + 8.0, x.center().y);
+        let (o, dx, dy, len) = ucs_icon_frame(canvas, angle);
         let st = Stroke::new(2.0, t.hover);
         let p = ui.painter_at(canvas);
-        p.line_segment([o, o + vec2(60.0, 0.0)], st);
-        p.line_segment([o, o + vec2(0.0, -60.0)], st);
+        p.line_segment([o, o + dx * len], st);
+        p.line_segment([o, o + dy * len], st);
     }
     // Opened with `Bool(true)`: a pointer-anchored popup records its position only then.
     let open = (resp.clicked() || resp.secondary_clicked()).then_some(egui::SetOpenCommand::Bool(true));
     ucs_menu(app, egui::Popup::menu(&resp).open_memory(open).at_pointer_fixed());
 }
 
-/// The coordinate-system menu: the WCS (the only coordinate system so far) and the icon switch.
+/// The coordinate-system menu: World, the drawing's saved systems, New UCS and the icon switch.
 fn ucs_menu(app: &mut CadApp, popup: egui::Popup<'_>) {
     let mut hide = false;
+    let mut run: Option<serde_json::Value> = None;
+    let mut new_ucs = false;
+    let current = app.session.ucs();
+    let saved: Vec<String> = app.session.doc().map(|d| d.ucss.iter().map(|u| u.name.clone()).collect()).unwrap_or_default();
     popup.show(|ui| {
-        ui.choice(true, "World (WCS)")
-            .on_hover_text(crate::tl!("Forja draws in the World Coordinate System; user coordinate systems aren't available yet."));
+        if ui.choice(current.is_world(), "World (WCS)").clicked() {
+            run = Some(json!({"option": "world"}));
+            ui.close();
+        }
+        for name in &saved {
+            if ui.choice(current.name.as_deref() == Some(name.as_str()), name).clicked() {
+                run = Some(json!({"option": "restore", "name": name}));
+                ui.close();
+            }
+        }
         ui.separator();
+        if ui.button(crate::tl!("New UCS")).clicked() {
+            new_ucs = true;
+            ui.close();
+        }
         if ui.button(crate::tl!("Hide UCS Icon")).clicked() {
             hide = true;
             ui.close();
         }
     });
+    if let Some(params) = run {
+        let _ = app.run("ucs", params);
+    }
+    if new_ucs {
+        app.start("ucs");
+    }
     if hide {
         let _ = app.run("ui.toggle.ucsicon", json!({"on": false}));
     }
@@ -289,7 +327,7 @@ mod tests {
     #[test]
     fn ucs_icon_and_wcs_pill_open_the_coordinate_system_menu() {
         let (mut app, ctx) = app_and_ctx();
-        let [x, _] = ucs_arms(canvas(&app));
+        let [x, _] = ucs_arms(canvas(&app), 0.0);
         click(&mut app, &ctx, x.center(), egui::PointerButton::Primary);
         assert!(menu_shown(&ctx), "UCS icon menu");
         assert!(app.session.pending_window.is_none(), "the click stayed on the icon");

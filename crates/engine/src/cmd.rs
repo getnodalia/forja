@@ -30,6 +30,7 @@ mod mesh;
 mod mleader_content;
 mod mleader_edit;
 mod modify;
+pub(crate) mod ucs;
 pub(crate) use modify::Erased;
 mod modify2;
 mod mtext_opts;
@@ -198,6 +199,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(hatch::specs());
         v.extend(overkill::specs());
         v.extend(blocks::specs());
+        v.extend(ucs::specs());
         v.extend(modify::specs());
         v.extend(draworder::specs());
         v.extend(array::specs());

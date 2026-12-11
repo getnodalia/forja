@@ -48,22 +48,37 @@ pub(super) fn draw_lock(p: &egui::Painter, c: Pos2, color: Color32) {
     ));
 }
 
-pub(super) fn draw_ucs_icon(p: &egui::Painter, rect: Rect) {
+pub(super) fn draw_ucs_icon(p: &egui::Painter, rect: Rect, angle: f64) {
     let t = Tokens::get();
-    let o = pos2(rect.left() + 36.0, rect.bottom() - 34.0);
+    let (o, dx, dy, len) = crate::viewcube::ucs_icon_frame(rect, angle);
     let st = Stroke::new(1.0, t.canvas_ink);
-    p.line_segment([o, o + vec2(60.0, 0.0)], st);
-    p.line_segment([o, o + vec2(0.0, -60.0)], st);
+    p.line_segment([o, o + dx * len], st);
+    p.line_segment([o, o + dy * len], st);
     p.rect_stroke(Rect::from_center_size(o, vec2(9.0, 9.0)), 0.0, st, egui::StrokeKind::Middle);
     let f = egui::FontId::proportional(13.0);
-    p.text(o + vec2(70.0, 0.0), egui::Align2::LEFT_CENTER, crate::tl!("X"), f.clone(), t.canvas_ink);
-    p.text(o + vec2(0.0, -70.0), egui::Align2::CENTER_BOTTOM, crate::tl!("Y"), f, t.canvas_ink);
+    let (x_at, y_at) = (o + dx * (len + 10.0), o + dy * (len + 10.0));
+    if angle.rem_euclid(std::f64::consts::TAU) < 1e-9 {
+        p.text(x_at, egui::Align2::LEFT_CENTER, crate::tl!("X"), f.clone(), t.canvas_ink);
+        p.text(y_at, egui::Align2::CENTER_BOTTOM, crate::tl!("Y"), f, t.canvas_ink);
+    } else {
+        p.text(x_at, egui::Align2::CENTER_CENTER, crate::tl!("X"), f.clone(), t.canvas_ink);
+        p.text(y_at, egui::Align2::CENTER_CENTER, crate::tl!("Y"), f, t.canvas_ink);
+    }
 }
 
 pub(super) fn viewport_label(p: &egui::Painter, rect: Rect) {
     let t = Tokens::get();
     let at = pos2(rect.left() + 10.0, rect.top() + 8.0);
     p.text(at, egui::Align2::LEFT_TOP, crate::tl!("+  |  Top  |  2D Wireframe"), crate::theme::small(), t.canvas_ink);
+}
+
+/// The pill's text: WCS for World, a saved system's name, else UCS.
+fn pill_label(ucs: &forja_engine::ucs::CurrentUcs) -> String {
+    match (&ucs.name, ucs.is_world()) {
+        (_, true) => crate::tl!("WCS").to_string(),
+        (Some(n), false) => n.clone(),
+        (None, false) => crate::tl!("UCS").to_string(),
+    }
 }
 
 pub(super) fn draw_viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect) {
@@ -75,11 +90,26 @@ pub(super) fn draw_viewcube(app: &mut CadApp, ui: &mut egui::Ui, rect: Rect) {
     let pill = l.pill;
     p.rect_filled(pill, 7.0, Color32::from_rgb(0x48, 0x50, 0x5c).gamma_multiply(0.8));
     let ink = Tokens::DARK.canvas_ink;
-    let label = p.layout_no_wrap(crate::tl!("WCS").to_string(), crate::theme::small(), ink);
+    let label = p.layout_no_wrap(pill_label(&app.session.ucs()), crate::theme::small(), ink);
     let (gap, chevron) = (4.0, 6.0);
     let left = pill.center().x - (label.size().x + gap + chevron) / 2.0;
     let mid = pill.center().y;
     p.galley(pos2(left, mid - label.size().y / 2.0), label.clone(), ink);
     let x = left + label.size().x + gap;
     p.line(vec![pos2(x, mid - 1.5), pos2(x + chevron / 2.0, mid + 1.5), pos2(x + chevron, mid - 1.5)], Stroke::new(1.2, ink));
+}
+
+#[cfg(test)]
+mod pill_tests {
+    use super::pill_label;
+    use forja_engine::ucs::CurrentUcs;
+
+    #[test]
+    fn the_pill_names_the_current_system() {
+        assert_eq!(pill_label(&CurrentUcs::world()), crate::tl!("WCS"));
+        let named = CurrentUcs { name: Some("Plate".into()), angle: 0.5, ..CurrentUcs::world() };
+        assert_eq!(pill_label(&named), "Plate");
+        let unnamed = CurrentUcs { angle: 0.5, ..CurrentUcs::world() };
+        assert_eq!(pill_label(&unnamed), crate::tl!("UCS"));
+    }
 }

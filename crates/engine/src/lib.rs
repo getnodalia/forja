@@ -36,6 +36,7 @@ pub mod snap;
 pub mod spatial;
 pub mod sysvars;
 pub mod templates;
+pub mod ucs;
 pub mod undoctl;
 pub mod units;
 
@@ -221,6 +222,11 @@ impl Session {
 
     pub fn state(&self) -> Result<&DocState> {
         self.docs.get(self.active).ok_or(EngineError::NoDocument)
+    }
+    /// The current user coordinate system of the drawing shown (World with none open): typed
+    /// points and the readout are read in it.
+    pub fn ucs(&self) -> ucs::CurrentUcs {
+        self.state().map(|d| d.ucs.clone()).unwrap_or_default()
     }
     pub fn state_mut(&mut self) -> Result<&mut DocState> {
         self.docs.get_mut(self.active).ok_or(EngineError::NoDocument)
