@@ -9,6 +9,7 @@ use crate::theme::Tokens;
 
 pub mod annoscale;
 pub mod ribbon;
+pub mod ribbon_more;
 
 /// Height of the macOS integrated title row (#161). AppKit draws the traffic lights itself,
 /// centred in the standard 28 pt title-bar band at the top of the window; moving them would take

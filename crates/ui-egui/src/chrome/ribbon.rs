@@ -5,9 +5,11 @@
 use egui::{Sense, Stroke, vec2};
 use nodalia_theme::engineering::{self as eng, layout};
 
+use super::ribbon_more::{self, Family, Slot};
 use crate::CadApp;
 use crate::icons::{self, Icon};
 use crate::palettes::{DRAFTING, MODELING};
+use nodalia_theme::engineering::SplitTool;
 
 type Tool = (Icon, &'static str, &'static str);
 
@@ -90,6 +92,41 @@ fn small_button(ui: &mut egui::Ui, look: &eng::Look, tool: &Tool) -> egui::Respo
     resp.on_hover_text(label)
 }
 
+fn slot_tool(slot: &Slot) -> &Tool {
+    match slot {
+        Slot::Plain(t) | Slot::Split(t, _) => t,
+    }
+}
+
+/// The menu of a split tool: the tool itself first, then its variants, each with the icon of the
+/// tool that runs it when the tables have one.
+fn variants(ui: &mut egui::Ui, look: &eng::Look, lead: &Tool, family: &Family, chosen: &mut Option<String>) {
+    use nodalia_theme::engineering::menu;
+    let ids = std::iter::once(lead.1).chain(family.also.iter().copied());
+    let rows: Vec<(&str, String, Option<&str>)> = ids
+        .filter_map(|id| {
+            let spec = forja_engine::find_command(id)?;
+            let label = if id == lead.1 && lead.2 != spec.label { lead.2 } else { spec.menu.last().copied().unwrap_or(spec.label) };
+            let icon = ribbon_more::icon_of(id).map(|i| crate::ndl_icons::name(i).0);
+            Some((id, crate::i18n::t(label).to_string(), icon))
+        })
+        .collect();
+    let gutter = rows.iter().any(|r| r.2.is_some());
+    ui.set_min_width(menu::metric::MIN_WIDTH);
+    for (id, label, icon) in &rows {
+        let mut item = menu::Item::new(label);
+        match icon {
+            Some(icon) => item = item.icon(icon),
+            None if gutter => item = item.gutter(),
+            None => {}
+        }
+        if menu::item(ui, look, &item).clicked() {
+            *chosen = Some((*id).to_string());
+            ui.close();
+        }
+    }
+}
+
 /// Draw the ribbon into `ui`. Returns the command the person picked, if any.
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
     let look = eng::Look::new(crate::theme::ndl_palette());
@@ -99,22 +136,49 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
         app.ui.ribbon_tab = i;
     }
     let mut picked = None;
+    // What was chosen from a menu (a variant or a panel row): its id is not one of the tables'.
+    let from_menu = std::cell::RefCell::new(None::<String>);
+    let hidden = app.ui.hidden_tools.clone();
+    let shown: &CadApp = app;
     egui::ScrollArea::horizontal().id_salt("forja_ribbon").scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(
         ui,
         |ui| {
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
-                let hidden = app.ui.hidden_tools.clone();
-                for (name, large, small) in groups(app.ui.ribbon_tab.min(TABS.len() - 1)) {
+                for (name, large, small) in groups(shown.ui.ribbon_tab.min(TABS.len() - 1)) {
                     // A tool hidden in the Tool Sets palette is hidden here too.
                     let large: Vec<&Tool> = large.iter().filter(|t| !hidden.iter().any(|h| h == t.1)).collect();
                     let small: Vec<&Tool> = small.iter().filter(|t| !hidden.iter().any(|h| h == t.1)).collect();
-                    eng::ribbon_group(ui, &look, crate::i18n::t(name), |ui| {
-                        for tool in large {
+                    // A family's variants live in its tool's menu: they are not buttons of their own.
+                    let all: Vec<&Tool> = large.iter().chain(&small).copied().collect();
+                    let (large, small): (Vec<Slot>, Vec<Slot>) = {
+                        let slots = ribbon_more::slots(&all);
+                        let in_large = |slot: &Slot| large.iter().any(|t| t.1 == slot_tool(slot).1);
+                        let (a, b): (Vec<Slot>, Vec<Slot>) = slots.into_iter().partition(in_large);
+                        (a, b)
+                    };
+                    let has_panel = ribbon_more::PANELS.iter().any(|p| p.group == name);
+                    let title = crate::i18n::t(name);
+                    let tools = |ui: &mut egui::Ui| {
+                        for slot in &large {
+                            let tool = slot_tool(slot);
                             let (icon_name, _) = crate::ndl_icons::name(tool.0);
                             let label = crate::i18n::t(tool.2);
-                            if eng::ribbon_tool(ui, &look, icon_name, label, false).on_hover_text(label).clicked() {
-                                picked = Some(tool.1);
+                            match slot {
+                                Slot::Plain(_) => {
+                                    if eng::ribbon_tool(ui, &look, icon_name, label, false).on_hover_text(label).clicked() {
+                                        picked = Some(tool.1);
+                                    }
+                                }
+                                Slot::Split(_, family) => {
+                                    let more = format!("{label} ▾");
+                                    let spec = SplitTool { icon: icon_name, text: label, menu_label: &more, active: false };
+                                    let out =
+                                        eng::ribbon_split_tool(ui, &look, &spec, |ui| variants(ui, &look, tool, family, &mut from_menu.borrow_mut()));
+                                    if out.run.on_hover_text(label).clicked() {
+                                        picked = Some(tool.1);
+                                    }
+                                }
                             }
                         }
                         if !small.is_empty() {
@@ -126,9 +190,26 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
                                     for column in small.chunks(2).take(columns) {
                                         ui.vertical(|ui| {
                                             ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
-                                            for tool in column {
-                                                if small_button(ui, &look, tool).clicked() {
-                                                    picked = Some(tool.1);
+                                            for slot in column {
+                                                let tool = slot_tool(slot);
+                                                match slot {
+                                                    Slot::Plain(_) => {
+                                                        if small_button(ui, &look, tool).clicked() {
+                                                            picked = Some(tool.1);
+                                                        }
+                                                    }
+                                                    Slot::Split(_, family) => {
+                                                        let (icon_name, _) = crate::ndl_icons::name(tool.0);
+                                                        let label = crate::i18n::t(tool.2);
+                                                        let more = format!("{label} ▾");
+                                                        let spec = SplitTool { icon: icon_name, text: label, menu_label: &more, active: false };
+                                                        let out = eng::ribbon_small_split_tool(ui, &look, &spec, |ui| {
+                                                            variants(ui, &look, tool, family, &mut from_menu.borrow_mut())
+                                                        });
+                                                        if out.run.on_hover_text(label).clicked() {
+                                                            picked = Some(tool.1);
+                                                        }
+                                                    }
                                                 }
                                             }
                                         });
@@ -136,11 +217,29 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
                                 });
                             });
                         }
-                    });
+                    };
+                    if has_panel {
+                        eng::ribbon_group_more(ui, &look, title, &format!("{title} ▾"), tools, |ui| {
+                            let tree = crate::menus::tree(shown);
+                            let entries = ribbon_more::panel_entries(&tree, name);
+                            ui.set_min_width(eng::menu::metric::MIN_WIDTH);
+                            let room = ui.ctx().content_rect().height() * 0.6;
+                            egui::ScrollArea::vertical().max_height(room).show(ui, |ui| {
+                                for e in &entries {
+                                    crate::menus::entry_ui(ui, e, &mut from_menu.borrow_mut());
+                                }
+                            });
+                        });
+                    } else {
+                        eng::ribbon_group(ui, &look, title, tools);
+                    }
                 }
             });
         },
     );
+    if let Some(id) = from_menu.into_inner() {
+        crate::menus::activate(app, &id);
+    }
     let _ = Stroke::NONE;
     picked
 }
