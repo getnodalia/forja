@@ -1,22 +1,24 @@
 //! SVG → Drawing: the static W3C SVG subset that drawing tools emit.
 //!
-//! Reads shapes (`rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`), `path`
-//! outlines (`M L H V C S Q T A Z`, absolute and relative), `g` grouping, `transform` on groups
-//! and shapes, `viewBox` and unit-bearing `width`/`height`, and Inkscape layers
-//! (`inkscape:groupmode="layer"`). Geometry becomes centre-line entities in millimetres with
-//! the page's top-left corner at the origin and Y pointing up — where a laser or pen job
-//! wants it.
+//! Reads shapes (`rect`, with rounded corners, `circle`, `ellipse`, `line`, `polyline`,
+//! `polygon`), `path` outlines (`M L H V C S Q T A Z`, absolute and relative), `text`, `use`
+//! references, `g` grouping, `transform` on groups and shapes, `viewBox` and unit-bearing
+//! `width`/`height`, Inkscape layers (`inkscape:groupmode="layer"`) and `<style>` rules (type,
+//! class and id selectors). Geometry becomes centre-line entities in millimetres with the
+//! page's top-left corner at the origin and Y pointing up — where a laser or pen job wants it.
+//! An entity takes the colour of its stroke (or of its fill when it has no stroke); black is
+//! the adaptive colour 7.
 //!
-//! Not read (each is a follow-up): CSS class rules (`<style>`), `use` references, fills,
-//! gradients and hatch patterns, text, embedded raster images, rounded rectangle corners
-//! (`rx`/`ry`), and elliptical arcs under non-uniform transforms (those are flattened into
-//! line segments instead of losing the shape). What the drawing shows of those (all but fills,
-//! gradients and patterns) is named in a read note, so it is never left out silently.
+//! Not read (each is a follow-up): fills (shapes are drawn as outlines), gradients and hatch
+//! patterns, embedded raster images, `<tspan>` positions and styles of their own, and
+//! elliptical arcs under non-uniform transforms (those are flattened into line segments
+//! instead of losing the shape). What the drawing shows of those (all but gradients and
+//! patterns of text and open shapes) is named in a read note, so it is never left out silently.
 
 use std::collections::BTreeMap;
 
-use forja_color::Color;
-use forja_doc::{Circle, Common, Drawing, Ellipse, EntityKind, Layer, Line, LwPolyline, Space};
+use forja_color::{Color, Rgb};
+use forja_doc::{Circle, Common, Drawing, Ellipse, EntityKind, HAlign, Layer, Line, LwPolyline, Space, Text, VAlign};
 use forja_geom::{Mat3, PolyVertex, Spline, Vec2, Vec3};
 
 use crate::{IoError, Result};
@@ -53,6 +55,13 @@ fn parse_err<E: std::fmt::Display>(e: E) -> IoError {
     IoError::Format(format!("SVG: {e}"))
 }
 
+/// The drawing colour of an SVG paint (`#rrggbb`, `rgb()`, a name); `none`, gradients and
+/// `currentColor` have none. Black is the adaptive colour 7, which a dark background shows white.
+fn paint_color(paint: &str) -> Option<Color> {
+    let c = nodalia_svg::color::parse_color(paint.trim()).ok()?;
+    Some(if (c.r, c.g, c.b) == (0, 0, 0) { Color::Index(7) } else { Color::True(Rgb(c.r, c.g, c.b)) })
+}
+
 fn v3(p: Vec2) -> Vec3 {
     Vec3::new(p.x, p.y, 0.0)
 }
@@ -64,6 +73,8 @@ struct Parser {
     /// Current Inkscape layer name.
     layer: String,
     elements: usize,
+    /// Colour of the shape being mapped.
+    color: Color,
     /// Generated vertices still allowed across the whole document. Arc/curve flattening can turn
     /// a compact path into many samples, and each flushed run is retained, so without a shared
     /// budget repeated arcs amplify a small input into gigabytes of geometry (CWE-400).
@@ -75,21 +86,21 @@ struct Parser {
 /// Drawn content the reader leaves out, named in the drawing's read note.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum LeftOut {
-    Text,
     Image,
     Use,
     Style,
-    RoundedCorners,
+    Fill,
 }
 
 impl LeftOut {
     fn describe(self, n: usize) -> String {
         let (one, many) = match self {
-            Self::Text => ("text", "texts"),
             Self::Image => ("raster image", "raster images"),
             Self::Use => ("`<use>` copy", "`<use>` copies"),
-            Self::Style => ("`<style>` sheet (its class rules aren't applied)", "`<style>` sheets (their class rules aren't applied)"),
-            Self::RoundedCorners => ("rectangle with rounded corners (drawn square)", "rectangles with rounded corners (drawn square)"),
+            Self::Style => {
+                ("`<style>` sheet it couldn't read (its rules aren't applied)", "`<style>` sheets it couldn't read (their rules aren't applied)")
+            }
+            Self::Fill => ("filled shape (drawn as an outline)", "filled shapes (drawn as outlines)"),
         };
         format!("{n} {}", if n == 1 { one } else { many })
     }
@@ -103,6 +114,7 @@ impl Parser {
             stack: vec![Mat3::IDENTITY],
             layer: "0".into(),
             elements: 0,
+            color: Color::ByLayer,
             verts_left: MAX_TOTAL_VERTS,
             left_out: BTreeMap::new(),
         }
@@ -142,13 +154,13 @@ impl Parser {
         let doc = result.map_err(|e| IoError::Format(e.to_string()))?;
         for (kind, count) in doc.skipped {
             let kind = match kind {
-                Skipped::Text => LeftOut::Text,
                 Skipped::Image => LeftOut::Image,
                 Skipped::Use => LeftOut::Use,
                 Skipped::Style => LeftOut::Style,
-                Skipped::RoundedCorners => LeftOut::RoundedCorners,
+                // Read now; the library keeps the variants for callers that match them all.
+                Skipped::Text | Skipped::RoundedCorners => continue,
             };
-            self.left_out.insert(kind, count);
+            *self.left_out.entry(kind).or_default() += count;
         }
         self.drawing.read_notes.extend(self.note());
         Ok(())
@@ -162,6 +174,19 @@ impl Parser {
             *current = Mat3 { a, b, c, d, e, f };
         }
         self.layer = shape.layer;
+        let is_text = matches!(shape.primitive, Primitive::Text { .. });
+        let closed = match &shape.primitive {
+            Primitive::Rect { .. } | Primitive::Circle { .. } | Primitive::Ellipse { .. } => true,
+            Primitive::Polyline { closed, .. } => *closed,
+            Primitive::Path(paths) => paths.iter().any(|p| p.closed),
+            Primitive::Line { .. } | Primitive::Text { .. } => false,
+        };
+        let filled = shape.fill.as_deref().is_some_and(|f| paint_color(f).is_some() || f.trim().to_ascii_lowercase().starts_with("url("));
+        if filled && closed {
+            *self.left_out.entry(LeftOut::Fill).or_default() += 1;
+        }
+        let (first, second) = if is_text { (&shape.fill, &shape.stroke) } else { (&shape.stroke, &shape.fill) };
+        self.color = first.as_deref().and_then(paint_color).or_else(|| second.as_deref().and_then(paint_color)).unwrap_or(Color::ByLayer);
         match shape.primitive {
             Primitive::Rect { x, y, width, height } => {
                 let pts = [Vec2::new(x, y), Vec2::new(x + width, y), Vec2::new(x + width, y + height), Vec2::new(x, y + height)];
@@ -172,6 +197,32 @@ impl Parser {
             Primitive::Line { a, b } => self.add(EntityKind::Line(Line { a: v3(self.map(point(a))), b: v3(self.map(point(b))) }))?,
             Primitive::Polyline { points, closed } => {
                 self.add_polyline(&points.into_iter().map(|p| self.map(point(p))).collect::<Vec<_>>(), closed)?
+            }
+            Primitive::Text { x, y, content, size, anchor } => {
+                use nodalia_svg::neutral_document::Anchor;
+                let at = self.map(Vec2::new(x, y));
+                let up = self.map_vec(Vec2::new(0.0, size));
+                let along = self.map_vec(Vec2::new(1.0, 0.0));
+                let height = up.x.hypot(up.y);
+                if height.is_finite() && height > 0.0 {
+                    let (halign, align_pt) = match anchor {
+                        Anchor::Start => (HAlign::Left, None),
+                        Anchor::Middle => (HAlign::Center, Some(v3(at))),
+                        Anchor::End => (HAlign::Right, Some(v3(at))),
+                    };
+                    self.add(EntityKind::Text(Text {
+                        insert: v3(at),
+                        align_pt,
+                        height,
+                        value: content,
+                        rotation: along.y.atan2(along.x),
+                        width_factor: 1.0,
+                        oblique: 0.0,
+                        style: "Standard".into(),
+                        halign,
+                        valign: VAlign::Baseline,
+                    }))?;
+                }
             }
             Primitive::Path(paths) => {
                 for path in paths {
@@ -224,7 +275,7 @@ impl Parser {
             _ => 1,
         };
         self.verts_left = self.verts_left.checked_sub(verts).ok_or_else(|| IoError::Format("SVG: too much generated geometry".into()))?;
-        let common = Common { layer: self.layer.clone(), ..Common::default() };
+        let common = Common { layer: self.layer.clone(), color: self.color, ..Common::default() };
         self.drawing.add(&Space::Model, common, kind).map(|_| ()).map_err(parse_err)
     }
 
@@ -360,7 +411,16 @@ impl Parser {
 
     fn flush_run(&mut self, run: &mut Vec<PolyVertex>, closed: bool) -> Result<()> {
         if run.len() >= 2 {
-            let vertices = std::mem::take(run);
+            let mut vertices = std::mem::take(run);
+            // `Z` after a segment that ends on the start would repeat the first vertex; a closed
+            // polyline already runs back to it (the last bulge is that segment's).
+            if closed
+                && vertices.len() >= 3
+                && let (Some(first), Some(last)) = (vertices.first(), vertices.last())
+                && (first.p - last.p).len() <= 1e-9 * (1.0 + first.p.x.abs().max(first.p.y.abs()))
+            {
+                vertices.pop();
+            }
             self.add(EntityKind::LwPolyline(LwPolyline { vertices, closed, const_width: 0.0, elevation: 0.0, plinegen: false }))?;
         } else {
             run.clear();

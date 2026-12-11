@@ -3195,7 +3195,7 @@ source = "git+https://github.com/getnodalia/foundation?rev=e41e1c689c1e89fadeaa2
 [[package]]
 name = "nodalia-svg"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=91ab24c9fe626e44641f8ba42b2557728b114446#91ab24c9fe626e44641f8ba42b2557728b114446"
+source = "git+https://github.com/getnodalia/foundation?rev=83c36c038523c3ddf232ccf8b87bac3ff0085f7b#83c36c038523c3ddf232ccf8b87bac3ff0085f7b"
 dependencies = [
  "flate2",
  "kurbo",
@@ -3288,7 +3288,7 @@ dependencies = [
 [[package]]
 name = "nodalia-xml"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=91ab24c9fe626e44641f8ba42b2557728b114446#91ab24c9fe626e44641f8ba42b2557728b114446"
+source = "git+https://github.com/getnodalia/foundation?rev=83c36c038523c3ddf232ccf8b87bac3ff0085f7b#83c36c038523c3ddf232ccf8b87bac3ff0085f7b"
 dependencies = [
  "quick-xml",
  "serde",

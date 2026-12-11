@@ -3050,29 +3050,109 @@ fn svg_hidden_and_defs_subtrees_are_skipped() {
          <rect x=\"1\" y=\"1\" width=\"2\" height=\"2\"/></svg>"
     );
     let d = read(svg.as_bytes(), "skip.svg").unwrap();
-    assert_eq!(kinds(&d), ["Polyline"]);
+    assert_eq!(kinds(&d), ["Text", "Polyline"]);
 }
 
-/// #627: what the reader doesn't read yet (text, raster images, `<use>` copies, style sheets,
-/// rounded corners) is named in a read note instead of being left out silently; what isn't drawn
-/// (in `<defs>` or hidden) isn't counted.
+/// #627: what the reader doesn't read yet (raster images, dangling `<use>` references, filled
+/// shapes, style sheets it cannot parse) is named in a read note instead of being left out
+/// silently; what isn't drawn (in `<defs>` or hidden) isn't counted.
 #[test]
 fn svg_left_out_content_is_noted() {
     let svg = format!(
         "{SVG_PAGE}<defs><style>.a {{ stroke: red }}</style><text>in defs</text><rect id=\"r\" width=\"1\" height=\"1\"/></defs>\
-         <text x=\"0\" y=\"5\">one</text><text x=\"0\" y=\"8\"><tspan>two</tspan></text><text display=\"none\">hidden</text>\
-         <image href=\"a.png\" width=\"2\" height=\"2\"/><use href=\"#r\"/><use href=\"#r\" x=\"3\"></use>\
-         <rect x=\"1\" y=\"1\" width=\"4\" height=\"3\" rx=\"1\"/><rect x=\"6\" y=\"1\" width=\"4\" height=\"3\"/></svg>"
+         <image href=\"a.png\" width=\"2\" height=\"2\"/><use href=\"#nope\"/><use href=\"#gone\"></use>\
+         <rect x=\"1\" y=\"1\" width=\"4\" height=\"3\" fill=\"#ff0000\"/><rect x=\"6\" y=\"1\" width=\"4\" height=\"3\" fill=\"none\"/>\
+         <circle cx=\"3\" cy=\"3\" r=\"1\" style=\"fill:url(#g)\"/><text fill=\"red\" x=\"0\" y=\"1\">t</text></svg>"
     );
     let d = read(svg.as_bytes(), "left-out.svg").unwrap();
-    assert_eq!(kinds(&d), ["Polyline", "Polyline"]);
+    assert_eq!(kinds(&d), ["Polyline", "Polyline", "Circle", "Text"]);
     assert_eq!(
         d.read_notes,
-        ["SVG: Forja doesn't read these yet, so they were left out: 2 texts, 1 raster image, 2 `<use>` copies, \
-          1 `<style>` sheet (its class rules aren't applied), 1 rectangle with rounded corners (drawn square)"]
+        ["SVG: Forja doesn't read these yet, so they were left out: 1 raster image, 2 `<use>` copies, 2 filled shapes (drawn as outlines)"]
     );
     let plain = read(format!("{SVG_PAGE}<rect x=\"1\" y=\"1\" width=\"4\" height=\"3\"/></svg>").as_bytes(), "a.svg").unwrap();
     assert!(plain.read_notes.is_empty(), "{:?}", plain.read_notes);
+}
+
+fn colors(d: &Drawing) -> Vec<forja_color::Color> {
+    d.model.iter().map(|e| e.common.color).collect()
+}
+
+/// A `<use>` draws a copy of the element it names, moved by its `x`/`y` and its own transform.
+#[test]
+fn svg_use_draws_the_referenced_shape_where_it_is_placed() {
+    let svg = format!(
+        "{SVG_PAGE}<defs><rect id=\"r\" width=\"2\" height=\"1\"/></defs><use href=\"#r\" x=\"3\" y=\"2\"/>\
+         <use xlink:href=\"#r\" transform=\"translate(10 5)\"/></svg>"
+    );
+    let d = read(svg.as_bytes(), "use.svg").unwrap();
+    assert_eq!(kinds(&d), ["Polyline", "Polyline"]);
+    let corners: Vec<Vec2> =
+        d.model.iter().filter_map(|e| if let EntityKind::LwPolyline(p) = &e.kind { p.vertices.first().map(|v| v.p) } else { None }).collect();
+    assert!((corners[0] - Vec2::new(3.0, 8.0)).len() < 1e-9, "{corners:?}");
+    assert!((corners[1] - Vec2::new(10.0, 5.0)).len() < 1e-9, "{corners:?}");
+    assert!(d.read_notes.is_empty(), "{:?}", d.read_notes);
+}
+
+/// Colours come from the stylesheet, attributes and `style`; black is the adaptive colour 7.
+#[test]
+fn svg_stroke_colours_become_entity_colours() {
+    use forja_color::{Color, Rgb};
+    let svg = format!(
+        "{SVG_PAGE}<style>.cut {{ stroke: #ff0000 }} #e {{ stroke: rgb(0, 0, 255) }}</style>\
+         <rect class=\"cut\" width=\"1\" height=\"1\"/><g stroke=\"#00ff00\"><circle id=\"e\" r=\"1\"/><circle r=\"1\"/></g>\
+         <line x2=\"1\" stroke=\"black\"/><line x2=\"1\"/><line x2=\"1\" fill=\"#123456\" stroke=\"none\"/></svg>"
+    );
+    let d = read(svg.as_bytes(), "colours.svg").unwrap();
+    assert_eq!(
+        colors(&d),
+        [
+            Color::True(Rgb(255, 0, 0)),
+            Color::True(Rgb(0, 0, 255)),
+            Color::True(Rgb(0, 255, 0)),
+            Color::Index(7),
+            Color::ByLayer,
+            Color::True(Rgb(0x12, 0x34, 0x56)),
+        ]
+    );
+}
+
+/// Rounded rectangles keep their corners: four arcs as polyline bulges.
+#[test]
+fn svg_rounded_rectangles_keep_their_corners() {
+    let svg = format!("{SVG_PAGE}<rect x=\"1\" y=\"1\" width=\"6\" height=\"4\" rx=\"1\"/></svg>");
+    let d = read(svg.as_bytes(), "round.svg").unwrap();
+    assert_eq!(kinds(&d), ["Polyline"]);
+    let p = first(&d, |k| if let EntityKind::LwPolyline(p) = k { Some(p.clone()) } else { None });
+    assert!(p.closed);
+    assert_eq!(p.vertices.len(), 8);
+    assert_eq!(p.vertices.iter().filter(|v| v.bulge.abs() > 1e-9).count(), 4);
+    assert!(d.read_notes.is_empty(), "{:?}", d.read_notes);
+}
+
+/// `<text>` becomes a TEXT at its baseline start with the font size, colour and anchor.
+#[test]
+fn svg_text_becomes_text_entities() {
+    use forja_color::{Color, Rgb};
+    use forja_doc::HAlign;
+    let svg = format!(
+        "{SVG_PAGE}<style>.big {{ font-size: 4px }}</style><text x=\"2\" y=\"5\" font-size=\"3\" fill=\"#00ff00\">Hi <tspan>there</tspan></text>\
+         <text class=\"big\" x=\"10\" y=\"8\" text-anchor=\"middle\">mid</text></svg>"
+    );
+    let d = read(svg.as_bytes(), "text.svg").unwrap();
+    assert_eq!(kinds(&d), ["Text", "Text"]);
+    let texts: Vec<_> = d.model.iter().filter_map(|e| if let EntityKind::Text(t) = &e.kind { Some(t.clone()) } else { None }).collect();
+    assert_eq!(texts[0].value, "Hi there");
+    assert!(
+        (texts[0].height - 3.0).abs() < 1e-9 && (texts[0].insert.x - 2.0).abs() < 1e-9 && (texts[0].insert.y - 5.0).abs() < 1e-9,
+        "{:?}",
+        texts[0]
+    );
+    assert_eq!(texts[0].halign, HAlign::Left);
+    assert_eq!(colors(&d)[0], Color::True(Rgb(0, 255, 0)));
+    assert_eq!((texts[1].value.as_str(), texts[1].halign), ("mid", HAlign::Center));
+    assert!((texts[1].height - 4.0).abs() < 1e-9, "{:?}", texts[1]);
+    assert!((texts[1].align_pt.map_or(f64::NAN, |p| p.x) - 10.0).abs() < 1e-9);
 }
 
 #[test]
