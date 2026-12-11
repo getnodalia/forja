@@ -38,7 +38,7 @@ nodalia-mcp = { git = "https://github.com/getnodalia/foundation", rev = "86af25e
 nodalia-jsonrpc = { git = "https://github.com/getnodalia/foundation", rev = "86af25ee14d6fd9189c3623a188532968e469eb5" }
 # SVG/SVGZ import and export geometry (nodalia-libs#778).
 # default-features = false: the geometry reader (`paths`) pulls in Pluma-class path crates and Forja does not use it.
-nodalia-svg = { git = "https://github.com/getnodalia/foundation", rev = "91ab24c9fe626e44641f8ba42b2557728b114446", default-features = false }
+nodalia-svg = { git = "https://github.com/getnodalia/foundation", rev = "83c36c038523c3ddf232ccf8b87bac3ff0085f7b", default-features = false }
 # Which paths stored in a drawing (xrefs, data links) may be opened.
 nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "65a463571dd29bc67bee88b9c096b96888c2c3c3" }
 # PDF writing (krilla) for plots, and reading them back in tests. The root patches below pin
