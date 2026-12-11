@@ -547,7 +547,7 @@ fn paint_pointer_overlay(
     draw_tiles(app, ui, tiles);
     // UCS icon, ViewCube and viewport label.
     if app.ui.show_ucs_icon {
-        draw_ucs_icon(painter, rect);
+        draw_ucs_icon(painter, rect, app.session.ucs().angle);
         crate::viewcube::ucs_icon(app, ui, rect);
     }
     if app.ui.show_viewcube && sheet.is_none() {

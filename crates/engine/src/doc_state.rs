@@ -23,6 +23,9 @@ pub struct DocState {
     /// UNDO marks, BEgin/End group and Control (see [`undoctl`]).
     pub undo_ctl: undoctl::UndoCtl,
     pub selection: Vec<Handle>,
+    /// The current user coordinate system, and the one before the last change (`UCS Previous`).
+    pub ucs: crate::ucs::CurrentUcs,
+    pub ucs_previous: crate::ucs::CurrentUcs,
     pub previous_selection: Vec<Handle>,
     pub path: Option<String>,
     pub title: String,
@@ -52,8 +55,11 @@ static NEXT_UID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::ne
 
 impl DocState {
     pub fn new(doc: Drawing, title: &str, path: Option<String>) -> Self {
+        let ucs = crate::ucs::CurrentUcs::from_header(&doc);
         let doc = Arc::new(doc);
         DocState {
+            ucs,
+            ucs_previous: crate::ucs::CurrentUcs::world(),
             saved: doc.clone(),
             doc,
             undo: Vec::new(),

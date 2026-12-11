@@ -350,8 +350,8 @@ pub struct Drag {
 }
 
 /// Parse a typed point: `x,y[,z]`, `@dx,dy`, `@dist<angle`, `dist<angle`, `#x,y` (absolute),
-/// `*x,y` and `*@dx,dy`/`@*dx,dy` (world coordinates: the same as the plain forms, as there is no
-/// UCS yet).
+/// `*x,y` and `*@dx,dy`/`@*dx,dy` (world coordinates, the same as the plain forms in the World
+/// coordinate system; `parse_point_in` reads the others in the current UCS).
 /// Relative forms use `last`. Polar angles read the default angle settings (degrees from +X,
 /// counterclockwise); `parse_point_with` reads a drawing's.
 pub fn parse_point(text: &str, last: Vec2) -> Option<Vec2> {
@@ -361,14 +361,33 @@ pub fn parse_point(text: &str, last: Vec2) -> Option<Vec2> {
 /// `parse_point` with polar angles read per `angles` (AUNITS, ANGBASE, ANGDIR); `d<<a` and
 /// `d<<<a` measure from +X counterclockwise (in degrees and in AUNITS).
 pub fn parse_point_with(text: &str, last: Vec2, angles: &crate::units::AngleSettings) -> Option<Vec2> {
+    parse_point_in(text, last, angles, &crate::ucs::CurrentUcs::world())
+}
+
+/// `parse_point_with` read in the current UCS: absolute `x,y` is a UCS point, `@dx,dy` and
+/// `@d<a` are UCS displacements and directions; the `*` forms are world coordinates.
+pub fn parse_point_in(text: &str, last: Vec2, angles: &crate::units::AngleSettings, ucs: &crate::ucs::CurrentUcs) -> Option<Vec2> {
     let t = text.trim();
     if t.is_empty() {
         return None;
     }
-    let t = t.strip_prefix('*').map_or(t, str::trim_start);
+    let mut world = false;
+    let t = match t.strip_prefix('*') {
+        Some(rest) => {
+            world = true;
+            rest.trim_start()
+        }
+        None => t,
+    };
     let (rel, body) = if let Some(b) = t.strip_prefix('@') {
         let b = b.trim();
-        (true, b.strip_prefix('*').map_or(b, str::trim_start))
+        match b.strip_prefix('*') {
+            Some(rest) => {
+                world = true;
+                (true, rest.trim_start())
+            }
+            None => (true, b),
+        }
     } else if let Some(b) = t.strip_prefix('#') {
         (false, b.trim())
     } else {
@@ -381,6 +400,7 @@ pub fn parse_point_with(text: &str, last: Vec2, angles: &crate::units::AngleSett
         let dist = crate::units::parse_distance(d)?;
         // `d<<a` / `d<<<a`: the override prefixes keep their `<<` / `<<<`.
         let ang = if a.starts_with('<') { angles.direction(&format!("<{a}"))? } else { angles.direction(a)? };
+        let ang = if world { ang } else { ucs.angle_to_world(ang) };
         Vec2::from_angle(ang) * dist
     } else {
         let parts: Vec<&str> = body.split(',').collect();
@@ -394,7 +414,14 @@ pub fn parse_point_with(text: &str, last: Vec2, angles: &crate::units::AngleSett
         }
         Vec2::new(x, y)
     };
-    let r = if rel { last + p } else { p };
+    let r = match (rel, world) {
+        (true, true) => last + p,
+        (true, false) if body.contains('<') => last + p,
+        (true, false) => last + ucs.vector_to_world(p),
+        (false, true) => p,
+        (false, false) if body.contains('<') => ucs.origin + p,
+        (false, false) => ucs.to_world(p),
+    };
     r.is_finite().then_some(r)
 }
 
@@ -419,6 +446,24 @@ mod tests {
         assert_eq!(parse_point("1", last), None);
         assert_eq!(parse_point("a,b", last), None);
         assert_eq!(parse_point("1,2,3,4", last), None);
+    }
+
+    /// Typed points are read in the current UCS; the `*` forms stay in world coordinates.
+    #[test]
+    fn typed_points_follow_the_ucs_and_star_forms_stay_world() {
+        let u = crate::ucs::CurrentUcs { name: None, origin: Vec2::new(10.0, 0.0), angle: std::f64::consts::FRAC_PI_2 };
+        let a = crate::units::AngleSettings::default();
+        let last = Vec2::new(100.0, 100.0);
+        let p = |t: &str| parse_point_in(t, last, &a, &u).unwrap();
+        assert!(p("2,0").near(Vec2::new(10.0, 2.0), 1e-9), "absolute: origin + rotated");
+        assert!(p("@2,0").near(Vec2::new(100.0, 102.0), 1e-9), "relative: rotated, no origin");
+        assert!(p("@5<0").near(Vec2::new(100.0, 105.0), 1e-9), "polar angle from the UCS X axis");
+        assert!(p("*2,0").near(Vec2::new(2.0, 0.0), 1e-9), "star: world absolute");
+        assert!(p("*@2,0").near(Vec2::new(102.0, 100.0), 1e-9), "star relative: world displacement");
+        assert!(p("@*2,0").near(Vec2::new(102.0, 100.0), 1e-9));
+        assert!(p("#1,1").near(Vec2::new(9.0, 1.0), 1e-9), "# is absolute in the UCS");
+        assert_eq!(p("@"), last);
+        assert_eq!(parse_point_in("1,2", last, &a, &crate::ucs::CurrentUcs::world()), parse_point("1,2", last));
     }
 
     /// A keyword the prompt offers in Greek is matched as spelled (any case, accent or final sigma,

@@ -318,15 +318,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         let size = 20.0;
         let rx = r.right() - 8.0 - toggles.len() as f32 * (size + 4.0);
         // Coordinates.
-        let coord = app.canvas.cursor.map(|c| {
-            let (lu, lp) = app.session.doc().map(|d| (d.header.i64("LUNITS", 2), d.header.i64("LUPREC", 4))).unwrap_or((2, 4));
-            format!(
-                "{}, {}, {}",
-                forja_engine::units::format_distance(c.x, lu, lp),
-                forja_engine::units::format_distance(c.y, lu, lp),
-                forja_engine::units::format_distance(0.0, lu, lp)
-            )
-        });
+        let coord = app.canvas.cursor.map(|c| coordinate_text(app, c));
         // MODEL / PAPER (layouts only): toggles MSPACE and PSPACE like AutoCAD's status button.
         let mut coord_right = rx - 8.0;
         // The annotation scale list (model space).
@@ -462,6 +454,38 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         }
         draw_status_toggles(app, ui, &p, t, &toggles, (r, rx, size));
     });
+}
+
+/// The cursor's coordinates for the status bar: world point `c` read in the current UCS.
+pub(crate) fn coordinate_text(app: &CadApp, c: forja_geom::Vec2) -> String {
+    let c = app.session.ucs().from_world(c);
+    let (lu, lp) = app.session.doc().map(|d| (d.header.i64("LUNITS", 2), d.header.i64("LUPREC", 4))).unwrap_or((2, 4));
+    format!(
+        "{}, {}, {}",
+        forja_engine::units::format_distance(c.x, lu, lp),
+        forja_engine::units::format_distance(c.y, lu, lp),
+        forja_engine::units::format_distance(0.0, lu, lp)
+    )
+}
+
+#[cfg(test)]
+mod coordinate_tests {
+    use super::*;
+    use crate::Services;
+    use forja_engine::Session;
+
+    /// The readout follows the UCS: a point 5 along the rotated X axis reads as 5,0.
+    #[test]
+    fn the_readout_is_in_the_current_ucs() {
+        let mut app = CadApp::new(Session::default(), Services::default());
+        app.run("ui.sample", json!({})).unwrap();
+        let world = coordinate_text(&app, forja_geom::Vec2::new(3.0, 4.0));
+        app.run("ucs", json!({"option": "origin", "at": [1, 1]})).unwrap();
+        app.run("ucs", json!({"option": "z", "angle": 90})).unwrap();
+        let in_ucs = coordinate_text(&app, forja_geom::Vec2::new(1.0, 6.0));
+        assert_ne!(world, in_ucs);
+        assert!(in_ucs.starts_with("5.0000, 0.0000") || in_ucs.starts_with("5, 0"), "{in_ucs}");
+    }
 }
 
 /// How many recent drawings Home makes thumbnails for.
