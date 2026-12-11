@@ -1,0 +1,58 @@
+# Command inventory: AutoCAD 2D commands against Forja
+
+> **Version:** 1 · **Date:** 2026-12-11 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
+
+An honest, command-level comparison. It complements the menu-breadth list in
+[parity-checklist.md](parity-checklist.md) (generated, 299 of 491 menu items, most of the rest are
+3D and window furniture) and the area levels in [parity-matrix.md](parity-matrix.md).
+
+## Method and limits
+
+- The AutoCAD side is a list of 382 command names from Autodesk's public command reference,
+  grouped by the ribbon areas below. It is not exhaustive: it leaves out 3D, rendering, cloud,
+  Express Tools and rarely used legacy commands.
+- A command counts as present when Forja has a registered command with that id or alias (`forja-cli
+  commands`, 502 commands and 709 names on 2026-12-11), or an equivalent under another id (for
+  example `LAYERSTATE` is `layerstate.*`, `TEXTFRONT` is `texttofront`).
+- **Presence is not depth.** A present command can still do less than AutoCAD's: gaps.md lists the
+  depth shortfalls (tessellated ellipses and splines, no dynamic-block authoring, no DIMSTYLE
+  manager). Nothing here claims behavioural parity, and nothing was compared against AutoCAD itself.
+
+## By area
+
+| Area | Present | Listed | Missing |
+|---|:-:|:-:|---|
+| Draw | 30 | 34 | `SKETCH`, `TRACE`, `-BOUNDARY`, `-MTEXT` |
+| Modify | 60 | 69 | `SCALETEXT`, `JUSTIFYTEXT`, `HATCHTOFRONT`, `FILTER`, `PASTESPEC`, `COPYLINK`, `COPYTOLAYER`, `XPLODE`, `RECOVERALL` |
+| Annotation | 38 | 52 | `FIELD`, `UPDATEFIELD`, `SPELL`, `TXTEXP`, `QLEADER`, `DIMREGEN`, `-DIMSTYLE`, `MARKUP`, `ANNOMONITOR` (`ANNOSCALE`, `SCALELIST`, `CANNOSCALE` live in the status bar and `SCALELISTEDIT`, not as commands) |
+| Layers | 17 | 23 | `LAYTRANS`, `LAYWALK`, `LAYVPI`, `LAYERRECONCILE`, `LAYERPMODE`, `LAYERCLOSE` |
+| Blocks | 27 | 41 | Dynamic-block authoring (`BPARAMETER`, `BACTION`, `BGRIP`, `BVSTATE`, `BGRIPSET`, `BAUTHORPALETTE`, `BCYCLEORDER`), `ATTREDEF`, `ATTIPEDIT`, `BCOUNT`, `BATTORDER`, `BLOCKICON`, `DDATTE`, `XPLODE` |
+| Properties and inquiry | 28 | 31 | `TRANSPARENCY` and `CELTSCALE` as commands (they are settings here), `DBLIST` |
+| Utilities and settings | 35 | 42 | `RECOVERALL`, `QTEXT`, `BASEPOINT`, `VLISP`, `CLEANSCREENON/OFF`, `TOOLTIPS` |
+| Views and layouts | 17 | 34 | **`UCS`, `UCSICON`, `PLAN`**, `VPMAX`, `VPMIN`, `VIEWRES`, `MVSETUP`, `LAYOUTTEMPLATE`, `-LAYOUT`, `QVLAYOUT`, `QVLAYOUTCLOSE`, `BATCHPLOT`, `PLOTSTAMP`, `PLOTTER`, `-PLOT`, `-PAGESETUP`, `-VIEW` |
+| Parametric | 25 | 27 | `DCCONVERT`, `DCFORM` |
+| Insert and references | 11 | 29 | `IMAGECLIP`, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY`, `PDFATTACH`, `PDFCLIP`, `PDFIMPORT`, `UNDERLAYLAYERS`, `DGNATTACH`, `DGNIMPORT`, `DWFATTACH`, `DWFCLIP`, `HYPERLINK`, `TABLELINK`, `INSERTOBJ`, `OLELINKS` |
+| **Total** | **288** | **382** | 94 missing (75 % present by name) |
+
+## What matters for real 2D work, in order
+
+Ranked by how often a drafter hits the gap, not by how hard it is. Each item is built as a Forja
+engine command with its own tests and a place in the NDL ribbon.
+
+| # | Gap | Why it ranks here |
+|---|---|---|
+| 1 | **User coordinate systems**: `UCS` (origin, 3 point, object, view, Z axis, previous, named), `UCSICON`, `PLAN`, coordinate entry, snap, grid and ortho in the UCS | A UCS table is stored in the drawing but no UCS can be made current, so work on a rotated plan axis is not possible; every real site plan and building drawing needs it |
+| 2 | **Text tools**: `SCALETEXT`, `JUSTIFYTEXT`, `SPELL`, `TXTEXP`, `QTEXT` | Daily annotation clean-up on imported drawings; small and well bounded |
+| 3 | **Fields**: `FIELD`, `UPDATEFIELD` (object, date, drawing property, sheet number) | Title blocks and schedules rely on them; tables already hold values only |
+| 4 | **Layer tools**: `LAYTRANS` (layer translator to a standard), `LAYWALK`, `LAYVPI`, `LAYERRECONCILE` | CAD-standard clean-up of foreign drawings |
+| 5 | **Underlays and image editing**: `IMAGECLIP`, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY`, then PDF, DGN and DWF underlays | Survey and architect backgrounds; PDF needs a rasteriser, so images come first |
+| 6 | **Layout tools**: `VPMAX`, `VPMIN`, `QVLAYOUT`, `LAYOUTTEMPLATE`, `BATCHPLOT`, `PLOTSTAMP`, `MVSETUP` | Sheet production |
+| 7 | **Block attribute tools**: `ATTREDEF`, `ATTIPEDIT`, `BCOUNT`, `BATTORDER`, `BLOCKICON`; then dynamic-block authoring (large; its own cycle) | |
+| 8 | **Modify leftovers**: `HATCHTOFRONT`, `FILTER`, `COPYTOLAYER`, `XPLODE`, `PASTESPEC` | |
+| 9 | **Draw leftovers**: `SKETCH`, `TRACE`, `-BOUNDARY`, `-MTEXT`; Parametric: `DCCONVERT`, `DCFORM` | Rare |
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-11 | First inventory: 288 of 382 listed 2D commands present by name |

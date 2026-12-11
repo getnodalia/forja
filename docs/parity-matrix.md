@@ -1,6 +1,6 @@
 # Parity matrix: Forja against the tools it must replace
 
-> **Version:** 1 · **Date:** 2026-12-09 · **Scope:** civil engineering, architecture and technical CAD
+> **Version:** 2 · **Date:** 2026-12-11 · **Scope:** civil engineering, architecture and technical CAD
 
 This is the versioned, area-by-area statement of where Forja stands. It is written from what the
 repository contains and what was run, not from what is planned. Where a number comes from another
@@ -70,4 +70,5 @@ cross-implementation consistency, not that Revit or AutoCAD accepts the file.
 
 | Version | Date | Change |
 |---|---|---|
+| 2 | 2026-12-11 | Adds [command-inventory.md](command-inventory.md): 288 of 382 listed AutoCAD 2D commands present by name, with the missing ones ranked by impact. No level changed |
 | 1 | 2026-12-09 | First matrix. Adds BIM elements, quantities, budgets and IFC (Forja 0.9.0) |
