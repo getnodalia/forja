@@ -108,7 +108,7 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
         DimAligned => "dim-aligned",
         DimRadius => "radius",
         DimDiameter => "dim-diameter",
-        DimAngular => "angle",
+        DimAngular => "cad-angle",
         DimArc => "dim-arc",
         DimOrdinate => "dim-ordinate",
         DimBaseline => "dim-baseline",
