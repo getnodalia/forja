@@ -23,6 +23,22 @@ fn grid_index_ranges(wb: &Bounds2, minor: f64) -> Option<((i64, i64), (i64, i64)
     Some((range(wb.min.x, wb.max.x)?, range(wb.min.y, wb.max.y)?))
 }
 
+/// The grid's origin and rotation in the world: SNAPBASE and SNAPANG read in the current UCS.
+fn grid_frame(app: &CadApp) -> (Vec2, f64) {
+    app.session.doc().map(|d| forja_engine::snap::grid_frame_in(d, &app.session.ucs())).unwrap_or((Vec2::ZERO, 0.0))
+}
+
+/// The box, in the frame at `origin` turned `angle`, that holds the world box `wb`.
+fn frame_bounds(wb: &Bounds2, origin: Vec2, angle: f64) -> Bounds2 {
+    let corners = [wb.min, Vec2::new(wb.max.x, wb.min.y), wb.max, Vec2::new(wb.min.x, wb.max.y)];
+    let mut b = Bounds2::EMPTY;
+    for c in corners {
+        let q = (c - origin).rotate(-angle);
+        b = b.union(&Bounds2::new(q, q));
+    }
+    b
+}
+
 pub(super) fn draw_grid(app: &CadApp, p: &egui::Painter, xf: &Xf) {
     let t = Tokens::get();
     let s = app.session.drafting_settings();
@@ -35,13 +51,17 @@ pub(super) fn draw_grid(app: &CadApp, p: &egui::Painter, xf: &Xf) {
         let minor = adaptive(unit, xf.scale, 8.0);
         let major = minor * major_n;
         let mut lines = Vec::new();
-        if let Some(((x0, x1), (y0, y1))) = grid_index_ranges(&wb, minor) {
-            // World-aligned lines across the visible box (the painter clips them to the rect).
+        // The grid follows SNAPBASE and SNAPANG in the current UCS: lines are laid out in that frame
+        // and turned into the world for drawing.
+        let (origin, angle) = grid_frame(app);
+        let fb = frame_bounds(&wb, origin, angle);
+        let to_world = |q: Vec2| origin + q.rotate(angle);
+        if let Some(((x0, x1), (y0, y1))) = grid_index_ranges(&fb, minor) {
             for i in x0..=x1 {
                 let x = i as f64 * minor;
                 let is_major = (x / major).round() * major - x == 0.0 || ((x / major) - (x / major).round()).abs() < 1e-6;
                 lines.push(Shape::line_segment(
-                    [xf.to_screen(Vec2::new(x, wb.min.y)), xf.to_screen(Vec2::new(x, wb.max.y))],
+                    [xf.to_screen(to_world(Vec2::new(x, fb.min.y))), xf.to_screen(to_world(Vec2::new(x, fb.max.y)))],
                     Stroke::new(1.0, if is_major { t.grid_major } else { t.grid_minor }),
                 ));
             }
@@ -49,7 +69,7 @@ pub(super) fn draw_grid(app: &CadApp, p: &egui::Painter, xf: &Xf) {
                 let y = j as f64 * minor;
                 let is_major = ((y / major) - (y / major).round()).abs() < 1e-6;
                 lines.push(Shape::line_segment(
-                    [xf.to_screen(Vec2::new(wb.min.x, y)), xf.to_screen(Vec2::new(wb.max.x, y))],
+                    [xf.to_screen(to_world(Vec2::new(fb.min.x, y))), xf.to_screen(to_world(Vec2::new(fb.max.x, y)))],
                     Stroke::new(1.0, if is_major { t.grid_major } else { t.grid_minor }),
                 ));
             }
@@ -78,7 +98,7 @@ fn draw_iso_grid(app: &CadApp, p: &egui::Painter, xf: &Xf) {
         }
         d *= 5.0;
     }
-    let (origin, angle) = app.session.doc().map(forja_engine::snap::grid_frame).unwrap_or((Vec2::ZERO, 0.0));
+    let (origin, angle) = grid_frame(app);
     let lines = iso::grid_lines(xf.world_bounds(), d, origin, angle, s.gridmajor);
     p.extend(
         lines.into_iter().map(|l| {
@@ -97,5 +117,16 @@ mod grid_range_tests {
         assert_eq!(super::grid_index_ranges(&huge, 1.0), None);
         let normal = Bounds2::new(Vec2::new(-5.0, 0.0), Vec2::new(5.0, 10.0));
         assert_eq!(super::grid_index_ranges(&normal, 1.0), Some(((-5, 5), (0, 10))));
+    }
+
+    #[test]
+    fn a_turned_frame_holds_the_whole_view() {
+        let view = Bounds2::new(Vec2::new(0.0, 0.0), Vec2::new(10.0, 4.0));
+        let b = super::frame_bounds(&view, Vec2::new(1.0, 1.0), std::f64::consts::FRAC_PI_2);
+        // Turned a quarter, the view's y extent becomes the frame's x extent, and x runs backwards.
+        assert!((b.min.x + 1.0).abs() < 1e-9 && (b.max.x - 3.0).abs() < 1e-9, "{b:?}");
+        assert!((b.min.y + 9.0).abs() < 1e-9 && (b.max.y - 1.0).abs() < 1e-9, "{b:?}");
+        let same = super::frame_bounds(&view, Vec2::ZERO, 0.0);
+        assert_eq!((same.min, same.max), (view.min, view.max));
     }
 }

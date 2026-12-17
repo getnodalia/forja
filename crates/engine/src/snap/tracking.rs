@@ -258,13 +258,22 @@ impl TrackConfig {
     /// As [`TrackConfig::new`]; with POLARMODE bit 1 polar angles are measured from `last`, the
     /// direction (radians) of the last segment when the base point ends it.
     pub fn relative_to(s: &crate::Settings, angbase: f64, last: Option<f64>) -> Self {
+        Self::relative_in(s, angbase, last, 0.0)
+    }
+
+    /// As [`TrackConfig::relative_to`] in a UCS turned `ucs_angle` (radians) from the world: polar
+    /// angles and the orthogonal tracking paths are measured from its X axis, so `angbase` is
+    /// read in it too.
+    pub fn relative_in(s: &crate::Settings, angbase: f64, last: Option<f64>, ucs_angle: f64) -> Self {
+        let ucs_angle = if ucs_angle.is_finite() { ucs_angle } else { 0.0 };
+        let angbase = if angbase.is_finite() { angbase } else { 0.0 } + ucs_angle;
         let additional: &[f64] = if s.polar_flags & polarmode::ADDITIONAL != 0 { &s.polaraddang } else { &[] };
         let absolute = polar_angles(s.polarang, additional, angbase);
         let polar = match last.filter(|a| a.is_finite() && s.polar_flags & polarmode::RELATIVE != 0) {
             Some(a) => polar_angles(s.polarang, additional, a),
             None => absolute.clone(),
         };
-        let track_angles = if s.polar_flags & polarmode::TRACK_POLAR != 0 { absolute } else { orthogonal() };
+        let track_angles = if s.polar_flags & polarmode::TRACK_POLAR != 0 { absolute } else { orthogonal(ucs_angle) };
         TrackConfig {
             otrack: s.otrack,
             osmode: s.osmode,
@@ -280,8 +289,8 @@ impl TrackConfig {
 }
 
 /// Horizontal and vertical, both ways.
-fn orthogonal() -> Vec<f64> {
-    vec![0.0, PI / 2.0, PI, 1.5 * PI]
+fn orthogonal(turn: f64) -> Vec<f64> {
+    [0.0, PI / 2.0, PI, 1.5 * PI].iter().map(|a| norm_angle(a + turn)).collect()
 }
 
 /// Every multiple of the increment `inc` (POLARANG) around the circle, plus the `additional`
@@ -793,7 +802,8 @@ impl crate::Session {
         }
         // Polar angles relative to the last segment when the base point is where it ends.
         let last = self.last_segment.filter(|(_, b)| q.base.is_some_and(|base| base.near(*b, 1e-9 * (1.0 + b.len())))).map(|(a, b)| a.angle_to(b));
-        let cfg = TrackConfig::relative_to(&s, angbase, last);
+        let ucs = self.ucs();
+        let cfg = TrackConfig::relative_in(&s, angbase, last, ucs.angle);
         let osmode = s.osmode | if s.osnaphatch { mode::HATCH } else { 0 };
         let ix = crate::spatial::index(&doc, &space);
         let (hit, near_prims) = super::osnap_with_neighborhood(&doc, &space, &ix, raw, q.aperture, osmode, q.base, q.deferred);
@@ -807,10 +817,10 @@ impl crate::Session {
             return CursorSnap { point: h.point, snap: Some(h), track: None, wait };
         }
         // Isometric snap (SNAPSTYL 1): its lattice in place of the rectangular grid.
-        let (raw, s) = super::iso::grid_snap(&doc, s, raw);
+        let (raw, s) = super::iso::grid_snap(&doc, &ucs, s, raw);
         let mut p = raw;
         if s.snapmode && !s.polarsnap {
-            let (origin, angle) = super::grid_frame(&doc);
+            let (origin, angle) = super::grid_frame_in(&doc, &ucs);
             p = super::grid_snap(p, doc.header.snap_unit(), origin, angle);
         }
         if let Some(mut t) = self.tracking.track(&doc, &space, p, q.aperture, q.tol, &cfg, q.base) {
@@ -829,7 +839,7 @@ impl crate::Session {
             && s.orthomode
             && !q.corner
         {
-            p = super::iso::ortho(&self.settings, b, p);
+            p = super::iso::ortho_in(&ucs, &self.settings, b, p);
         }
         CursorSnap { point: p, snap: None, track: None, wait }
     }

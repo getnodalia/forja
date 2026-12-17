@@ -166,6 +166,7 @@ mod tolerance;
 mod transparent;
 mod trim_closed_polyline;
 mod trim_extend_options;
+mod ucs_aligned_drafting;
 mod ucs_command;
 mod undo_count;
 mod undo_layout_tab;

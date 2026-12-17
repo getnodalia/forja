@@ -181,10 +181,11 @@ fn skipped(s: &Session, h: Handle, ask: Ask) -> bool {
 /// Move the end of line `h` nearer `p` to it; under ortho, level or plumb with the other end.
 fn move_end(s: &mut Session, h: Handle, p: Vec2, ortho: bool) -> Result<()> {
     let settings = s.drafting_settings();
+    let ucs = s.ucs();
     s.doc_mut()?.modify_entity(h, |e| {
         if let EntityKind::Line(l) = &mut e.kind {
             let (end, other) = if l.a.xy().dist(p) <= l.b.xy().dist(p) { (&mut l.a, l.b) } else { (&mut l.b, l.a) };
-            let q = if ortho { crate::snap::iso::constrain(&settings, other.xy(), p) } else { p };
+            let q = if ortho { crate::snap::iso::constrain_in(&ucs, &settings, other.xy(), p) } else { p };
             end.x = q.x;
             end.y = q.y;
         }
