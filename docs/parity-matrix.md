@@ -70,5 +70,6 @@ cross-implementation consistency, not that Revit or AutoCAD accepts the file.
 
 | Version | Date | Change |
 |---|---|---|
+| 3 | 2026-12-17 | `SCALETEXT` and `JUSTIFYTEXT` (Forja PR for this branch). Area *Dimensioning and annotation*: level stays 2. Before: no way to change many texts' height or justification at once. Now: both commands on TEXT (and SCALETEXT on MTEXT), JSON and command line. Matrix A (coverage): 2 more of the 382 listed commands. B (real work): not evaluated on real drawings. C (evidence): 10 engine tests (the text does not move for any of the 225 justification changes, bounds and baseline start compared to 1e-6; base points; locked layers; hostile parameters; undo as one step; the command-line prompts). Limits: widths come from the text style's font as the renderer measures them, not compared with AutoCAD; no annotative paper height; attribute texts untouched; aligned and fit text always scale about their own points |
 | 2 | 2026-12-11 | Adds [command-inventory.md](command-inventory.md): 288 of 382 listed AutoCAD 2D commands present by name, with the missing ones ranked by impact. No level changed |
 | 1 | 2026-12-09 | First matrix. Adds BIM elements, quantities, budgets and IFC (Forja 0.9.0) |

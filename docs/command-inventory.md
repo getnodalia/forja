@@ -1,6 +1,6 @@
 # Command inventory: AutoCAD 2D commands against Forja
 
-> **Version:** 2 · **Date:** 2026-12-11 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
+> **Version:** 3 · **Date:** 2026-12-17 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
 
 An honest, command-level comparison. It complements the menu-breadth list in
 [parity-checklist.md](parity-checklist.md) (generated, 299 of 491 menu items, most of the rest are
@@ -12,7 +12,7 @@ An honest, command-level comparison. It complements the menu-breadth list in
   grouped by the ribbon areas below. It is not exhaustive: it leaves out 3D, rendering, cloud,
   Express Tools and rarely used legacy commands.
 - A command counts as present when Forja has a registered command with that id or alias (`forja-cli
-  commands`, 502 commands and 709 names on 2026-12-11), or an equivalent under another id (for
+  commands`, 502 commands and 709 names on 2026-12-11, two more since), or an equivalent under another id (for
   example `LAYERSTATE` is `layerstate.*`, `TEXTFRONT` is `texttofront`).
 - **Presence is not depth.** A present command can still do less than AutoCAD's: gaps.md lists the
   depth shortfalls (tessellated ellipses and splines, no dynamic-block authoring, no DIMSTYLE
@@ -23,7 +23,7 @@ An honest, command-level comparison. It complements the menu-breadth list in
 | Area | Present | Listed | Missing |
 |---|:-:|:-:|---|
 | Draw | 30 | 34 | `SKETCH`, `TRACE`, `-BOUNDARY`, `-MTEXT` |
-| Modify | 60 | 69 | `SCALETEXT`, `JUSTIFYTEXT`, `HATCHTOFRONT`, `FILTER`, `PASTESPEC`, `COPYLINK`, `COPYTOLAYER`, `XPLODE`, `RECOVERALL` |
+| Modify | 62 | 69 | `HATCHTOFRONT`, `FILTER`, `PASTESPEC`, `COPYLINK`, `COPYTOLAYER`, `XPLODE`, `RECOVERALL` |
 | Annotation | 38 | 52 | `FIELD`, `UPDATEFIELD`, `SPELL`, `TXTEXP`, `QLEADER`, `DIMREGEN`, `-DIMSTYLE`, `MARKUP`, `ANNOMONITOR` (`ANNOSCALE`, `SCALELIST`, `CANNOSCALE` live in the status bar and `SCALELISTEDIT`, not as commands) |
 | Layers | 17 | 23 | `LAYTRANS`, `LAYWALK`, `LAYVPI`, `LAYERRECONCILE`, `LAYERPMODE`, `LAYERCLOSE` |
 | Blocks | 27 | 41 | Dynamic-block authoring (`BPARAMETER`, `BACTION`, `BGRIP`, `BVSTATE`, `BGRIPSET`, `BAUTHORPALETTE`, `BCYCLEORDER`), `ATTREDEF`, `ATTIPEDIT`, `BCOUNT`, `BATTORDER`, `BLOCKICON`, `DDATTE`, `XPLODE` |
@@ -32,7 +32,7 @@ An honest, command-level comparison. It complements the menu-breadth list in
 | Views and layouts | 18 | 34 | **`UCSICON`, `PLAN`**, `VPMAX`, `VPMIN`, `VIEWRES`, `MVSETUP`, `LAYOUTTEMPLATE`, `-LAYOUT`, `QVLAYOUT`, `QVLAYOUTCLOSE`, `BATCHPLOT`, `PLOTSTAMP`, `PLOTTER`, `-PLOT`, `-PAGESETUP`, `-VIEW` |
 | Parametric | 25 | 27 | `DCCONVERT`, `DCFORM` |
 | Insert and references | 11 | 29 | `IMAGECLIP`, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY`, `PDFATTACH`, `PDFCLIP`, `PDFIMPORT`, `UNDERLAYLAYERS`, `DGNATTACH`, `DGNIMPORT`, `DWFATTACH`, `DWFCLIP`, `HYPERLINK`, `TABLELINK`, `INSERTOBJ`, `OLELINKS` |
-| **Total** | **289** | **382** | 93 missing (76 % present by name) |
+| **Total** | **291** | **382** | 91 missing (76 % present by name) |
 
 ## What matters for real 2D work, in order
 
@@ -42,7 +42,7 @@ engine command with its own tests and a place in the NDL ribbon.
 | # | Gap | Why it ranks here |
 |---|---|---|
 | 1 | **User coordinate systems**: `UCS` is in (2D: origin, 3 point, object, Z rotation, previous, save, restore, delete, world; typed points, polar angles, readout and icon follow it; saved in UCSORG/UCSXDIR/UCSYDIR/UCSNAME). Still missing: grid, snap, ortho and polar tracking aligned to the UCS, `UCSICON` options, `PLAN`, view and face options and any UCS that tilts out of the XY plane | Work on a rotated plan axis (site plans, building drawings) is possible by typing, but the grid and ortho still follow the world axes |
-| 2 | **Text tools**: `SCALETEXT`, `JUSTIFYTEXT`, `SPELL`, `TXTEXP`, `QTEXT` | Daily annotation clean-up on imported drawings; small and well bounded |
+| 2 | **Text tools**: `SCALETEXT` and `JUSTIFYTEXT` are in (TEXT and MTEXT; base point options, new height, match object or scale factor; re-justification that keeps the text where it is drawn). Still missing: `SPELL`, `TXTEXP`, `QTEXT`, and annotative paper height and attribute texts in SCALETEXT | Daily annotation clean-up on imported drawings; small and well bounded |
 | 3 | **Fields**: `FIELD`, `UPDATEFIELD` (object, date, drawing property, sheet number) | Title blocks and schedules rely on them; tables already hold values only |
 | 4 | **Layer tools**: `LAYTRANS` (layer translator to a standard), `LAYWALK`, `LAYVPI`, `LAYERRECONCILE` | CAD-standard clean-up of foreign drawings |
 | 5 | **Underlays and image editing**: `IMAGECLIP`, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY`, then PDF, DGN and DWF underlays | Survey and architect backgrounds; PDF needs a rasteriser, so images come first |
@@ -57,3 +57,4 @@ engine command with its own tests and a place in the NDL ribbon.
 |---|---|---|
 | 1 | 2026-12-11 | First inventory: 288 of 382 listed 2D commands present by name |
 | 2 | 2026-12-11 | `UCS` (2D) added: 289 of 382 |
+| 3 | 2026-12-17 | `SCALETEXT` and `JUSTIFYTEXT` added: 291 of 382 |
