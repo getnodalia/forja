@@ -32,6 +32,17 @@ fn status(app: &CadApp) -> Option<XrefStatus> {
 
 #[test]
 fn xref_opens_the_palette_and_its_buttons_manage_the_xref() {
+    xref_palette_flow(1000.0);
+}
+
+/// The compact window height the ribbon's extra padding once pushed `Overlay` out of view at: the
+/// control is still reachable by scrolling the dock to it.
+#[test]
+fn xref_palette_buttons_stay_reachable_at_a_compact_height() {
+    xref_palette_flow(900.0);
+}
+
+fn xref_palette_flow(height: f32) {
     set_io(IoHooks { read, write: |_, _| Err("no writer in this test".into()), plot: None });
     let mut app = CadApp::new(Session::default(), Services::default());
     let dir = TempDir::new("xref-palette");
@@ -41,7 +52,7 @@ fn xref_opens_the_palette_and_its_buttons_manage_the_xref() {
     assert!(app.cmdline("XR").is_none());
     assert!(app.ui.docking.layout.contains(&Panel::ExternalRefs));
     app.ui.in_window_menu = false;
-    let mut h = Harness::builder().with_size(vec2(1400.0, 900.0)).build_ui_state(
+    let mut h = Harness::builder().with_size(vec2(1400.0, height)).build_ui_state(
         |ui, app: &mut CadApp| {
             app.logic(&ui.ctx().clone());
             app.ui(ui);
@@ -58,6 +69,8 @@ fn xref_opens_the_palette_and_its_buttons_manage_the_xref() {
     h.get_by_label("Reload").click();
     h.run_steps(3);
     assert_eq!(status(h.state()), Some(XrefStatus::Loaded));
+    h.get_by_label("Overlay").scroll_to_me();
+    h.run_steps(8);
     h.get_by_label("Overlay").click();
     h.run_steps(3);
     assert!(h.state().session.doc().unwrap().block("site").unwrap().xref_overlay);

@@ -161,7 +161,7 @@ dimensions are edited).
 | Feature | AutoCAD for Mac | Forja |
 |---|---|---|
 | Menu bar | 11 menus, 491 leaf items | same 11 menus; 245/491 items covered at the 2026-10-10 re-measure, not re-measured since (the generated checklist now reads 298/491, engine commands only; 233 by `cargo xtask parity`, which counts engine commands only, plus 12 UI-only items: see [parity-checklist.md](parity-checklist.md)); once a menu is open, pointing at another title opens that menu (#1567) |
-| Tool Bar, File tabs, Start tab, layout tabs | yes | yes |
+| Tool Bar, File tabs, Start tab, layout tabs | yes | yes: the Tool Bar is a tabbed ribbon in a rounded NDL island (light and dark checked with offscreen screenshots, 2026-12-17); split buttons and group panels from 2026-12-11; the drafting icons (draw, modify, dimension) were redrawn on 2026-12-17 with one language: accent = what the tool creates, ink and grips = what exists, dashes only for geometry that is not real (31 of about 90 flat CAD icons; layers, constraints, snaps, blocks and leaders keep the earlier drawing); not compared with AutoCAD side by side |
 | Tool Sets palette (Drafting, Modeling, … with flyouts) | yes | yes for 2D groups |
 | Properties Inspector, Quick Properties | yes | yes (every control acts or is visibly unavailable, #182); block references show read-only Position X/Y/Z from their stored insertion point; coordinate editing is still missing; numeric fields take feet and inches and show lengths in the drawing's units (#870) |
 | Layer Properties Manager (filters, states, VP overrides) | yes | yes |
@@ -208,6 +208,8 @@ dimensions are edited).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-17 | minor | 31 flat CAD drafting icons redrawn in nodalia-design (PR 137, shared with Torno and Vortia; Forja pins 2f0c4a2 of the egui 0.37 line) and Forja maps five names to new `cad-` variants (text, gradient, polygon, chamfer, pattern). Evidence: before/after light and dark captures of the Home ribbon, `ndl_icons` tests (3), nodalia-design icons tests (16) and crate tests. Matrix: A covered, B not evaluated with real users, C offscreen captures only. Measured: no; estimated: no. |
+| 2026-12-17 | minor | The ribbon sits in the engineering suite's rounded island again (`engineering::island`, as in Circuito); ribbon height constants grew by the island's padding. Evidence: `ribbon_families` tests (5) and light/dark screenshots; row "Tool Bar" above. Measured: no; estimated: no; not evaluated: pixel comparison with AutoCAD. |
 | 2026-10-27 | minor | WIPEOUT grips treat implicit and explicit closure alike; moving the first vertex carries the closing marker, and moving endpoints together keeps both corners editable. Open/closed polyline flags and coincident polyline vertices remain independent (#2256) |
 | 2026-10-26 | minor | Browser host stores bounded, validated panel layout separately from drawing state; malformed or unsupported records retain defaults. Native workspace storage is unchanged. |
 | 2026-10-24 | minor | Re-audit against main 41d9b5e95: evidence text for TK and typed snap overrides, PolarSnap, Dynamic Input, hot-grip options, dynamic block grips, SCRIPT, ZOOM Realtime/Dynamic, named views and VPORTS; headline no longer lists selection cycling as missing; the 48% and the area percentages are not re-measured |

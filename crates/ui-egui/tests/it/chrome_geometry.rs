@@ -158,3 +158,35 @@ fn ribbon_plot_preview_opens_dialog() {
     h.run_steps(3);
     assert_eq!(h.state().ui.dialog.as_deref(), Some("preview"));
 }
+
+fn flat_rects(shape: &Shape, out: &mut Vec<egui::epaint::RectShape>) {
+    match shape {
+        Shape::Rect(rect) => out.push(rect.clone()),
+        Shape::Vec(shapes) => shapes.iter().for_each(|s| flat_rects(s, out)),
+        _ => {}
+    }
+}
+
+/// The ribbon sits in a rounded island inset 8 px from the window frame, and holds the tabs.
+#[test]
+fn the_ribbon_is_drawn_inside_a_rounded_island_at_every_window_width() {
+    for width in [1280.0_f32, 900.0] {
+        let h = harness(width, 700.0, 1.0, false);
+        let mut rects = Vec::new();
+        for shape in &h.output().shapes {
+            flat_rects(&shape.shape, &mut rects);
+        }
+        let island = rects.iter().find(|r| {
+            let rect = r.rect;
+            r.corner_radius.nw > 0
+                && (rect.min.x - 16.0).abs() < 1.0
+                && (rect.width() - (width - 32.0)).abs() < 2.0
+                && rect.height() > 60.0
+                && rect.height() < 160.0
+        });
+        let island = island.unwrap_or_else(|| panic!("no rounded ribbon island at width {width}"));
+        let home = h.get_by_label("Home").rect();
+        assert!(island.rect.contains_rect(home), "the Home tab {home:?} is outside the island {:?}", island.rect);
+        assert!(island.rect.min.y > 36.0, "the island overlaps the title bar: {:?}", island.rect);
+    }
+}
