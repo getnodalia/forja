@@ -22,6 +22,13 @@ pub const BODY_H: f32 = layout::TOOL.y + 26.0;
 /// Total height of the ribbon: the tab row, its rule, and the body.
 pub const HEIGHT: f32 = layout::RIBBON_TABS + 4.0 + BODY_H;
 
+/// The island around the ribbon: its inner margin (`engineering::island` pads 8 sideways and 6 up
+/// and down) added to the ribbon's own width and height.
+pub const ISLAND_PAD: (f32, f32) = (16.0, 12.0);
+
+/// Total height of the island that holds the ribbon.
+pub const ISLAND_HEIGHT: f32 = HEIGHT + ISLAND_PAD.1;
+
 const LAYERS: &[Tool] = &[
     (Icon::Layers, "ui.dialog.layers", "Layers"),
     (Icon::Properties, "ui.toggle.palettes", "Properties"),

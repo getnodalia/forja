@@ -37,16 +37,23 @@ const MAC_CONTENT_LEFT: f32 = nodalia_theme::titlebar::MAC_LIGHTS;
 pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     let title_h = nodalia_theme::engineering::layout::TITLE_BAR;
-    let tb_h = if app.ui.show_toolbar { ribbon::HEIGHT + 4.0 } else { 0.0 };
+    let tb_h = if app.ui.show_toolbar { ribbon::ISLAND_HEIGHT + 4.0 } else { 0.0 };
     egui::Panel::top("cc_title_toolbar").exact_size(title_h + tb_h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
         let r = ui.max_rect();
         let title_row = Rect::from_min_size(r.min, vec2(r.width(), title_h));
         title_bar(app, ui, title_row);
         if tb_h > 0.0 {
-            let row = Rect::from_min_size(pos2(r.left() + 8.0, r.top() + title_h), vec2(r.width() - 16.0, tb_h));
+            let row = Rect::from_min_size(pos2(r.left() + 8.0, r.top() + title_h), vec2(r.width() - 16.0, ribbon::ISLAND_HEIGHT));
             let mut picked = None;
-            ui.scope_builder(egui::UiBuilder::new().max_rect(row), |ui| {
-                picked = ribbon::show(app, ui);
+            // The ribbon sits in an island like the panels under it (Circuito and Torno do the same).
+            let look = nodalia_theme::engineering::Look::new(crate::theme::ndl_palette());
+            ui.scope_builder(egui::UiBuilder::new().max_rect(row).id_salt("forja_ribbon_island"), |ui| {
+                nodalia_theme::engineering::island(&look).show(ui, |ui| {
+                    let inner = vec2(row.width() - ribbon::ISLAND_PAD.0, ribbon::HEIGHT);
+                    ui.set_min_size(inner);
+                    ui.set_max_size(inner);
+                    picked = ribbon::show(app, ui);
+                });
             });
             if let Some(command) = picked {
                 app.start(command);
