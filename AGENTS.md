@@ -117,3 +117,7 @@ editing the parity docs.
 - About is the shared Nodalia page from `nodalia_theme::about` (`crates/ui-egui/src/about.rs`): icon,
   name, version, links and a footer. It has no Contributors or Models tabs, and there are no
   contributor or model lists compiled into the binary; the upstream authors stay credited in `NOTICE`.
+
+## Parity and superiority directive
+
+This repository follows Foundation's [parity and superiority directive](https://github.com/getnodalia/foundation/blob/main/standards/parity-directive.md): a pull request that implements, fixes or validates a feature updates the matching rows of this repository's parity matrix in the same PR ([schema](https://github.com/getnodalia/foundation/blob/main/standards/parity-matrix-schema.md)). The matrix in this repository is the source of truth.
