@@ -322,3 +322,110 @@ fn the_command_line_asks_for_the_base_point_and_the_height() {
     assert_eq!((text_of(&s, &h).halign, text_of(&s, &h).valign), (HAlign::Right, VAlign::Bottom));
     same_place(&before, &drawn(&s, &h), "justify BR");
 }
+
+fn model(s: &Session) -> Vec<(String, EntityKind, forja_color::Color)> {
+    s.doc().unwrap().model.iter().map(|e| (e.common.layer.clone(), e.kind.clone(), e.common.color)).collect()
+}
+
+fn points_of(k: &EntityKind) -> usize {
+    match k {
+        EntityKind::Line(_) => 2,
+        EntityKind::LwPolyline(p) => p.vertices.len(),
+        _ => 0,
+    }
+}
+
+#[test]
+fn txtexp_turns_text_into_the_lines_it_is_drawn_with() {
+    let mut s = Session::new();
+    s.execute("layer.new", &json!({"name": "LET"})).unwrap();
+    s.execute("layer.current", &json!({"name": "LET"})).unwrap();
+    let h = handle(&s.execute("text", &json!({"at": [3, 4], "text": "Ab 7", "height": 2, "rotation": 20, "justify": "C"})).unwrap());
+    let steps = s.state().unwrap().undo.len();
+    let t = text_of(&s, &h);
+    let (shaped, _) = forja_render::place_text_entity(s.doc().unwrap(), &t, &t.value);
+    let want_strokes = shaped.strokes.iter().filter(|st| st.len() >= 2).count();
+    let want_loops: usize = shaped.glyphs.iter().flatten().filter(|l| l.len() >= 3).count();
+    assert!(want_strokes > 0, "the stroke font draws with strokes");
+    let r = s.execute("txtexp", &json!({"handles": [h]})).unwrap();
+    let made = model(&s);
+    assert_eq!(r["handles"].as_array().unwrap().len(), made.len());
+    assert_eq!(made.len(), want_strokes + want_loops);
+    assert!(made.iter().all(|(layer, k, _)| layer == "LET" && matches!(k, EntityKind::Line(_) | EntityKind::LwPolyline(_))), "{made:?}");
+    // The geometry is the text's own: every point of every stroke is one of the TEXT's.
+    let drawn: Vec<Vec2> = shaped.strokes.iter().chain(shaped.glyphs.iter().flatten()).flatten().copied().collect();
+    let kept = |p: Vec2| drawn.iter().any(|q| close(*q, p));
+    for (_, k, _) in &made {
+        let pts: Vec<Vec2> = match k {
+            EntityKind::Line(l) => vec![l.a.xy(), l.b.xy()],
+            EntityKind::LwPolyline(p) => p.vertices.iter().map(|v| v.p).collect(),
+            _ => vec![],
+        };
+        assert!(pts.iter().all(|p| kept(*p)), "a point not on the text: {pts:?}");
+    }
+    assert_eq!(made.iter().map(|(_, k, _)| points_of(k)).filter(|n| *n >= 2).count(), made.len());
+    assert_eq!(s.state().unwrap().undo.len(), steps + 1, "one undo step");
+    s.undo().unwrap();
+    assert!(matches!(model(&s).as_slice(), [(_, EntityKind::Text(_), _)]));
+}
+
+#[test]
+fn txtexp_takes_mtext_with_its_colour_runs_and_leaves_the_rest() {
+    let mut s = Session::new();
+    let m = handle(&s.execute("mtext", &json!({"at": [0, 10], "text": "red {\\C1;AB} plain\\Pline two", "height": 1.5, "width": 20})).unwrap());
+    let line = {
+        s.execute("line", &json!({"points": [[0, 0], [5, 5]]})).unwrap();
+        s.doc().unwrap().model.iter().find(|e| matches!(e.kind, EntityKind::Line(_))).unwrap().handle.hex()
+    };
+    let before = {
+        let mt = mtext_of(&s, &m);
+        forja_render::layout_mtext_entity(s.doc().unwrap(), &mt)
+            .pieces
+            .iter()
+            .map(|p| p.shaped.strokes.len() + p.shaped.glyphs.iter().map(Vec::len).sum::<usize>())
+            .sum::<usize>()
+    };
+    s.execute("txtexp", &json!({"handles": [m, line]})).unwrap();
+    let made = model(&s);
+    assert!(made.iter().all(|(_, k, _)| matches!(k, EntityKind::Line(_) | EntityKind::LwPolyline(_))), "no MTEXT is left");
+    assert!(made.len() >= before.min(1), "geometry made");
+    assert!(
+        made.iter().any(|(_, _, c)| *c == forja_color::Color::Index(1)),
+        "the red run keeps its colour: {:?}",
+        made.iter().map(|m| m.2).collect::<Vec<_>>()
+    );
+    assert!(s.doc().unwrap().entity(Handle::parse_hex(&line).unwrap()).is_some(), "the line is untouched");
+}
+
+#[test]
+fn txtexp_skips_locked_layers_and_rejects_bad_input() {
+    let mut s = Session::new();
+    s.execute("layer.new", &json!({"name": "LOCK"})).unwrap();
+    s.execute("layer.current", &json!({"name": "LOCK"})).unwrap();
+    let locked = handle(&s.execute("text", &json!({"at": [0, 0], "text": "A", "height": 1})).unwrap());
+    s.execute("layer.set", &json!({"name": "LOCK", "locked": true})).unwrap();
+    s.execute("line", &json!({"points": [[0, 0], [5, 5]]})).unwrap();
+    let line = s.doc().unwrap().model.iter().find(|e| matches!(e.kind, EntityKind::Line(_))).unwrap().handle.hex();
+    let n = s.doc().unwrap().model.len();
+    for p in [json!({"handles": []}), json!({"handles": [locked]}), json!({"handles": [line]}), json!({"handles": ["zz"]}), json!({"handles": 5})] {
+        assert!(s.execute("txtexp", &p).is_err(), "{p}");
+    }
+    assert_eq!(s.doc().unwrap().model.len(), n);
+    // A blank text draws nothing: it stays as it is.
+    let blank = handle(&s.execute("text", &json!({"at": [0, 9], "text": " ", "height": 1})).unwrap());
+    assert!(s.execute("txtexp", &json!({"handles": [blank]})).is_err());
+    assert!(s.doc().unwrap().entity(Handle::parse_hex(&blank).unwrap()).is_some());
+}
+
+#[test]
+fn txtexp_on_the_command_line() {
+    let mut s = Session::new();
+    let h = handle(&s.execute("text", &json!({"at": [0, 0], "text": "Hi", "height": 1})).unwrap());
+    s.start("txtexp").unwrap();
+    assert!(s.prompt_text().contains("Select objects"), "{}", s.prompt_text());
+    s.input(crate::Input::Pick(vec![Handle::parse_hex(&h).unwrap()])).unwrap();
+    s.cmdline("").unwrap();
+    assert!(s.running.is_none(), "{}", s.prompt_text());
+    assert!(model(&s).iter().all(|(_, k, _)| !matches!(k, EntityKind::Text(_))));
+    assert!(!model(&s).is_empty());
+}

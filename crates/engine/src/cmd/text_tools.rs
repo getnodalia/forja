@@ -1,19 +1,25 @@
-//! SCALETEXT and JUSTIFYTEXT (Modify > Object > Text): change the size or the justification of
-//! many texts at once without moving them.
+//! SCALETEXT, JUSTIFYTEXT (Modify > Object) and TXTEXP (Additional Tools): change the size or the
+//! justification of many texts at once without moving them, or turn text into the geometry it is
+//! drawn with.
 //!
 //! JUSTIFYTEXT re-justifies single-line TEXT: the text stays exactly where it is drawn (its
 //! baseline start is kept; the alignment point is recomputed from the text's width in its style's
 //! font). SCALETEXT scales the text height about a base point: the text's own justification
 //! point, or the Left, Center, Middle, Right or corner point of the text. TEXT and MTEXT are
 //! handled; attribute texts are left alone.
+//!
+//! TXTEXP replaces TEXT and MTEXT by the strokes and glyph outlines the renderer draws them with:
+//! lines and open polylines for stroke-font text, closed polylines for the outlines of TrueType
+//! glyphs (the letters are outlines, not filled regions). Colour runs of MTEXT keep their colour.
 
-use forja_doc::{Drawing, EntityKind, HAlign, Handle, MText, Text, VAlign};
+use forja_doc::{Drawing, Entity, EntityKind, HAlign, Handle, LwPolyline, MText, Text, VAlign};
 use forja_fonts::{Align, TextFont, TextParams};
 use forja_geom::Vec2;
 use serde_json::{Value, json};
 
 use super::curves::{KW, handle_value, is_locked};
 use super::machines::{SelOutcome, SelectPhase, number};
+use super::modify::explode_with;
 use super::{CommandSpec, bad, size_param, str_param, targets};
 use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
 
@@ -40,6 +46,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Modify", "Object", "Justify Text"])
             .params("{handles? (default the selection; TEXT), justify: L|A|F|C|M|R|TL|TC|TR|ML|MC|MR|BL|BC|BR} → {handles}")
             .interactive(|s| Ok(Box::new(JustifyM::new(s)))),
+        CommandSpec::new("txtexp", "Explode Text", run_txtexp)
+            .menu(&["Tools", "Additional Tools", "Explode Text"])
+            .params("{handles? (default the selection; TEXT and MTEXT)} → {handles: the lines and polylines made}")
+            .interactive(|_| Ok(Box::new(TxtExpM::default()))),
     ]
 }
 
@@ -376,6 +386,162 @@ fn run_justifytext(s: &mut Session, p: &Value) -> Result<Value> {
     }
     s.set_selection(Vec::new());
     Ok(report(&r))
+}
+
+// ---------------- TXTEXP ----------------
+
+/// The most objects one text may explode into; a text that would make more stays as it is.
+const MAX_PIECES: usize = 100_000;
+
+fn mtext_color(c: Option<forja_fonts::MTextColor>) -> Option<forja_color::Color> {
+    match c? {
+        forja_fonts::MTextColor::Aci(i) => u8::try_from(i).ok().filter(|i| *i > 0).map(forja_color::Color::Index),
+        forja_fonts::MTextColor::Rgb(v) => Some(forja_color::Color::True(forja_color::Rgb::from_u32(v))),
+    }
+}
+
+/// The objects `sh` is drawn with, as copies of `src` (its layer, linetype, … stay).
+fn geometry(src: &Entity, z: f64, color: Option<forja_color::Color>, sh: &forja_fonts::Shaped, out: &mut Vec<Entity>) {
+    let mut push = |kind: EntityKind| {
+        let mut common = src.common.clone();
+        if let Some(c) = color {
+            common.color = c;
+        }
+        out.push(Entity { handle: Handle(0), common, kind });
+    };
+    for st in sh.strokes.iter().filter(|st| st.len() >= 2) {
+        match st.as_slice() {
+            [a, b] => push(EntityKind::Line(forja_doc::Line { a: a.to3(z), b: b.to3(z) })),
+            pts => push(poly(pts, false, z)),
+        }
+    }
+    for outline in sh.glyphs.iter().flatten() {
+        // A closed outline may repeat its first point at the end.
+        let pts = match outline.as_slice() {
+            [first, rest @ .., last] if !rest.is_empty() && first == last => &outline[..outline.len() - 1],
+            all => all,
+        };
+        if pts.len() >= 3 {
+            push(poly(pts, true, z));
+        }
+    }
+}
+
+fn poly(pts: &[Vec2], closed: bool, z: f64) -> EntityKind {
+    EntityKind::LwPolyline(LwPolyline {
+        vertices: pts.iter().map(|p| forja_geom::PolyVertex::new(*p)).collect(),
+        closed,
+        const_width: 0.0,
+        elevation: z,
+        plinegen: false,
+    })
+}
+
+/// What a TEXT or MTEXT explodes into, or `None` to leave it (not a text, nothing drawn, or too
+/// large; `too_large` counts the last).
+fn text_pieces(d: &Drawing, e: &Entity, too_large: &std::cell::Cell<usize>) -> Option<Vec<Entity>> {
+    let mut out = Vec::new();
+    let mut count = 0;
+    let mut tally = |sh: &forja_fonts::Shaped| {
+        count += sh.strokes.iter().filter(|st| st.len() >= 2).count() + sh.glyphs.iter().map(Vec::len).sum::<usize>();
+        count <= MAX_PIECES
+    };
+    match &e.kind {
+        EntityKind::Text(t) => {
+            let (sh, _) = forja_render::place_text_entity(d, t, &t.value);
+            if !tally(&sh) {
+                too_large.set(too_large.get() + 1);
+                return None;
+            }
+            geometry(e, t.insert.z, None, &sh, &mut out);
+        }
+        EntityKind::MText(m) => {
+            let layout = forja_render::layout_mtext_entity(d, m);
+            if layout.truncated || !layout.pieces.iter().all(|p| tally(&p.shaped)) {
+                too_large.set(too_large.get() + 1);
+                return None;
+            }
+            for p in &layout.pieces {
+                geometry(e, m.insert.z, mtext_color(p.color), &p.shaped, &mut out);
+            }
+        }
+        _ => return None,
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+/// Explode the texts among `hs`; returns the objects made, and how many texts were on a locked
+/// layer or too large.
+fn explode_texts(s: &mut Session, hs: &[Handle]) -> Result<(Vec<Handle>, usize, usize)> {
+    let locked = {
+        let d = s.doc()?;
+        hs.iter().filter(|h| d.entity(**h).is_some_and(|e| matches!(e.kind, EntityKind::Text(_) | EntityKind::MText(_))) && is_locked(s, **h)).count()
+    };
+    let too_large = std::cell::Cell::new(0);
+    let made = explode_with(s, hs, |d, e| text_pieces(d, e, &too_large))?;
+    Ok((made, locked, too_large.get()))
+}
+
+fn run_txtexp(s: &mut Session, p: &Value) -> Result<Value> {
+    let hs = targets(s, p)?;
+    let (made, locked, too_large) = explode_texts(s, &hs)?;
+    if made.is_empty() {
+        let why = locked_note(locked)
+            .or_else(|| (too_large > 0).then(|| format!("{too_large} text(s) are too large to explode.")))
+            .unwrap_or_else(|| "No text objects selected.".into());
+        return Err(EngineError::Other(why));
+    }
+    let mut r = json!({ "handles": made.iter().map(|h| h.hex()).collect::<Vec<_>>() });
+    if let Some(m) = locked_note(locked) {
+        r["message"] = json!(m);
+    }
+    Ok(r)
+}
+
+#[derive(Default)]
+struct TxtExpM {
+    sel: SelectPhase,
+}
+
+impl TxtExpM {
+    fn finish(&self, s: &mut Session, hs: &[Handle]) -> Result<Step> {
+        let (made, locked, too_large) = explode_texts(s, hs)?;
+        if let Some(m) = locked_note(locked) {
+            s.echo(m);
+        }
+        if too_large > 0 {
+            s.echo(format!("{too_large} text(s) are too large to explode."));
+        }
+        if made.is_empty() {
+            s.echo("No text objects selected.");
+        }
+        s.set_selection(Vec::new());
+        Ok(Step::Done)
+    }
+}
+
+impl Interactive for TxtExpM {
+    fn name(&self) -> &'static str {
+        "TXTEXP"
+    }
+    fn begin(&mut self, s: &mut Session) -> Result<Step> {
+        self.sel = SelectPhase::begin(s);
+        if self.sel.done {
+            let hs = self.sel.picked.clone();
+            return self.finish(s, &hs);
+        }
+        Ok(Step::Continue)
+    }
+    fn prompt(&self, _s: &Session) -> Prompt {
+        self.sel.prompt()
+    }
+    fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
+        match self.sel.feed(s, &i)? {
+            SelOutcome::More => Ok(Step::Continue),
+            SelOutcome::Empty => Ok(Step::Done),
+            SelOutcome::Done(hs) => self.finish(s, &hs),
+        }
+    }
 }
 
 // ---------------- command line ----------------
