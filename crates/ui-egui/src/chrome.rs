@@ -37,7 +37,9 @@ const MAC_CONTENT_LEFT: f32 = nodalia_theme::titlebar::MAC_LIGHTS;
 pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
     let title_h = nodalia_theme::engineering::layout::TITLE_BAR;
-    let tb_h = if app.ui.show_toolbar { ribbon::ISLAND_HEIGHT + 4.0 } else { 0.0 };
+    // The Start page has no drawing to act on, so it carries no tool bar.
+    let on_start = app.session.docs.is_empty() || app.ui.start_tab;
+    let tb_h = if app.ui.show_toolbar && !on_start { ribbon::ISLAND_HEIGHT + 4.0 } else { 0.0 };
     egui::Panel::top("cc_title_toolbar").exact_size(title_h + tb_h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
         let r = ui.max_rect();
         let title_row = Rect::from_min_size(r.min, vec2(r.width(), title_h));
