@@ -1064,6 +1064,18 @@ pub fn grid_frame(d: &Drawing) -> (Vec2, f64) {
     (base, d.header.f64("SNAPANG", 0.0).to_radians())
 }
 
+/// The snap grid's origin and rotation in world terms when the drawing's UCS is `ucs`: SNAPBASE
+/// and SNAPANG are read in the UCS, so the grid sits where `ucs` puts it and turns with it.
+pub fn grid_frame_in(d: &Drawing, ucs: &crate::ucs::CurrentUcs) -> (Vec2, f64) {
+    let (base, angle) = grid_frame(d);
+    (ucs.to_world(base), ucs.angle_to_world(angle))
+}
+
+/// [`ortho`] along the axes of `ucs`.
+pub fn ortho_in(ucs: &crate::ucs::CurrentUcs, base: Vec2, p: Vec2) -> Vec2 {
+    ucs.about(base, p, ortho)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

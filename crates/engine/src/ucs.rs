@@ -50,6 +50,17 @@ impl CurrentUcs {
         a + self.angle
     }
 
+    /// `f(base, p)` computed in the UCS axes: both points are turned so the UCS X axis lies along
+    /// world X, `f` runs there, and its answer is turned back. For aids that only depend on
+    /// directions and distances from `base` (ortho), which makes them follow a turned UCS.
+    pub fn about(&self, base: Vec2, p: Vec2, f: impl FnOnce(Vec2, Vec2) -> Vec2) -> Vec2 {
+        if self.angle == 0.0 || !self.angle.is_finite() {
+            return f(base, p);
+        }
+        let r = f(base.rotate(-self.angle), p.rotate(-self.angle)).rotate(self.angle);
+        if r.is_finite() { r } else { p }
+    }
+
     /// The system through three points: the new origin, a point on the positive X axis and a point
     /// on the positive Y side (AutoCAD's 3point). The Y point only fixes handedness: a mirrored
     /// system is refused, as the drawing plane cannot flip.

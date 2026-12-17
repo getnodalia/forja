@@ -118,11 +118,11 @@ pub fn lattice_snap(p: Vec2, d: f64, origin: Vec2, angle: f64) -> Vec2 {
 /// isometric lattice, and the settings with grid snap off so the rectangular grid leaves it be.
 /// Otherwise both unchanged, also when PolarSnap (SNAPTYPE 1) is the snap type: snap mode then
 /// steps along the tracking paths instead.
-pub(crate) fn grid_snap(doc: &forja_doc::Drawing, mut s: Settings, p: Vec2) -> (Vec2, Settings) {
+pub(crate) fn grid_snap(doc: &forja_doc::Drawing, ucs: &crate::ucs::CurrentUcs, mut s: Settings, p: Vec2) -> (Vec2, Settings) {
     if !(s.snapmode && s.isodraft) || s.polarsnap {
         return (p, s);
     }
-    let (origin, angle) = super::grid_frame(doc);
+    let (origin, angle) = super::grid_frame_in(doc, ucs);
     s.snapmode = false;
     (lattice_snap(p, s.snapunit.y, origin, angle), s)
 }
@@ -150,6 +150,16 @@ pub fn constrain(s: &Settings, base: Vec2, p: Vec2) -> Vec2 {
     let dir = nearest_axis(s.isoplane, p - base);
     let r = base + dir * (p - base).dot(dir);
     if r.is_finite() { r } else { p }
+}
+
+/// [`constrain`] along the axes of `ucs`; the isometric axes are the UCS's.
+pub fn constrain_in(ucs: &crate::ucs::CurrentUcs, s: &Settings, base: Vec2, p: Vec2) -> Vec2 {
+    ucs.about(base, p, |b, q| constrain(s, b, q))
+}
+
+/// [`ortho`] along the axes of `ucs`.
+pub fn ortho_in(ucs: &crate::ucs::CurrentUcs, s: &Settings, base: Vec2, p: Vec2) -> Vec2 {
+    ucs.about(base, p, |b, q| ortho(s, b, q))
 }
 
 /// Ortho at the cursor: [`constrain`], and with isometric snap on, whole snap steps along the

@@ -1,6 +1,6 @@
 # Command inventory: AutoCAD 2D commands against Forja
 
-> **Version:** 3 · **Date:** 2026-12-17 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
+> **Version:** 4 · **Date:** 2026-12-17 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
 
 An honest, command-level comparison. It complements the menu-breadth list in
 [parity-checklist.md](parity-checklist.md) (generated, 299 of 491 menu items, most of the rest are
@@ -41,7 +41,7 @@ engine command with its own tests and a place in the NDL ribbon.
 
 | # | Gap | Why it ranks here |
 |---|---|---|
-| 1 | **User coordinate systems**: `UCS` is in (2D: origin, 3 point, object, Z rotation, previous, save, restore, delete, world; typed points, polar angles, readout and icon follow it; saved in UCSORG/UCSXDIR/UCSYDIR/UCSNAME). Still missing: grid, snap, ortho and polar tracking aligned to the UCS, `UCSICON` options, `PLAN`, view and face options and any UCS that tilts out of the XY plane | Work on a rotated plan axis (site plans, building drawings) is possible by typing, but the grid and ortho still follow the world axes |
+| 1 | **User coordinate systems**: `UCS` is in (2D: origin, 3 point, object, Z rotation, previous, save, restore, delete, world; typed points, polar angles, readout and icon follow it; saved in UCSORG/UCSXDIR/UCSYDIR/UCSNAME). The snap grid, its drawn grid, isometric lattice, ortho and polar tracking follow the UCS axes (SNAPBASE and SNAPANG are read in it). Still missing: `UCSICON` options, `PLAN`, view and face options and any UCS that tilts out of the XY plane | Work on a rotated plan axis (site plans, building drawings) now snaps, orthos and tracks along that axis; the gaps are the icon options and returning the view to plan |
 | 2 | **Text tools**: `SCALETEXT`, `JUSTIFYTEXT` and `TXTEXP` are in (TEXT and MTEXT; base point options, new height, match object or scale factor; re-justification that keeps the text where it is drawn; text exploded into lines and polylines, MTEXT colour runs kept). Still missing: `SPELL`, `QTEXT`, and annotative paper height and attribute texts in SCALETEXT | Daily annotation clean-up on imported drawings; small and well bounded |
 | 3 | **Fields**: `FIELD`, `UPDATEFIELD` (object, date, drawing property, sheet number) | Title blocks and schedules rely on them; tables already hold values only |
 | 4 | **Layer tools**: `LAYTRANS` (layer translator to a standard), `LAYWALK`, `LAYVPI`, `LAYERRECONCILE` | CAD-standard clean-up of foreign drawings |
@@ -58,3 +58,4 @@ engine command with its own tests and a place in the NDL ribbon.
 | 1 | 2026-12-11 | First inventory: 288 of 382 listed 2D commands present by name |
 | 2 | 2026-12-11 | `UCS` (2D) added: 289 of 382 |
 | 3 | 2026-12-17 | `SCALETEXT`, `JUSTIFYTEXT` and `TXTEXP` added: 292 of 382 |
+| 4 | 2026-12-17 | Drafting aids follow the UCS (no new command): still 292 of 382; ranked item 1 narrowed |
