@@ -102,6 +102,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.toggle.cmdline", "Command Line", &["Window", "Command Line"], Some("Cmd+9")),
     ("ui.toggle.viewcube", "ViewCube", &["View", "ViewCube", "On"], None),
     ("ui.toggle.ucsicon", "UCS Icon", &["View", "UCS Icon", "On"], None),
+    ("ucsicon", "UCS Icon Options", &[], None),
     ("ui.theme.system", "Use System Setting", &["View", "Interface Theme", "Use System Setting"], None),
     ("ui.theme.light", "Light", &["View", "Interface Theme", "Light"], None),
     ("ui.theme.dark", "Dark", &["View", "Interface Theme", "Dark"], None),
@@ -314,6 +315,7 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
             toggle(&mut app.ui.show_ucs_icon, params);
             Ok(Value::Null)
         }
+        "ucsicon" => ucsicon(app, params),
         "ui.toggle.menubar" => {
             toggle(&mut app.ui.in_window_menu, params);
             Ok(Value::Null)
@@ -326,6 +328,38 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
         _ => return None,
     };
     Some(result)
+}
+
+/// UCSICON: `option` on, off, origin (icon at the UCS origin when it fits) or noorigin (always in
+/// the corner), and `size` 5 to 95. Nothing given reports the state.
+fn ucsicon(app: &mut CadApp, params: &Value) -> Result<Value, String> {
+    let option = params.get("option").map(|v| v.as_str().map(str::to_ascii_lowercase).ok_or("`option` must be text")).transpose()?;
+    let size = match params.get("size") {
+        None | Some(Value::Null) => None,
+        Some(v) => match v.as_u64().filter(|n| (5..=95).contains(n)) {
+            Some(n) => Some(n as u32),
+            None => return Err("`size` must be a whole number from 5 to 95".into()),
+        },
+    };
+    // Checked before anything changes, so a refused call leaves the icon as it was.
+    let (show, origin) = match option.as_deref() {
+        None => (None, None),
+        Some("on") => (Some(true), None),
+        Some("off") => (Some(false), None),
+        Some("origin" | "or") => (Some(true), Some(true)),
+        Some("noorigin" | "n") => (None, Some(false)),
+        Some(other) => return Err(format!("unknown option \"{}\" (on, off, origin or noorigin)", other.chars().take(40).collect::<String>())),
+    };
+    if let Some(v) = show {
+        app.ui.show_ucs_icon = v;
+    }
+    if let Some(v) = origin {
+        app.ui.ucs_icon_at_origin = v;
+    }
+    if let Some(n) = size {
+        app.ui.ucs_icon_size = n;
+    }
+    Ok(json!({"on": app.ui.show_ucs_icon, "origin": app.ui.ucs_icon_at_origin, "size": app.ui.ucs_icon_size}))
 }
 
 fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {

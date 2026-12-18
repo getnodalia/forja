@@ -168,11 +168,35 @@ pub fn ucs_icon_frame(canvas: Rect, angle: f64) -> (Pos2, Vec2, Vec2, f32) {
     (pos2(canvas.left() + 80.0, canvas.bottom() - 80.0), vec2(c, -s), vec2(-s, -c), 45.0)
 }
 
+/// The icon's frame: origin, screen directions of its X and Y arms, arm length.
+pub type IconFrame = (Pos2, Vec2, Vec2, f32);
+
+/// Where the UCS icon goes. `ucs_angle` and the view `twist` (radians) give the arms' screen
+/// directions; `origin` is where the UCS origin lies on screen, used when the icon is set to sit
+/// there and the whole icon fits on the canvas around it, else the icon takes its corner.
+/// `size_pct` (5 to 95, 50 = the standard size) scales the arms.
+pub fn place_ucs_icon(canvas: Rect, ucs_angle: f64, twist: f64, origin: Option<Pos2>, size_pct: u32) -> IconFrame {
+    let (corner, dx, dy, len) = ucs_icon_frame(canvas, ucs_angle + twist);
+    let len = len * size_pct.clamp(5, 95) as f32 / 50.0;
+    match origin {
+        Some(p) if p.is_finite() && canvas.shrink(len + 14.0).contains(p) => (p, dx, dy, len),
+        _ => (corner, dx, dy, len),
+    }
+}
+
+/// Whether the X arm runs straight across the screen (the usual, unrotated icon).
+pub fn icon_is_level(frame: &IconFrame) -> bool {
+    frame.1.y.abs() < 1e-6 && frame.1.x > 0.0
+}
+
 /// The UCS icon's clickable parts: the X arm and the Y arm (one square around a rotated icon).
-pub fn ucs_arms(canvas: Rect, angle: f64) -> [Rect; 2] {
-    let (o, _, _, len) = ucs_icon_frame(canvas, angle);
-    if angle.rem_euclid(std::f64::consts::TAU) < 1e-9 {
-        return [Rect::from_min_max(o + vec2(-8.0, -8.0), o + vec2(80.0, 8.0)), Rect::from_min_max(o + vec2(-8.0, -82.0), o + vec2(8.0, 8.0))];
+pub fn ucs_arms(frame: &IconFrame) -> [Rect; 2] {
+    let (o, _, _, len) = *frame;
+    if icon_is_level(frame) {
+        return [
+            Rect::from_min_max(o + vec2(-8.0, -8.0), o + vec2(len + 20.0, 8.0)),
+            Rect::from_min_max(o + vec2(-8.0, -(len + 22.0)), o + vec2(8.0, 8.0)),
+        ];
     }
     let r = Rect::from_center_size(o, Vec2::splat(2.0 * (len + 14.0)));
     [r, r]
@@ -180,15 +204,14 @@ pub fn ucs_arms(canvas: Rect, angle: f64) -> [Rect; 2] {
 
 /// Make the UCS icon clickable: hovering highlights it, a click (either button) opens the
 /// coordinate-system menu.
-pub fn ucs_icon(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
+pub fn ucs_icon(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect, frame: IconFrame) {
     let t = Tokens::get();
-    let angle = app.session.ucs().angle;
-    let [x, y] = ucs_arms(canvas, angle);
+    let [x, y] = ucs_arms(&frame);
     let rx = ui.interact(x, ui.scope_id().with("ucs_x"), Sense::click_and_drag());
     let ry = ui.interact(y, ui.scope_id().with("ucs_y"), Sense::click_and_drag());
     let resp = (rx | ry).on_hover_cursor(CursorIcon::PointingHand).on_hover_text(crate::tl!("UCS icon: World Coordinate System"));
     if resp.hovered() {
-        let (o, dx, dy, len) = ucs_icon_frame(canvas, angle);
+        let (o, dx, dy, len) = frame;
         let st = Stroke::new(2.0, t.hover);
         let p = ui.painter_at(canvas);
         p.line_segment([o, o + dx * len], st);
@@ -204,6 +227,7 @@ fn ucs_menu(app: &mut CadApp, popup: egui::Popup<'_>) {
     let mut hide = false;
     let mut run: Option<serde_json::Value> = None;
     let mut new_ucs = false;
+    let mut at_origin: Option<bool> = None;
     let current = app.session.ucs();
     let saved: Vec<String> = app.session.doc().map(|d| d.ucss.iter().map(|u| u.name.clone()).collect()).unwrap_or_default();
     popup.show(|ui| {
@@ -222,6 +246,10 @@ fn ucs_menu(app: &mut CadApp, popup: egui::Popup<'_>) {
             new_ucs = true;
             ui.close();
         }
+        if ui.choice(app.ui.ucs_icon_at_origin, crate::tl!("Show at Origin")).clicked() {
+            at_origin = Some(!app.ui.ucs_icon_at_origin);
+            ui.close();
+        }
         if ui.button(crate::tl!("Hide UCS Icon")).clicked() {
             hide = true;
             ui.close();
@@ -232,6 +260,9 @@ fn ucs_menu(app: &mut CadApp, popup: egui::Popup<'_>) {
     }
     if new_ucs {
         app.start("ucs");
+    }
+    if let Some(on) = at_origin {
+        let _ = app.run("ucsicon", json!({"option": if on { "origin" } else { "noorigin" }}));
     }
     if hide {
         let _ = app.run("ui.toggle.ucsicon", json!({"on": false}));
@@ -327,7 +358,7 @@ mod tests {
     #[test]
     fn ucs_icon_and_wcs_pill_open_the_coordinate_system_menu() {
         let (mut app, ctx) = app_and_ctx();
-        let [x, _] = ucs_arms(canvas(&app), 0.0);
+        let [x, _] = ucs_arms(&ucs_icon_frame(canvas(&app), 0.0));
         click(&mut app, &ctx, x.center(), egui::PointerButton::Primary);
         assert!(menu_shown(&ctx), "UCS icon menu");
         assert!(app.session.pending_window.is_none(), "the click stayed on the icon");
@@ -335,5 +366,31 @@ mod tests {
         click(&mut app, &ctx, l.pill.center(), egui::PointerButton::Primary);
         assert!(menu_shown(&ctx), "WCS menu");
         assert!(app.session.pending_window.is_none());
+    }
+
+    #[test]
+    fn the_icon_sits_at_the_origin_only_when_the_whole_icon_fits() {
+        let canvas = Rect::from_min_size(pos2(0.0, 0.0), vec2(800.0, 600.0));
+        let corner = place_ucs_icon(canvas, 0.0, 0.0, None, 50);
+        assert_eq!((corner.0, corner.3), (pos2(36.0, 566.0), 60.0));
+        let at = pos2(400.0, 300.0);
+        assert_eq!(place_ucs_icon(canvas, 0.0, 0.0, Some(at), 50).0, at);
+        // Too near the edge for its arms: back to the corner.
+        assert_eq!(place_ucs_icon(canvas, 0.0, 0.0, Some(pos2(790.0, 300.0)), 50).0, corner.0);
+        assert_eq!(place_ucs_icon(canvas, 0.0, 0.0, Some(pos2(f32::NAN, 1.0)), 50).0, corner.0);
+    }
+
+    #[test]
+    fn size_scales_the_arms_and_the_view_twist_turns_them() {
+        let canvas = Rect::from_min_size(pos2(0.0, 0.0), vec2(800.0, 600.0));
+        assert_eq!(place_ucs_icon(canvas, 0.0, 0.0, None, 25).3, 30.0);
+        assert_eq!(place_ucs_icon(canvas, 0.0, 0.0, None, 95).3, 114.0);
+        assert_eq!(place_ucs_icon(canvas, 0.0, 0.0, None, 1).3, 6.0, "clamped to 5 %");
+        // A quarter turn of the view lifts the X arm to point up the screen.
+        let f = place_ucs_icon(canvas, 0.0, std::f64::consts::FRAC_PI_2, None, 50);
+        assert!(f.1.x.abs() < 1e-6 && (f.1.y + 1.0).abs() < 1e-6, "{:?}", f.1);
+        // Turned UCS and opposite twist cancel out: the usual level icon.
+        let level = place_ucs_icon(canvas, 0.5, -0.5, None, 50);
+        assert!(icon_is_level(&level));
     }
 }
