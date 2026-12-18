@@ -67,7 +67,7 @@ pub(super) fn target(s: &Session) -> Result<Target> {
 }
 
 /// A twist kept as files hold it: [0, 2π).
-fn normal(twist: f64) -> f64 {
+pub(super) fn normal(twist: f64) -> f64 {
     forja_geom::norm_angle(twist)
 }
 
@@ -132,7 +132,7 @@ pub(super) fn record_viewport_edit(s: &mut Session, before: (Arc<forja_doc::Draw
 }
 
 /// The drawing and selection now, for [`record_viewport_edit`].
-fn snapshot(s: &Session) -> Result<(Arc<forja_doc::Drawing>, Vec<Handle>)> {
+pub(super) fn snapshot(s: &Session) -> Result<(Arc<forja_doc::Drawing>, Vec<Handle>)> {
     let st = s.state()?;
     Ok((st.doc.clone(), st.selection.clone()))
 }

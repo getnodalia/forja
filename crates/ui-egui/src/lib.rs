@@ -112,6 +112,11 @@ pub struct UiState {
     pub show_command_line: bool,
     pub show_viewcube: bool,
     pub show_ucs_icon: bool,
+    /// UCSICON Origin: the icon sits at the UCS origin when the whole icon fits on the canvas around
+    /// it (else in the corner). Off: always in the corner, as before.
+    pub ucs_icon_at_origin: bool,
+    /// UCSICON size, 5 to 95 (50 is the standard arm length).
+    pub ucs_icon_size: u32,
     pub show_layer_list: bool,
     /// Keep the system cursor visible over the drawing area (a small crosshair at the centre of the
     /// drawn one) instead of hiding it. Screen magnifiers (Windows Magnifier "follow the mouse
@@ -211,6 +216,8 @@ impl Default for UiState {
             show_command_line: true,
             show_viewcube: true,
             show_ucs_icon: true,
+            ucs_icon_at_origin: false,
+            ucs_icon_size: 50,
             show_layer_list: true,
             system_cursor: false,
             toolset_tab: "Drafting".into(),

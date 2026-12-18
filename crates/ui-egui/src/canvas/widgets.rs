@@ -48,16 +48,23 @@ pub(super) fn draw_lock(p: &egui::Painter, c: Pos2, color: Color32) {
     ));
 }
 
-pub(super) fn draw_ucs_icon(p: &egui::Painter, rect: Rect, angle: f64) {
+pub(super) fn draw_ucs_icon(p: &egui::Painter, frame: &crate::viewcube::IconFrame, at_origin: bool) {
     let t = Tokens::get();
-    let (o, dx, dy, len) = crate::viewcube::ucs_icon_frame(rect, angle);
+    let (o, dx, dy, len) = *frame;
     let st = Stroke::new(1.0, t.canvas_ink);
     p.line_segment([o, o + dx * len], st);
     p.line_segment([o, o + dy * len], st);
-    p.rect_stroke(Rect::from_center_size(o, vec2(9.0, 9.0)), 0.0, st, egui::StrokeKind::Middle);
+    if !at_origin {
+        p.rect_stroke(Rect::from_center_size(o, vec2(9.0, 9.0)), 0.0, st, egui::StrokeKind::Middle);
+    }
     let f = egui::FontId::proportional(13.0);
     let (x_at, y_at) = (o + dx * (len + 10.0), o + dy * (len + 10.0));
-    if angle.rem_euclid(std::f64::consts::TAU) < 1e-9 {
+    if at_origin {
+        let c = Stroke::new(1.0, t.canvas_ink);
+        p.line_segment([o + vec2(-6.0, 0.0), o + vec2(6.0, 0.0)], c);
+        p.line_segment([o + vec2(0.0, -6.0), o + vec2(0.0, 6.0)], c);
+    }
+    if crate::viewcube::icon_is_level(frame) {
         p.text(x_at, egui::Align2::LEFT_CENTER, crate::tl!("X"), f.clone(), t.canvas_ink);
         p.text(y_at, egui::Align2::CENTER_BOTTOM, crate::tl!("Y"), f, t.canvas_ink);
     } else {

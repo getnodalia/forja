@@ -12,6 +12,7 @@ use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step, View};
 
 mod dview;
 mod named_views;
+mod plan;
 mod vports;
 
 pub(super) use vports::{config_names, config_tiles, model_vports, tile_model};
@@ -97,6 +98,7 @@ pub fn specs() -> Vec<CommandSpec> {
         .noundo()
         .transparent(),
         dview::spec(),
+        plan::spec(),
         CommandSpec::new("view.set", "Set View", run_view_set)
             .params("{center: [x,y], height, twist?: degrees (default: keep the current twist; in a layout viewport it is the viewport's twist, an undoable edit; not in Paper space)}")
             .noundo(),
