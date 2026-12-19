@@ -16,15 +16,22 @@ use nodalia_theme::engineering::preferences as prefs;
 /// The tabs: (id in the dialog name, label).
 pub(super) const TABS: [(&str, &str); 6] = [
     ("display", "Display"),
+    ("preferences", "User Preferences"),
+    ("profiles", "Profiles"),
     ("files", "Open and Save"),
     ("drafting", "Drafting"),
     ("selection", "Selection"),
-    ("preferences", "User Preferences"),
-    ("profiles", "Profiles"),
 ];
 
-const WIDTH: f32 = 900.0;
-const HEIGHT: f32 = 470.0;
+/// The sidebar group a tab sits in, as Circuito and Ábaco group theirs: how the app looks and
+/// behaves, then what the drawing work needs.
+fn group(id: &str) -> &'static str {
+    match id {
+        "files" | "drafting" | "selection" => crate::tl!("Design"),
+        _ => crate::tl!("Interface"),
+    }
+}
+
 
 /// What a tab's settings are called, so the search finds the tab that holds one.
 fn tab_keywords(id: &str) -> String {
@@ -70,51 +77,47 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
     let mut next_tab = None;
     let mut start = None;
     let mut close = false;
-    let center = ctx.content_rect().center();
-    crate::ndl_window::Window::new(crate::tl!("Options"))
-        .id(egui::Id::unique("cc_options"))
-        .open(open)
-        .resizable(false)
-        .collapsible(false)
-        .pivot(egui::Align2::CENTER_CENTER)
-        .default_pos(center)
-        .show(ctx, |ui| {
-            ui.set_width(WIDTH);
-            let look = crate::menus::look();
-            let pages: Vec<prefs::Page> = TABS.iter().map(|(id, label)| prefs::Page::new(id, crate::i18n::t(label), crate::tl!("Options"))).collect();
-            let mut state = ui.data(|d| d.get_temp::<prefs::State>(egui::Id::NULL.with("forja_options_state"))).unwrap_or_default();
-            if state.query.is_empty() {
-                state.page = tab.to_owned();
-            }
-            let before = state.page.clone();
-            let labels = prefs::Labels { search: crate::tl!("Search settings"), no_match: crate::tl!("No setting matches") };
-            ui.allocate_ui(vec2(WIDTH, HEIGHT), |ui| {
-                prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| {
-                    let words = tab_keywords(id);
-                    cx.block(ui, &words, |ui| match id {
-                        "files" => files(app, ui, &mut changes),
-                        "drafting" => drafting(app, ui, &mut changes, &mut start),
-                        "selection" => selection(app, ui, &mut changes),
-                        "preferences" => preferences(app, ui, &mut changes),
-                        "profiles" => profiles(app, ui, &mut changes),
-                        _ => display(app, ui, &mut changes),
-                    });
-                });
-            });
-            if state.page != before {
-                next_tab = TABS.iter().find(|(id, _)| *id == state.page).map(|(id, _)| *id);
-            }
-            ui.data_mut(|d| d.insert_temp(egui::Id::NULL.with("forja_options_state"), state));
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Close")).clicked() {
-                        close = true;
-                    }
-                    ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
+    let look = crate::menus::look();
+    let width = (ctx.content_rect().width() - 80.0).clamp(560.0, 860.0);
+    let height = (ctx.content_rect().height() - 190.0).clamp(280.0, 520.0);
+    let frame = nodalia_theme::engineering::island(&look)
+        .inner_margin(16)
+        .stroke(Stroke::new(1.0, nodalia_theme::for_egui::color(look.palette.border_subtle)));
+    let about = nodalia_theme::engineering::about_look(&look);
+    let response = crate::modal::instant(ctx, egui::Id::unique("cc_options")).frame(frame).show(ctx, |ui| {
+        ui.set_width(width.min(ctx.content_rect().width() - 40.0));
+        close = nodalia_theme::about::heading(ui, &about, crate::tl!("Options"), egui::Id::NULL.with("forja.options.close")).closed;
+        ui.add_space(6.0);
+        let pages: Vec<prefs::Page> = TABS.iter().map(|(id, label)| prefs::Page::new(id, crate::i18n::t(label), group(id))).collect();
+        let mut state = ui.data(|d| d.get_temp::<prefs::State>(egui::Id::NULL.with("forja_options_state"))).unwrap_or_default();
+        if state.query.is_empty() {
+            state.page = tab.to_owned();
+        }
+        let before = state.page.clone();
+        let labels = prefs::Labels { search: crate::tl!("Search settings"), no_match: crate::tl!("No setting matches") };
+        ui.allocate_ui(vec2(width - 40.0, height), |ui| {
+            prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| {
+                let words = tab_keywords(id);
+                cx.block(ui, &words, |ui| match id {
+                    "files" => files(app, ui, &mut changes),
+                    "drafting" => drafting(app, ui, &mut changes, &mut start),
+                    "selection" => selection(app, ui, &mut changes),
+                    "preferences" => preferences(app, ui, &mut changes),
+                    "profiles" => profiles(app, ui, &mut changes),
+                    _ => display(app, ui, &mut changes),
                 });
             });
         });
+        if state.page != before {
+            next_tab = TABS.iter().find(|(id, _)| *id == state.page).map(|(id, _)| *id);
+        }
+        ui.data_mut(|d| d.insert_temp(egui::Id::NULL.with("forja_options_state"), state));
+        ui.add_space(6.0);
+        ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
+    });
+    if response.should_close() {
+        close = true;
+    }
     if close {
         *open = false;
     }
