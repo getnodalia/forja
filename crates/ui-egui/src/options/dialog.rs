@@ -32,7 +32,6 @@ fn group(id: &str) -> &'static str {
     }
 }
 
-
 /// What a tab's settings are called, so the search finds the tab that holds one.
 fn tab_keywords(id: &str) -> String {
     let words: &[&str] = match id {
