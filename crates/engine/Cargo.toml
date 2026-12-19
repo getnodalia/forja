@@ -21,6 +21,8 @@ forja-constraints = { workspace = true }
 forja-fonts = { workspace = true }
 forja-render = { workspace = true }
 nodalia-docpath = { workspace = true }
+# Spelling (word lists come from nodalia-i18n at build time, optional).
+nodalia-proof = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

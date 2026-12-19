@@ -31,6 +31,7 @@ mod mesh;
 mod mleader_content;
 mod mleader_edit;
 mod modify;
+mod spell;
 pub(crate) mod ucs;
 pub(crate) use modify::Erased;
 mod modify2;
@@ -223,6 +224,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(txt2mtxt::specs());
         v.extend(text_tools::specs());
         v.extend(field::specs());
+        v.extend(spell::specs());
         v.extend(constraints::specs());
         v.extend(lisp::specs());
         v

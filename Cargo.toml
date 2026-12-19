@@ -41,6 +41,7 @@ nodalia-jsonrpc = { git = "https://github.com/getnodalia/foundation", rev = "86a
 nodalia-svg = { git = "https://github.com/getnodalia/foundation", rev = "83c36c038523c3ddf232ccf8b87bac3ff0085f7b", default-features = false }
 # Which paths stored in a drawing (xrefs, data links) may be opened.
 nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "65a463571dd29bc67bee88b9c096b96888c2c3c3" }
+nodalia-proof = { version = "=0.1.0", git = "https://github.com/getnodalia/foundation", rev = "cc4a0d8d7e54ccbc4de8858d813129011336eaad" }
 # PDF writing (krilla) for plots, and reading them back in tests. The root patches below pin
 # nodalia-pdf's patched backends to the same revision (Cargo ignores dependency-local patches).
 nodalia-pdf = { version = "=0.1.0", git = "https://github.com/getnodalia/foundation", rev = "65a463571dd29bc67bee88b9c096b96888c2c3c3", default-features = false }
