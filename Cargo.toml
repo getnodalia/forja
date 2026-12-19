@@ -95,7 +95,7 @@ web-time = "1.1"
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
 # The loading banner shown while the app prepares itself, and its switch in Preferences.
-nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "68fd2a5c949a641d91486c7c132059738409fac6" }
+nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "9c89ea9d1b7adf67da766783ac6352271f7ae0ae" }
 rfd = "0.17"
 arboard = { version = "3.6", default-features = false }
 
@@ -143,7 +143,3 @@ egui_glow = { git = "https://github.com/getnodalia/foundation", rev = "64cb31c03
 egui_kittest = { git = "https://github.com/getnodalia/foundation", rev = "64cb31c03120d9f6fcabd7415b039995e0607713" }
 eframe = { git = "https://github.com/getnodalia/foundation", rev = "64cb31c03120d9f6fcabd7415b039995e0607713" }
 winit = { git = "https://github.com/getnodalia/foundation", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
-
-
-[patch."https://github.com/getnodalia/nodalia-design"]
-nodalia-splash = { path = "../nodalia-design/packages/splash/crate" }
