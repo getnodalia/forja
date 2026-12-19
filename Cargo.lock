@@ -1554,6 +1554,7 @@ dependencies = [
  "forja-mcp",
  "forja-ui-egui",
  "hidapi",
+ "image",
  "log",
  "muda",
  "nodalia-global-menu",

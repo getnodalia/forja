@@ -306,6 +306,11 @@ const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/forja-macos
 #[cfg(not(target_os = "macos"))]
 const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/forja-256.png");
 
+/// The loading banner's background: a photograph of the Eiffel Tower under construction (1888),
+/// public domain; see `ATTRIBUTION.md`.
+const SPLASH_BACKDROP_JPG: &[u8] = include_bytes!("../../../assets/splash/forja.jpg");
+const SPLASH_CREDIT: &str = "Tour Eiffel, July 1888 · public domain · Wikimedia Commons";
+
 fn app_icon() -> Option<egui::IconData> {
     eframe::icon_data::from_png_bytes(APP_ICON_PNG).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
@@ -611,6 +616,14 @@ impl Boot {
         let mut splash = nodalia_splash::Splash::new("Forja", forja_engine::build_version(), colors).with_status(i18n::tr(language, "Starting"));
         if let Some(icon) = app_icon() {
             splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
+        }
+        match image::load_from_memory_with_format(SPLASH_BACKDROP_JPG, image::ImageFormat::Jpeg) {
+            Ok(img) => {
+                let rgba = img.to_rgba8();
+                let (w, h) = rgba.dimensions();
+                splash = splash.with_backdrop_rgba(rgba.into_raw(), w, h).with_credit(SPLASH_CREDIT);
+            }
+            Err(e) => log::warn!("loading banner picture: {e}"),
         }
         Boot::Loading { splash, loader: nodalia_splash::Loader::spawn(ctx, prepare), loaded: None, build: Some(build), failed: None, started }
     }
