@@ -1,6 +1,7 @@
 //! Layers: LAYER (programmatic sub-ids, -LAYER prompts), layer tools (LAYMCUR, LAYISO, LAYOFF, LAYFRZ…).
 
 mod prompts;
+mod tools;
 
 use forja_color::Color;
 use forja_doc::{Layer, Lineweight};
@@ -68,6 +69,17 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Format", "Layer Tools", "Layer Delete"])
             .params("{names: [...]} (deletes the layers and every object on them)")
             .interactive(|_| Ok(Box::new(merge::LayerRemove::delete()))),
+        CommandSpec::new("laytrans", "Layer Translator", tools::run_laytrans)
+            .menu(&["Format", "Layer Tools", "Layer Translator"])
+            .params("{map: {\"Old\": \"New\"} | [{from, to}], standard?: [{name, color?, linetype?, lineweight?, ...}]} (moves the objects of each old layer to the standard layer, which takes the standard's properties, then deletes the old layer)"),
+        CommandSpec::new("laywalk", "Layer Walk", tools::run_laywalk)
+            .menu(&["Format", "Layer Tools", "Layer Walk"])
+            .params("{names | pattern, restore?} (shows only the matching layers; `restore: true` brings the layers back)")
+            .interactive(|_| Ok(Box::new(tools::WalkM))),
+        CommandSpec::new("layvpi", "Isolate Layer in Current Viewport", tools::run_layvpi)
+            .menu(&["Format", "Layer Tools", "Isolate Layer to Current Viewport"])
+            .params("{handles?, layers?, viewport?} (freezes every other layer in the active layout viewport)")
+            .interactive(|_| Ok(Box::new(SelectRun::single("layvpi", "LAYVPI", "Select an object on the layer to isolate in the current viewport")))),
     ]
 }
 

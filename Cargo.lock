@@ -1644,6 +1644,7 @@ dependencies = [
 name = "forja-engine"
 version = "0.16.0"
 dependencies = [
+ "chrono",
  "forja-bim",
  "forja-civil",
  "forja-color",

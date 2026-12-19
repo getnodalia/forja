@@ -1707,3 +1707,10 @@ menu	View	视图
 	Plan View	平面视图
 	UCS Icon Options	坐标系图标选项
 	Show at Origin	在原点显示
+	Field...	字段...
+	Update Field	更新字段
+	Update Fields	更新字段
+	Layer Translator	图层转换器
+	Layer Walk	图层漫游
+	Isolate Layer to Current Viewport	将图层隔离到当前视口
+	Isolate Layer in Current Viewport	在当前视口中隔离图层
