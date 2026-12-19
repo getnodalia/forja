@@ -68,8 +68,10 @@ Linux.
 - **Annotation.** Dimensions with full dimension styles that follow the geometry, multileaders,
   tables, hatches and gradients, blocks with attributes, TrueType fonts and a single-stroke
   drafting font of its own.
-- **Layers and properties.** A layers palette and manager, layer tools, and a properties palette
-  that edits any selection.
+  Fields that show the date, the file name or a property of another object, and a spelling
+  check for text and multiline text.
+- **Layers and properties.** A layers palette and manager, layer tools (translate, walk, isolate in
+  a viewport, merge, state), and a properties palette that edits any selection.
 - **Open files.** DXF read and write, DWG open and save, PDF plotting, SVG and PNG export.
 - **Layouts and plotting.** Paper-space layouts, scaled and locked viewports, page setups.
 - **Parametric drawing.** Geometric and dimensional constraints that re-solve after every edit.
