@@ -13,7 +13,7 @@ use super::super::{bad, find_command, str_param};
 use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
 
 /// Layers whose names carry `|` belong to an attached xref and are managed by it.
-fn xref_layer(name: &str) -> bool {
+pub(super) fn xref_layer(name: &str) -> bool {
     name.contains('|')
 }
 
@@ -22,7 +22,7 @@ fn protected(name: &str) -> bool {
 }
 
 /// `key` as one name or a list of names.
-fn names_param(p: &Value, key: &str) -> Vec<String> {
+pub(super) fn names_param(p: &Value, key: &str) -> Vec<String> {
     match p.get(key) {
         Some(Value::String(s)) => vec![s.clone()],
         Some(Value::Array(a)) => a.iter().filter_map(Value::as_str).take(10_000).map(str::to_string).collect(),
@@ -30,7 +30,7 @@ fn names_param(p: &Value, key: &str) -> Vec<String> {
     }
 }
 
-fn plural(n: usize, one: &str) -> String {
+pub(super) fn plural(n: usize, one: &str) -> String {
     if n == 1 { format!("1 {one}") } else { format!("{n} {one}s") }
 }
 
@@ -51,7 +51,7 @@ fn source_refusal(d: &Drawing, name: &str, delete: bool) -> Option<String> {
 }
 
 /// The drawing's spelling of each named layer, checked as sources. Duplicates collapse.
-fn resolve_sources(d: &Drawing, cmd: &str, names: &[String], delete: bool) -> Result<Vec<String>> {
+pub(super) fn resolve_sources(d: &Drawing, cmd: &str, names: &[String], delete: bool) -> Result<Vec<String>> {
     let mut out: Vec<String> = Vec::new();
     for n in names {
         let l = d.layer(n.trim()).ok_or_else(|| bad(cmd, format!("no layer `{}`", n.trim())))?;
@@ -152,6 +152,30 @@ fn lower_set(names: &[String]) -> HashSet<String> {
     names.iter().map(|n| n.to_ascii_lowercase()).collect()
 }
 
+/// Move every object on the `sources` layers to `target` and delete the sources (already
+/// validated). Merging away the current layer makes the target current. Returns how many objects
+/// moved and whether the target became current.
+pub(super) fn merge_into(d: &mut Drawing, sources: &[String], target: &str) -> (usize, bool) {
+    let set = lower_set(sources);
+    let moved = for_each_store(d, &set, |store| {
+        let hs: Vec<Handle> = on_layers(store, &set).collect();
+        for h in &hs {
+            store.modify(*h, |e| e.common.layer = target.to_string());
+        }
+        hs.len()
+    });
+    forget_in_viewports(d, &set);
+    let was_current = set.contains(&d.header.str("CLAYER", "0").to_ascii_lowercase());
+    d.layers.retain(|l| !set.contains(&l.name.to_ascii_lowercase()));
+    if was_current {
+        if let Some(l) = d.layer_mut(target) {
+            l.frozen = false;
+        }
+        d.header.set_str("CLAYER", target);
+    }
+    (moved, was_current)
+}
+
 /// `laymrg {from: [names] | name, to}`: move every object on the `from` layers to `to`, then
 /// delete the `from` layers. Merging away the current layer makes the target current.
 pub(super) fn run_laymrg(s: &mut Session, p: &Value) -> Result<Value> {
@@ -165,23 +189,9 @@ pub(super) fn run_laymrg(s: &mut Session, p: &Value) -> Result<Value> {
     if sources.iter().any(|n| n.eq_ignore_ascii_case(&target)) {
         return Err(bad("laymrg", format!("cannot merge layer \"{target}\" into itself")));
     }
-    let set = lower_set(&sources);
-    let d = s.doc_mut()?;
-    let moved = for_each_store(d, &set, |store| {
-        let hs: Vec<Handle> = on_layers(store, &set).collect();
-        for h in &hs {
-            store.modify(*h, |e| e.common.layer = target.clone());
-        }
-        hs.len()
-    });
-    forget_in_viewports(d, &set);
-    d.layers.retain(|l| !set.contains(&l.name.to_ascii_lowercase()));
+    let (moved, now_current) = merge_into(s.doc_mut()?, &sources, &target);
     let mut msg = format!("Merged {} into \"{target}\": {} moved.", quoted(&sources), plural(moved, "object"));
-    if set.contains(&d.header.str("CLAYER", "0").to_ascii_lowercase()) {
-        if let Some(l) = d.layer_mut(&target) {
-            l.frozen = false;
-        }
-        d.header.set_str("CLAYER", &target);
+    if now_current {
         msg.push_str(&format!("\nLayer \"{target}\" is now current."));
     }
     Ok(json!({ "merged": sources, "into": target, "moved": moved, "message": msg }))
@@ -208,7 +218,7 @@ pub(super) fn run_laydel(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({ "deleted": sources, "erased": erased, "message": msg }))
 }
 
-fn quoted(names: &[String]) -> String {
+pub(super) fn quoted(names: &[String]) -> String {
     let list = names.iter().map(|n| format!("\"{n}\"")).collect::<Vec<_>>().join(", ");
     if names.len() == 1 { format!("layer {list}") } else { format!("layers {list}") }
 }

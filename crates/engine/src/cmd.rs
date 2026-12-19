@@ -15,6 +15,7 @@ mod draw2;
 mod draworder;
 mod edit;
 mod exchange;
+mod field;
 pub mod file;
 mod gripcmds;
 mod griphot;
@@ -221,6 +222,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(tolerance::specs());
         v.extend(txt2mtxt::specs());
         v.extend(text_tools::specs());
+        v.extend(field::specs());
         v.extend(constraints::specs());
         v.extend(lisp::specs());
         v
