@@ -392,7 +392,11 @@ fn drafting(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>, s
             preview_square(ui, aperture as f32, t.crosshair);
         });
         ui.end_row();
-
+        ui.end_row();
+    });
+    hint(ui, crate::tl!("The aperture is how near the cursor must come to a point for an object snap to find it."));
+    ui.add_space(6.0);
+    grid(ui, "options_drafting_grid", |ui| {
         let major_caption = ui.label(crate::tl!("Major grid line every"));
         let mut major = app.session.settings.gridmajor;
         if ui.add(egui::DragValue::new(&mut major).range(1..=100).suffix(format!(" {}", crate::tl!("lines")))).labelled_by(major_caption.id).changed()
@@ -401,7 +405,6 @@ fn drafting(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>, s
         }
         ui.end_row();
     });
-    hint(ui, crate::tl!("The aperture is how near the cursor must come to a point for an object snap to find it."));
     ui.add_space(8.0);
     ui.horizontal(|ui| {
         ui.label(crate::tl!("Snap, grid, polar tracking and Dynamic Input:"));
