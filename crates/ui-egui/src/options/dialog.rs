@@ -654,74 +654,78 @@ const RIGHT_CLICK: &str = "cc_options_right_click";
 fn right_click_window(o: &super::UiOptions, ctx: &egui::Context, open: &mut bool, changes: &mut Map<String, Value>) {
     use super::{CommandClick, IdleClick};
     let mut close = false;
-    crate::ndl_window::Window::new(crate::tl!("Right-Click Customization"))
-        .id(egui::Id::unique("cc_right_click"))
-        .open(open)
-        .resizable(false)
-        .collapsible(false)
-        .pivot(egui::Align2::CENTER_CENTER)
-        .default_pos(ctx.content_rect().center())
-        .show(ctx, |ui| {
-            ui.set_width(460.0);
-            let mut timed = o.time_sensitive_right_click;
-            if ui.check(&mut timed, crate::tl!("Turn on time-sensitive right-click")).changed() {
-                changes.insert("timeSensitiveRightClick".into(), json!(timed));
-            }
-            ui.add_enabled_ui(o.time_sensitive_right_click, |ui| {
-                ui.horizontal(|ui| {
-                    ui.add_space(20.0);
-                    let caption = ui.label(crate::tl!("Longer click duration:"));
-                    let mut ms = o.right_click_hold_ms;
-                    let range = super::RIGHT_CLICK_DURATIONS;
-                    if ui.add(egui::DragValue::new(&mut ms).range(range).speed(10.0)).labelled_by(caption.id).changed() {
-                        changes.insert("rightClickDuration".into(), json!(ms));
-                    }
-                    ui.label(crate::tl!("milliseconds"));
-                });
-                hint(ui, crate::tl!("While a command runs, a quick click is Enter and a longer click opens the shortcut menu."));
-            });
-            ui.add_space(6.0);
-            for (title, note, key, current) in [
-                (crate::tl!("Default Mode"), crate::tl!("No objects selected and no command running:"), "rightClickDefault", o.right_click_default),
-                (crate::tl!("Edit Mode"), crate::tl!("Objects selected and no command running:"), "rightClickEdit", o.right_click_edit),
-            ] {
-                heading(ui, title);
-                ui.group(|ui| {
-                    ui.set_width(ui.available_width());
-                    hint(ui, note);
-                    for (choice, label) in [(IdleClick::Repeat, crate::tl!("Repeat last command")), (IdleClick::Menu, crate::tl!("Shortcut Menu"))] {
-                        if ui.choice(current == choice, label).clicked() && current != choice {
-                            changes.insert(key.into(), json!(choice.as_str()));
-                        }
-                    }
-                });
-            }
-            ui.add_enabled_ui(!o.time_sensitive_right_click, |ui| {
-                heading(ui, crate::tl!("Command Mode"));
-                ui.group(|ui| {
-                    ui.set_width(ui.available_width());
-                    hint(ui, crate::tl!("While a command runs:"));
-                    for (choice, label) in [
-                        (CommandClick::Enter, crate::tl!("ENTER")),
-                        (CommandClick::Menu, crate::tl!("Shortcut Menu: always enabled")),
-                        (CommandClick::MenuWithOptions, crate::tl!("Shortcut Menu: enabled when command options are present")),
-                    ] {
-                        if ui.choice(o.right_click_command == choice, label).clicked() && o.right_click_command != choice {
-                            changes.insert("rightClickCommand".into(), json!(choice.as_str()));
-                        }
-                    }
-                });
-            });
-            ui.separator();
+    // Options is a modal, which blocks windows beneath it, so this opens as a modal on top of it.
+    let look = crate::menus::look();
+    let frame = nodalia_theme::engineering::island(&look)
+        .inner_margin(16)
+        .stroke(Stroke::new(1.0, nodalia_theme::for_egui::color(look.palette.border_subtle)));
+    let about = nodalia_theme::engineering::about_look(&look);
+    let response = crate::modal::instant(ctx, egui::Id::unique("cc_right_click")).frame(frame).show(ctx, |ui| {
+        ui.set_width(460.0);
+        if nodalia_theme::about::heading(ui, &about, crate::tl!("Right-Click Customization"), egui::Id::NULL.with("forja.rightclick.close")).closed {
+            close = true;
+        }
+        ui.add_space(6.0);
+        ui.set_width(460.0);
+        let mut timed = o.time_sensitive_right_click;
+        if ui.check(&mut timed, crate::tl!("Turn on time-sensitive right-click")).changed() {
+            changes.insert("timeSensitiveRightClick".into(), json!(timed));
+        }
+        ui.add_enabled_ui(o.time_sensitive_right_click, |ui| {
             ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Close")).clicked() {
-                        close = true;
+                ui.add_space(20.0);
+                let caption = ui.label(crate::tl!("Longer click duration:"));
+                let mut ms = o.right_click_hold_ms;
+                let range = super::RIGHT_CLICK_DURATIONS;
+                if ui.add(egui::DragValue::new(&mut ms).range(range).speed(10.0)).labelled_by(caption.id).changed() {
+                    changes.insert("rightClickDuration".into(), json!(ms));
+                }
+                ui.label(crate::tl!("milliseconds"));
+            });
+            hint(ui, crate::tl!("While a command runs, a quick click is Enter and a longer click opens the shortcut menu."));
+        });
+        ui.add_space(6.0);
+        for (title, note, key, current) in [
+            (crate::tl!("Default Mode"), crate::tl!("No objects selected and no command running:"), "rightClickDefault", o.right_click_default),
+            (crate::tl!("Edit Mode"), crate::tl!("Objects selected and no command running:"), "rightClickEdit", o.right_click_edit),
+        ] {
+            heading(ui, title);
+            ui.group(|ui| {
+                ui.set_width(ui.available_width());
+                hint(ui, note);
+                for (choice, label) in [(IdleClick::Repeat, crate::tl!("Repeat last command")), (IdleClick::Menu, crate::tl!("Shortcut Menu"))] {
+                    if ui.choice(current == choice, label).clicked() && current != choice {
+                        changes.insert(key.into(), json!(choice.as_str()));
                     }
-                });
+                }
+            });
+        }
+        ui.add_enabled_ui(!o.time_sensitive_right_click, |ui| {
+            heading(ui, crate::tl!("Command Mode"));
+            ui.group(|ui| {
+                ui.set_width(ui.available_width());
+                hint(ui, crate::tl!("While a command runs:"));
+                for (choice, label) in [
+                    (CommandClick::Enter, crate::tl!("ENTER")),
+                    (CommandClick::Menu, crate::tl!("Shortcut Menu: always enabled")),
+                    (CommandClick::MenuWithOptions, crate::tl!("Shortcut Menu: enabled when command options are present")),
+                ] {
+                    if ui.choice(o.right_click_command == choice, label).clicked() && o.right_click_command != choice {
+                        changes.insert("rightClickCommand".into(), json!(choice.as_str()));
+                    }
+                }
             });
         });
-    if close {
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(crate::tl!("Close")).clicked() {
+                    close = true;
+                }
+            });
+        });
+    });
+    if close || response.should_close() {
         *open = false;
     }
 }
