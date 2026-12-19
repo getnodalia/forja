@@ -1239,6 +1239,14 @@ menu	Modify	Edita
 	Automatic save file location	Percorso dei file di salvataggio automatico
 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	I disegni non ancora salvati su file usano la versione predefinita. 0 minuti disattiva il salvataggio automatico.
 	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Clic destro temporizzato: un clic rapido equivale a Invio, tenendo premuto si apre il menu
+	Open on the Start page instead of a new drawing	Apri sulla pagina iniziale invece che su un nuovo disegno
+	Show the loading banner while Forja opens	Mostra il banner di caricamento all’apertura di Forja
+	Starting	Avvio
+	Reading the workspace	Lettura dell’area di lavoro
+	Preparing the drawing area	Preparazione dell’area di disegno
+	Loading fonts	Caricamento dei caratteri
+	Opening Forja	Apertura di Forja
+	Both take effect the next time Forja starts.	Entrambe le opzioni valgono al prossimo avvio di Forja.
 	Turned off, a right-click while a command runs always opens the shortcut menu.	Se disattivato, un clic destro durante un comando apre sempre il menu di scelta rapida.
 	Hatch Pattern	Modello di tratteggio
 	Search for pattern	Cerca modello

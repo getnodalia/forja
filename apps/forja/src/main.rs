@@ -316,6 +316,7 @@ fn version_string() -> String {
 
 /// Parse CLI options (`--control`, `--sample`, files, `--version`), install logging and I/O hooks, build the services and app, and run eframe.
 fn main() -> eframe::Result {
+    let started = std::time::Instant::now();
     // A copy of this program started to read or write a DWG file does only that.
     if let Some(code) = forja_io::dwg_worker::serve_if_asked() {
         std::process::exit(code);
@@ -409,99 +410,277 @@ fn main() -> eframe::Result {
             b.with_close_requested_on_terminate(true);
         }));
     }
+    // The loading banner: on by default, off in Preferences, and never in an automation run.
+    let banner = control_port.is_none() && !sample && nodalia_splash::preference::enabled(vars.config_dir.as_deref());
+    let stencil = eframe::egui_wgpu::depth_format_from_bits(0, STENCIL_BITS);
     eframe::run_native(
         "Forja",
         options,
         Box::new(move |cc| {
-            let mut app = CadApp::new(Session::empty(), services());
-            // File dialogs are sheets on macOS: a modal loop inside the event handler crashes the
-            // app when the dialog is resized (#1527).
+            // Light work only: the window must be on screen at once. What needs time is `prepare`,
+            // which runs behind the banner, and `build`, which follows it on this thread.
+            let ctx = cc.egui_ctx.clone();
+            let profile = cc.storage.and_then(|s| s.get_string(forja_ui_egui::options::PROFILE_KEY));
+            let prefs = cc.storage.and_then(|s| s.get_string(forja_ui_egui::PREFS_KEY));
+            let autosave_prefs = cc.storage.and_then(|s| s.get_string(forja_ui_egui::autosave::PREFS_KEY));
+            let render_state = cc.wgpu_render_state.clone();
             #[cfg(target_os = "macos")]
-            if let Some(window) = cc.winit_window().cloned() {
-                app.services.start_pick = Some(sheet::start_pick(window, cc.egui_ctx.clone()));
-            }
-            let (workspace, restored, workspace_error) = workspace::Workspace::load(vars.config_dir.as_deref());
-            if let Some(ui) = restored {
-                app.ui = ui;
-            }
-            app.set_system_cursor_default(vars.system_cursor == Switch::On);
-            if let Some(error) = &workspace_error {
-                eprintln!("Forja workspace: {error}");
-                app.set_status(error);
-            }
-            app.system_languages = vars.locale.map(|s| vec![s]).unwrap_or_else(|| sys_locale::get_locales().collect());
-            // The user profile (Options): drafting settings, selection sizes, drawing-area colours.
-            if let Some(profile) = cc.storage.and_then(|s| s.get_string(forja_ui_egui::options::PROFILE_KEY)) {
-                app.load_profile(&profile);
-            }
-            if let Some(prefs) = cc.storage.and_then(|s| s.get_string(forja_ui_egui::PREFS_KEY)) {
-                app.load_prefs(&prefs);
-            }
-            if let Some(prefs) = cc.storage.and_then(|s| s.get_string(forja_ui_egui::autosave::PREFS_KEY)) {
-                forja_ui_egui::autosave::load_prefs(&prefs);
-            }
-            // Autosave files (SAVEFILEPATH) default to `<settings dir>/autosave`.
-            if let Some(dir) = &vars.config_dir {
-                app.enable_autosave(&dir.join("autosave"));
-                app.enable_update_check();
-                // Startup LISP (acad.lsp, acaddoc.lsp) is read from `<settings>/support`; the
-                // folder is made so it is there to put them in.
-                let support = dir.join("support");
-                if let Err(e) = std::fs::create_dir_all(&support) {
-                    log::warn!("no LISP support folder {}: {e}", support.display());
+            let window = cc.winit_window().cloned();
+            let faults = std::sync::Arc::<forja_ui_egui::gpu::GpuFaults>::default();
+            let theme = prefs
+                .as_deref()
+                .and_then(|p| serde_json::from_str::<serde_json::Value>(p).ok())
+                .and_then(|v| v.get("theme").and_then(|t| t.as_str()).and_then(forja_ui_egui::theme::ThemePref::parse))
+                .unwrap_or_default()
+                .resolve(ctx.system_theme());
+            let config_dir = vars.config_dir.clone();
+            let vars_locale = vars.locale.clone();
+            let saved_language = prefs
+                .as_deref()
+                .and_then(|p| serde_json::from_str::<serde_json::Value>(p).ok())
+                .and_then(|v| v.get("interfaceLanguage").and_then(|t| t.as_str()).and_then(i18n::Preference::parse))
+                .unwrap_or(i18n::Preference::Auto);
+            let build_faults = std::sync::Arc::clone(&faults);
+            let build_ctx = ctx.clone();
+            let build_state = render_state.clone();
+            let build = Box::new(move |prepared: Prepared| -> App {
+                let mut app = CadApp::new(Session::empty(), services());
+                app.gpu_faults = build_faults;
+                // File dialogs are sheets on macOS: a modal loop inside the event handler crashes the
+                // app when the dialog is resized (#1527).
+                #[cfg(target_os = "macos")]
+                if let Some(window) = window {
+                    app.services.start_pick = Some(sheet::start_pick(window, build_ctx.clone()));
                 }
-                app.session.set_lisp_support_dir(Some(support));
-            }
-            app.integrated_titlebar = cfg!(target_os = "macos");
-            app.ndl_window_chrome = NDL_WINDOW_CHROME;
-            if surface.present_mode == eframe::wgpu::PresentMode::AutoNoVsync {
-                app.frame_cap = Some(forja_ui_egui::gpu::FrameCap::new(240));
-            }
-            if let Some(rs) = &cc.wgpu_render_state {
-                app.set_wgpu(rs, eframe::egui_wgpu::depth_format_from_bits(0, STENCIL_BITS));
-            }
-            if let Some(port) = control_port {
-                let rx = control_server::start(port, cc.egui_ctx.clone());
-                app = app.with_control(rx);
-            }
-            if sample {
-                let _ = app.run("ui.sample", serde_json::json!({}));
-            }
-            for f in &files {
-                app.open_path(f);
-            }
-            if app.session.docs.is_empty() {
-                // In the units the profile asks for (MEASUREINIT, restored above).
-                let metric = app.session.settings.measureinit;
-                app.session.new_drawing(metric);
-            }
-            let ctx = cc.egui_ctx.clone();
-            opener.set_wake(move || ctx.request_repaint());
-            let ctx = cc.egui_ctx.clone();
-            let desktop_theme = desktop_theme::DesktopTheme::start(move || ctx.request_repaint());
-            let ctx = cc.egui_ctx.clone();
-            let system_animations = system_animations::SystemAnimations::start(move || ctx.request_repaint());
-            Ok(Box::new(App {
-                desktop_theme,
-                system_animations,
-                cad: app,
-                spacemouse: spacemouse::SpaceMouse::start(cc.egui_ctx.clone()),
-                workspace,
-                workspace_error,
-                opener,
-                #[cfg(target_os = "linux")]
-                global_menu: None,
-                #[cfg(target_os = "linux")]
-                global_menu_enabled: vars.no_native_menu != Switch::On,
-                #[cfg(target_os = "macos")]
-                native_menu: None,
-                #[cfg(target_os = "macos")]
-                menus_in_window: vars.no_native_menu == Switch::On,
-                #[cfg(target_os = "macos")]
-                movable: None,
-            }))
+                let (workspace, restored, workspace_error) = prepared.workspace;
+                if let Some(ui) = restored {
+                    app.ui = ui;
+                }
+                app.set_system_cursor_default(vars.system_cursor == Switch::On);
+                if let Some(error) = &workspace_error {
+                    eprintln!("Forja workspace: {error}");
+                    app.set_status(error);
+                }
+                app.system_languages = vars.locale.clone().map(|s| vec![s]).unwrap_or_else(|| sys_locale::get_locales().collect());
+                // The user profile (Options): drafting settings, selection sizes, drawing-area colours.
+                if let Some(profile) = &profile {
+                    app.load_profile(profile);
+                }
+                if let Some(prefs) = &prefs {
+                    app.load_prefs(prefs);
+                }
+                if let Some(prefs) = &autosave_prefs {
+                    forja_ui_egui::autosave::load_prefs(prefs);
+                }
+                // Autosave files (SAVEFILEPATH) default to `<settings dir>/autosave`.
+                if let Some(dir) = &vars.config_dir {
+                    app.enable_autosave(&dir.join("autosave"));
+                    app.enable_update_check();
+                    // Startup LISP (acad.lsp, acaddoc.lsp) is read from `<settings>/support`; the
+                    // folder is made so it is there to put them in.
+                    let support = dir.join("support");
+                    if let Err(e) = std::fs::create_dir_all(&support) {
+                        log::warn!("no LISP support folder {}: {e}", support.display());
+                    }
+                    app.session.set_lisp_support_dir(Some(support));
+                }
+                app.integrated_titlebar = cfg!(target_os = "macos");
+                app.ndl_window_chrome = NDL_WINDOW_CHROME;
+                if surface.present_mode == eframe::wgpu::PresentMode::AutoNoVsync {
+                    app.frame_cap = Some(forja_ui_egui::gpu::FrameCap::new(240));
+                }
+                let (fonts_language, fonts) = prepared.fonts;
+                app.adopt_fonts(&build_ctx, fonts_language, fonts);
+                match (prepared.gpu, &build_state) {
+                    (Some(target), Some(rs)) => app.adopt_gpu(target, rs.device.clone()),
+                    (None, Some(rs)) => app.set_wgpu(rs, stencil),
+                    _ => {}
+                }
+                if let Some(port) = control_port {
+                    let rx = control_server::start(port, build_ctx.clone());
+                    app = app.with_control(rx);
+                }
+                if sample {
+                    let _ = app.run("ui.sample", serde_json::json!({}));
+                }
+                for f in &files {
+                    app.open_path(f);
+                }
+                // Forja opens on the Start page; a new drawing only when Preferences ask for one.
+                if app.session.docs.is_empty() && !app.ui.start_on_home {
+                    // In the units the profile asks for (MEASUREINIT, restored above).
+                    let metric = app.session.settings.measureinit;
+                    app.session.new_drawing(metric);
+                }
+                let ctx = build_ctx.clone();
+                opener.set_wake(move || ctx.request_repaint());
+                let ctx = build_ctx.clone();
+                let desktop_theme = desktop_theme::DesktopTheme::start(move || ctx.request_repaint());
+                let ctx = build_ctx.clone();
+                let system_animations = system_animations::SystemAnimations::start(move || ctx.request_repaint());
+                App {
+                    desktop_theme,
+                    system_animations,
+                    cad: app,
+                    spacemouse: spacemouse::SpaceMouse::start(build_ctx.clone()),
+                    workspace,
+                    workspace_error,
+                    opener,
+                    #[cfg(target_os = "linux")]
+                    global_menu: None,
+                    #[cfg(target_os = "linux")]
+                    global_menu_enabled: vars.no_native_menu != Switch::On,
+                    #[cfg(target_os = "macos")]
+                    native_menu: None,
+                    #[cfg(target_os = "macos")]
+                    menus_in_window: vars.no_native_menu == Switch::On,
+                    #[cfg(target_os = "macos")]
+                    movable: None,
+                }
+            });
+            // The language the saved preferences ask for: the banner speaks it, and the fonts are built for it.
+            let locales: Vec<String> = vars_locale.map(|l| vec![l]).unwrap_or_else(|| sys_locale::get_locales().collect());
+            let language = saved_language.resolve(&locales);
+            let language = if forja_ui_egui::theme::can_show(language) { language } else { "en" };
+            let prepare = move |progress: &nodalia_splash::Progress| -> Prepared {
+                progress.step(0.1, i18n::tr(language, "Reading the workspace"));
+                let workspace = workspace::Workspace::load(config_dir.as_deref());
+                progress.step(0.4, i18n::tr(language, "Preparing the drawing area"));
+                let gpu = render_state.as_ref().map(|rs| forja_ui_egui::gpu::install(rs, &faults, stencil));
+                progress.step(0.7, i18n::tr(language, "Loading fonts"));
+                let fonts = (language, forja_ui_egui::theme::font_definitions(language));
+                progress.step(0.95, i18n::tr(language, "Opening Forja"));
+                Prepared { workspace, gpu, fonts }
+            };
+            Ok(Box::new(Boot::start(&ctx, banner, theme, language, prepare, build, started)))
         }),
     )
+}
+
+/// What `prepare` hands to `build`: the work that needs no window state.
+struct Prepared {
+    workspace: (workspace::Workspace, Option<forja_ui_egui::UiState>, Option<String>),
+    /// The canvas pipelines, built ahead of time; `None` when there is no GPU to build them on.
+    gpu: Option<forja_ui_egui::gpu::GpuTarget>,
+    /// The interface fonts, built for the language the saved preferences ask for.
+    fonts: (&'static str, egui::FontDefinitions),
+}
+
+/// Forja while it starts: the loading banner over the window until `prepare` has run on its worker
+/// thread, then the app itself. With the banner off, both run before the first frame instead.
+// `Loading` lives for a fraction of a second and then becomes `Ready`; boxing it would only add a hop.
+#[allow(clippy::large_enum_variant)]
+enum Boot {
+    Loading {
+        splash: nodalia_splash::Splash,
+        loader: nodalia_splash::Loader<Prepared>,
+        /// The worker's answer, held until the banner has been up long enough to read.
+        loaded: Option<Result<Prepared, String>>,
+        build: Option<Box<dyn FnOnce(Prepared) -> App>>,
+        failed: Option<String>,
+        started: std::time::Instant,
+    },
+    Ready(Box<App>),
+}
+
+impl Boot {
+    fn start(
+        ctx: &egui::Context,
+        banner: bool,
+        theme: egui::Theme,
+        language: &'static str,
+        prepare: impl FnOnce(&nodalia_splash::Progress) -> Prepared + Send + 'static,
+        build: Box<dyn FnOnce(Prepared) -> App>,
+        started: std::time::Instant,
+    ) -> Boot {
+        if !banner {
+            return Boot::Ready(Box::new(build(prepare(&nodalia_splash::Progress::detached()))));
+        }
+        // The banner already speaks in the suite's typeface; the full font chain follows with the app.
+        forja_ui_egui::theme::install_banner_fonts(ctx);
+        let p = forja_ui_egui::theme::ndl_palette_of(theme);
+        let c = forja_ui_egui::theme::ndl_color;
+        let colors = nodalia_splash::Colors::new(
+            c(p.surface_window),
+            c(p.surface_panel),
+            c(p.text_primary),
+            c(p.text_secondary),
+            c(p.accent_default),
+            c(p.control_track),
+        );
+        let mut splash = nodalia_splash::Splash::new("Forja", forja_engine::build_version(), colors).with_status(i18n::tr(language, "Starting"));
+        if let Some(icon) = app_icon() {
+            splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
+        }
+        Boot::Loading { splash, loader: nodalia_splash::Loader::spawn(ctx, prepare), loaded: None, build: Some(build), failed: None, started }
+    }
+
+    /// Moves from the banner to the app once the worker has answered.
+    fn advance(&mut self) {
+        let Boot::Loading { splash, loader, loaded, build, failed, started } = self else { return };
+        if loaded.is_none() {
+            *loaded = loader.poll();
+        }
+        if loaded.is_none() || !splash.visible_long_enough() {
+            return;
+        }
+        let (Some(result), Some(build)) = (loaded.take(), build.take()) else { return };
+        if let Some(at) = splash.first_paint() {
+            log::info!(
+                "loading banner: first frame {} ms after launch, gone after {} ms",
+                at.duration_since(*started).as_millis(),
+                started.elapsed().as_millis()
+            );
+        }
+        match result {
+            Ok(prepared) => *self = Boot::Ready(Box::new(build(prepared))),
+            Err(message) => *failed = Some(message),
+        }
+    }
+}
+
+impl eframe::App for Boot {
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        self.advance();
+        match self {
+            Boot::Ready(app) => eframe::App::logic(&mut **app, ctx, frame),
+            Boot::Loading { .. } => {}
+        }
+    }
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if let Boot::Ready(app) = self {
+            eframe::App::raw_input_hook(&mut **app, ctx, raw);
+        }
+    }
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        match self {
+            Boot::Ready(app) => eframe::App::ui(&mut **app, ui, frame),
+            Boot::Loading { splash, loader, failed, .. } => {
+                let progress = loader.progress();
+                match failed {
+                    Some(message) => {
+                        let message = format!("Forja could not start: {message}");
+                        progress.step(0.0, &message);
+                        splash.ui(ui, &progress);
+                    }
+                    None => splash.ui(ui, &progress),
+                }
+            }
+        }
+    }
+    fn on_exit(&mut self) {
+        if let Boot::Ready(app) = self {
+            eframe::App::on_exit(&mut **app);
+        }
+    }
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        if let Boot::Ready(app) = self {
+            eframe::App::save(&mut **app, storage);
+        }
+    }
+    fn persist_egui_memory(&self) -> bool {
+        false
+    }
 }
 
 #[cfg(test)]

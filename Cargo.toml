@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "xtask"]
 # default-members
 
 [workspace.package]
-version = "0.16.0"
+version = "0.17.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -94,6 +94,8 @@ web-time = "1.1"
 # the hand-over to the app already running (apps/forja/src/open_files.rs).
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
+# The loading banner shown while the app prepares itself, and its switch in Preferences.
+nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "68fd2a5c949a641d91486c7c132059738409fac6" }
 rfd = "0.17"
 arboard = { version = "3.6", default-features = false }
 
@@ -142,3 +144,6 @@ egui_kittest = { git = "https://github.com/getnodalia/foundation", rev = "64cb31
 eframe = { git = "https://github.com/getnodalia/foundation", rev = "64cb31c03120d9f6fcabd7415b039995e0607713" }
 winit = { git = "https://github.com/getnodalia/foundation", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
 
+
+[patch."https://github.com/getnodalia/nodalia-design"]
+nodalia-splash = { path = "../nodalia-design/packages/splash/crate" }

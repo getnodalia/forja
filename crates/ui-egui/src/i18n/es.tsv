@@ -738,6 +738,14 @@
 	Thaw Layer	Reutilizar capa
 	The aperture is how near the cursor must come to a point for an object snap to find it.	La apertura indica cuánto debe acercarse el cursor a un punto para que la referencia a objetos lo encuentre.
 	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Clic derecho según duración: un clic rápido equivale a Intro; mantenerlo abre el menú
+	Open on the Start page instead of a new drawing	Abrir en la página de inicio en lugar de un dibujo nuevo
+	Show the loading banner while Forja opens	Mostrar el banner de carga al abrir Forja
+	Starting	Iniciando
+	Reading the workspace	Leyendo el espacio de trabajo
+	Preparing the drawing area	Preparando el área de dibujo
+	Loading fonts	Cargando las fuentes
+	Opening Forja	Abriendo Forja
+	Both take effect the next time Forja starts.	Ambas opciones se aplican la próxima vez que se inicie Forja.
 	To	A
 	Tolerance...	Tolerancia...
 	Track orthogonally only	Rastrear solo ortogonalmente
