@@ -156,6 +156,7 @@ mod snap_tracking;
 mod snaps_more;
 mod solid_command;
 mod space_is_enter;
+mod spell;
 mod spline_degree;
 mod spline_options;
 mod stretch;

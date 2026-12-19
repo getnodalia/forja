@@ -14,6 +14,10 @@ crate (DWG reading and writing, https://github.com/hakanaktt/acadrust) is licens
 Mozilla Public License 2.0 and is used unmodified as a separate library via craft-dwg. Its source
 is available from crates.io and the repository above.
 
+Spelling (SPELL) uses nodalia-proof from getnodalia/foundation (MIT OR Apache-2.0). It carries the
+Moby word list (public domain) as its built-in English list; the larger dictionaries come from
+nodalia-i18n only when a build sets NODALIA_I18N_DIR, and are not part of this repository.
+
 
 CADCraft's icons, drafting font, hatch patterns and linetypes are drawn or defined in code.
 The UI also bundles the egui font inputs described below. The per-file list is in ATTRIBUTION.md.

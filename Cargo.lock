@@ -1660,6 +1660,7 @@ dependencies = [
  "nodalia-docpath",
  "nodalia-dxf",
  "nodalia-mime",
+ "nodalia-proof",
  "rstar",
  "serde",
  "serde_json",
@@ -3186,6 +3187,17 @@ dependencies = [
  "hayro-syntax",
  "krilla",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "nodalia-proof"
+version = "0.1.0"
+source = "git+https://github.com/getnodalia/foundation?rev=cc4a0d8d7e54ccbc4de8858d813129011336eaad#cc4a0d8d7e54ccbc4de8858d813129011336eaad"
+dependencies = [
+ "log",
+ "miniz_oxide 0.9.1",
+ "toml",
+ "unicode-normalization",
 ]
 
 [[package]]
