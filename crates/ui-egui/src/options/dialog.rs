@@ -37,7 +37,7 @@ fn tab_keywords(id: &str) -> String {
             crate::tl!("Backup copy"),
             crate::tl!("Automatic save file location"),
         ],
-        "drafting" => &[crate::tl!("Object snap marker size"), crate::tl!("Object snap aperture")],
+        "drafting" => &[crate::tl!("Object snap marker size"), crate::tl!("Object snap aperture"), crate::tl!("Major grid line every")],
         "selection" => &[
             crate::tl!("Object selection limit for display of grips"),
             crate::tl!("Window selection color:"),
@@ -57,6 +57,7 @@ fn tab_keywords(id: &str) -> String {
             crate::tl!("Layout paper"),
             crate::tl!("Crosshair size"),
             crate::tl!("Command line history"),
+            crate::tl!("Mouse wheel zoom speed"),
         ],
     };
     words.join(" ")
@@ -242,6 +243,13 @@ fn display(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
         });
         ui.end_row();
 
+        let zoom_caption = ui.label(crate::tl!("Mouse wheel zoom speed"));
+        let mut zoom = app.session.settings.zoomfactor;
+        if ui.add(egui::DragValue::new(&mut zoom).range(3..=100)).labelled_by(zoom_caption.id).changed() {
+            changes.insert("ZOOMFACTOR".into(), json!(zoom));
+        }
+        ui.end_row();
+
         let history_caption = ui.label(crate::tl!("Command line history"));
         let mut lines = app.ui.history_lines;
         if ui.add(egui::DragValue::new(&mut lines).range(0..=crate::cmdline::MAX_LINES)).labelled_by(history_caption.id).changed() {
@@ -383,6 +391,14 @@ fn drafting(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>, s
             }
             preview_square(ui, aperture as f32, t.crosshair);
         });
+        ui.end_row();
+
+        let major_caption = ui.label(crate::tl!("Major grid line every"));
+        let mut major = app.session.settings.gridmajor;
+        if ui.add(egui::DragValue::new(&mut major).range(1..=100).suffix(format!(" {}", crate::tl!("lines")))).labelled_by(major_caption.id).changed()
+        {
+            changes.insert("GRIDMAJOR".into(), json!(major));
+        }
         ui.end_row();
     });
     hint(ui, crate::tl!("The aperture is how near the cursor must come to a point for an object snap to find it."));
