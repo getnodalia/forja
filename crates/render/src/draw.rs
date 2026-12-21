@@ -2,7 +2,7 @@ use super::blocks::{insert, sub_ctx};
 use super::dim_draw::{MAX_FILL_SOLIDS, MAX_FILL_TEXTS, block_text_box, dim_text_fill, dimension, dimension_in, solid_covers, starts_text_marks};
 use super::display::{Kind, NO_LAYER, VIEWPORT_CONTENT};
 use super::props::{resolve, transparency};
-use super::text_entity::{mtext, place_text_entity};
+use super::text_entity::{mtext, place_text_entity, text_direction, text_or_box};
 use super::{
     Builder, Ctx, DimGeometry, Drawing, Entity, EntityKind, Handle, Ink, Mat3, Polyline, Prim, Vec2, dim, fill, hatch, linetype, linetype_text,
     mline, point, table, tolerance, wide,
@@ -111,11 +111,11 @@ fn entity_parts(b: &mut Builder, ctx: &Ctx, e: &Entity) {
                 t
             };
             let (sh, _) = place_text_entity(ctx.d, t, &t.value);
-            b.shaped(ctx, rgb, lw, &sh);
+            text_or_box(b, ctx, rgb, lw, text_direction(t), &sh);
         }
         EntityKind::AttDef(a) => {
             let (sh, _) = place_text_entity(ctx.d, &a.text, &a.tag);
-            b.shaped(ctx, rgb, lw, &sh);
+            text_or_box(b, ctx, rgb, lw, text_direction(&a.text), &sh);
         }
         EntityKind::MText(t) => {
             if !b.opts.text {

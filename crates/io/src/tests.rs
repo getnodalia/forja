@@ -4019,3 +4019,20 @@ fn dwg_save_keeps_the_header_variables_the_file_holds() {
         assert_eq!(back.header.vars.get("PEXTMAX"), Some(&HVal::Point(Vec3::new(100.0, 80.0, 5.0))), "{version:?}");
     }
 }
+
+/// The layers reconciled so far travel in the file, so a drawing sent out and back still tells
+/// which layers somebody added.
+#[test]
+fn the_layer_baseline_roundtrips() {
+    let mut d = Drawing::new_imperial();
+    let names = r#"["0","wände \"a\"","x\\y"]"#;
+    d.header.set_str("FORJA_LAYERBASELINE", names);
+    let back = read_dxf(write_dxf(&d).as_bytes()).unwrap();
+    assert_eq!(back.header.str("FORJA_LAYERBASELINE", ""), names);
+    #[cfg(not(target_arch = "wasm32"))]
+    assert_eq!(read(&write(&d, "x.dwg").unwrap(), "x.dwg").unwrap().header.str("FORJA_LAYERBASELINE", ""), names);
+    // No baseline, or text that is not one, writes no record.
+    assert!(!write_dxf(&Drawing::new_imperial()).contains("FORJA_LAYERBASELINE"));
+    d.header.set_str("FORJA_LAYERBASELINE", "nonsense");
+    assert!(!write_dxf(&d).contains("FORJA_LAYERBASELINE"));
+}

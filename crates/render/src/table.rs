@@ -418,6 +418,10 @@ pub(crate) fn draw(b: &mut Builder, ctx: &Ctx, t: &Table, rgb: Ink, lw: f32) {
             ..forja_fonts::MTextParams::new(tx.at, tx.height)
         };
         let layout = forja_fonts::layout_mtext_with(&tx.text, &mp);
+        if crate::text_entity::quick_text(ctx.d) {
+            crate::text_entity::text_as_box(b, ctx, style_ink(tx.color, rgb), lw, 0.0, layout.pieces.iter().map(|p| &p.shaped));
+            continue;
+        }
         for piece in &layout.pieces {
             b.shaped(ctx, style_ink(tx.color, rgb), lw, &piece.shaped);
         }
