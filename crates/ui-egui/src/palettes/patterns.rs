@@ -135,8 +135,13 @@ pub fn prompt_picker(app: &mut CadApp, ctx: &egui::Context) {
         .default_size(vec2(5.0 * (CELL + GAP) + 12.0, 5.0 * (CELL + LABEL_H + GAP) + 40.0))
         .default_pos(pos2(area.max.x - 5.0 * (CELL + GAP) - 330.0, area.min.y + 120.0))
         .show(ctx, |ui| {
-            ui.add(egui::TextEdit::singleline(&mut filter).hint_text(crate::tl!("Search for pattern")).desired_width(f32::INFINITY))
-                .on_hover_text(crate::tl!("Search for pattern"));
+            ui.add(
+                egui::TextEdit::singleline(&mut filter)
+                    .frame(crate::theme::field())
+                    .hint_text(crate::tl!("Search for pattern"))
+                    .desired_width(f32::INFINITY),
+            )
+            .on_hover_text(crate::tl!("Search for pattern"));
             ui.add_space(4.0);
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 chosen = grid(ui, &current, &filter);

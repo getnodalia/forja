@@ -451,8 +451,13 @@ fn style_manager(ctx: &egui::Context, open: &mut bool, title: &str, cmd: &'stati
                     action = Some((cmd, json!({ "name": sel })));
                 }
                 left.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut new_name).hint_text(crate::tl!("New style name")).desired_width(120.0))
-                        .on_hover_text(crate::tl!("New style name"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut new_name)
+                            .frame(crate::theme::field())
+                            .hint_text(crate::tl!("New style name"))
+                            .desired_width(120.0),
+                    )
+                    .on_hover_text(crate::tl!("New style name"));
                     let name = new_name.trim().to_string();
                     let ok = !name.is_empty() && !styles.iter().any(|s| s.name.eq_ignore_ascii_case(&name));
                     if ui.add_enabled(ok, egui::Button::new(crate::tl!("New"))).clicked() {

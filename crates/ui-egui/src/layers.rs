@@ -302,8 +302,13 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 {
                     actions.push(("layerstate.delete", json!({ "name": s })));
                 }
-                ui.add(egui::TextEdit::singleline(&mut st.state_name).hint_text(crate::tl!("New state name")).desired_width(120.0))
-                    .on_hover_text(crate::tl!("New state name"));
+                ui.add(
+                    egui::TextEdit::singleline(&mut st.state_name)
+                        .frame(crate::theme::field())
+                        .hint_text(crate::tl!("New state name"))
+                        .desired_width(120.0),
+                )
+                .on_hover_text(crate::tl!("New state name"));
                 if ui.add_enabled(!st.state_name.trim().is_empty(), egui::Button::new(crate::tl!("Save State"))).clicked() {
                     let n = st.state_name.trim().to_string();
                     actions.push(("layerstate.save", json!({ "name": n })));
@@ -311,8 +316,13 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                     st.state_name.clear();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.add(egui::TextEdit::singleline(&mut st.search).hint_text(crate::tl!("Search for layer")).desired_width(160.0))
-                        .on_hover_text(crate::tl!("Search for layer"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut st.search)
+                            .frame(crate::theme::field())
+                            .hint_text(crate::tl!("Search for layer"))
+                            .desired_width(160.0),
+                    )
+                    .on_hover_text(crate::tl!("Search for layer"));
                     icons::paint(
                         ui.painter(),
                         Rect::from_center_size(ui.cursor().right_center() - vec2(8.0, 0.0), vec2(14.0, 14.0)),
@@ -603,7 +613,7 @@ fn row(ui: &mut egui::Ui, args: LayerRow<'_>) {
     match st.describing.clone() {
         Some((n, mut buf)) if n.eq_ignore_ascii_case(&name) => {
             let r = ui
-                .add(egui::TextEdit::singleline(&mut buf).desired_width(200.0).id(egui::Id::unique(("lpm_desc", &name))))
+                .add(egui::TextEdit::singleline(&mut buf).frame(crate::theme::field()).desired_width(200.0).id(egui::Id::unique(("lpm_desc", &name))))
                 .accessible_name(crate::tl!("Description"));
             if !r.has_focus() && !r.lost_focus() {
                 r.request_focus();
@@ -660,7 +670,12 @@ fn layer_identity(
     match st.renaming.clone() {
         Some((n, mut buf)) if n.eq_ignore_ascii_case(&name) => {
             let r = ui
-                .add(egui::TextEdit::singleline(&mut buf).desired_width(150.0).id(egui::Id::unique(("lpm_rename", &name))))
+                .add(
+                    egui::TextEdit::singleline(&mut buf)
+                        .frame(crate::theme::field())
+                        .desired_width(150.0)
+                        .id(egui::Id::unique(("lpm_rename", &name))),
+                )
                 .accessible_name(crate::tl!("Name"));
             if !r.has_focus() && !r.lost_focus() {
                 r.request_focus();

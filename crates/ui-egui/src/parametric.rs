@@ -526,8 +526,11 @@ fn act_take(app: &mut CadApp, act: Option<Act>, ui: &mut egui::Ui) -> Option<()>
         egui::Frame::popup(ui.style()).show(ui, |ui| {
             ui.horizontal(|ui| {
                 let label = ui.label(format!("{name} ="));
-                let r =
-                    ui.add(egui::TextEdit::singleline(&mut buf).desired_width(140.0).id(egui::Id::unique("dimcon_edit_te"))).labelled_by(label.id);
+                let r = ui
+                    .add(
+                        egui::TextEdit::singleline(&mut buf).frame(crate::theme::field()).desired_width(140.0).id(egui::Id::unique("dimcon_edit_te")),
+                    )
+                    .labelled_by(label.id);
                 if !r.has_focus() && !r.lost_focus() {
                     r.request_focus();
                 }
@@ -617,8 +620,13 @@ pub fn parameters_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool)
                     action = Some(json!({ "name": format!("user{n}"), "expr": "1" }));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.add(egui::TextEdit::singleline(&mut filter).hint_text(crate::tl!("Search for parameter")).desired_width(170.0))
-                        .accessible_name(crate::tl!("Search for parameter"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut filter)
+                            .frame(crate::theme::field())
+                            .hint_text(crate::tl!("Search for parameter"))
+                            .desired_width(170.0),
+                    )
+                    .accessible_name(crate::tl!("Search for parameter"));
                 });
             });
             ui.separator();
@@ -697,7 +705,7 @@ fn rename_field(ui: &mut egui::Ui, id: egui::Id, old: &str, buf: &mut String) ->
     // A `TextEdit` stores its state while it renders, so after requesting focus here the
     // select-all range is loaded from that state and takes effect on the next frame.
     let opening = egui::TextEdit::load_state(ui.ctx(), id).is_none();
-    let resp = ui.add(egui::TextEdit::singleline(buf).id(id).desired_width(120.0)).accessible_name(crate::tl!("Name"));
+    let resp = ui.add(egui::TextEdit::singleline(buf).frame(crate::theme::field()).id(id).desired_width(120.0)).accessible_name(crate::tl!("Name"));
     if opening {
         resp.request_focus();
         if let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), id) {
@@ -719,7 +727,7 @@ fn rename_field(ui: &mut egui::Ui, id: egui::Id, old: &str, buf: &mut String) ->
 /// that label instead of an unnamed text box.
 pub fn expr_field(ui: &mut egui::Ui, id: egui::Id, value: &str, label: Option<egui::Id>) -> Option<String> {
     let mut buf = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| value.to_string());
-    let resp = ui.add(egui::TextEdit::singleline(&mut buf).id(id.with("te")).desired_width(150.0));
+    let resp = ui.add(egui::TextEdit::singleline(&mut buf).frame(crate::theme::field()).id(id.with("te")).desired_width(150.0));
     let resp = match label {
         Some(label) => resp.labelled_by(label),
         None => resp.accessible_name(crate::tl!("Value")),

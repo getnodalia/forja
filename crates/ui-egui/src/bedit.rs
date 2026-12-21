@@ -179,7 +179,8 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         .default_pos(ctx.content_rect().center())
         .show(ctx, |ui| {
             let name_label = ui.label(crate::tl!("Block to create or edit"));
-            let edit = ui.add(egui::TextEdit::singleline(&mut app.bedit.name).desired_width(460.0)).labelled_by(name_label.id);
+            let edit =
+                ui.add(egui::TextEdit::singleline(&mut app.bedit.name).frame(crate::theme::field()).desired_width(460.0)).labelled_by(name_label.id);
             if edit.changed() {
                 app.bedit.error = None;
             }
