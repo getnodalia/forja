@@ -18,7 +18,7 @@ use forja_geom::Vec2;
 use serde_json::{Value, json};
 
 use super::curves::{KW, handle_value, is_locked};
-use super::machines::{SelOutcome, SelectPhase, number};
+use super::machines::{OnOff, SelOutcome, SelectPhase, number};
 use super::modify::explode_with;
 use super::{CommandSpec, bad, size_param, str_param, targets};
 use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
@@ -50,7 +50,19 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Tools", "Additional Tools", "Explode Text"])
             .params("{handles? (default the selection; TEXT and MTEXT)} → {handles: the lines and polylines made}")
             .interactive(|_| Ok(Box::new(TxtExpM::default()))),
+        CommandSpec::new("qtext", "Quick Text", run_qtext)
+            .menu(&["View", "Quick Text"])
+            .params("{on: bool} (texts, attributes and dimension texts are drawn and plotted as their boxes: QTEXTMODE) → {on}")
+            .transparent()
+            .interactive(|_| Ok(Box::new(OnOff::new("qtext", "QTEXT", "Enter mode", |d| d.header.i64("QTEXTMODE", 0) != 0)))),
     ]
+}
+
+/// `qtext {on}`: QTEXTMODE, which the renderer follows and the drawing keeps.
+fn run_qtext(s: &mut Session, p: &Value) -> Result<Value> {
+    let on = p.get("on").and_then(Value::as_bool).ok_or_else(|| bad("qtext", "`on` (true or false) is required"))?;
+    s.doc_mut()?.header.set_i64("QTEXTMODE", i64::from(on));
+    Ok(json!({ "on": on }))
 }
 
 // ---------------- placement ----------------

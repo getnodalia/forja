@@ -1,7 +1,7 @@
 use super::display::Kind;
 use super::draw::stroke_with;
 use super::props::default_lineweight;
-use super::text_entity::{layout_mtext_entity, place_text_entity, style_font, text_style};
+use super::text_entity::{layout_mtext_entity, place_text_entity, style_font, text_direction, text_or_box, text_style, turned_box};
 use super::{Builder, Color, Ctx, DimGeometry, DimText, Drawing, Entity, EntityKind, LineRole, Lineweight, Vec2, dim, ink};
 
 /// The font settings of a dimension style's text style.
@@ -78,7 +78,7 @@ pub(crate) fn dimension(b: &mut Builder, ctx: &Ctx, e: &Entity, dm: &forja_doc::
     }
     if b.opts.text {
         let sh = forja_fonts::Shaped { strokes: g.text.clone(), glyphs: g.text_glyphs.clone(), width: 0.0, text: g.text_runs.clone() };
-        b.shaped(ctx, txt_rgb, lw, &sh);
+        text_or_box(b, ctx, txt_rgb, lw, g.text_angle, &sh);
     }
 }
 
@@ -145,20 +145,8 @@ pub(crate) fn block_text_box(d: &Drawing, be: &Entity, gap: f64) -> Option<Vec<V
 /// widened by `gap` on every side.
 fn text_box(d: &Drawing, t: &forja_doc::Text, gap: f64) -> Option<Vec<Vec2>> {
     let (sh, _) = place_text_entity(d, t, &t.value);
-    let rot = match (t.halign, t.align_pt) {
-        (forja_doc::HAlign::Aligned | forja_doc::HAlign::Fit, Some(p)) if p.xy().dist(t.insert.xy()) > 1e-12 => t.insert.xy().angle_to(p.xy()),
-        _ => t.rotation,
-    };
-    let (x, y) = (Vec2::from_angle(rot), Vec2::from_angle(rot).perp());
-    let pts: Vec<Vec2> = sh.strokes.iter().flatten().chain(sh.glyphs.iter().flatten().flatten()).copied().collect();
-    let first = pts.first()?;
-    let start = (first.dot(x), first.dot(y), first.dot(x), first.dot(y));
-    let (s0, u0, s1, u1) = pts.iter().fold(start, |(s0, u0, s1, u1), p| (s0.min(p.dot(x)), u0.min(p.dot(y)), s1.max(p.dot(x)), u1.max(p.dot(y))));
-    if !(s1 - s0 > 0.0 && (s0 + s1 + u0 + u1).is_finite()) {
-        return None;
-    }
-    let at = |s: f64, u: f64| x * s + y * u;
-    Some(vec![at(s0 - gap, u0 - gap), at(s1 + gap, u0 - gap), at(s1 + gap, u1 + gap), at(s0 - gap, u1 + gap)])
+    let points = sh.strokes.iter().flatten().chain(sh.glyphs.iter().flatten().flatten()).copied();
+    turned_box(points, text_direction(t), gap).map(|b| b.to_vec())
 }
 
 /// Most texts of one dimension block that get a DIMTFILL background, and most of its SOLIDs

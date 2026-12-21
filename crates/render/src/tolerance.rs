@@ -65,6 +65,6 @@ pub(crate) fn draw(b: &mut Builder, ctx: &Ctx, e: &Entity, t: &Tolerance, lw: f3
             ..forja_fonts::TextParams::new(tx.pos, tx.height)
         };
         let (sh, _) = forja_fonts::place(&dt.font, &tx.value, &p);
-        b.shaped(ctx, text_rgb, lw, &sh);
+        crate::text_entity::text_or_box(b, ctx, text_rgb, lw, tx.rotation, &sh);
     }
 }
