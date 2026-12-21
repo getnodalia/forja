@@ -95,7 +95,7 @@ web-time = "1.1"
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }
 # The loading banner shown while the app prepares itself, and its switch in Preferences.
-nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "9c89ea9d1b7adf67da766783ac6352271f7ae0ae" }
+nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "d8b2920ad19dc8a1684ed037fea18437dcc6ac99" }
 rfd = "0.17"
 arboard = { version = "3.6", default-features = false }
 

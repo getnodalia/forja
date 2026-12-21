@@ -306,10 +306,10 @@ const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/forja-macos
 #[cfg(not(target_os = "macos"))]
 const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/forja-256.png");
 
-/// The loading banner's background: a photograph of the Eiffel Tower under construction (1888),
+/// The loading banner's background: a photograph of the Eiffel Tower (1890s),
 /// public domain; see `ATTRIBUTION.md`.
 const SPLASH_BACKDROP_JPG: &[u8] = include_bytes!("../../../assets/splash/forja.jpg");
-const SPLASH_CREDIT: &str = "Tour Eiffel, July 1888 · public domain · Wikimedia Commons";
+const SPLASH_CREDIT: &str = "Eiffel Tower, 1890s";
 
 fn app_icon() -> Option<egui::IconData> {
     eframe::icon_data::from_png_bytes(APP_ICON_PNG).map_err(|e| log::warn!("app icon: {e}")).ok()

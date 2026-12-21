@@ -637,9 +637,12 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
     if ui.check(&mut home, crate::tl!("Open on the Start page instead of a new drawing")).changed() {
         changes.insert("startOnHome".into(), json!(home));
     }
-    let mut banner = nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref());
-    if ui.check(&mut banner, crate::tl!("Show the loading banner while Forja opens")).changed() {
-        changes.insert("loadingBanner".into(), json!(banner));
+    // The web build has no settings folder to keep the choice in, and shows no banner.
+    if cfg!(not(target_arch = "wasm32")) {
+        let mut banner = nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref());
+        if ui.check(&mut banner, crate::tl!("Show the loading banner while Forja opens")).changed() {
+            changes.insert("loadingBanner".into(), json!(banner));
+        }
     }
     hint(ui, crate::tl!("Both take effect the next time Forja starts."));
     ui.add_space(6.0);
