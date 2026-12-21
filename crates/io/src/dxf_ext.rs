@@ -6,7 +6,7 @@
 //!
 //! Forja's own data lives under the registered application `FORJA` (xdata) and the
 //! named-object-dictionary entries `FORJA_CONSTRAINTS`, `FORJA_LAYERSTATES`,
-//! `FORJA_PLOTSTYLES`, `FORJA_HANDSEED` and `FORJA_MLEADERSTYLE` (XRECORDs). Other
+//! `FORJA_LAYERBASELINE`, `FORJA_PLOTSTYLES`, `FORJA_HANDSEED` and `FORJA_MLEADERSTYLE` (XRECORDs). Other
 //! readers keep or ignore them.
 
 use std::collections::HashMap;
@@ -24,6 +24,9 @@ pub(crate) const APP: &str = "FORJA";
 pub(crate) const CONSTRAINTS_KEY: &str = "FORJA_CONSTRAINTS";
 /// Named-object-dictionary key of the saved layer states XRECORD.
 pub(crate) const LAYER_STATES_KEY: &str = "FORJA_LAYERSTATES";
+/// Named-object-dictionary key of the XRECORD holding the reconciled layers, and the header
+/// variable the engine keeps them in (a JSON list of lower-case names).
+pub(crate) const LAYER_BASELINE_KEY: &str = "FORJA_LAYERBASELINE";
 /// Named-object-dictionary key of the drawing's plot style tables XRECORD.
 pub(crate) const PLOT_STYLES_KEY: &str = "FORJA_PLOTSTYLES";
 /// Named-object-dictionary key of the annotative scaling XRECORD.
@@ -740,6 +743,20 @@ pub(crate) fn parse_layer_states(text: &str) -> Option<Vec<LayerState>> {
         return None;
     }
     Some(p.states)
+}
+
+/// JSON chunks for the layer baseline XRECORD, or `None` when the drawing has no baseline.
+pub(crate) fn layer_baseline_chunks(json: &str) -> Option<Vec<String>> {
+    parse_layer_baseline(json).map(|_| json_chunks(json))
+}
+
+/// The layer baseline as the header keeps it; `None` for text that is not a list of names.
+pub(crate) fn parse_layer_baseline(text: &str) -> Option<String> {
+    if text.len() > MAX_PAYLOAD {
+        return None;
+    }
+    let names: Vec<String> = serde_json::from_str(text).ok()?;
+    serde_json::to_string(&names).ok()
 }
 
 /// The drawing's plot style tables stored in the `FORJA_PLOTSTYLES` XRECORD.

@@ -1,6 +1,6 @@
 use super::draw::entity;
 use super::props::{resolve, resolve_common, transparency};
-use super::text_entity::{mtext, place_text_entity};
+use super::text_entity::{mtext, place_text_entity, text_direction, text_or_box};
 use super::{Builder, Clip, Color, Ctx, Entity, EntityKind, Ink, Lineweight, Mat3, Vec2, append_clipped_keep, clip};
 
 pub(crate) fn sub_ctx<'a>(ctx: &Ctx<'a>, e: &Entity, m: Mat3) -> Ctx<'a> {
@@ -162,7 +162,7 @@ fn attributes(b: &mut Builder, ctx: &Ctx, e: &Entity, ins: &forja_doc::Insert, r
                 let lw = if b.opts.lineweights { lw } else { 0.0 };
                 match (&multiline, &sh) {
                     (Some(m), _) => mtext(b, ctx, m, ink, lw),
-                    (None, Some(sh)) => b.shaped(ctx, ink, lw, sh),
+                    (None, Some(sh)) => text_or_box(b, ctx, ink, lw, text_direction(&a.text), sh),
                     (None, None) => {}
                 }
             }

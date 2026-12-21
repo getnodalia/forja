@@ -212,6 +212,45 @@ impl Interactive for SelectRun {
     }
 }
 
+/// A setting that is on or off, asked with ON/OFF and the present value as the default. The
+/// answer runs the command's own body as `{on}`.
+pub struct OnOff {
+    id: &'static str,
+    name: &'static str,
+    msg: &'static str,
+    now: fn(&forja_doc::Drawing) -> bool,
+}
+
+impl OnOff {
+    pub fn new(id: &'static str, name: &'static str, msg: &'static str, now: fn(&forja_doc::Drawing) -> bool) -> Self {
+        OnOff { id, name, msg, now }
+    }
+}
+
+impl Interactive for OnOff {
+    fn name(&self) -> &'static str {
+        self.name
+    }
+    fn prompt(&self, s: &Session) -> Prompt {
+        let on = s.doc().is_ok_and(self.now);
+        Prompt::new(self.msg, super::curves::KW).kw(&["ON", "OFF"]).default(if on { "ON" } else { "OFF" })
+    }
+    fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
+        let on = match i {
+            Input::Keyword(k) | Input::Text(k) => match k.trim().to_ascii_lowercase().as_str() {
+                "on" => true,
+                "off" => false,
+                _ => return Err(EngineError::Other("Invalid option keyword.".into())),
+            },
+            Input::Enter => return Ok(Step::Done),
+            _ => return Ok(Step::Continue),
+        };
+        let spec = super::find_command(self.id).ok_or_else(|| EngineError::UnknownCommand(self.id.into()))?;
+        (spec.run)(s, &json!({ "on": on }))?;
+        Ok(Step::Done)
+    }
+}
+
 /// Parse a number from text input.
 pub fn number(t: &str) -> Option<f64> {
     crate::units::parse_distance(t)
