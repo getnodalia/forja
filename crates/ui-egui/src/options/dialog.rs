@@ -16,15 +16,21 @@ use nodalia_theme::engineering::preferences as prefs;
 /// The tabs: (id in the dialog name, label).
 pub(super) const TABS: [(&str, &str); 6] = [
     ("display", "Display"),
+    ("preferences", "User Preferences"),
+    ("profiles", "Profiles"),
     ("files", "Open and Save"),
     ("drafting", "Drafting"),
     ("selection", "Selection"),
-    ("preferences", "User Preferences"),
-    ("profiles", "Profiles"),
 ];
 
-const WIDTH: f32 = 900.0;
-const HEIGHT: f32 = 470.0;
+/// The sidebar group a tab sits in, as Circuito and Ábaco group theirs: how the app looks and
+/// behaves, then what the drawing work needs.
+fn group(id: &str) -> &'static str {
+    match id {
+        "files" | "drafting" | "selection" => crate::tl!("Design"),
+        _ => crate::tl!("Interface"),
+    }
+}
 
 /// What a tab's settings are called, so the search finds the tab that holds one.
 fn tab_keywords(id: &str) -> String {
@@ -37,7 +43,7 @@ fn tab_keywords(id: &str) -> String {
             crate::tl!("Backup copy"),
             crate::tl!("Automatic save file location"),
         ],
-        "drafting" => &[crate::tl!("Object snap marker size"), crate::tl!("Object snap aperture")],
+        "drafting" => &[crate::tl!("Object snap marker size"), crate::tl!("Object snap aperture"), crate::tl!("Major grid line every")],
         "selection" => &[
             crate::tl!("Object selection limit for display of grips"),
             crate::tl!("Window selection color:"),
@@ -59,6 +65,7 @@ fn tab_keywords(id: &str) -> String {
             crate::tl!("Layout paper"),
             crate::tl!("Crosshair size"),
             crate::tl!("Command line history"),
+            crate::tl!("Mouse wheel zoom speed"),
         ],
     };
     words.join(" ")
@@ -71,51 +78,47 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
     let mut next_tab = None;
     let mut start = None;
     let mut close = false;
-    let center = ctx.content_rect().center();
-    crate::ndl_window::Window::new(crate::tl!("Options"))
-        .id(egui::Id::unique("cc_options"))
-        .open(open)
-        .resizable(false)
-        .collapsible(false)
-        .pivot(egui::Align2::CENTER_CENTER)
-        .default_pos(center)
-        .show(ctx, |ui| {
-            ui.set_width(WIDTH);
-            let look = crate::menus::look();
-            let pages: Vec<prefs::Page> = TABS.iter().map(|(id, label)| prefs::Page::new(id, crate::i18n::t(label), crate::tl!("Options"))).collect();
-            let mut state = ui.data(|d| d.get_temp::<prefs::State>(egui::Id::NULL.with("forja_options_state"))).unwrap_or_default();
-            if state.query.is_empty() {
-                state.page = tab.to_owned();
-            }
-            let before = state.page.clone();
-            let labels = prefs::Labels { search: crate::tl!("Search settings"), no_match: crate::tl!("No setting matches") };
-            ui.allocate_ui(vec2(WIDTH, HEIGHT), |ui| {
-                prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| {
-                    let words = tab_keywords(id);
-                    cx.block(ui, &words, |ui| match id {
-                        "files" => files(app, ui, &mut changes),
-                        "drafting" => drafting(app, ui, &mut changes, &mut start),
-                        "selection" => selection(app, ui, &mut changes),
-                        "preferences" => preferences(app, ui, &mut changes),
-                        "profiles" => profiles(app, ui, &mut changes),
-                        _ => display(app, ui, &mut changes),
-                    });
-                });
-            });
-            if state.page != before {
-                next_tab = TABS.iter().find(|(id, _)| *id == state.page).map(|(id, _)| *id);
-            }
-            ui.data_mut(|d| d.insert_temp(egui::Id::NULL.with("forja_options_state"), state));
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Close")).clicked() {
-                        close = true;
-                    }
-                    ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
+    let look = crate::menus::look();
+    let width = (ctx.content_rect().width() - 80.0).clamp(560.0, 860.0);
+    let height = (ctx.content_rect().height() - 190.0).clamp(280.0, 520.0);
+    let frame = nodalia_theme::engineering::island(&look)
+        .inner_margin(16)
+        .stroke(Stroke::new(1.0, nodalia_theme::for_egui::color(look.palette.border_subtle)));
+    let about = nodalia_theme::engineering::about_look(&look);
+    let response = crate::modal::instant(ctx, egui::Id::unique("cc_options")).frame(frame).show(ctx, |ui| {
+        ui.set_width(width.min(ctx.content_rect().width() - 40.0));
+        close = nodalia_theme::about::heading(ui, &about, crate::tl!("Options"), egui::Id::NULL.with("forja.options.close")).closed;
+        ui.add_space(6.0);
+        let pages: Vec<prefs::Page> = TABS.iter().map(|(id, label)| prefs::Page::new(id, crate::i18n::t(label), group(id))).collect();
+        let mut state = ui.data(|d| d.get_temp::<prefs::State>(egui::Id::NULL.with("forja_options_state"))).unwrap_or_default();
+        if state.query.is_empty() {
+            state.page = tab.to_owned();
+        }
+        let before = state.page.clone();
+        let labels = prefs::Labels { search: crate::tl!("Search settings"), no_match: crate::tl!("No setting matches") };
+        ui.allocate_ui(vec2(width - 40.0, height), |ui| {
+            prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| {
+                let words = tab_keywords(id);
+                cx.block(ui, &words, |ui| match id {
+                    "files" => files(app, ui, &mut changes),
+                    "drafting" => drafting(app, ui, &mut changes, &mut start),
+                    "selection" => selection(app, ui, &mut changes),
+                    "preferences" => preferences(app, ui, &mut changes),
+                    "profiles" => profiles(app, ui, &mut changes),
+                    _ => display(app, ui, &mut changes),
                 });
             });
         });
+        if state.page != before {
+            next_tab = TABS.iter().find(|(id, _)| *id == state.page).map(|(id, _)| *id);
+        }
+        ui.data_mut(|d| d.insert_temp(egui::Id::NULL.with("forja_options_state"), state));
+        ui.add_space(6.0);
+        ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
+    });
+    if response.should_close() {
+        close = true;
+    }
     if close {
         *open = false;
     }
@@ -242,6 +245,13 @@ fn display(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
                 changes.insert("CURSORSIZE".into(), json!(size));
             }
         });
+        ui.end_row();
+
+        let zoom_caption = ui.label(crate::tl!("Mouse wheel zoom speed"));
+        let mut zoom = app.session.settings.zoomfactor;
+        if ui.add(egui::DragValue::new(&mut zoom).range(3..=100)).labelled_by(zoom_caption.id).changed() {
+            changes.insert("ZOOMFACTOR".into(), json!(zoom));
+        }
         ui.end_row();
 
         let history_caption = ui.label(crate::tl!("Command line history"));
@@ -386,8 +396,19 @@ fn drafting(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>, s
             preview_square(ui, aperture as f32, t.crosshair);
         });
         ui.end_row();
+        ui.end_row();
     });
     hint(ui, crate::tl!("The aperture is how near the cursor must come to a point for an object snap to find it."));
+    ui.add_space(6.0);
+    grid(ui, "options_drafting_grid", |ui| {
+        let major_caption = ui.label(crate::tl!("Major grid line every"));
+        let mut major = app.session.settings.gridmajor;
+        if ui.add(egui::DragValue::new(&mut major).range(1..=100).suffix(format!(" {}", crate::tl!("lines")))).labelled_by(major_caption.id).changed()
+        {
+            changes.insert("GRIDMAJOR".into(), json!(major));
+        }
+        ui.end_row();
+    });
     ui.add_space(8.0);
     ui.horizontal(|ui| {
         ui.label(crate::tl!("Snap, grid, polar tracking and Dynamic Input:"));
@@ -645,74 +666,78 @@ const RIGHT_CLICK: &str = "cc_options_right_click";
 fn right_click_window(o: &super::UiOptions, ctx: &egui::Context, open: &mut bool, changes: &mut Map<String, Value>) {
     use super::{CommandClick, IdleClick};
     let mut close = false;
-    crate::ndl_window::Window::new(crate::tl!("Right-Click Customization"))
-        .id(egui::Id::unique("cc_right_click"))
-        .open(open)
-        .resizable(false)
-        .collapsible(false)
-        .pivot(egui::Align2::CENTER_CENTER)
-        .default_pos(ctx.content_rect().center())
-        .show(ctx, |ui| {
-            ui.set_width(460.0);
-            let mut timed = o.time_sensitive_right_click;
-            if ui.check(&mut timed, crate::tl!("Turn on time-sensitive right-click")).changed() {
-                changes.insert("timeSensitiveRightClick".into(), json!(timed));
-            }
-            ui.add_enabled_ui(o.time_sensitive_right_click, |ui| {
-                ui.horizontal(|ui| {
-                    ui.add_space(20.0);
-                    let caption = ui.label(crate::tl!("Longer click duration:"));
-                    let mut ms = o.right_click_hold_ms;
-                    let range = super::RIGHT_CLICK_DURATIONS;
-                    if ui.add(egui::DragValue::new(&mut ms).range(range).speed(10.0)).labelled_by(caption.id).changed() {
-                        changes.insert("rightClickDuration".into(), json!(ms));
-                    }
-                    ui.label(crate::tl!("milliseconds"));
-                });
-                hint(ui, crate::tl!("While a command runs, a quick click is Enter and a longer click opens the shortcut menu."));
-            });
-            ui.add_space(6.0);
-            for (title, note, key, current) in [
-                (crate::tl!("Default Mode"), crate::tl!("No objects selected and no command running:"), "rightClickDefault", o.right_click_default),
-                (crate::tl!("Edit Mode"), crate::tl!("Objects selected and no command running:"), "rightClickEdit", o.right_click_edit),
-            ] {
-                heading(ui, title);
-                ui.group(|ui| {
-                    ui.set_width(ui.available_width());
-                    hint(ui, note);
-                    for (choice, label) in [(IdleClick::Repeat, crate::tl!("Repeat last command")), (IdleClick::Menu, crate::tl!("Shortcut Menu"))] {
-                        if ui.choice(current == choice, label).clicked() && current != choice {
-                            changes.insert(key.into(), json!(choice.as_str()));
-                        }
-                    }
-                });
-            }
-            ui.add_enabled_ui(!o.time_sensitive_right_click, |ui| {
-                heading(ui, crate::tl!("Command Mode"));
-                ui.group(|ui| {
-                    ui.set_width(ui.available_width());
-                    hint(ui, crate::tl!("While a command runs:"));
-                    for (choice, label) in [
-                        (CommandClick::Enter, crate::tl!("ENTER")),
-                        (CommandClick::Menu, crate::tl!("Shortcut Menu: always enabled")),
-                        (CommandClick::MenuWithOptions, crate::tl!("Shortcut Menu: enabled when command options are present")),
-                    ] {
-                        if ui.choice(o.right_click_command == choice, label).clicked() && o.right_click_command != choice {
-                            changes.insert("rightClickCommand".into(), json!(choice.as_str()));
-                        }
-                    }
-                });
-            });
-            ui.separator();
+    // Options is a modal, which blocks windows beneath it, so this opens as a modal on top of it.
+    let look = crate::menus::look();
+    let frame = nodalia_theme::engineering::island(&look)
+        .inner_margin(16)
+        .stroke(Stroke::new(1.0, nodalia_theme::for_egui::color(look.palette.border_subtle)));
+    let about = nodalia_theme::engineering::about_look(&look);
+    let response = crate::modal::instant(ctx, egui::Id::unique("cc_right_click")).frame(frame).show(ctx, |ui| {
+        ui.set_width(460.0);
+        if nodalia_theme::about::heading(ui, &about, crate::tl!("Right-Click Customization"), egui::Id::NULL.with("forja.rightclick.close")).closed {
+            close = true;
+        }
+        ui.add_space(6.0);
+        ui.set_width(460.0);
+        let mut timed = o.time_sensitive_right_click;
+        if ui.check(&mut timed, crate::tl!("Turn on time-sensitive right-click")).changed() {
+            changes.insert("timeSensitiveRightClick".into(), json!(timed));
+        }
+        ui.add_enabled_ui(o.time_sensitive_right_click, |ui| {
             ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Close")).clicked() {
-                        close = true;
+                ui.add_space(20.0);
+                let caption = ui.label(crate::tl!("Longer click duration:"));
+                let mut ms = o.right_click_hold_ms;
+                let range = super::RIGHT_CLICK_DURATIONS;
+                if ui.add(egui::DragValue::new(&mut ms).range(range).speed(10.0)).labelled_by(caption.id).changed() {
+                    changes.insert("rightClickDuration".into(), json!(ms));
+                }
+                ui.label(crate::tl!("milliseconds"));
+            });
+            hint(ui, crate::tl!("While a command runs, a quick click is Enter and a longer click opens the shortcut menu."));
+        });
+        ui.add_space(6.0);
+        for (title, note, key, current) in [
+            (crate::tl!("Default Mode"), crate::tl!("No objects selected and no command running:"), "rightClickDefault", o.right_click_default),
+            (crate::tl!("Edit Mode"), crate::tl!("Objects selected and no command running:"), "rightClickEdit", o.right_click_edit),
+        ] {
+            heading(ui, title);
+            ui.group(|ui| {
+                ui.set_width(ui.available_width());
+                hint(ui, note);
+                for (choice, label) in [(IdleClick::Repeat, crate::tl!("Repeat last command")), (IdleClick::Menu, crate::tl!("Shortcut Menu"))] {
+                    if ui.choice(current == choice, label).clicked() && current != choice {
+                        changes.insert(key.into(), json!(choice.as_str()));
                     }
-                });
+                }
+            });
+        }
+        ui.add_enabled_ui(!o.time_sensitive_right_click, |ui| {
+            heading(ui, crate::tl!("Command Mode"));
+            ui.group(|ui| {
+                ui.set_width(ui.available_width());
+                hint(ui, crate::tl!("While a command runs:"));
+                for (choice, label) in [
+                    (CommandClick::Enter, crate::tl!("ENTER")),
+                    (CommandClick::Menu, crate::tl!("Shortcut Menu: always enabled")),
+                    (CommandClick::MenuWithOptions, crate::tl!("Shortcut Menu: enabled when command options are present")),
+                ] {
+                    if ui.choice(o.right_click_command == choice, label).clicked() && o.right_click_command != choice {
+                        changes.insert("rightClickCommand".into(), json!(choice.as_str()));
+                    }
+                }
             });
         });
-    if close {
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(crate::tl!("Close")).clicked() {
+                    close = true;
+                }
+            });
+        });
+    });
+    if close || response.should_close() {
         *open = false;
     }
 }
