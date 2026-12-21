@@ -108,6 +108,7 @@ enum Stage {
     Transparency,
     Plot,
     Description,
+    Reconcile,
     Layers(Change),
     /// Turning the current layer off asks first.
     ConfirmOff(Vec<String>),
@@ -188,8 +189,9 @@ impl LayerM {
             "LOck" => Stage::Layers(Change::Lock),
             "Unlock" => Stage::Layers(Change::Unlock),
             "Description" => Stage::Description,
+            "rEconcile" => Stage::Reconcile,
             other => {
-                // MATerial, stAte, rEconcile: report and stay at the option prompt.
+                // MATerial, stAte: report and stay at the option prompt.
                 s.echo(format!("-LAYER {other} is not available yet."));
                 Stage::Option
             }
@@ -201,6 +203,7 @@ impl LayerM {
         let names = matching(s, if pat.trim().is_empty() { "*" } else { pat });
         let Ok(d) = s.doc() else { return };
         let cur = d.header.str("CLAYER", "0");
+        let known = super::reconcile::Known::of(d);
         let mut lines = vec![format!("{:<24} {:<26} {:<10} {:<14} {}", "Layer name", "State", "Color", "Linetype", "Lineweight")];
         for l in names.iter().filter_map(|n| d.layer(n)) {
             let state = format!(
@@ -209,7 +212,7 @@ impl LayerM {
                 if l.frozen { "Frozen" } else { "Thawed" },
                 if l.locked { "Locked" } else { "Unlocked" },
                 if l.plot { "" } else { " No plot" }
-            );
+            ) + if known.is_new(&l.name) { " unreconciled" } else { "" };
             lines.push(format!("{:<24} {:<26} {:<10} {:<14} {}", l.name, state, l.color.name(), l.linetype, l.lineweight.name()));
         }
         lines.push(format!("Current layer:  \"{cur}\""));
@@ -390,6 +393,15 @@ impl LayerM {
                 }
             },
             Stage::Description => back(self, Stage::Layers(Change::Description(text.unwrap_or_default()))),
+            Stage::Reconcile => {
+                let names: Option<Vec<&str>> = text.as_deref().map(|t| t.split(',').map(str::trim).filter(|n| !n.is_empty()).take(1000).collect());
+                let r = call(s, "layer.reconcile", &json!({ "names": names }));
+                s.echo(match &r {
+                    Ok(v) => v.get("message").and_then(Value::as_str).unwrap_or_default().to_string(),
+                    Err(e) => message(e),
+                });
+                Ok(Step::Continue)
+            }
             Stage::Layers(change) => self.layers(s, change, text.as_deref()),
             Stage::ConfirmOff(names) => {
                 let cur = current_layer(s);
@@ -428,6 +440,7 @@ impl Interactive for LayerM {
             Stage::Transparency => Prompt::new("Enter transparency value (0-90)", NAME).default("0"),
             Stage::Plot => Prompt::new("Enter a plotting preference", KW).kw(&["Plot", "No"]).default("Plot"),
             Stage::Description => Prompt::new("Enter layer description", Accept::TEXT),
+            Stage::Reconcile => Prompt::new("Enter name list of layer(s) to reconcile", NAME).default("*"),
             Stage::Layers(c) => {
                 let (msg, enter_is_current) = c.prompt();
                 let p = Prompt::new(msg, NAME);

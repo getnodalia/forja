@@ -337,6 +337,21 @@ fn palettes_off_and_on_restore_the_right_dock_column() {
 }
 
 #[test]
+fn layerclose_closes_the_layers_palette_and_leaves_properties() {
+    let mut h = harness(None, 1280.0, 1.0);
+    assert!(h.state().ui.docking.layout.contains(&Panel::Layers));
+    h.state_mut().run("layerclose", json!({})).unwrap();
+    h.run_steps(3);
+    let layout = &h.state().ui.docking.layout;
+    assert!(!layout.contains(&Panel::Layers) && layout.contains(&Panel::Properties));
+    // Closed already: nothing to do.
+    h.state_mut().run("layerclose", json!({})).unwrap();
+    menus::activate(h.state_mut(), "ui.panel.layers");
+    h.run_steps(3);
+    assert!(h.state().ui.docking.layout.contains(&Panel::Layers));
+}
+
+#[test]
 fn window_menu_reopens_closed_and_new_palettes_in_their_dock_groups() {
     use forja_ui_egui::docking::{PALETTES_WIDTH, TOOL_SETS_WIDTH};
     let mut h = harness(None, 1280.0, 1.0);

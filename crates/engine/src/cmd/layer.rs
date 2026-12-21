@@ -1,6 +1,7 @@
 //! Layers: LAYER (programmatic sub-ids, -LAYER prompts), layer tools (LAYMCUR, LAYISO, LAYOFF, LAYFRZ…).
 
 mod prompts;
+mod reconcile;
 mod tools;
 
 use forja_color::Color;
@@ -56,6 +57,12 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("layon", "Turn All Layers On", |s, _| all_layers(s, |l| l.on = true)),
         CommandSpec::new("laythw", "Thaw All Layers", |s, _| all_layers(s, |l| l.frozen = false)),
         CommandSpec::new("layerp", "Previous Layer", run_layerp).menu(&["Format", "Layer Tools", "Previous Layer"]),
+        CommandSpec::new("layerpmode", "Track Layer Changes", run_layerpmode)
+            .params("{on: bool} (whether layer changes are kept for LAYERP; on in a new drawing) → {on}")
+            .interactive(|_| Ok(Box::new(super::machines::OnOff::new("layerpmode", "LAYERPMODE", "Enter LAYERP mode", layerp_tracked)))),
+        CommandSpec::new("layer.reconcile", "Reconcile New Layers", reconcile::run_reconcile)
+            .menu(&["Format", "Layer Tools", "Reconcile New Layers"])
+            .params("{names?: [...] (default: every new layer)} → {reconciled, baseline}: accepts the layers added since the last baseline (LAYER lists them as `unreconciled`); the first run takes the present layers as the baseline"),
         CommandSpec::new("layerstate.save", "Save Layer State", run_state_save).menu(&["Format", "Layer States Manager..."]).params("{name}"),
         CommandSpec::new("layerstate.restore", "Restore Layer State", run_state_restore).params("{name}"),
         CommandSpec::new("layerstate.list", "List Layer States", run_state_list).params("{} → states").noundo(),
@@ -96,6 +103,7 @@ fn run_list(s: &mut Session, _p: &Value) -> Result<Value> {
     let d = s.doc()?;
     let cur = d.header.str("CLAYER", "0");
     let used = used_layers(d);
+    let known = reconcile::Known::of(d);
     let layers: Vec<Value> = d
         .layers
         .iter()
@@ -103,6 +111,7 @@ fn run_list(s: &mut Session, _p: &Value) -> Result<Value> {
             let mut v = layer_json(l, l.name.eq_ignore_ascii_case(&cur));
             if let Some(o) = v.as_object_mut() {
                 o.insert("used".into(), json!(used.contains(&l.name.to_ascii_lowercase())));
+                o.insert("unreconciled".into(), json!(known.is_new(&l.name)));
             }
             v
         })
@@ -256,6 +265,7 @@ fn run_set(s: &mut Session, p: &Value) -> Result<Value> {
     *l = updated;
     if let Some(nn) = new_name {
         l.name = nn.clone();
+        reconcile::renamed(d, &old, &nn);
         // Re-point entities in model space, every layout and every block definition.
         repoint(&mut d.model, &old, &nn);
         for layout in &mut d.layouts {
@@ -292,16 +302,41 @@ fn run_current(s: &mut Session, p: &Value) -> Result<Value> {
     ok()
 }
 
+/// LAYERPMODE's value: "0" once turned off (tracking is on in a new drawing).
+const LAYERPMODE: &str = "FORJA_LAYERPMODE";
+
+/// Whether LAYERP can step back: LAYERPMODE is on.
+fn layerp_tracked(d: &forja_doc::Drawing) -> bool {
+    d.header.str(LAYERPMODE, "1") != "0"
+}
+
+fn run_layerpmode(s: &mut Session, p: &Value) -> Result<Value> {
+    let on = p.get("on").and_then(Value::as_bool).ok_or_else(|| bad("layerpmode", "`on` (true or false) is required"))?;
+    let d = s.doc_mut()?;
+    d.header.set_str(LAYERPMODE, if on { "1" } else { "0" });
+    if !on {
+        // What was kept would be stale by the time tracking is back on.
+        d.header.set_str("FORJA_LAYERP", "");
+    }
+    Ok(json!({ "on": on }))
+}
+
 fn prev_push(d: &mut forja_doc::Drawing) {
+    if !layerp_tracked(d) {
+        return;
+    }
     let snap = serde_json::to_string(&d.layers).unwrap_or_default();
     d.header.set_str("FORJA_LAYERP", &snap);
 }
 
 fn run_layerp(s: &mut Session, _p: &Value) -> Result<Value> {
-    let d = s.doc_mut()?;
+    let d = s.doc()?;
+    if !layerp_tracked(d) {
+        return Err(bad("layerp", "layer changes are not tracked: LAYERPMODE is off"));
+    }
     let snap = d.header.str("FORJA_LAYERP", "");
     let layers: Vec<Layer> = serde_json::from_str(&snap).map_err(|_| bad("layerp", "No previous layer state."))?;
-    d.layers = layers;
+    s.doc_mut()?.layers = layers;
     Ok(json!({"message": "Restored previous layer states."}))
 }
 
@@ -318,6 +353,7 @@ fn run_delete(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("layer.delete", "layer has objects on it"));
     }
     d.layers.retain(|l| !l.name.eq_ignore_ascii_case(&name));
+    reconcile::forget_deleted(d);
     merge::forget_in_viewports(d, &std::collections::HashSet::from([name.to_ascii_lowercase()]));
     ok()
 }

@@ -1716,3 +1716,11 @@ menu	View	视图
 	Isolate Layer in Current Viewport	在当前视口中隔离图层
 	Check Spelling	拼写检查
 	Spelling	拼写
+	Track Layer Changes	跟踪图层更改
+	Reconcile New Layers	协调新图层
+	Copy Objects to New Layer	将对象复制到新图层
+	Explode with Properties	按特性分解
+	Count Blocks	统计图块
+	Quick Text	快速文字
+	List All Objects	列出所有对象
+	Close Layers Palette	关闭图层选项板

@@ -40,6 +40,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .params("{handles?}")
             .noundo()
             .interactive(|_| Ok(Box::new(ListM::default()))),
+        CommandSpec::new("dblist", "List All Objects", run_dblist)
+            .menu(&["Tools", "Inquiry", "List All Objects"])
+            .params("{limit?: n (default 2000, at most 100000)} → {listed, total, message}: LIST of every object in model space and the layouts")
+            .noundo(),
         CommandSpec::new("area", "Area", run_area)
             .menu(&["Tools", "Inquiry", "Area"])
             .alias(&["aa"])
@@ -407,6 +411,30 @@ fn run_list(s: &mut Session, p: &Value) -> Result<Value> {
     let hs = targets(s, p)?;
     let texts: Vec<String> = hs.iter().map(|h| list_text(s, *h)).collect();
     Ok(json!({ "message": texts.join("\n\n") }))
+}
+
+/// Objects DBLIST lists unless told otherwise, and the most it lists.
+const DBLIST: (usize, usize) = (2000, 100_000);
+
+fn run_dblist(s: &mut Session, p: &Value) -> Result<Value> {
+    let limit = match p.get("limit") {
+        None | Some(Value::Null) => DBLIST.0,
+        Some(v) => v
+            .as_u64()
+            .and_then(|n| usize::try_from(n).ok())
+            .filter(|n| (1..=DBLIST.1).contains(n))
+            .ok_or_else(|| bad("dblist", format!("`limit` must be an integer from 1 to {}", DBLIST.1)))?,
+    };
+    let d = s.doc()?;
+    let total = d.model.len() + d.layouts.iter().map(|l| l.entities.len()).sum::<usize>();
+    let hs: Vec<Handle> = d.model.iter().chain(d.layouts.iter().flat_map(|l| l.entities.iter())).take(limit).map(|e| e.handle).collect();
+    let mut texts: Vec<String> = hs.iter().map(|h| list_text(s, *h)).collect();
+    if total == 0 {
+        texts.push("The drawing has no objects.".into());
+    } else if total > hs.len() {
+        texts.push(format!("{} more not listed (raise `limit`).", total - hs.len()));
+    }
+    Ok(json!({ "listed": hs.len(), "total": total, "message": texts.join("\n\n") }))
 }
 
 pub(super) fn area_of(pts: &[Vec2]) -> (f64, f64) {

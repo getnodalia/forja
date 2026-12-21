@@ -1,22 +1,22 @@
 # Parity checklist
 
-> **Generated:** 2026-11-01 by `cargo xtask parity`. Do not edit by hand.
+> **Generated:** 2026-12-21 by `cargo xtask parity`. Do not edit by hand.
 
 Menu-breadth parity: a reference menu item counts as covered when a Forja command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.
 
-**Menu breadth: 298 / 491 items (61%)** · 449 registered commands.
+**Menu breadth: 302 / 491 items (62%)** · 520 registered commands.
 
 | Menu | Items | Covered | % |
 |---|---|---|---|
 | File | 22 | 13 | 59% |
 | Edit | 13 | 12 | 92% |
 | View | 75 | 37 | 49% |
-| Insert | 11 | 5 | 45% |
+| Insert | 11 | 6 | 55% |
 | Format | 27 | 26 | 96% |
-| Tools | 85 | 66 | 78% |
+| Tools | 85 | 68 | 80% |
 | Draw | 87 | 55 | 63% |
 | Dimension | 28 | 28 | 100% |
-| Modify | 113 | 53 | 47% |
+| Modify | 113 | 54 | 48% |
 | Window | 22 | 3 | 14% |
 | Help | 8 | 0 | 0% |
 
@@ -72,13 +72,10 @@ Menu-breadth parity: a reference menu item counts as covered when a Forja comman
 - View > Enter Full Screen
 - Insert > PDF Underlay...
 - Insert > Raster Image Reference...
-- Insert > Field...
 - Insert > Layout > Layout from Template...
 - Insert > ACIS File...
 - Insert > Drawing Exchange Binary...
 - Format > Transparency
-- Tools > Spelling
-- Tools > Update Fields
 - Tools > Edit Xref in Place
 - Tools > New UCS > World
 - Tools > New UCS > Face
@@ -134,7 +131,6 @@ Menu-breadth parity: a reference menu item counts as covered when a Forja comman
 - Modify > Object > Image > Transparency
 - Modify > Object > Image > Frame
 - Modify > Clip > Image
-- Modify > Clip > Xref
 - Modify > 3D Operations > 3D Move
 - Modify > 3D Operations > 3D Rotate
 - Modify > 3D Operations > 3D Align
