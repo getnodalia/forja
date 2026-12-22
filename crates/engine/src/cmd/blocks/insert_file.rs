@@ -9,7 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use forja_doc::{Block, Drawing, Entity, EntityKind, Handle};
+use forja_doc::{Block, Drawing, Entity, EntityKind, Handle, Layout};
 use serde_json::{Value, json};
 
 use super::super::file::io;
@@ -74,7 +74,7 @@ pub(super) fn stem(path: &str) -> String {
 }
 
 /// Read a drawing file through the io hooks; a path without extension tries .dwg, then .dxf.
-pub(super) fn read_drawing(path: &str) -> Result<Drawing> {
+pub(crate) fn read_drawing(path: &str) -> Result<Drawing> {
     let hooks = io().ok_or_else(|| bad("insert", "file formats are not available in this build"))?;
     let has_ext = stem(path) != path.rsplit(['/', '\\']).next().unwrap_or(path);
     let candidates = if has_ext { vec![path.to_string()] } else { vec![path.to_string(), format!("{path}.dwg"), format!("{path}.dxf")] };
@@ -121,17 +121,7 @@ pub(super) fn define_from(s: &mut Session, src: &Drawing, name: &str, only_neede
     }
     let renames = Renames::new(renames);
     rename_style_arrows(&mut d, &own_dim_styles, &renames);
-    for (from, to) in &renames.exact {
-        let Some(b) = src.blocks.get(from) else { continue };
-        let mut nb = (**b).clone();
-        nb.name = to.clone();
-        nb.entities = Default::default();
-        for e in b.entities.iter() {
-            let e = adopt(&mut d, src, e, &renames);
-            nb.entities.push(e);
-        }
-        d.blocks.insert(to.clone(), Arc::new(nb));
-    }
+    copy_blocks(&mut d, src, &renames);
     let mut b = Block::new(&name);
     b.base = src.header.point("INSBASE").filter(|p| p.x.is_finite() && p.y.is_finite() && p.z.is_finite()).unwrap_or_default();
     let mut ents = Vec::new();
@@ -152,6 +142,70 @@ pub(super) fn define_from(s: &mut Session, src: &Drawing, name: &str, only_neede
     }
     *s.doc_mut()? = d;
     Ok(name)
+}
+
+/// Copy the blocks of `src` that `renames` lists into `d` under their new names.
+fn copy_blocks(d: &mut Drawing, src: &Drawing, renames: &Renames) {
+    for (from, to) in &renames.exact {
+        let Some(b) = src.blocks.get(from) else { continue };
+        let mut nb = (**b).clone();
+        nb.name = to.clone();
+        nb.entities = Default::default();
+        for e in b.entities.iter() {
+            let e = adopt(d, src, e, renames);
+            nb.entities.push(e);
+        }
+        d.blocks.insert(to.clone(), Arc::new(nb));
+    }
+}
+
+/// Add the layouts `picks` of `src` (name there, name here) to `d`: their page setups and paper
+/// space objects, with the layers, linetypes, styles and blocks of `src` those need. Clipping
+/// outlines and associative hatch boundaries point at the copies. LAYOUT Template's import.
+pub(crate) fn import_layouts(d: &mut Drawing, src: &Drawing, picks: &[(String, String)]) {
+    let before = TableNames::of(d);
+    let own_dim_styles = names_of(d, Kind::Dimstyles);
+    let layouts: Vec<(&Layout, &str)> = picks.iter().filter_map(|(from, to)| Some((src.layout(from)?, to.as_str()))).collect();
+    let need = blocks_needed(src, layouts.iter().flat_map(|(l, _)| l.entities.iter().map(|e| e.as_ref())));
+    merge_tables(d, src);
+    let mut renames = crate::cmd::merge::block_renames(d, src, None);
+    renames.retain(|from, _| need.contains(&from.to_ascii_uppercase()));
+    let renames = Renames::new(renames);
+    rename_style_arrows(d, &own_dim_styles, &renames);
+    copy_blocks(d, src, &renames);
+    let mut order = d.layouts.iter().map(|l| l.tab_order).max().unwrap_or(0);
+    for (from, to) in layouts {
+        order = order.saturating_add(1);
+        let mut entities = Vec::new();
+        let mut copies: BTreeMap<Handle, Handle> = BTreeMap::new();
+        for e in from.entities.iter() {
+            let copy = adopt(d, src, e, &renames);
+            copies.insert(e.handle, copy.handle);
+            entities.push(copy);
+        }
+        let mut layout = Layout { page: from.page.clone(), view: from.view, limits: from.limits, ..Layout::new(to, order) };
+        layout.needs_initialization = from.needs_initialization;
+        for mut e in entities {
+            relink(&mut e, &copies);
+            d.ensure_layer(&e.common.layer);
+            layout.entities.push(e);
+        }
+        d.layouts.push(layout);
+    }
+    drop_unused_new(d, &before, "");
+}
+
+/// Point a copied paper space object's links at the copies; a link to anything else is dropped.
+fn relink(e: &mut Entity, copies: &BTreeMap<Handle, Handle>) {
+    match &mut e.kind {
+        EntityKind::Viewport(v) => v.clip = v.clip.and_then(|h| copies.get(&h).copied()),
+        EntityKind::Hatch(h) => {
+            for l in &mut h.loops {
+                l.sources = l.sources.iter().filter_map(|h| copies.get(h).copied()).collect();
+            }
+        }
+        _ => {}
+    }
 }
 
 /// The tables a drawing merge adds to, in an order where removing the unused entries of one
@@ -208,8 +262,13 @@ fn reachable(d: &Drawing, roots: Vec<String>) -> BTreeSet<String> {
 /// Upper-case names of the blocks the model space of `src` needs: the ones it refers to, what
 /// those need, and the arrowheads of its dimension styles.
 fn needed_blocks(src: &Drawing) -> BTreeSet<String> {
+    blocks_needed(src, src.model.iter().map(|e| e.as_ref()))
+}
+
+/// Upper-case names of the blocks `entities` of `src` need.
+fn blocks_needed<'a>(src: &'a Drawing, entities: impl Iterator<Item = &'a Entity>) -> BTreeSet<String> {
     let mut roots: Vec<String> = Vec::new();
-    for e in src.model.iter() {
+    for e in entities {
         roots.extend(referenced_block(e));
         if let EntityKind::Dimension(dm) = &e.kind {
             roots.extend(override_arrows(dm));

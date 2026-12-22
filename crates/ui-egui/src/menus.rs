@@ -104,6 +104,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.toggle.viewcube", "ViewCube", &["View", "ViewCube", "On"], None),
     ("ui.toggle.ucsicon", "UCS Icon", &["View", "UCS Icon", "On"], None),
     ("ucsicon", "UCS Icon Options", &[], None),
+    ("qvlayout", "Quick View Layouts", &["View", "Quick View Layouts"], None),
+    ("qvlayoutclose", "Close Quick View", &[], None),
     ("ui.theme.system", "Use System Setting", &["View", "Interface Theme", "Use System Setting"], None),
     ("ui.theme.light", "Light", &["View", "Interface Theme", "Light"], None),
     ("ui.theme.dark", "Dark", &["View", "Interface Theme", "Dark"], None),
@@ -324,6 +326,18 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
             Ok(Value::Null)
         }
         "ucsicon" => ucsicon(app, params),
+        "qvlayout" => {
+            if app.session.docs.is_empty() {
+                Err("open a drawing first".into())
+            } else {
+                app.quick_view.open = true;
+                Ok(Value::Null)
+            }
+        }
+        "qvlayoutclose" => {
+            app.quick_view.close();
+            Ok(Value::Null)
+        }
         "ui.toggle.menubar" => {
             toggle(&mut app.ui.in_window_menu, params);
             Ok(Value::Null)

@@ -364,9 +364,11 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
         area = area.raise_panel(panel);
     }
     let mut bodies = Vec::new();
+    let floor = ui.available_rect_before_wrap().max.y;
+    let docked = Some((ui.layer_id(), floor));
     let under = ui.painter().add(egui::Shape::Noop);
-    let mut output = area.show_content(ui, &workspace.layout, &style, &mut Panels { app, bodies: &mut bodies });
-    ui.painter().set(under, islands(ui, &bodies, style.tab_height, style.column_bar_height, t.panel));
+    let mut output = area.show_content(ui, &workspace.layout, &style, &mut Panels { app, bodies: &mut bodies, docked });
+    ui.painter().set(under, islands(ui, &bodies, floor, style.tab_height, style.column_bar_height, t.panel));
     round_canvas(ui, &bodies, t.chrome);
     underline_active_tabs(ui, &bodies, t.accent);
     // Keys typed in a floating panel's own OS window run the main window's shortcuts and
@@ -415,6 +417,19 @@ pub struct Panels<'a> {
     pub app: &'a mut crate::CadApp,
     /// Where each panel body was drawn this frame, and on which layer, for [`round_islands`].
     pub bodies: &'a mut Vec<(Panel, egui::LayerId, egui::Rect)>,
+    /// The layer of the docked panels and the bottom of the dock, for [`above_gap`].
+    pub docked: Option<(egui::LayerId, f32)>,
+}
+
+/// The dock stacks the groups of a column with no space between them. A docked group that ends
+/// above the dock's floor has another below it (or room for one), so it gives up a gap at its
+/// bottom: the same gap that separates the columns.
+fn above_gap(body: egui::Rect, floor: f32) -> egui::Rect {
+    if body.max.y >= floor - 1.0 {
+        return body;
+    }
+    let bottom = (body.max.y - nodalia_theme::component::WINDOW_GAP).max(body.min.y);
+    egui::Rect::from_min_max(body.min, egui::pos2(body.max.x, bottom))
 }
 
 /// The docked islands: one rounded panel-coloured surface per group, its body plus, except for
@@ -422,12 +437,19 @@ pub struct Panels<'a> {
 /// above its strip (the bar that moves and collapses the column), so the side islands start
 /// level with the drawing instead of a bar's height below it. Painted under the dock, whose own
 /// fills are clear. Floating windows (other layers) keep their own frames.
-fn islands(ui: &egui::Ui, bodies: &[(Panel, egui::LayerId, egui::Rect)], tab_height: f32, column_bar: f32, fill: egui::Color32) -> egui::Shape {
+fn islands(
+    ui: &egui::Ui,
+    bodies: &[(Panel, egui::LayerId, egui::Rect)],
+    floor: f32,
+    tab_height: f32,
+    column_bar: f32,
+    fill: egui::Color32,
+) -> egui::Shape {
     let radius = nodalia_theme::component::PANEL_RADIUS;
     let groups: Vec<(Panel, egui::Rect)> = bodies
         .iter()
         .filter(|(panel, layer, _)| *layer == ui.layer_id() && *panel != Panel::Canvas)
-        .map(|(panel, _, body)| (*panel, egui::Rect::from_min_max(egui::pos2(body.min.x, body.min.y - tab_height), body.max)))
+        .map(|(panel, _, body)| (*panel, egui::Rect::from_min_max(egui::pos2(body.min.x, body.min.y - tab_height), above_gap(*body, floor).max)))
         .collect();
     let shapes = groups
         .iter()
@@ -516,6 +538,14 @@ fn corner_mask(corner: egui::Pos2, sx: f32, sy: f32, r: f32, color: egui::Color3
 impl DockContent<Panel> for Panels<'_> {
     fn body(&mut self, ui: &mut egui::Ui, panel: &Panel) {
         self.bodies.push((*panel, ui.layer_id(), ui.max_rect()));
+        if let Some((layer, floor)) = self.docked
+            && layer == ui.layer_id()
+            && *panel != Panel::Canvas
+        {
+            let inner = above_gap(ui.max_rect(), floor);
+            ui.set_clip_rect(ui.clip_rect().intersect(egui::Rect::everything_above(inner.max.y)));
+            ui.set_max_height(inner.height());
+        }
         let app = &mut *self.app;
         match panel {
             Panel::Canvas => {
