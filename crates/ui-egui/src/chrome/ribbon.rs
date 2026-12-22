@@ -93,7 +93,7 @@ fn small_button(ui: &mut egui::Ui, look: &eng::Look, tool: &Tool) -> egui::Respo
         ui.painter().rect_filled(rect, layout::ROW_RADIUS, egui::Color32::from_rgba_unmultiplied(128, 128, 128, 40));
     }
     let _ = look;
-    icons::paint(ui.painter(), rect.shrink(4.0), tool.0, false);
+    icons::paint_tool(ui.painter(), rect.shrink(2.0), tool.0, false);
     let label = crate::i18n::t(tool.2);
     icons::describe_control(ui, &resp, label, None, false);
     resp.on_hover_text(label)
@@ -114,7 +114,7 @@ fn variants(ui: &mut egui::Ui, look: &eng::Look, lead: &Tool, family: &Family, c
         .filter_map(|id| {
             let spec = forja_engine::find_command(id)?;
             let label = if id == lead.1 && lead.2 != spec.label { lead.2 } else { spec.menu.last().copied().unwrap_or(spec.label) };
-            let icon = ribbon_more::icon_of(id).map(|i| crate::ndl_icons::name(i).0);
+            let icon = ribbon_more::icon_name_of(id);
             Some((id, crate::i18n::t(label).to_string(), icon))
         })
         .collect();
@@ -136,7 +136,7 @@ fn variants(ui: &mut egui::Ui, look: &eng::Look, lead: &Tool, family: &Family, c
 
 /// Draw the ribbon into `ui`. Returns the command the person picked, if any.
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
-    let look = eng::Look::new(crate::theme::ndl_palette());
+    let look = eng::Look::new(crate::theme::ndl_palette()).with_drafting();
     let names: Vec<&str> = TABS.iter().map(|n| crate::i18n::t(n)).collect();
     let selected = app.ui.ribbon_tab.min(TABS.len() - 1);
     if let Some(i) = eng::ribbon_tabs(ui, &look, &names, Some(selected), |_| {}) {
@@ -169,11 +169,15 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
                     let tools = |ui: &mut egui::Ui| {
                         for slot in &large {
                             let tool = slot_tool(slot);
-                            let (icon_name, _) = crate::ndl_icons::name(tool.0);
+                            let icon_name = crate::ndl_icons::tool_name(tool.0);
                             let label = crate::i18n::t(tool.2);
                             match slot {
                                 Slot::Plain(_) => {
-                                    if eng::ribbon_tool(ui, &look, icon_name, label, false).on_hover_text(label).clicked() {
+                                    let button = match crate::ndl_icons::volumetric_name(tool.0) {
+                                        Some(solid) => eng::ribbon_tool_3d(ui, &look, solid, label, false),
+                                        None => eng::ribbon_tool(ui, &look, icon_name, label, false),
+                                    };
+                                    if button.on_hover_text(label).clicked() {
                                         picked = Some(tool.1);
                                     }
                                 }
@@ -206,7 +210,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
                                                         }
                                                     }
                                                     Slot::Split(_, family) => {
-                                                        let (icon_name, _) = crate::ndl_icons::name(tool.0);
+                                                        let icon_name = crate::ndl_icons::tool_name(tool.0);
                                                         let label = crate::i18n::t(tool.2);
                                                         let more = format!("{label} ▾");
                                                         let spec = SplitTool { icon: icon_name, text: label, menu_label: &more, active: false };

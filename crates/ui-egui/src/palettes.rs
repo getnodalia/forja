@@ -391,7 +391,7 @@ pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
             (Icon::LayerLock, "laylck", "Lock Layer"),
             (Icon::Unlock, "layulk", "Unlock Layer"),
         ] {
-            if icons::button(ui, icon, 26.0, tip, false).clicked() {
+            if icons::tool_button(ui, icon, 26.0, tip, false).clicked() {
                 cmd = Some(c);
             }
         }
@@ -727,13 +727,13 @@ fn properties_header(app: &mut CadApp, ui: &mut egui::Ui) {
         } else {
             crate::tl!("Toggle PICKADD (off: each pick replaces the selection)")
         };
-        if icons::button(ui, Icon::PickAdd, 22.0, tip, pickadd).clicked() {
+        if icons::tool_button(ui, Icon::PickAdd, 24.0, tip, pickadd).clicked() {
             run = Some(("setvar", json!({ "name": "PICKADD", "value": i32::from(!pickadd) })));
         }
-        if icons::button(ui, Icon::SelectObjects, 22.0, crate::tl!("Select Objects"), false).clicked() {
+        if icons::tool_button(ui, Icon::SelectObjects, 24.0, crate::tl!("Select Objects"), false).clicked() {
             start = Some("select");
         }
-        if icons::button(ui, Icon::QuickSelect, 22.0, crate::tl!("Quick Select"), false).clicked() {
+        if icons::tool_button(ui, Icon::QuickSelect, 24.0, crate::tl!("Quick Select"), false).clicked() {
             start = Some("ui.dialog.qselect");
         }
     });
