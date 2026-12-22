@@ -344,7 +344,14 @@ fn autosave_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
 fn backup_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
     ui.label(crate::tl!("Backup copy"));
     let mut bak = forja_engine::autosave::isavebak();
-    if ui.check(&mut bak, crate::tl!("Create backup copy with each save")).changed() {
+    // Text in a grid does not wrap unless told to, and this label is wider than the column in some
+    // languages. The point less is egui's rounding of text widths.
+    let toggled = ui.scope(|ui| {
+        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+        ui.set_max_width(ui.available_width() - 1.0);
+        ui.check(&mut bak, crate::tl!("Create backup copy with each save")).changed()
+    });
+    if toggled.inner {
         changes.insert("ISAVEBAK".into(), json!(i32::from(bak)));
     }
 }
@@ -355,7 +362,7 @@ fn savefile_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
     let id = egui::Id::unique("cc_options_savefilepath");
     let current = forja_engine::autosave::savefilepath();
     let mut path = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
-    let r = ui.add(egui::TextEdit::singleline(&mut path).desired_width(330.0)).labelled_by(savefile_label.id);
+    let r = ui.add(egui::TextEdit::singleline(&mut path).desired_width(ui.available_width().min(330.0))).labelled_by(savefile_label.id);
     if r.changed() {
         ui.data_mut(|d| d.insert_temp(id, path.clone()));
     }
@@ -491,7 +498,7 @@ fn selection(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) 
         right.horizontal(|ui| {
             let mut limit = st.gripobjlimit;
             let field = ui.add_enabled(st.grips > 0, egui::DragValue::new(&mut limit).range(0..=32_767));
-            let caption = ui.label(crate::tl!("Object selection limit for display of grips"));
+            let caption = ui.add(egui::Label::new(crate::tl!("Object selection limit for display of grips")).wrap());
             if field.labelled_by(caption.id).changed() {
                 changes.insert("GRIPOBJLIMIT".into(), json!(limit));
             }
