@@ -187,3 +187,58 @@ fn without_a_stencil_buffer_a_clipped_viewport_follows_realtime_navigation_in_th
     let b = in_layout_list(&h);
     assert!(spans(b, 4.1, 7.1), "{b:?}");
 }
+
+/// VPMAX: the viewport's view covers the whole drawing area, the sheet and its other objects are
+/// not drawn, and panning there leaves the viewport on the sheet as it was. VPMIN brings the
+/// layout back.
+#[test]
+fn a_maximized_viewport_covers_the_drawing_area_and_leaves_the_layout_as_it_was() {
+    let mut h = harness(false);
+    let paper_prims = h.state().canvas.list.as_ref().unwrap().prims.len();
+    assert!(paper_prims > 0, "the layout draws its viewport's border");
+    let viewport_view = |h: &Harness<'_, CadApp>| {
+        let d = h.state().session.doc().unwrap();
+        d.space(&Space::Paper("Layout1".into()))
+            .unwrap()
+            .iter()
+            .find_map(|e| match &e.kind {
+                EntityKind::Viewport(v) if v.id == 2 => Some((v.view_center, v.view_height)),
+                _ => None,
+            })
+            .unwrap()
+    };
+    let before = viewport_view(&h);
+
+    h.state_mut().run("vpmax", json!({})).unwrap();
+    h.run_steps(3);
+    assert!(h.state().canvas.list.as_ref().unwrap().prims.is_empty(), "the sheet is not drawn while a viewport is maximized");
+    let (wide, _) = content(&h);
+    // The view's 40 model units fill the 10 paper units of the screen: 0.25 instead of 0.15.
+    assert!((wide.max.x - wide.min.x - 5.0).abs() < 1e-6, "{wide:?}");
+    pan(&mut h, 3.0);
+    h.run_steps(2);
+    let (panned, _) = content(&h);
+    assert!((panned.min.x - wide.min.x - 0.75).abs() < 1e-6, "{wide:?} -> {panned:?}");
+
+    h.state_mut().run("vpmin", json!({})).unwrap();
+    h.run_steps(3);
+    assert_eq!(viewport_view(&h), before, "the viewport on the sheet keeps its own view");
+    assert_eq!(h.state().canvas.list.as_ref().unwrap().prims.len(), paper_prims, "the layout is drawn again");
+}
+
+/// The status bar's button maximizes the viewport and puts it back; the scale list, which would
+/// show the screen's scale, is away meanwhile.
+#[test]
+fn the_status_bar_button_maximizes_the_viewport_and_puts_it_back() {
+    use egui_kittest::kittest::Queryable;
+    let mut h = harness(false);
+    let maximized = |h: &Harness<'_, CadApp>| h.state().session.state().unwrap().is_maximized();
+    assert!(!maximized(&h));
+    h.get_by_label("Maximize Viewport").click();
+    h.run_steps(3);
+    assert!(maximized(&h));
+    assert!(h.query_by_label("Maximize Viewport").is_none());
+    h.get_by_label("Minimize Viewport").click();
+    h.run_steps(3);
+    assert!(!maximized(&h));
+}

@@ -326,6 +326,8 @@ pub(crate) fn plot_options(s: &Session, p: &Value, cmd: &str) -> Result<Value> {
         return Ok(out);
     };
     o.remove("device");
+    // For the plot stamp.
+    o.insert("deviceName".into(), json!(dev.name));
     let output = if cmd == "exportpdf" { PlotOutput::Pdf } else { by_path.unwrap_or(dev.output) };
     o.insert("output".into(), json!(output.as_str()));
     o.insert("resolution".into(), json!(dev.resolution));
@@ -343,6 +345,7 @@ pub(crate) fn plot_options(s: &Session, p: &Value, cmd: &str) -> Result<Value> {
     };
     if let Some(pp) = paper {
         o.remove("paper");
+        o.insert("paperName".into(), json!(pp.name));
         o.insert("width".into(), json!(pp.width));
         o.insert("height".into(), json!(pp.height));
         o.insert("margins".into(), json!(pp.margins));

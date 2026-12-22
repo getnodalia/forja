@@ -18,6 +18,7 @@ fn menu_items_open_their_dialogs() {
         ("ddptype", "ptype"),
         ("constraintsettings", "csettings"),
         ("plot", "plot"),
+        ("plotstamp", "plotstamp"),
     ] {
         app.ui.dialog = None;
         menus::activate(&mut app, cmd);

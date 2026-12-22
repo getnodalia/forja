@@ -130,6 +130,8 @@ pub struct Settings {
     /// ATTREQ: 0 inserts blocks with their attributes' default values instead of asking for them
     /// (default: 1).
     pub attreq: bool,
+    /// PLOTSTAMP: the text plots put in a corner of the sheet.
+    pub plot_stamp: forja_doc::PlotStamp,
 }
 
 impl Default for Settings {
@@ -195,6 +197,7 @@ impl Default for Settings {
             polardist: 0.0,
             auditctl: false,
             attreq: true,
+            plot_stamp: forja_doc::PlotStamp::default(),
         }
     }
 }

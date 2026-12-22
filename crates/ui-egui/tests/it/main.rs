@@ -26,6 +26,7 @@ mod options_dialog;
 mod options_right_click;
 mod parameters_rename;
 mod pickdrag;
+mod plot_stamp_dialog;
 mod properties_units;
 mod rapid_clicks;
 mod ribbon_families;

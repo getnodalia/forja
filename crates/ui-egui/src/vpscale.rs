@@ -111,8 +111,33 @@ pub fn target(app: &CadApp) -> Option<(Handle, Viewport)> {
     }
 }
 
-/// Draw the scale list and lock toggle ending at `right`; returns their left edge.
+/// Draw the button that maximizes a viewport over the whole drawing area (VPMAX) and puts it back
+/// (VPMIN), ending at `right`; returns its left edge.
+pub fn maximize_button(app: &mut CadApp, ui: &mut egui::Ui, right: f32, cy: f32) -> f32 {
+    let Ok(st) = app.session.state() else { return right };
+    let maximized = st.is_maximized();
+    let any = st.doc.space(&st.space).is_some_and(|sp| sp.iter().any(|e| matches!(&e.kind, EntityKind::Viewport(v) if v.id != 1 && v.on)));
+    if !any {
+        return right;
+    }
+    let (icon, tip, id) =
+        if maximized { (Icon::ViewportMin, "Minimize Viewport", "vpmin") } else { (Icon::ViewportMax, "Maximize Viewport", "vpmax") };
+    let r = Rect::from_min_size(pos2(right - 20.0, cy - 10.0), vec2(20.0, 20.0));
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r));
+    if icons::button(&mut child, icon, 20.0, tip, maximized).clicked() {
+        // Typed: with several viewports it asks which one.
+        app.start(id);
+        app.canvas.list = None;
+    }
+    r.left()
+}
+
+/// Draw the scale list and lock toggle ending at `right`; returns their left edge. A maximized
+/// viewport shows the screen's view, not the scale it has on the sheet: nothing is drawn.
 pub fn status(app: &mut CadApp, ui: &mut egui::Ui, right: f32, cy: f32) -> f32 {
+    if app.session.state().is_ok_and(|st| st.is_maximized()) {
+        return right;
+    }
     let Some((h, vp)) = target(app) else { return right };
     let t = Tokens::get();
     let metric = app.session.doc().is_ok_and(|d| forja_render::paper::paper_unit_mm(d) == 1.0);

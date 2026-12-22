@@ -14,9 +14,11 @@ use super::{CommandSpec, bad, bool_or, find_command, point_param, point_value, s
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 use viewports::MviewM;
 
+pub(crate) mod plotstamp;
 mod plotstyle;
 mod prompts;
 mod viewports;
+mod vpmax;
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
@@ -84,11 +86,11 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["File", "Print..."])
             .key("Cmd+P")
             .alias(&["print"])
-            .params("{path? (else returns base64 `data`), layout?: current|\"Model\", device?: \"Forja PDF\"|\"Forja PNG\"|\"Forja SVG\" | a plotter from PLOTTERMANAGER | \"None\" (default: a layout's page setup device; Model, or \"None\": no device, PDF; a device sets the output format and the papers), paper?: the device's paper (default: a layout keeps its page setup's; Model takes the device's default), landscape?, fit?: bool, scale?: number | \"1:50\", center?: bool (Model, default true), offset?: [x,y] mm (Model, when center is false; each within ±100000), lineweights?: bool, plotTransparency?: bool (default: the page setup's; PLOTTRANSPARENCYOVERRIDE 0/2 overrides it), plotArea?: extents|display|limits|window (Model) | layout, window?: [[x1,y1],[x2,y2]]} (typed or from the menu: the Plot dialog)")
+            .params("{path? (else returns base64 `data`), layout?: current|\"Model\", device?: \"Forja PDF\"|\"Forja PNG\"|\"Forja SVG\" | a plotter from PLOTTERMANAGER | \"None\" (default: a layout's page setup device; Model, or \"None\": no device, PDF; a device sets the output format and the papers), paper?: the device's paper (default: a layout keeps its page setup's; Model takes the device's default), landscape?, fit?: bool, scale?: number | \"1:50\", center?: bool (Model, default true), offset?: [x,y] mm (Model, when center is false; each within ±100000), lineweights?: bool, plotTransparency?: bool (default: the page setup's; PLOTTRANSPARENCYOVERRIDE 0/2 overrides it), stamp?: bool (default: PLOTSTAMP's `on`; not for a Model SVG), plotArea?: extents|display|limits|window (Model) | layout, window?: [[x1,y1],[x2,y2]]} (typed or from the menu: the Plot dialog)")
             .noundo(),
         CommandSpec::new("exportpdf", "Export to PDF...", |s, p| run_plot(s, &super::plotters::plot_options(s, p, "exportpdf")?, "exportpdf"))
             .menu(&["File", "Export to PDF..."])
-            .params("{path? (else returns base64 `data`), layout?, device? (its papers; the output stays PDF), paper?, landscape?, fit?, scale?, center?: bool (Model, default true), offset?: [x,y] mm (Model, when center is false; each within ±100000), lineweights?, plotTransparency?, plotArea?, window?} (as PLOT)")
+            .params("{path? (else returns base64 `data`), layout?, device? (its papers; the output stays PDF), paper?, landscape?, fit?, scale?, center?: bool (Model, default true), offset?: [x,y] mm (Model, when center is false; each within ±100000), lineweights?, plotTransparency?, stamp?, plotArea?, window?} (as PLOT)")
             .noundo(),
         CommandSpec::new("mspace", "Model Space (in viewport)", run_mspace)
             .alias(&["ms"])
@@ -97,6 +99,8 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("pspace", "Paper Space", run_pspace).alias(&["ps"]).noundo(),
     ]
     .into_iter()
+    .chain(vpmax::specs())
+    .chain(plotstamp::specs())
     .chain(plotstyle::specs())
     .chain(super::plotters::specs())
     .collect()
@@ -138,6 +142,8 @@ fn run_mspace(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let st = s.state_mut()?;
+    // A viewport that was maximized before it was left comes back as it is on the sheet.
+    st.maximized = st.maximized.filter(|m| st.mspace == Some(m.handle));
     st.mspace = Some(pick);
     st.selection.clear();
     s.pending_window = None;
@@ -877,6 +883,20 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
             None => o.remove("plotTransparency"),
         };
     }
+    let mut stamp = plotstamp::job(s, p, cmd)?;
+    // A model-space SVG is the drawing's window, without a sheet to stamp: asking for one there is
+    // an error (the plotter's); the setting alone leaves it out, and the reply says so.
+    let svg = opts.get("output").and_then(Value::as_str).is_some_and(|o| o.eq_ignore_ascii_case("svg"));
+    if svg && space == Space::Model && p.get("stamp").is_none() {
+        stamp = None;
+    }
+    let stamped = stamp.is_some();
+    if let Some(o) = opts.as_object_mut() {
+        match stamp {
+            Some(job) => o.insert("stamp".into(), json!(job)),
+            None => o.remove("stamp"),
+        };
+    }
     // A PNG or SVG holds one render: several sheets would report `pages: N` but write only one.
     if is_image && sheets.as_ref().is_some_and(|names| names.len() > 1) {
         return Err(bad(cmd, "`layouts` with several sheets needs PDF output; PNG and SVG hold one sheet, so plot each layout separately"));
@@ -897,17 +917,19 @@ fn run_plot(s: &mut Session, p: &Value, cmd: &str) -> Result<Value> {
                 // `<path>.forja-tmp` symlink cannot redirect the plot write (CWE-59).
                 let folder = super::file::new_folder(path);
                 crate::atomic_write::write_atomic_making_folders(std::path::Path::new(path), &bytes).map_err(|e| bad(cmd, format!("{path}: {e}")))?;
-                let mut r = json!({ "path": path, "bytes": bytes.len(), "layout": layout, "pages": pages, "format": format });
+                let mut r = json!({ "path": path, "bytes": bytes.len(), "layout": layout, "pages": pages, "format": format, "stamped": stamped });
                 super::file::report_new_folder(s, &mut r, folder);
                 Ok(r)
             }
             #[cfg(target_arch = "wasm32")]
             {
                 super::exchange::deliver_file(cmd, _path, &bytes, super::file::deliver())?;
-                Ok(json!({ "path": _path, "bytes": bytes.len(), "layout": layout, "pages": pages, "format": format }))
+                Ok(json!({ "path": _path, "bytes": bytes.len(), "layout": layout, "pages": pages, "format": format, "stamped": stamped }))
             }
         }
-        None => Ok(json!({ "data": base64_encode(&bytes), "bytes": bytes.len(), "layout": layout, "pages": pages, "format": format })),
+        None => {
+            Ok(json!({ "data": base64_encode(&bytes), "bytes": bytes.len(), "layout": layout, "pages": pages, "format": format, "stamped": stamped }))
+        }
     }
 }
 

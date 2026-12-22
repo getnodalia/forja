@@ -116,6 +116,9 @@ fn png(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
         // PDF clips a placed plot to the printable area: blank the rest of the sheet.
         raster::blank_outside_printable(&mut pm, &sheet.printable, k);
     }
+    if let Some(stamp) = pdf::sheet_stamp(&o, space, &page, &sheet, s) {
+        forja_render::stamp::overlay(&mut pm, &stamp, k, (0.0, f64::from(height)), (k / sheet.unit_mm) as f32);
+    }
     raster::encode_png(&pm).ok_or_else(|| IoError::Format("render failed".into()))
 }
 
@@ -125,8 +128,16 @@ fn svg(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
         let (sheet, page) = sheet(d, space, &o)?;
         let transparency = o.plot_transparency.unwrap_or(page.plot_transparency);
         let bounds = Sheet::for_layout(&page, sheet.unit_mm).bounds();
-        return Ok(crate::svg::export_window_with(d, space, Some(bounds), transparency).into_bytes());
+        let mut list = crate::svg::window_list(d, space, transparency);
+        if let Some(stamp) = pdf::sheet_stamp(&o, space, &page, &sheet, 1.0) {
+            forja_render::stamp::append(&mut list, &stamp, bounds.min);
+        }
+        return Ok(crate::svg::export_list(&list, Some(bounds)).into_bytes());
     };
+    // Model space is written as its own window, not on a sheet: there is no corner to stamp.
+    if o.stamp.is_some() {
+        return Err(IoError::Format("a model-space SVG has no sheet to stamp; plot it as PDF or PNG, or plot a layout".into()));
+    }
     // Model space as plotted: the plot style table, lineweights, and the table's ends, joins and
     // fills at the scale that fits the window (or the extents) on the device's paper.
     let (sheet, page) = sheet(d, space, &o)?;

@@ -20,6 +20,7 @@ pub mod pen;
 mod plotstyle;
 mod point;
 pub mod raster;
+pub mod stamp;
 mod text;
 mod tolerance;
 pub mod units;
@@ -402,7 +403,7 @@ use props::{default_lineweight, resolve_common};
 use text_entity::text_style;
 pub use text_entity::{layout_mtext_entity, place_text_entity, style_font, text_align};
 use viewports::{Clip, append_clipped_keep};
-pub use viewports::{clip_list, viewport_clip, viewport_content};
+pub use viewports::{clip_list, viewport_clip, viewport_content, viewport_content_as};
 
 #[cfg(test)]
 mod tests;

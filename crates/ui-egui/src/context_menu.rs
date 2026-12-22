@@ -152,7 +152,7 @@ fn object_commands(app: &CadApp) -> Vec<(&'static str, Option<&'static str>)> {
         EntityKind::Spline(_) => vec![("splinedit", Some("Spline Edit"))],
         EntityKind::Dimension(_) => vec![("dimtedit", None)],
         EntityKind::MLeader(_) => vec![("mleaderedit", None)],
-        EntityKind::Viewport(_) => vec![("vpclip", None)],
+        EntityKind::Viewport(_) => vec![("vpmax", None), ("vpclip", None)],
         EntityKind::Image(_) => vec![("imageadjust", None), ("imageclip", None), ("transparency", None)],
         _ => Vec::new(),
     }

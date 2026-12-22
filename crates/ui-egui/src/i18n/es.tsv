@@ -1795,3 +1795,33 @@
 	Visual Effects	Efectos visuales
 	Start-up	Al arrancar
 	Takes effect the next time Forja starts	Se aplica la próxima vez que arranque Forja
+	Maximize Viewport	Maximizar ventana gráfica
+	Minimize Viewport	Minimizar ventana gráfica
+	Redefine Block with Attributes	Redefinir bloque con atributos
+	Edit Attribute In-Place	Editar atributo en el lugar
+	Attribute Order	Orden de los atributos
+	Plot Stamp...	Sello de trazado...
+	Plot Stamp	Sello de trazado
+	Plot stamp on	Sello de trazado activado
+	Plot Stamp Settings...	Ajustes del sello de trazado...
+	Write the drawing, the layout, the date and more in a corner of the sheet	Escribe el dibujo, la presentación, la fecha y más datos en una esquina de la hoja
+	Stamp every plot	Poner el sello en todos los trazados
+	Plot stamp fields	Campos del sello
+	Drawing name	Nombre del dibujo
+	Layout name	Nombre de la presentación
+	Date and time	Fecha y hora
+	Login name	Nombre de usuario
+	Device name	Nombre del dispositivo
+	Plot scale	Escala de trazado
+	User field 1	Campo de usuario 1
+	User field 2	Campo de usuario 2
+	Text height (mm)	Altura del texto (mm)
+	Single line plot stamp	Sello en una sola línea
+	Location and offset	Posición y desfase
+	Location	Posición
+	X offset (mm)	Desfase X (mm)
+	Y offset (mm)	Desfase Y (mm)
+	Vertical stamp	Sello vertical
+	Stamp upside down	Sello invertido
+	Offset from the printable area	Desfase desde el área imprimible
+	Offset from the paper border	Desfase desde el borde del papel

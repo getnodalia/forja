@@ -60,8 +60,16 @@ fn viewport_rect(vp: &forja_doc::Viewport) -> Option<Bounds2> {
 /// geometry instead of rebuilding the layout (see [`Options::skip_viewport`]). Empty when the
 /// viewport shows nothing.
 pub fn viewport_content(d: &Drawing, space: &Space, handle: Handle, area: Bounds2, opts: &Options) -> DisplayList {
+    match d.space(space).and_then(|s| s.get(handle)).map(|e| &e.kind) {
+        Some(EntityKind::Viewport(vp)) => viewport_content_as(d, space, handle, vp, area, opts),
+        _ => DisplayList::default(),
+    }
+}
+
+/// [`viewport_content`] with the size and view of `vp` instead of the viewport's own: a maximized
+/// viewport is seen as large as the screen while the one on the sheet stays as it is.
+pub fn viewport_content_as(d: &Drawing, space: &Space, handle: Handle, vp: &forja_doc::Viewport, area: Bounds2, opts: &Options) -> DisplayList {
     let Some(e) = d.space(space).and_then(|s| s.get(handle)) else { return DisplayList::default() };
-    let EntityKind::Viewport(vp) = &e.kind else { return DisplayList::default() };
     if !viewport_shown(d, e, vp) || area.is_empty() || !(area.min.is_finite() && area.max.is_finite()) {
         return DisplayList::default();
     }

@@ -44,7 +44,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("preview", "Plot Preview", run_preview)
             .menu(&["File", "Plot Preview"])
             .alias(&["pre"])
-            .params("{layout?: current|\"Model\", paper?, landscape?, fit?, scale?, lineweights?, plotTransparency?, width?: pixels (default 1200)} → {data: base64 PNG, width, height, layout, paper}")
+            .params("{layout?: current|\"Model\", paper?, landscape?, fit?, scale?, lineweights?, plotTransparency?, stamp?: bool (default: PLOTSTAMP's `on`), width?: pixels (default 1200)} → {data: base64 PNG, width, height, layout, paper}")
             .noundo(),
         CommandSpec::new("publish", "Batch Publish...", run_publish)
             .menu(&["File", "Batch Publish..."])
@@ -362,6 +362,12 @@ fn run_preview(s: &mut Session, p: &Value) -> Result<Value> {
         let (min, max) = (sheet.printable.min, sheet.printable.max);
         let (a, b) = (screen(Vec2::new(min.x, max.y)), screen(Vec2::new(max.x, min.y)));
         forja_render::raster::blank_outside_pixels(&mut pm, a, b);
+    }
+    if let Some(job) = super::layout::plotstamp::job(s, p, "preview")?
+        && let Some(stamp) = forja_render::stamp::stamp_list(&job.stamp, &job.lines(space.tab_name(), &page.paper, k), &sheet)
+    {
+        let (x, y) = view.to_screen((Vec2::ZERO - to) / k + from);
+        forja_render::stamp::overlay(&mut pm, &stamp, view.scale / k, (f64::from(x), f64::from(y)), px_per_mm);
     }
     let png = forja_render::raster::encode_png(&pm).ok_or_else(|| bad("preview", "rendering the preview failed"))?;
     let layout = space.tab_name();
