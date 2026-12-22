@@ -21,6 +21,7 @@ nodalia-image-codecs = { workspace = true }
 forja-fonts = { workspace = true }
 nodalia-window = { workspace = true }
 egui = { workspace = true }
+nodalia-caption = { workspace = true }
 nodalia-theme = { workspace = true }
 # GPU canvas paint callback (same egui-wgpu/wgpu eframe uses with its "wgpu" feature).
 egui-wgpu = { workspace = true }

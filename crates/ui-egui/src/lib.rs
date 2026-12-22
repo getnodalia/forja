@@ -60,7 +60,7 @@ pub mod modal;
 mod ndl_icons;
 pub mod ndl_widgets;
 pub mod ndl_window;
-mod ndl_window_chrome;
+pub mod ndl_window_chrome;
 pub mod opening;
 pub mod options;
 pub mod palettes;

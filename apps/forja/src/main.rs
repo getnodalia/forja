@@ -260,8 +260,8 @@ fn restores_window() -> bool {
     eframe::storage_dir(APP_ID).and_then(|dir| std::fs::read_to_string(dir.join("app.ron")).ok()).is_some_and(|ron| saved_window(&ron))
 }
 
-/// On Linux the root viewport draws its own window controls.
-const NDL_WINDOW_CHROME: bool = cfg!(target_os = "linux");
+/// On Linux and Windows the root viewport draws its own window controls.
+const NDL_WINDOW_CHROME: bool = forja_ui_egui::ndl_window_chrome::POSSIBLE;
 
 /// The main window: its size, title bar, placement and rendering needs. `restoring`: a window state
 /// saved by the last session is restored instead of opening centred.
