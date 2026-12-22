@@ -26,6 +26,8 @@ pub(super) struct Objects {
     pub(super) sortents: Vec<(String, HashMap<Handle, u64>)>,
     /// WIPEOUTVARIABLES: the drawing's WIPEOUTFRAME (0 = frames hidden, 1 = shown).
     wipeout_frame: Option<i64>,
+    /// RASTERVARIABLES: the drawing's IMAGEFRAME and image quality.
+    image_settings: Option<(i64, i64)>,
 }
 
 pub(super) const MAX_OBJECTS: usize = 1_000_000;
@@ -65,6 +67,7 @@ impl Objects {
             "MLEADERSTYLE" if self.mleader_styles.len() < MAX_OBJECTS => self.mleader_styles.push((h, tags.to_vec())),
             "GROUP" if self.groups.len() < MAX_OBJECTS => self.groups.push((h, tags.to_vec())),
             "WIPEOUTVARIABLES" => self.wipeout_frame = T(tags).i(70).filter(|v| (0..=2).contains(v)),
+            "RASTERVARIABLES" => self.image_settings = Some(crate::dxf_image::read_settings(tags)),
             "SORTENTSTABLE" if self.sortents.len() < MAX_OBJECTS => {
                 if let Some(t) = sortents_table(tags) {
                     self.sortents.push(t);
@@ -187,6 +190,10 @@ impl Objects {
     pub(super) fn apply(self, d: &mut Drawing, rx: &Rx) {
         if let Some(v) = self.wipeout_frame {
             d.header.set_i64("WIPEOUTFRAME", v);
+        }
+        if let Some((frame, quality)) = self.image_settings {
+            d.header.set_i64("IMAGEFRAME", frame);
+            d.header.set_i64(forja_render::IMAGE_QUALITY, quality);
         }
         if let Some(style) = self.xrecord_text(crate::dxf_ext::MLEADER_STYLE_KEY).filter(|s| !s.trim().is_empty()) {
             d.header.set_str("CMLEADERSTYLE", &style);

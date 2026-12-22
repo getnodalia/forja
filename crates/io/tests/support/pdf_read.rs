@@ -43,6 +43,20 @@ pub struct Page {
     /// The page's marked-content properties: resource name and the name of the optional
     /// content group it refers to.
     pub properties: Vec<(String, String)>,
+    /// The page's image XObjects (not those inside transparency groups).
+    pub images: Vec<Picture>,
+}
+
+/// An image XObject.
+pub struct Picture {
+    /// Its resource name, as the `Do` operator gives it.
+    pub name: String,
+    pub width: u32,
+    pub height: u32,
+    /// The decoded samples, 8 bits a channel.
+    pub rgb: Vec<u8>,
+    /// The decoded samples of its soft mask.
+    pub alpha: Option<Vec<u8>>,
 }
 
 pub struct Link {
@@ -143,6 +157,23 @@ pub fn read(bytes: &[u8]) -> Doc {
                 .collect(),
             None => Vec::new(),
         };
+        let images = match resources.as_ref().and_then(|r| r.get::<Dict<'_>>(b"XObject")) {
+            Some(d) => d
+                .keys()
+                .filter_map(|k| {
+                    let x = d.get::<Stream<'_>>(k.deref())?;
+                    let xd = x.dict();
+                    (name(xd, b"Subtype").as_deref() == Some("Image")).then(|| Picture {
+                        name: k.as_str().to_string(),
+                        width: xd.get::<u32>(b"Width").expect("an image width"),
+                        height: xd.get::<u32>(b"Height").expect("an image height"),
+                        rgb: decoded(&x),
+                        alpha: xd.get::<Stream<'_>>(b"SMask").map(|m| decoded(&m)),
+                    })
+                })
+                .collect(),
+            None => Vec::new(),
+        };
         let links = raw
             .get::<Array<'_>>(b"Annots")
             .map(|a| a.iter::<Dict<'_>>().collect::<Vec<_>>())
@@ -179,6 +210,7 @@ pub fn read(bytes: &[u8]) -> Doc {
             links,
             fonts,
             properties,
+            images,
         });
     }
     let catalog = pdf.xref().get::<Dict<'_>>(pdf.xref().root_id()).expect("a catalog");
@@ -429,6 +461,29 @@ pub fn mul(a: [f64; 6], b: [f64; 6]) -> [f64; 6] {
         a[4] * b[0] + a[5] * b[2] + b[4],
         a[4] * b[1] + a[5] * b[3] + b[5],
     ]
+}
+
+/// The matrix each XObject is painted under (`Do`), in order, with its resource name: an image
+/// fills the unit square, its first row at the top.
+pub fn painted(content: &str) -> Vec<(String, [f64; 6])> {
+    let mut stack = vec![IDENTITY];
+    let mut out = Vec::new();
+    for o in ops(content) {
+        let ctm = *stack.last().expect("a graphics state");
+        match o.op.as_str() {
+            "q" => stack.push(ctm),
+            "Q" => {
+                stack.pop();
+            }
+            "cm" if o.nums.len() == 6 => {
+                let m = [o.nums[0], o.nums[1], o.nums[2], o.nums[3], o.nums[4], o.nums[5]];
+                *stack.last_mut().expect("a graphics state") = mul(m, ctm);
+            }
+            "Do" => out.push((o.names.first().cloned().unwrap_or_default(), ctm)),
+            _ => {}
+        }
+    }
+    out
 }
 
 /// The glyph-space-to-page matrix of each text-showing operator (`Tj`/`TJ`), in order: the text

@@ -578,7 +578,7 @@ fn write_annotations_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, pap
             let Some((def, reactor)) = cx.images.by_entity.get(&e.handle) else { return };
             w.s(0, "IMAGE");
             common(w, e, owner, paper, "AcDbRasterImage");
-            w.t.extend(crate::dxf_image::entity_tags(i, def, reactor));
+            w.t.extend(crate::dxf_image::entity_tags(i, def, reactor, cx.native_inverted_clip()));
         }
         EntityKind::Solid(s) | EntityKind::Trace(s) => {
             let solid = matches!(e.kind, EntityKind::Solid(_));

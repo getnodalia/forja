@@ -17,6 +17,7 @@ mod dxf_xref;
 mod gis;
 mod hpgl;
 pub mod pdf;
+mod placed_image;
 pub mod plotter;
 /// Raster image files (PNG, JPEG, BMP, TIFF) decoded to pixels.
 pub mod raster;

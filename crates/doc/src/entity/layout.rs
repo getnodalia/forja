@@ -103,6 +103,9 @@ pub struct Image {
     /// The clip boundary is applied.
     #[serde(default)]
     pub clipping: bool,
+    /// The boundary hides what is inside it instead of what is outside.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub clip_inverted: bool,
     /// Display flags: 1 show the image, 2 show it when not aligned with the screen, 4 use the
     /// clip boundary, 8 transparency on.
     #[serde(default = "image_display")]
@@ -119,6 +122,53 @@ pub struct Image {
     pub pixel_size: Vec2,
     #[serde(default)]
     pub resolution_units: u8,
+}
+
+impl Image {
+    /// [`Image::display`] bit: the picture is shown (without it only its frame is).
+    pub const SHOWN: u16 = 1;
+    /// [`Image::display`] bit: the file's transparent pixels are see-through (without it they are
+    /// drawn over white).
+    pub const TRANSPARENT: u16 = 8;
+
+    /// The drawing position of clip-boundary point `q` (pixel coordinates, see [`Image::clip`]).
+    pub fn place(&self, q: Vec2) -> Vec2 {
+        self.insert.xy() + self.u.xy() * (q.x + 0.5) + self.v.xy() * (self.size.y - 0.5 - q.y)
+    }
+
+    /// The pixel coordinates of drawing position `p` (the inverse of [`Image::place`]); `None`
+    /// for an image squashed to a line or a point.
+    pub fn pixel_at(&self, p: Vec2) -> Option<Vec2> {
+        let (u, v, d) = (self.u.xy(), self.v.xy(), p - self.insert.xy());
+        let det = u.x * v.y - u.y * v.x;
+        if !(det.is_finite() && det.abs() > 0.0) {
+            return None;
+        }
+        let q = Vec2::new((d.x * v.y - d.y * v.x) / det - 0.5, self.size.y - 0.5 - (u.x * d.y - u.y * d.x) / det);
+        (q.x.is_finite() && q.y.is_finite()).then_some(q)
+    }
+
+    /// The whole image's corners in the drawing: lower left, lower right, upper right, upper left.
+    pub fn corners(&self) -> [Vec2; 4] {
+        let (o, u, v) = (self.insert.xy(), self.u.xy() * self.size.x, self.v.xy() * self.size.y);
+        [o, o + u, o + u + v, o + v]
+    }
+
+    /// The clip boundary as a polygon in pixel coordinates, whether or not it is applied; `None`
+    /// when the image has none.
+    pub fn clip_polygon(&self) -> Option<Vec<Vec2>> {
+        match self.clip.as_slice() {
+            [a, b] => Some(vec![*a, Vec2::new(b.x, a.y), *b, Vec2::new(a.x, b.y)]),
+            polygon if polygon.len() >= 3 => Some(polygon.to_vec()),
+            _ => None,
+        }
+    }
+
+    /// The boundary in drawing coordinates when it is applied, `None` when the whole image shows.
+    pub fn clip_outline(&self) -> Option<Vec<Vec2>> {
+        let polygon = self.clip_polygon().filter(|_| self.clipping)?;
+        Some(polygon.into_iter().map(|q| self.place(q)).collect())
+    }
 }
 
 fn image_display() -> u16 {
@@ -144,6 +194,7 @@ impl Default for Image {
             name: String::new(),
             clip: Vec::new(),
             clipping: false,
+            clip_inverted: false,
             display: image_display(),
             brightness: image_fifty(),
             contrast: image_fifty(),

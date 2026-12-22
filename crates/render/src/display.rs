@@ -41,9 +41,80 @@ pub struct DImage {
     pub clips: Vec<Vec<Vec2>>,
     /// Fade towards the background, percent (0..=100).
     pub fade: u8,
+    /// How its pixels are changed before they are drawn: see [`DImage::pixels`].
+    pub look: ImageLook,
+    /// Pixels blend into their neighbours when the image is drawn larger than it is (IMAGEQUALITY
+    /// High); otherwise each one shows as a block (Draft).
+    pub smooth: bool,
+}
+
+/// An image's own display settings that change its pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ImageLook {
+    /// Percent, 50 leaves the pixels as they are: 0 is black, 100 white.
+    pub brightness: u8,
+    /// Percent, 50 leaves the pixels as they are: 0 is an even grey, at 100 every channel is
+    /// either off or full.
+    pub contrast: u8,
+    /// Transparent pixels are see-through; otherwise they are drawn over white.
+    pub transparent: bool,
+}
+
+impl Default for ImageLook {
+    fn default() -> ImageLook {
+        ImageLook { brightness: 50, contrast: 50, transparent: true }
+    }
+}
+
+impl ImageLook {
+    /// Whether it leaves the pixels of `r` as they are.
+    pub fn neutral(&self, r: &forja_doc::Raster) -> bool {
+        self.brightness == 50 && self.contrast == 50 && (self.transparent || r.opaque())
+    }
+
+    /// What each channel value becomes: moved by the brightness, then spread around mid grey by
+    /// the contrast.
+    fn curve(&self) -> [u8; 256] {
+        let (brightness, contrast) = (f64::from(self.brightness.min(100)), f64::from(self.contrast.min(100)));
+        let shift = (brightness - 50.0) / 50.0;
+        let gain = if contrast <= 50.0 { contrast / 50.0 } else { 50.0 / (100.0 - contrast) };
+        std::array::from_fn(|i| {
+            let v = i as f64 / 255.0 + shift - 0.5;
+            // At full contrast the gain has no limit: which side of mid grey decides.
+            let v = if gain.is_finite() { v * gain + 0.5 } else { f64::from(u8::from(v >= 0.0)) };
+            (v.clamp(0.0, 1.0) * 255.0).round() as u8
+        })
+    }
+
+    /// `r` with the settings applied.
+    fn apply(&self, r: &forja_doc::Raster) -> Option<forja_doc::Raster> {
+        let curve = self.curve();
+        let adjust = |c: u8| curve.get(usize::from(c)).copied().unwrap_or(c);
+        let mut out = Vec::with_capacity(r.rgba().len());
+        for [red, green, blue, a] in r.rgba().as_chunks::<4>().0 {
+            let (rgb, a) = ([adjust(*red), adjust(*green), adjust(*blue)], *a);
+            if self.transparent {
+                out.extend_from_slice(&rgb);
+                out.push(a);
+            } else {
+                let over_white = |c: u8| ((u16::from(c) * u16::from(a) + 255 * (255 - u16::from(a)) + 127) / 255) as u8;
+                out.extend(rgb.map(over_white));
+                out.push(255);
+            }
+        }
+        forja_doc::Raster::new(r.width(), r.height(), out)
+    }
 }
 
 impl DImage {
+    /// The pixels to draw: the file's own, or a copy with the image's brightness, contrast and
+    /// transparency setting applied.
+    pub fn pixels(&self) -> std::sync::Arc<forja_doc::Raster> {
+        if self.look.neutral(&self.raster) {
+            return self.raster.clone();
+        }
+        self.look.apply(&self.raster).map_or_else(|| self.raster.clone(), std::sync::Arc::new)
+    }
     /// The world position of pixel-grid point (`x`, `y`), `y` down from the top.
     pub fn at(&self, x: f64, y: f64) -> Vec2 {
         self.origin + self.right * x + self.down * y
