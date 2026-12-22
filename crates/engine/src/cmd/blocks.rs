@@ -651,6 +651,7 @@ impl BlockM {
 }
 
 mod insert_file;
+pub(crate) use insert_file::{import_layouts, read_drawing};
 pub(crate) mod library;
 pub(crate) mod xref;
 

@@ -1,16 +1,16 @@
 # Command inventory: AutoCAD 2D commands against Forja
 
-> **Version:** 11 · **Date:** 2026-12-22 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
+> **Version:** 12 · **Date:** 2026-12-22 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
 
 An honest, command-level comparison. It complements the menu-breadth list in
-[parity-checklist.md](parity-checklist.md) (generated, 299 of 491 menu items, most of the rest are
+[parity-checklist.md](parity-checklist.md) (generated, 309 of 491 menu items, most of the rest are
 3D and window furniture) and the area levels in [parity-matrix.md](parity-matrix.md).
 
 ## Method and limits
 
-- The AutoCAD side is a list of 377 command names from Autodesk's public command reference,
+- The AutoCAD side is a list of 376 command names from Autodesk's public command reference,
   grouped by the ribbon areas below (382 until version 8, which removed two names counted twice and
-  two that are not documented commands; version 10 removed one more). It is not exhaustive: it leaves out 3D, rendering, cloud,
+  two that are not documented commands; versions 10 and 12 each removed one more). It is not exhaustive: it leaves out 3D, rendering, cloud,
   most Express Tools and rarely used legacy commands.
 - A command counts as present when Forja has a registered command with that id or alias (`forja-cli
   commands`, 502 commands and 709 names on 2026-12-11, two more since), or an equivalent under another id (for
@@ -30,10 +30,10 @@ An honest, command-level comparison. It complements the menu-breadth list in
 | Blocks | 32 | 40 | Dynamic-block authoring (`BPARAMETER`, `BACTION`, `BGRIP`, `BVSTATE`, `BGRIPSET`, `BAUTHORPALETTE`, `BCYCLEORDER`), `BLOCKICON` |
 | Properties and inquiry | 30 | 31 | `CELTSCALE` as a command (it is a setting here) |
 | Utilities and settings | 36 | 42 | `RECOVERALL`, `BASEPOINT`, `VLISP`, `CLEANSCREENON/OFF`, `TOOLTIPS` |
-| Views and layouts | 23 | 33 | `VIEWRES`, `MVSETUP`, `LAYOUTTEMPLATE`, `-LAYOUT`, `QVLAYOUT`, `QVLAYOUTCLOSE`, `PLOTTER`, `-PLOT`, `-PAGESETUP`, `-VIEW` |
+| Views and layouts | 29 | 32 | `VIEWRES`, `MVSETUP`, `PLOTTER` |
 | Parametric | 25 | 27 | `DCCONVERT`, `DCFORM` |
 | Insert and references | 15 | 29 | `PDFATTACH`, `PDFCLIP`, `PDFIMPORT`, `UNDERLAYLAYERS`, `DGNATTACH`, `DGNIMPORT`, `DWFATTACH`, `DWFCLIP`, `HYPERLINK`, `TABLELINK`, `INSERTOBJ`, `OLELINKS` |
-| **Total** | **319** | **377** | 58 missing (85 % present by name) |
+| **Total** | **325** | **376** | 51 missing (86 % present by name) |
 
 ## What matters for real 2D work, in order
 
@@ -47,7 +47,7 @@ engine command with its own tests and a place in the NDL ribbon.
 | 3 | **Fields**: `FIELD` and `UPDATEFIELD` are in (date, drawing file name, layout, system variable, object property; one field fills a TEXT or MTEXT, with a prefix and suffix; the definition travels in extended data and the text holds the shown value). Still missing: fields inside a longer text or a table cell, attribute texts, sheet-set and formula fields, and the field dialog | Title blocks and schedules rely on them; tables still hold values only |
 | 4 | **Layer tools**: `LAYTRANS` (translation given as data, standard layers as JSON; no DWS/DWT reader and no dialog), `LAYWALK`, `LAYVPI`, `LAYERPMODE`, `LAYERCLOSE` and reconciling new layers (`-LAYER` rEconcile) are in. Still missing: the notice AutoCAD shows when new layers appear (LAYEREVAL, LAYERNOTIFY), a mark for them in the Layers palette, and the `-LAYER` options stAte and MATerial | CAD-standard clean-up of foreign drawings |
 | 5 | **Underlays**: images are in (`IMAGECLIP` with rectangles, polygons, polylines and inverted boundaries, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY`, `TRANSPARENCY`, and `CLIP` for images, references and viewports; the pixels are plotted to PDF and SVG). Still missing: PDF, DGN and DWF underlays, the `-IMAGE` options (detach, reload, unload, path) and the attach dialog | Survey and architect backgrounds; PDF needs a rasteriser |
-| 6 | **Layout tools**: `VPMAX` and `VPMIN` are in (typed, JSON, a status bar button and the viewport's right-click menu), `PUBLISH` plots several sheets at once, and `PLOTSTAMP` writes a line of text in a corner of each sheet (no log file, `.pss` files or pixel units). Still missing: `QVLAYOUT`, `LAYOUTTEMPLATE`, `MVSETUP` and the dash forms `-LAYOUT`, `-PLOT`, `-PAGESETUP`, `-VIEW`; double-clicking a viewport's edge does not maximize it | Sheet production |
+| 6 | **Layout tools**: `VPMAX` and `VPMIN` are in (typed, JSON, a status bar button and the viewport's right-click menu), `PUBLISH` plots several sheets at once, and `PLOTSTAMP` writes a line of text in a corner of each sheet (no log file, `.pss` files or pixel units). `-VIEW`, `-LAYOUT` (with layouts brought from another drawing or template), `-PAGESETUP`, `-PLOT`, `QVLAYOUT` and `QVLAYOUTCLOSE` are in too. Still missing: `MVSETUP`; `-PAGESETUP` and `-PLOT` do not ask for paper units, upside-down plotting or shaded plot; the `QVLAYOUT` strip has no plot or publish buttons; double-clicking a viewport's edge does not maximize it | Sheet production |
 | 7 | **Block attribute tools**: `ATTREDEF`, `ATTIPEDIT` and `BATTORDER` are in (`ATTIPEDIT` asks for the text at the command line, not in the drawing; `BATTORDER` has no dialog of its own, the Block Attribute Manager moves attributes up and down). Still missing: `BLOCKICON`; then dynamic-block authoring (large; its own cycle) | Title blocks and schedules made of attributed blocks |
 | 8 | **Modify leftovers**: `FILTER`, `PASTESPEC`, `COPYLINK` | |
 | 9 | **Draw leftovers**: `SKETCH`, `TRACE`, `-BOUNDARY`, `-MTEXT`; Parametric: `DCCONVERT`, `DCFORM` | Rare |
@@ -67,3 +67,4 @@ engine command with its own tests and a place in the NDL ribbon.
 | 9 | 2026-12-21 | `IMAGECLIP`, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY` and `TRANSPARENCY` added (`CLIP` too, which the list does not count): 312 of 378 |
 | 10 | 2026-12-22 | `VPMAX`, `VPMIN`, `ATTREDEF`, `ATTIPEDIT` and `BATTORDER` added, and `DDATTE` as another name of `ATTEDIT`. `BATCHPLOT` leaves the list: no Autodesk documentation for a command of that name was found; the documented one is `PUBLISH`, which Forja has. 318 of 377; with the old list it would read 318 of 378 |
 | 11 | 2026-12-22 | `PLOTSTAMP` and `-PLOTSTAMP` added: 319 of 377 (the list counts one name) |
+| 12 | 2026-12-22 | `-VIEW`, `-LAYOUT`, `-PAGESETUP`, `-PLOT`, `QVLAYOUT` and `QVLAYOUTCLOSE` added. `LAYOUTTEMPLATE` leaves the list: no Autodesk documentation for a command of that name was found; the documented form is the Template option of `LAYOUT`, which is in. 325 of 376; with the old list it would read 325 of 377 |

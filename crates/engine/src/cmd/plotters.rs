@@ -132,7 +132,7 @@ const BUILTIN: [(&str, PlotOutput, &str); 3] = [
 ];
 
 /// A page setup's "no device" name.
-const NO_DEVICE: &str = "None";
+pub(crate) const NO_DEVICE: &str = "None";
 
 fn builtin(name: &str, output: PlotOutput, description: &str) -> PlotterConfig {
     let papers = forja_render::PAPER_SIZES
@@ -202,7 +202,7 @@ pub fn find_device(name: &str) -> Option<PlotterConfig> {
 }
 
 /// The paper of `dev` called `name`, also by a standard size's short name (`A3`, `Letter`…).
-fn device_paper<'a>(dev: &'a PlotterConfig, name: &str) -> Option<&'a DevicePaper> {
+pub(crate) fn device_paper<'a>(dev: &'a PlotterConfig, name: &str) -> Option<&'a DevicePaper> {
     dev.paper(name).or_else(|| dev.paper(forja_render::paper_size(name)?.name))
 }
 
