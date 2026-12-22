@@ -128,7 +128,7 @@ fn title_bar(app: &mut CadApp, ui: &mut egui::Ui, row: Rect) {
         })
         .inner;
     if app.ndl_window_chrome {
-        crate::ndl_window_chrome::controls(ui, if controls_left { row } else { out.controls }, side);
+        crate::ndl_window_chrome::controls(ui, if controls_left || nodalia_caption::WANTED { row } else { out.controls }, side);
     }
     let anchor = |x: f32| pos2(x, row.bottom() - 4.0);
     match out.action {

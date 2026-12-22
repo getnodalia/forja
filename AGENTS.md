@@ -90,7 +90,8 @@ when done.
 
 Forja's interface is egui. The Nodalia theme and the shared CAD icons come from
 getnodalia/nodalia-design; window controls follow the NDL rules (round controls on Linux only,
-native ones on macOS and Windows). What is missing is tracked in `NODALIA_MIGRATION.md`.
+native ones on macOS, Windows-style ones from
+`nodalia-caption` on Windows). What is missing is tracked in `NODALIA_MIGRATION.md`.
 
 ## Release
 
