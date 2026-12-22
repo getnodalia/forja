@@ -1704,6 +1704,7 @@ dependencies = [
  "nodalia-dwg",
  "nodalia-dxf",
  "nodalia-image-codecs",
+ "nodalia-mime",
  "nodalia-pdf",
  "nodalia-svg",
  "serde",
@@ -3221,7 +3222,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=2f9c8c251e0d739edf18874ff76dde1b37f49649#2f9c8c251e0d739edf18874ff76dde1b37f49649"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=dc9a156467ef2023c9c52306c9eff8c263d64c2c#dc9a156467ef2023c9c52306c9eff8c263d64c2c"
 dependencies = [
  "egui",
 ]

@@ -10,6 +10,7 @@ use crate::icons::{self, Icon};
 use crate::ndl_widgets::NdlUi as _;
 use crate::theme::Tokens;
 
+mod image_rows;
 #[cfg(test)]
 mod layer_menu_tests;
 /// The hatch pattern picker.
@@ -155,7 +156,7 @@ pub fn toolsets(app: &mut CadApp, ui: &mut egui::Ui) {
             let active = app.ui.toolset_tab == name;
             let resp = ui.interact(tr, ui.scope_id().with(("ts", name)), Sense::click());
             let color = if active || resp.hovered() { t.text } else { t.text_dim };
-            let galley = p.layout_no_wrap(crate::i18n::t(name).to_owned(), egui::FontId::proportional(13.5), color);
+            let galley = p.layout_no_wrap(crate::i18n::t(name).to_owned(), crate::theme::body(), color);
             let at = tr.center() - galley.size() / 2.0;
             let name_w = galley.size().x;
             crate::chrome::tab_label(&p, at, galley, color, active);
@@ -540,7 +541,12 @@ fn layer_states(app: &mut CadApp, ui: &mut egui::Ui, states: &[String]) {
             }
             ui.separator();
             let mut typed: String = ui.data_mut(|d| d.get_temp(name_id)).unwrap_or_default();
-            let edit = ui.add(egui::TextEdit::singleline(&mut typed).hint_text(crate::tl!("Save the layers as…")).desired_width(f32::INFINITY));
+            let edit = ui.add(
+                egui::TextEdit::singleline(&mut typed)
+                    .frame(crate::theme::field())
+                    .hint_text(crate::tl!("Save the layers as…"))
+                    .desired_width(f32::INFINITY),
+            );
             let enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if enter && !typed.trim().is_empty() {
                 save = Some(typed.trim().to_string());
@@ -579,10 +585,9 @@ fn value_box(ui: &mut egui::Ui, text: &str, combo: bool, enabled: bool) -> egui:
     let t = Tokens::get();
     let w = ui.available_width() - 10.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 20.0), Sense::click());
-    ui.painter().rect_filled(rect, 2.0, if enabled { t.control } else { t.panel });
-    if !enabled {
-        ui.painter().rect_stroke(rect, 2.0, Stroke::new(1.0, t.control), egui::StrokeKind::Inside);
-    }
+    // A value that can't be edited keeps the field's shape, fainter, instead of an outline.
+    let fill = if enabled { t.control } else { t.control.gamma_multiply(0.5) };
+    ui.painter().rect_filled(rect, crate::theme::ROW_RADIUS, fill);
     ui.painter().text(
         pos2(rect.left() + 6.0, rect.center().y),
         egui::Align2::LEFT_CENTER,
@@ -601,7 +606,7 @@ fn edit_field(ui: &mut egui::Ui, id: egui::Id, value: String) -> Option<String> 
     let mut buf = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| value.clone());
     let w = ui.available_width() - 10.0;
     let te = id.with("te");
-    let resp = ui.add_sized([w, 20.0], egui::TextEdit::singleline(&mut buf).id(te).font(crate::theme::body()));
+    let resp = ui.add_sized([w, 20.0], egui::TextEdit::singleline(&mut buf).frame(crate::theme::field()).id(te).font(crate::theme::body()));
     let mut out = None;
     // Keyboard focus from memory: `Response::has_focus` is false while the window itself is
     // unfocused, which dropped the typed text every frame.
@@ -1126,7 +1131,12 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
         });
     };
-    if sel.len() == 1 {
+    let images =
+        sel.iter().map(|h| if let Some(EntityKind::Image(i)) = d.entity(*h).map(|e| &e.kind) { Some(i) } else { None }).collect::<Option<Vec<_>>>();
+    if let Some(images) = images {
+        let format = image_rows::Format { length: &len, angle: &|v| real(angles.shown(v).to_degrees()) };
+        image_rows::show(ui, &images, ids, &format, &group, &mut set, &mut bad);
+    } else if sel.len() == 1 {
         group(ui, "Geometry");
         match &e.kind {
             EntityKind::Line(l) => {
@@ -1742,6 +1752,38 @@ mod tests {
         h.run_steps(2);
         h.key_press(egui::Key::Enter);
         h.run_steps(3);
+    }
+
+    /// Images show their position, IMAGEADJUST's settings and how they are shown; an edit reaches
+    /// every selected one.
+    #[test]
+    fn images_show_and_change_their_adjustments() {
+        let mut app = CadApp::new(Session::default(), Services::default());
+        let d = app.session.doc_mut().unwrap();
+        let mut add = |x: f64, fade: u8| {
+            let i = forja_doc::Image {
+                insert: forja_geom::Vec3::new(x, 0.0, 0.0),
+                size: forja_geom::Vec2::new(8.0, 6.0),
+                path: "site.png".into(),
+                fade,
+                ..forja_doc::Image::default()
+            };
+            d.add(&forja_doc::Space::Model, forja_doc::Common::default(), EntityKind::Image(i)).unwrap().hex()
+        };
+        let handles = [add(0.0, 10), add(20.0, 30)];
+        app.run("select", json!({ "handles": [handles[0].clone()] })).unwrap();
+        let texts = painted_texts(&mut app, properties_section);
+        for want in ["Position X", "Width", "Brightness", "Contrast", "Fade", "Path", "Show image", "Show clipped", "Background transparency"] {
+            assert!(texts.iter().any(|t| t.as_str() == crate::i18n::t(want)), "the palette shows `{want}`; painted: {texts:?}");
+        }
+        assert!(texts.iter().any(|t| t == "site.png") && !texts.iter().any(|t| t == VARIES), "{texts:?}");
+        app.run("select", json!({ "handles": handles })).unwrap();
+        let mut h = palette(app);
+        // The positions vary too, but are read-only: the first field that varies is the fade.
+        type_into_first_varies(&mut h, "45");
+        let d = h.state().session.doc().unwrap();
+        let fades: Vec<u8> = d.model.iter().filter_map(|e| if let EntityKind::Image(i) = &e.kind { Some(i.fade) } else { None }).collect();
+        assert_eq!(fades, [45, 45]);
     }
 
     fn circles(app: &mut CadApp, radii: &[i32], extra: Value) -> Vec<String> {

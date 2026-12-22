@@ -127,9 +127,12 @@ pub struct Tokens {
 }
 
 /// The Nodalia Design Language palettes with Forja's accent: every interface colour below comes
-/// from them. Forja's dark palette is NDL's dark one lifted a few steps ([`lifted_dark`]).
-const NDL_DARK: nodalia_theme::Palette =
-    lifted_dark(muted_accent(nodalia_theme::Mode::Dark.palette_with(nodalia_theme::Accent::Forja), nodalia_theme::Mode::Dark));
+/// from them. Forja's dark palette is NDL's dark one lifted a few steps
+/// ([`nodalia_theme::engineering::lifted_dark`], shared by the whole engineering suite).
+const NDL_DARK: nodalia_theme::Palette = nodalia_theme::engineering::lifted_dark(muted_accent(
+    nodalia_theme::Mode::Dark.palette_with(nodalia_theme::Accent::Forja),
+    nodalia_theme::Mode::Dark,
+));
 const NDL_LIGHT: nodalia_theme::Palette =
     muted_accent(nodalia_theme::Mode::Light.palette_with(nodalia_theme::Accent::Forja), nodalia_theme::Mode::Light);
 
@@ -171,29 +174,6 @@ pub fn ndl_color(c: nodalia_theme::Rgba) -> Color32 {
 
 const fn rgb(r: u8, g: u8, b: u8) -> nodalia_theme::Rgba {
     nodalia_theme::Rgba::new(r, g, b, 255)
-}
-
-/// NDL's dark palette with its surfaces, controls and borders lifted: the near-black frame and
-/// islands read as too dark over a drawing session. The steps between the frame, the islands and
-/// the raised surfaces stay those of NDL, and text keeps 4.5:1 on every surface (tested).
-const fn lifted_dark(mut p: nodalia_theme::Palette) -> nodalia_theme::Palette {
-    p.surface_window = rgb(25, 27, 33);
-    p.surface_panel = rgb(36, 39, 48);
-    p.surface_raised = rgb(45, 49, 60);
-    p.surface_sunken = rgb(30, 32, 40);
-    p.surface_overlay = rgb(45, 49, 60);
-    p.text_tertiary = rgb(152, 158, 177);
-    p.border_subtle = rgb(52, 57, 70);
-    p.border_default = rgb(82, 89, 108);
-    p.control_bg = rgb(45, 49, 60);
-    p.control_bg_hover = rgb(54, 59, 72);
-    p.control_bg_pressed = rgb(65, 71, 87);
-    p.control_bg_disabled = rgb(36, 39, 48);
-    p.control_field_bg = rgb(30, 32, 40);
-    p.selection_bg = rgb(89, 58, 41);
-    p.selection_bg_inactive = rgb(45, 49, 60);
-    p.accent_subtle = rgb(89, 58, 41);
-    p
 }
 
 /// An opaque NDL colour (every colour taken from the palettes here is opaque).
@@ -242,7 +222,7 @@ impl Tokens {
         crossing_stroke: Color32::from_rgb(0x7f, 0xe0, 0x7f),
         cmd_bg: ndl_alpha(NDL_DARK.surface_raised, 0xf0),
         toggle_on: ndl(NDL_DARK.accent_default),
-        field: ndl(NDL_DARK.control_field_bg),
+        field: ndl(NDL_DARK.control_bg_hover),
         select_bg: ndl(NDL_DARK.selection_bg),
         canvas_ink: ndl(NDL_DARK.text_secondary),
         cmd_history: ndl_alpha(NDL_DARK.surface_sunken, 200),
@@ -276,7 +256,7 @@ impl Tokens {
         accent: ndl(NDL_LIGHT.accent_default),
         cmd_bg: ndl_alpha(NDL_LIGHT.surface_raised, 0xf0),
         toggle_on: ndl(NDL_LIGHT.accent_default),
-        field: ndl(NDL_LIGHT.control_field_bg),
+        field: ndl(NDL_LIGHT.control_bg),
         select_bg: ndl(NDL_LIGHT.selection_bg),
         cmd_history: ndl_alpha(NDL_LIGHT.surface_sunken, 0xdc),
         cmd_border: ndl(NDL_LIGHT.border_default),
@@ -947,6 +927,19 @@ fn any_script(faces: &[forja_fonts::NodaliaFont], script: &str) -> bool {
     faces.iter().any(|f| f.style == "Regular" && f.scripts.contains(&script))
 }
 
+/// Corners of rows, fields and the command line: the engineering suite's.
+pub const ROW_RADIUS: f32 = nodalia_theme::engineering::layout::ROW_RADIUS;
+
+/// The frame of a text field: the engineering suite's (same fill, corners and no outline), with
+/// less air above and below, because the palettes here are dense.
+pub fn field() -> egui::Frame {
+    let p = match active() {
+        Theme::Dark => NDL_DARK,
+        Theme::Light => NDL_LIGHT,
+    };
+    nodalia_theme::engineering::field(&nodalia_theme::engineering::Look::new(p)).inner_margin(egui::Margin::symmetric(8, 3))
+}
+
 /// egui's visuals for `theme`: the Nodalia Design Language's, with Forja's muted accent, its
 /// lifted dark surfaces and the window frame behind the panels.
 fn visuals(theme: Theme) -> Visuals {
@@ -976,7 +969,7 @@ fn visuals(theme: Theme) -> Visuals {
     v.hyperlink_color = color(p.text_link);
     v.faint_bg_color = color(p.surface_sunken);
     v.extreme_bg_color = color(p.control_field_bg);
-    v.text_edit_bg_color = Some(color(p.control_field_bg));
+    v.text_edit_bg_color = Some(t.field);
     v.code_bg_color = color(p.surface_sunken);
     v.panel_fill = color(p.surface_panel);
     v.window_fill = color(p.surface_overlay);

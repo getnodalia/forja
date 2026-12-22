@@ -362,7 +362,9 @@ fn savefile_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
     let id = egui::Id::unique("cc_options_savefilepath");
     let current = forja_engine::autosave::savefilepath();
     let mut path = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
-    let r = ui.add(egui::TextEdit::singleline(&mut path).desired_width(ui.available_width().min(330.0))).labelled_by(savefile_label.id);
+    let r = ui
+        .add(egui::TextEdit::singleline(&mut path).frame(crate::theme::field()).desired_width(ui.available_width().min(330.0)))
+        .labelled_by(savefile_label.id);
     if r.changed() {
         ui.data_mut(|d| d.insert_temp(id, path.clone()));
     }

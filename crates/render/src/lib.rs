@@ -193,7 +193,7 @@ impl<'a> Builder<'a> {
         let top_left = ctx.xf.apply(i.insert.xy() + i.v.xy() * i.size.y);
         let right = ctx.xf.apply_vec(i.u.xy());
         let down = ctx.xf.apply_vec(i.v.xy() * -1.0);
-        let clip = image_clip(i, |q| top_left + right * q.x + down * q.y);
+        let clip = image_clip(i, &ctx.xf);
         // The file found can have another pixel count than the entity records: its pixels are
         // stretched over the same rectangle.
         let img = DImage {
@@ -203,16 +203,24 @@ impl<'a> Builder<'a> {
             down: down * (i.size.y / f64::from(raster.height())),
             clips: clip.into_iter().collect(),
             fade: i.fade.min(100),
+            look: ImageLook {
+                brightness: i.brightness.min(100),
+                contrast: i.contrast.min(100),
+                transparent: i.display & forja_doc::Image::TRANSPARENT != 0,
+            },
+            // Plots are always made in high quality.
+            smooth: self.plotting || ctx.d.header.i64(IMAGE_QUALITY, 1) != 0,
         };
         let corners = img.corners();
         if !corners.iter().all(|q| q.x.is_finite() && q.y.is_finite()) {
             return;
         }
         let (Ok(index), Ok(start)) = (u32::try_from(self.list.images.len()), u32::try_from(self.list.verts.len())) else { return };
-        for q in corners {
-            self.list.bounds.add(q);
-            self.list.verts.push(q);
-        }
+        // A clipped image takes no more room than what shows of it.
+        let whole = Bounds2::from_points(corners);
+        let shown = img.clips.first().filter(|_| !i.clip_inverted).map_or(whole, |c| Bounds2::from_points(c.iter().copied()).intersection(&whole));
+        self.list.bounds = self.list.bounds.union(&shown);
+        self.list.verts.extend(corners);
         self.list.images.push(img);
         self.list.prims.push(DPrim {
             handle: ctx.top,
@@ -356,21 +364,23 @@ impl<'a> Builder<'a> {
     }
 }
 
-/// The clip boundary of image `i` as a closed outline, or `None` when the whole image shows.
-/// `place` gives the position of a point of the entity's pixel grid (x right, y down from the
-/// top-left corner of the image).
-fn image_clip(i: &forja_doc::Image, place: impl Fn(Vec2) -> Vec2) -> Option<Vec<Vec2>> {
-    if !i.clipping {
-        return None;
-    }
-    // Boundaries count from pixel centres: the top-left corner of the image is (-0.5, -0.5).
-    let at = |q: Vec2| place(Vec2::new(q.x + 0.5, q.y + 0.5));
-    match i.clip.as_slice() {
-        // Two opposite corners of a rectangle.
-        [a, b] => Some(vec![at(*a), at(Vec2::new(b.x, a.y)), at(*b), at(Vec2::new(a.x, b.y))]),
-        polygon if polygon.len() >= 3 => Some(polygon.iter().map(|q| at(*q)).collect()),
-        _ => None,
-    }
+/// The header key of IMAGEQUALITY (1 high, 0 draft).
+pub const IMAGE_QUALITY: &str = "FORJA_IMAGEQUALITY";
+
+/// The part of image `i` its clip boundary leaves visible, as one closed outline filled by the
+/// even-odd rule and carried by `xf`; `None` when the whole image shows.
+fn image_clip(i: &forja_doc::Image, xf: &Mat3) -> Option<Vec<Vec2>> {
+    let place = |q: &Vec2| xf.apply(*q);
+    let boundary: Vec<Vec2> = i.clip_outline()?.iter().map(place).collect();
+    Some(if i.clip_inverted { outside(&i.corners().map(|q| place(&q)), &boundary) } else { boundary })
+}
+
+/// The area inside `around` but outside `hole` as one closed outline, filled by the even-odd rule:
+/// all around, across to the hole, around it, and back the same way (there and back encloses
+/// nothing).
+pub(crate) fn outside(around: &[Vec2], hole: &[Vec2]) -> Vec<Vec2> {
+    let (start, edge) = (around.first(), hole.first());
+    around.iter().chain(start).chain(hole).chain(edge).copied().collect()
 }
 
 mod table;
@@ -386,7 +396,7 @@ mod text_entity;
 mod viewports;
 
 pub use dim_draw::{dim_text, dimension_in};
-pub use display::{DImage, DPrim, DisplayList, Kind, MAX_TRANSPARENCY, NO_LAYER, PlotText, VIEWPORT_CONTENT, alpha};
+pub use display::{DImage, DPrim, DisplayList, ImageLook, Kind, MAX_TRANSPARENCY, NO_LAYER, PlotText, VIEWPORT_CONTENT, alpha};
 pub use pipeline::{Options, build, build_entities, build_plot};
 use props::{default_lineweight, resolve_common};
 use text_entity::text_style;

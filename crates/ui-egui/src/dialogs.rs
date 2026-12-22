@@ -176,7 +176,9 @@ fn tracking_options(ui: &mut egui::Ui, s: &mut forja_engine::Settings) {
         let id = ui.scope_id().with("polaraddang");
         let shown = forja_engine::sysvars::format_angle_list(&s.polaraddang);
         let mut text = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| shown.clone());
-        let resp = ui.add_enabled(additional, egui::TextEdit::singleline(&mut text).desired_width(140.0)).labelled_by(additional_label.id);
+        let resp = ui
+            .add_enabled(additional, egui::TextEdit::singleline(&mut text).frame(crate::theme::field()).desired_width(140.0))
+            .labelled_by(additional_label.id);
         if resp.changed()
             && let Some(angles) = forja_engine::sysvars::parse_angle_list(&text)
         {

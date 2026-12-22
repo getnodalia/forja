@@ -6,7 +6,7 @@
 //! Lines are stroked paths, fills are filled paths, colours are RGB with colour 7 printing
 //! black on white paper, and line widths come from lineweights when enabled. The page setup's
 //! plot style table (or the `plotStyleTable` option) sets the printed colours, linetypes and
-//! lineweights.
+//! lineweights. Raster images are written with their pixels, cut to their clip boundary.
 //!
 //! Several sheets go into one file ([`pdf_sheets`], the `layouts` option), each page labelled
 //! with its layout name. Drawing layers become PDF layers (optional content groups) that a PDF
@@ -17,13 +17,13 @@ use std::fmt::Write as _;
 use forja_color::Rgb;
 use forja_doc::{Drawing, Handle, PageSetup, Space};
 use forja_geom::{Bounds2, Vec2};
-use forja_render::{DPrim, Kind, Sheet, clip, paper};
+use forja_render::{DImage, DPrim, Kind, Sheet, clip, paper};
 use serde_json::Value;
 
 use kr::action::LinkAction;
 use kr::annotation::{Annotation, LinkAnnotation, Target};
 use kr::error::KrillaError;
-use kr::geom::{Path, PathBuilder, Point, Rect, Transform};
+use kr::geom::{Path, PathBuilder, Point, Rect, Size, Transform};
 use kr::num::NormalizedF32;
 use kr::optional_content::OcgId;
 use kr::page::{PageLabel, PageSettings};
@@ -33,7 +33,7 @@ use kr::text::{GlyphId, KrillaGlyph};
 use nodalia_pdf::write::backend as kr;
 use nodalia_pdf::write::{self, Metadata, WriteError, Writer};
 
-use crate::{IoError, Result};
+use crate::{IoError, Result, placed_image};
 
 mod fonts;
 
@@ -887,8 +887,12 @@ fn marks(s: &mut Surface<'_>, p: &SheetPage, groups: &Groups, fonts: &mut fonts:
                 }
             }
             Kind::Point => point(s, &mut batch, &p.map, raw, m),
-            // Raster images are not written to PDF yet: their frame is.
-            Kind::Image { .. } => {}
+            Kind::Image { index } => {
+                flush(s, &mut batch);
+                if let Some(img) = list.images.get(index as usize) {
+                    image(s, p, img, img.opacity(prim.alpha()));
+                }
+            }
         }
     }
     flush(s, &mut batch);
@@ -981,6 +985,56 @@ fn fill_tris(s: &mut Surface<'_>, p: &SheetPage, raw: &[Vec2], rgb: Rgb, t: u8) 
     if let Some(path) = pb.finish() {
         fill_path(s, &path, rgb, t);
     }
+}
+
+/// Paint a raster image, cut to its clip outlines. A PDF viewer decides how it blends the pixels
+/// of one drawn larger than it is.
+fn image(s: &mut Surface<'_>, p: &SheetPage, img: &DImage, opacity: f32) {
+    let Some(opacity) = NormalizedF32::new(opacity).filter(|_| opacity > 0.0) else { return };
+    let Some(placed) = placed_image::place(img, |q| p.map.pt(q), Some(&p.clip_pt)) else { return };
+    let (width, height) = (placed.pixels.width(), placed.pixels.height());
+    let Some(size) = Size::from_wh(width as f32, height as f32) else { return };
+    let (Some((x, y)), Some(right), Some(down)) = (coord(placed.origin), coord(placed.right), coord(placed.down)) else { return };
+    let Some(clips) = placed.clips.iter().map(|c| outline_path(c, &p.clip_pt)).collect::<Option<Vec<_>>>() else { return };
+    for path in &clips {
+        s.push_clip_path(path, &FillRule::EvenOdd);
+    }
+    let see_through = opacity != NormalizedF32::ONE;
+    if see_through {
+        s.push_opacity(opacity);
+    }
+    s.push_transform(&Transform::from_row(right.0, right.1, down.0, down.1, x, y));
+    s.draw_image(kr::image::Image::from_rgba8(placed.pixels.rgba().to_vec(), width, height), size);
+    s.pop();
+    if see_through {
+        s.pop();
+    }
+    for _ in &clips {
+        s.pop();
+    }
+}
+
+/// A closed outline (points) as a path; `None` when nothing of it is inside the plot area.
+fn outline_path(outline: &[Vec2], clip_pt: &Bounds2) -> Option<Path> {
+    // With a vertex out of range, keep the part inside the plot area.
+    let cut;
+    let outline = if outline.iter().all(|q| coord(*q).is_some()) {
+        outline
+    } else {
+        cut = clip::clip_polygon(outline, clip_pt);
+        &cut
+    };
+    let mut pb = PathBuilder::new();
+    for (i, q) in outline.iter().enumerate() {
+        let (x, y) = coord(*q)?;
+        if i == 0 {
+            pb.move_to(x, y);
+        } else {
+            pb.line_to(x, y);
+        }
+    }
+    pb.close();
+    pb.finish()
 }
 
 /// Paint a point marker: a small square at the point.
