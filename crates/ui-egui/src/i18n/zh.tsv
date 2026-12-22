@@ -1747,3 +1747,26 @@ menu	View	视图
 	Redefine Block with Attributes	重定义带属性的块
 	Edit Attribute In-Place	在位编辑属性
 	Attribute Order	属性顺序
+	Plot Stamp...	打印戳记...
+	Plot Stamp	打印戳记
+	Plot stamp on	打开打印戳记
+	Plot Stamp Settings...	打印戳记设置...
+	Write the drawing, the layout, the date and more in a corner of the sheet	在图纸的一角写入图形、布局、日期等信息
+	Stamp every plot	在每次打印时添加戳记
+	Plot stamp fields	打印戳记字段
+	Drawing name	图形名称
+	Layout name	布局名称
+	Date and time	日期和时间
+	Login name	登录名
+	Device name	设备名称
+	Plot scale	打印比例
+	User field 1	用户字段 1
+	User field 2	用户字段 2
+	Text height (mm)	文字高度 (mm)
+	Single line plot stamp	单行打印戳记
+	Location and offset	位置和偏移
+	Location	位置
+	Vertical stamp	垂直戳记
+	Stamp upside down	戳记上下颠倒
+	Offset from the printable area	相对于可打印区域偏移
+	Offset from the paper border	相对于图纸边界偏移

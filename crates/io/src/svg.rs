@@ -21,8 +21,12 @@ pub fn export_window(d: &Drawing, space: &Space, window: Option<Bounds2>) -> Str
 
 /// [`export_window`], drawing transparency only when `transparency` is on (plots).
 pub fn export_window_with(d: &Drawing, space: &Space, window: Option<Bounds2>, transparency: bool) -> String {
-    let list = forja_render::build(d, space, &forja_render::Options { transparency, ..forja_render::Options::default() });
-    export_list(&list, window)
+    export_list(&window_list(d, space, transparency), window)
+}
+
+/// What [`export_window_with`] draws.
+pub(crate) fn window_list(d: &Drawing, space: &Space, transparency: bool) -> forja_render::DisplayList {
+    forja_render::build(d, space, &forja_render::Options { transparency, ..forja_render::Options::default() })
 }
 
 /// Opacity for a transparent primitive (none for an opaque one or a wipeout's mask).

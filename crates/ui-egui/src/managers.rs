@@ -1,6 +1,6 @@
 //! Style and settings dialogs opened from the menus: Linetype Manager, Point Style, Text Style,
-//! Table Style, Multileader Style, Page Setup Manager, Plot, Constraint Settings and Named
-//! Viewports.
+//! Table Style, Multileader Style, Page Setup Manager, Plot, Plot Stamp, Constraint Settings and
+//! Named Viewports.
 //!
 //! Typed or chosen from a menu (no parameters) these commands open their dialog; JSON calls run
 //! the command. The dialogs read the drawing and change it only through the same commands
@@ -20,6 +20,8 @@ use crate::{CadApp, Pick};
 mod battman;
 /// Named Viewports (View > Viewports > Named Viewports...).
 mod named_vports;
+/// Plot Stamp (PLOTSTAMP).
+mod plot_stamp;
 
 /// Open the dialog for a typed or menu-invoked command. `None` if `id` has no dialog here or the
 /// call carries parameters.
@@ -37,6 +39,7 @@ pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value,
         "pagesetup" => "pagesetup",
         "constraintsettings" | "csettings" => "csettings",
         "vports.named" => "namedvports",
+        "plotstamp" | "ddplotstamp" => "plotstamp",
         "plot" | "print" => {
             PLOT_GEN.fetch_add(1, Ordering::Relaxed);
             "plot"
@@ -60,6 +63,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
         "csettings" => constraint_settings(app, ctx, open),
         "namedvports" => named_vports::dialog(app, ctx, open),
         "plot" => plot(app, ctx, open),
+        "plotstamp" => plot_stamp::dialog(app, ctx, open),
         _ => {
             *open = false;
             None
@@ -641,27 +645,32 @@ fn page_rows(
     placement: Option<(&mut bool, &mut [f64; 2], bool)>,
 ) -> Option<(&'static str, Value)> {
     let mut change = None;
-    ui.label(crate::tl!("Printer/plotter"));
-    crate::ndl_widgets::combo(salt.with("device")).selected_text(crate::i18n::t(device_label(page))).width(190.0).show_ui(ui, |ui| {
-        if ui.selectable_label(device_label(page) == "None", crate::tl!("None")).on_hover_text(crate::tl!("PDF on the paper chosen below")).clicked()
-            && device_label(page) != "None"
-        {
-            change = Some(("device", json!("None")));
-        }
-        for dev in choices.devices.iter() {
-            let on = dev.name.eq_ignore_ascii_case(&page.device);
-            if ui.selectable_label(on, &dev.name).on_hover_text(format!("{} ({})", dev.description, dev.output.as_str().to_uppercase())).clicked()
-                && !on
+    let device_name = ui.label(crate::tl!("Printer/plotter"));
+    let device_combo =
+        crate::ndl_widgets::combo(salt.with("device")).selected_text(crate::i18n::t(device_label(page))).width(190.0).show_ui(ui, |ui| {
+            if ui
+                .selectable_label(device_label(page) == "None", crate::tl!("None"))
+                .on_hover_text(crate::tl!("PDF on the paper chosen below"))
+                .clicked()
+                && device_label(page) != "None"
             {
-                change = Some(("device", json!(dev.name)));
+                change = Some(("device", json!("None")));
             }
-        }
-    });
+            for dev in choices.devices.iter() {
+                let on = dev.name.eq_ignore_ascii_case(&page.device);
+                if ui.selectable_label(on, &dev.name).on_hover_text(format!("{} ({})", dev.description, dev.output.as_str().to_uppercase())).clicked()
+                    && !on
+                {
+                    change = Some(("device", json!(dev.name)));
+                }
+            }
+        });
+    device_combo.response.labelled_by(device_name.id);
     ui.end_row();
     // The device's papers, else the standard sizes.
     let device = choices.devices.iter().find(|dv| dv.name.eq_ignore_ascii_case(&page.device));
-    ui.label(crate::tl!("Paper size"));
-    crate::ndl_widgets::combo(salt.with("paper")).selected_text(page.paper.as_str()).width(190.0).show_ui(ui, |ui| match device {
+    let paper_name = ui.label(crate::tl!("Paper size"));
+    let paper_combo = crate::ndl_widgets::combo(salt.with("paper")).selected_text(page.paper.as_str()).width(190.0).show_ui(ui, |ui| match device {
         Some(dev) => {
             for p in &dev.papers {
                 if ui.selectable_label(p.name == page.paper, &p.name).clicked() && p.name != page.paper {
@@ -677,6 +686,7 @@ fn page_rows(
             }
         }
     });
+    paper_combo.response.labelled_by(paper_name.id);
     ui.end_row();
     ui.label(crate::tl!("Orientation"));
     ui.horizontal(|ui| {
@@ -688,15 +698,16 @@ fn page_rows(
         }
     });
     ui.end_row();
-    ui.label(crate::tl!("Plot area"));
+    let area_name = ui.label(crate::tl!("Plot area"));
     ui.add_enabled_ui(rows.areas.len() > 1, |ui| {
-        crate::ndl_widgets::combo(salt.with("area")).selected_text(area_label(&page.plot_area)).show_ui(ui, |ui| {
+        let area_combo = crate::ndl_widgets::combo(salt.with("area")).selected_text(area_label(&page.plot_area)).show_ui(ui, |ui| {
             for a in rows.areas {
                 if ui.selectable_label(page.plot_area == *a, area_label(a)).clicked() && page.plot_area != *a {
                     change = Some(("plotArea", json!(a)));
                 }
             }
         });
+        area_combo.response.labelled_by(area_name.id);
     });
     ui.end_row();
     ui.label("");
@@ -765,18 +776,20 @@ fn page_rows(
         change = Some(("plotTransparency", json!(transparency)));
     }
     ui.end_row();
-    ui.label(crate::tl!("Plot style table"));
-    crate::ndl_widgets::combo(salt.with("styles")).selected_text(crate::i18n::t(style_label(page))).width(190.0).show_ui(ui, |ui| {
-        if ui.selectable_label(style_label(page) == "None", crate::tl!("None")).clicked() && style_label(page) != "None" {
-            change = Some(("plotStyleTable", json!("None")));
-        }
-        for name in &choices.styles {
-            let on = name.eq_ignore_ascii_case(&page.plot_style_table);
-            if ui.selectable_label(on, name).clicked() && !on {
-                change = Some(("plotStyleTable", json!(name)));
+    let styles_name = ui.label(crate::tl!("Plot style table"));
+    let styles_combo =
+        crate::ndl_widgets::combo(salt.with("styles")).selected_text(crate::i18n::t(style_label(page))).width(190.0).show_ui(ui, |ui| {
+            if ui.selectable_label(style_label(page) == "None", crate::tl!("None")).clicked() && style_label(page) != "None" {
+                change = Some(("plotStyleTable", json!("None")));
             }
-        }
-    });
+            for name in &choices.styles {
+                let on = name.eq_ignore_ascii_case(&page.plot_style_table);
+                if ui.selectable_label(on, name).clicked() && !on {
+                    change = Some(("plotStyleTable", json!(name)));
+                }
+            }
+        });
+    styles_combo.response.labelled_by(styles_name.id);
     ui.end_row();
     change
 }
@@ -906,6 +919,15 @@ fn plot_params(st: &PlotState, preview_dpi: Option<f64>) -> Value {
                 o.insert("width".into(), json!(page.width_mm));
                 o.insert("height".into(), json!(page.height_mm));
                 o.insert("margins".into(), json!(page.margins_mm));
+                // The plot stamp says what the plot itself will.
+                if device {
+                    o.insert("deviceName".into(), json!(page.device));
+                    o.insert("paperName".into(), json!(page.paper));
+                }
+                // A model-space SVG has no sheet to stamp.
+                if output == "svg" && st.target == "Model" {
+                    o.insert("stamp".into(), json!(false));
+                }
             }
             None if device => {
                 o.insert("device".into(), json!(page.device));
@@ -979,7 +1001,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     // Print... in a preview opened from here plots with these settings.
     let mut ok = temp::<bool>(ctx, PLOT_NOW) == Some(true);
     set_temp(ctx, PLOT_NOW, false);
-    let (mut cancel, mut action, mut pick, mut preview) = (false, None, false, false);
+    let (mut cancel, mut action, mut pick, mut preview, mut stamp_settings) = (false, None, false, false, false);
+    let mut stamp_on = app.session.settings.plot_stamp.on;
     let center = ctx.content_rect().center();
     crate::ndl_window::Window::new(crate::tl!("Plot"))
         .id(egui::Id::unique("Plot"))
@@ -990,15 +1013,17 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         .default_pos(center)
         .show(ctx, |ui| {
             egui::Grid::new("plot_target").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                ui.label(crate::tl!("Layout"));
-                crate::ndl_widgets::combo("plot_layout").selected_text(crate::i18n::keyword(st.target.as_str())).width(190.0).show_ui(ui, |ui| {
-                    for n in &targets {
-                        if ui.selectable_label(*n == st.target, crate::i18n::keyword(n)).clicked() && *n != st.target {
-                            st.page = plot_page(d, n);
-                            st.target = n.clone();
+                let layout_name = ui.label(crate::tl!("Layout"));
+                let layout_combo =
+                    crate::ndl_widgets::combo("plot_layout").selected_text(crate::i18n::keyword(st.target.as_str())).width(190.0).show_ui(ui, |ui| {
+                        for n in &targets {
+                            if ui.selectable_label(*n == st.target, crate::i18n::keyword(n)).clicked() && *n != st.target {
+                                st.page = plot_page(d, n);
+                                st.target = n.clone();
+                            }
                         }
-                    }
-                });
+                    });
+                layout_combo.response.labelled_by(layout_name.id);
                 ui.end_row();
             });
             ui.separator();
@@ -1038,6 +1063,17 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
             });
             ui.separator();
             ui.horizontal(|ui| {
+                if ui
+                    .check(&mut stamp_on, crate::tl!("Plot stamp on"))
+                    .on_hover_text(crate::tl!("Write the drawing, the layout, the date and more in a corner of the sheet"))
+                    .changed()
+                {
+                    action = Some(("plotstamp", json!({ "on": stamp_on })));
+                }
+                stamp_settings = ui.button(crate::tl!("Plot Stamp Settings...")).clicked();
+            });
+            ui.separator();
+            ui.horizontal(|ui| {
                 if !model
                     && ui.button(crate::tl!("Apply to Layout")).on_hover_text(crate::tl!("Save these settings in the layout's page setup")).clicked()
                 {
@@ -1066,6 +1102,10 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     set_temp(ctx, "plot_state", st.clone());
     if cancel {
         *open = false;
+    }
+    if stamp_settings {
+        plot_stamp::open_from_plot(app, ctx);
+        return action;
     }
     if pick {
         // The dialog comes back with these settings and the picked window (`plot_window_resume`).
@@ -1247,6 +1287,8 @@ mod plot_dialog_tests {
         assert_eq!(p["plotStyleTable"], json!("monochrome.ctb"));
         // The preview plots the same sheet to PNG, whatever the device.
         let q = plot_params(&st, Some(150.0));
+        assert_eq!((&q["deviceName"], &q["paperName"]), (&json!("Forja PNG"), &p["paper"]), "the stamp's device and paper");
+        assert!(q.get("stamp").is_none() && p.get("deviceName").is_none());
         assert_eq!((q["output"].as_str(), q["device"].as_str()), (Some("png"), Some("None")));
         assert_eq!(q["width"].as_f64(), Some(st.page.width_mm));
         assert_eq!(q["margins"], json!(st.page.margins_mm));
