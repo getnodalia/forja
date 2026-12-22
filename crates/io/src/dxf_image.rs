@@ -7,7 +7,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use forja_doc::{Drawing, EntityKind, EntityStore, Handle, Image};
+use forja_doc::{Drawing, EntityKind, EntityStore, Handle, Header, Image};
 use forja_geom::{Vec2, Vec3};
 use nodalia_dxf::{Section, Tag};
 
@@ -30,7 +30,7 @@ pub(crate) fn read_entity(tags: &[Tag]) -> Image {
         clip.truncate(2);
     }
     let def = Image::default();
-    Image {
+    let mut image = Image {
         insert: p(10),
         u: p(11),
         v: p(12),
@@ -41,8 +41,80 @@ pub(crate) fn read_entity(tags: &[Tag]) -> Image {
         brightness: pct(281, def.brightness),
         contrast: pct(282, def.contrast),
         fade: pct(283, def.fade),
+        clip_inverted: i(290).is_some_and(|v| v != 0),
         ..def
+    };
+    if let Some(hole) = noted_hole(tags, &image) {
+        image.clip = hole;
+        image.clip_inverted = true;
     }
+    image
+}
+
+/// The name in Forja's xdata of an image whose clip boundary is [`around`] the inverted one.
+const INVERTED: &str = "IMAGECLIP";
+
+/// The whole image as a boundary: the outer corners of its pixels.
+fn whole(size: Vec2) -> [Vec2; 2] {
+    [Vec2::new(-0.5, -0.5), Vec2::new(size.x - 0.5, size.y - 0.5)]
+}
+
+/// An inverted clip boundary for files that can't say so: one closed polygon along the image's
+/// edges, across to the boundary and around it, and back. By the even-odd rule it shows the image
+/// with the hole cut out.
+fn around(i: &Image, hole: &[Vec2]) -> Vec<Vec2> {
+    let [a, b] = whole(i.size);
+    let edges = [a, Vec2::new(b.x, a.y), b, Vec2::new(a.x, b.y), a];
+    edges.iter().chain(hole).chain(hole.first()).chain(&[a]).copied().collect()
+}
+
+/// The inverted boundary Forja wrote as [`around`], from its note (`1000 IMAGECLIP`, `1071` the
+/// number of points of the boundary). `None` when another program has changed the polygon since:
+/// then that polygon is the boundary.
+fn noted_hole(tags: &[Tag], i: &Image) -> Option<Vec<Vec2>> {
+    let x = crate::dxf_ext::xdata(tags, crate::dxf_ext::APP);
+    let count = x.windows(2).find_map(|w| match w {
+        [name, n] if name.code == 1000 && name.str() == INVERTED && n.code == 1071 => usize::try_from(n.i64()).ok(),
+        _ => None,
+    })?;
+    // A rectangle is kept as two opposite corners, and written with all four.
+    let hole = i.clip.get(5..5usize.checked_add(if count == 2 { 4 } else { count })?)?;
+    let close = |(p, q): (&Vec2, &Vec2)| (p.x - q.x).abs() < 1e-6 && (p.y - q.y).abs() < 1e-6;
+    let wanted = around(i, hole);
+    if wanted.len() != i.clip.len() || !i.clip.iter().zip(&wanted).all(close) {
+        return None;
+    }
+    Some(match hole {
+        [a, _, b, _] if count == 2 => vec![*a, *b],
+        polygon => polygon.to_vec(),
+    })
+}
+
+/// IMAGEFRAME and the image quality (0 draft, 1 high) of a RASTERVARIABLES object. Its group 70 is
+/// 0 without frames, 1 or 2 with a frame above or below the image, 3 with one that isn't plotted.
+pub(crate) fn read_settings(tags: &[Tag]) -> (i64, i64) {
+    let i = |c: i32| tags.iter().find(|t| t.code == c).map(Tag::i64);
+    let frame = match i(70) {
+        Some(0) => 0,
+        Some(3) => 2,
+        _ => 1,
+    };
+    (frame, i64::from(i(71) != Some(0)))
+}
+
+/// The RASTERVARIABLES object, when the plan has one.
+pub(crate) fn settings(header: &Header, p: &Plan, root: &str) -> Vec<Tag> {
+    let Some(vars) = &p.vars else { return Vec::new() };
+    let frame = match header.i64("IMAGEFRAME", 1) {
+        0 => 0,
+        2 => 3,
+        _ => 1,
+    };
+    let quality = i64::from(header.i64(forja_render::IMAGE_QUALITY, 1) != 0);
+    let mut t = vec![Tag::s(0, "RASTERVARIABLES"), Tag::s(5, vars), Tag::s(102, "{ACAD_REACTORS"), Tag::s(330, root), Tag::s(102, "}")];
+    // No insertion units.
+    t.extend([Tag::s(330, root), Tag::s(100, "AcDbRasterVariables"), Tag::i(90, 0), Tag::i(70, frame), Tag::i(71, quality), Tag::i(72, 0)]);
+    t
 }
 
 /// Call `f` with each record (`0 TYPE` and the groups after it) of a section, without copying.
@@ -200,9 +272,10 @@ pub(crate) struct Plan {
     /// IMAGE entity → (IMAGEDEF handle, IMAGEDEF_REACTOR handle).
     pub by_entity: HashMap<Handle, (String, String)>,
     defs: Vec<PlannedDef>,
-    /// The `ACAD_IMAGE_DICT` dictionary and the `ACAD_IMAGE_VARS` RASTERVARIABLES object.
+    /// The `ACAD_IMAGE_DICT` dictionary.
     pub dict: String,
-    pub vars: String,
+    /// The `ACAD_IMAGE_VARS` RASTERVARIABLES object: with images, or with settings of its own.
+    pub vars: Option<String>,
 }
 
 impl Plan {
@@ -223,7 +296,7 @@ fn def_name(i: &Image) -> String {
 }
 
 /// Allocate the IMAGEDEF, IMAGEDEF_REACTOR and dictionary handles for every image entity.
-pub(crate) fn plan<'a>(entities: impl Iterator<Item = &'a forja_doc::Entity>, mut next: impl FnMut() -> String) -> Plan {
+pub(crate) fn plan<'a>(d: &Drawing, entities: impl Iterator<Item = &'a forja_doc::Entity>, mut next: impl FnMut() -> String) -> Plan {
     let mut p = Plan::default();
     let mut index: HashMap<(String, String), usize> = HashMap::new();
     let mut used: HashSet<String> = HashSet::new();
@@ -271,7 +344,9 @@ pub(crate) fn plan<'a>(entities: impl Iterator<Item = &'a forja_doc::Entity>, mu
     }
     if !p.defs.is_empty() {
         p.dict = next();
-        p.vars = next();
+    }
+    if !p.defs.is_empty() || d.header.i64("IMAGEFRAME", 1) != 1 || d.header.i64(forja_render::IMAGE_QUALITY, 1) != 1 {
+        p.vars = Some(next());
     }
     p
 }
@@ -280,8 +355,9 @@ fn p3(t: &mut Vec<Tag>, c: i32, v: Vec3) {
     t.extend([Tag::f(c, v.x), Tag::f(c + 10, v.y), Tag::f(c + 20, v.z)]);
 }
 
-/// The IMAGE entity's groups after its common entity groups.
-pub(crate) fn entity_tags(i: &Image, def: &str, reactor: &str) -> Vec<Tag> {
+/// The IMAGE entity's groups after its common entity groups. `native`: the format says itself
+/// that a boundary is inverted.
+pub(crate) fn entity_tags(i: &Image, def: &str, reactor: &str, native: bool) -> Vec<Tag> {
     let mut t = vec![Tag::i(90, 0)];
     p3(&mut t, 10, i.insert);
     p3(&mut t, 11, i.u);
@@ -295,18 +371,29 @@ pub(crate) fn entity_tags(i: &Image, def: &str, reactor: &str) -> Vec<Tag> {
         Tag::s(360, reactor),
     ]);
     // Without a boundary of its own the image is clipped to its full extent (pixel corners).
-    let full = [Vec2::new(-0.5, -0.5), Vec2::new(i.size.x - 0.5, i.size.y - 0.5)];
-    let clip: &[Vec2] = if i.clip.len() >= 2 { &i.clip } else { &full };
+    let full = whole(i.size);
+    let polygon = i.clip_polygon().filter(|_| i.clip_inverted);
+    let outline = polygon.filter(|_| !native).map(|hole| around(i, &hole));
+    let clip: &[Vec2] = match &outline {
+        Some(o) => o,
+        None if i.clip.len() >= 2 => &i.clip,
+        None => &full,
+    };
     t.push(Tag::i(71, if clip.len() == 2 { 1 } else { 2 }));
     t.push(Tag::i(91, clip.len() as i64));
     for q in clip {
         t.extend([Tag::f(14, q.x), Tag::f(24, q.y)]);
     }
+    if outline.is_some() {
+        t.extend([Tag::s(1001, crate::dxf_ext::APP), Tag::s(1000, INVERTED), Tag::i(1071, i.clip.len() as i64)]);
+    } else if i.clip_inverted && i.clip.len() >= 2 {
+        t.push(Tag::i(290, 1));
+    }
     t
 }
 
-/// The image dictionary, IMAGEDEF and IMAGEDEF_REACTOR objects and RASTERVARIABLES; `root` is
-/// the named object dictionary, which lists `ACAD_IMAGE_DICT` and `ACAD_IMAGE_VARS`.
+/// The image dictionary and the IMAGEDEF and IMAGEDEF_REACTOR objects; `root` is the named
+/// object dictionary, which lists `ACAD_IMAGE_DICT` (and `ACAD_IMAGE_VARS`: [`settings`]).
 pub(crate) fn objects(p: &Plan, root: &str) -> Vec<Tag> {
     let mut t = Vec::new();
     if p.is_empty() {
@@ -328,8 +415,5 @@ pub(crate) fn objects(p: &Plan, root: &str) -> Vec<Tag> {
             t.extend([Tag::i(90, 2), Tag::s(330, ih)]);
         }
     }
-    // Image frame shown, high display quality, no insertion units.
-    t.extend([Tag::s(0, "RASTERVARIABLES"), Tag::s(5, &p.vars), Tag::s(102, "{ACAD_REACTORS"), Tag::s(330, root), Tag::s(102, "}")]);
-    t.extend([Tag::s(330, root), Tag::s(100, "AcDbRasterVariables"), Tag::i(90, 0), Tag::i(70, 1), Tag::i(71, 1), Tag::i(72, 0)]);
     t
 }

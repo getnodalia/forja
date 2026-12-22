@@ -28,6 +28,7 @@ fn defaults_are_the_ones_the_commands_use() {
         ("DONUTID", json!(0.5)),
         ("DONUTOD", json!(1.0)),
         ("WIPEOUTFRAME", json!(1)),
+        ("IMAGEFRAME", json!(1)),
         ("LWDEFAULT", json!(25)),
         ("DIMASSOC", json!(2)),
         ("CPLOTSTYLE", json!("ByLayer")),
