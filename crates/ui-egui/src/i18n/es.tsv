@@ -1828,3 +1828,41 @@
 	Quick View Layouts	Vista rápida de presentaciones
 	Close Quick View	Cerrar la vista rápida
 	Layout from Template...	Presentación desde plantilla...
+	Filter...	Filtro...
+	Object Selection Filters	Filtros de selección de objetos
+	Apply Filter	Aplicar filtro
+	Set Current Filter	Definir filtro actual
+	Conditions From Object	Condiciones a partir de un objeto
+	Named Filters	Filtros con nombre
+	Save Filter	Guardar filtro
+	Delete Filter	Eliminar filtro
+	Paste Special...	Pegado especial...
+	Paste Special	Pegado especial
+	Paste Special Formats	Formatos de pegado especial
+	Copy Link	Copiar vínculo
+	>= Greater or equal	>= Mayor o igual
+	<= Less or equal	<= Menor o igual
+	AND	Y
+	OR	O
+	XOR	O exclusivo
+	NOT	NO
+	AND: all of these	Y: todas estas
+	OR: any of these	O: alguna de estas
+	XOR: exactly one of these two	O exclusivo: solo una de estas dos
+	NOT: none of these	NO: ninguna de estas
+	Clear List	Vaciar lista
+	Property:	Propiedad:
+	Add to List	Añadir a la lista
+	Add Selected Object	Añadir objeto seleccionado
+	Select an object first	Selecciona antes un objeto
+	Named filters:	Filtros con nombre:
+	*Unnamed	*Sin nombre
+	Save as:	Guardar como:
+	Add conditions to the list. An object has to meet all of them.	Añade condiciones a la lista. Un objeto debe cumplirlas todas.
+	Paste as:	Pegar como:
+	The clipboard holds nothing that can be pasted into a drawing.	El portapapeles no contiene nada que se pueda pegar en un dibujo.
+	Drawing objects	Objetos de dibujo
+	Pastes the copied objects as they are.	Pega los objetos copiados tal como son.
+	Pastes the copied objects as one block reference.	Pega los objetos copiados como una sola referencia a bloque.
+	Pastes the copied cells as a table you can edit.	Pega las celdas copiadas como una tabla editable.
+	Pastes the copied text as multiline text.	Pega el texto copiado como texto de líneas múltiples.

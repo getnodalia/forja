@@ -197,6 +197,132 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
     (cad, Kind::Cad)
 }
 
+/// The coloured drafting icon for `icon`, when it is a CAD tool: what the tool makes in Forja's
+/// accent, what was there in grey, what is picked in blue. The ribbon, its menus, the Tool Sets and
+/// the CAD toolbars of the palettes draw it; interface icons, layer states and the status bar stay
+/// flat.
+pub fn drafting_name(icon: Icon) -> Option<&'static str> {
+    use Icon::*;
+    Some(match icon {
+        Line => "line",
+        Polyline => "polyline",
+        Circle => "circle",
+        Arc => "arc",
+        Rectangle => "rectangle",
+        Polygon => "polygon",
+        Ellipse => "ellipse",
+        Spline => "spline",
+        Point => "point",
+        XLine => "x-line",
+        Ray => "ray",
+        Donut => "donut",
+        RevCloud => "rev-cloud",
+        Hatch => "hatch",
+        Gradient => "gradient",
+        Boundary => "boundary",
+        Region => "region",
+        Wipeout => "wipeout",
+        Table => "table",
+        Text => "text",
+        MText => "m-text",
+        Search => "find-text",
+        TextStyle => "text-style",
+        Move => "move",
+        Copy => "copy",
+        Rotate => "rotate",
+        Scale => "scale",
+        Mirror => "mirror",
+        Offset => "offset",
+        Trim => "trim",
+        Extend => "extend",
+        Fillet => "fillet",
+        Chamfer => "chamfer",
+        Explode => "explode",
+        Erase => "erase",
+        Stretch => "stretch",
+        ArrayRect => "array",
+        ArrayPolar => "array-polar",
+        Break => "break",
+        Join => "join",
+        Lengthen => "lengthen",
+        MatchProp => "match-properties",
+        DimLinear => "dimension",
+        DimAligned => "dim-aligned",
+        DimRadius => "dim-radius",
+        DimDiameter => "dim-diameter",
+        DimAngular => "dim-angular",
+        DimArc => "dim-arc",
+        DimOrdinate => "dim-ordinate",
+        DimBaseline => "dim-baseline",
+        DimContinue => "dim-continue",
+        QDim => "dim-quick",
+        DimStyle => "dim-style",
+        MLeader => "leader",
+        AddLeader => "leader-add",
+        RemoveLeader => "leader-remove",
+        AlignLeaders => "leader-align",
+        Blocks => "blocks",
+        BlockCreate => "block-create",
+        Insert => "block-insert",
+        BlockEdit => "block-edit",
+        AttDef => "attribute-define",
+        Layers => "layers",
+        LayerProps => "layer-properties",
+        LayerOff => "layer-off",
+        LayerIso => "layer-isolate",
+        LayerFreeze => "layer-freeze",
+        LayerLock => "layer-lock",
+        Unlock => "layer-unlock",
+        LayerMatch => "layer-match",
+        MakeCurrent => "layer-current",
+        LayerPrev => "layer-previous",
+        Constraint => "constraint-auto",
+        DelConstraint => "constraint-delete",
+        Parameters => "parameters",
+        Coincident => "coincident",
+        Parallel => "parallel",
+        Perpendicular => "perpendicular",
+        Horizontal => "horizontal",
+        Vertical => "vertical",
+        Tangent => "tangent",
+        Concentric => "concentric",
+        Equal => "equal",
+        Fix => "fix",
+        Collinear => "collinear",
+        Smooth => "smooth",
+        Symmetric => "symmetric",
+        PickAdd => "select-add",
+        SelectObjects => "select-objects",
+        QuickSelect => "quick-select",
+        Properties => "properties",
+        Measure => "measure",
+        Distance => "distance",
+        Area => "area",
+        List => "list",
+        _ => return None,
+    })
+}
+
+/// The name of the icon a ribbon tool draws: the drafting one, or NDL's flat icon for the rest.
+pub fn tool_name(icon: Icon) -> &'static str {
+    drafting_name(icon).unwrap_or_else(|| name(icon).0)
+}
+
+/// Paint the drafting icon of `icon` into `rect` in Forja's colours. False when it has none.
+pub fn paint_drafting(p: &Painter, rect: Rect, icon: Icon, dim: bool) -> bool {
+    use nodalia_theme::engineering as eng;
+    let Some(name) = drafting_name(icon) else {
+        return false;
+    };
+    let look = eng::Look::new(crate::theme::ndl_palette());
+    if dim {
+        let mut faded = p.clone();
+        faded.multiply_opacity(0.4);
+        return eng::paint_drafting(&faded, rect, &look, name);
+    }
+    eng::paint_drafting(p, rect, &look, name)
+}
+
 /// The volumetric NDL icon for `icon`, when it has one. Volume is for what is a solid: the 3D
 /// modelling tools (primitives, solid operations, booleans). Everything else in Forja is flat
 /// and drawn in one family, so a drafting tool never changes style with the size of its button.
@@ -290,6 +416,28 @@ mod tests {
             if let Some(n) = volumetric_name(*icon) {
                 assert!(nodalia_theme::icons::volumetric::get(n).is_some(), "{n} is not a volumetric icon");
             }
+        }
+    }
+
+    #[test]
+    fn every_drafting_icon_is_in_nodalia_design() {
+        for icon in crate::icons::ALL {
+            if let Some(n) = drafting_name(*icon) {
+                assert!(nodalia_theme::icons::drafting::get(n).is_some(), "{n} is not a drafting icon");
+            }
+        }
+    }
+
+    #[test]
+    fn every_tool_of_the_drafting_tool_sets_is_drawn_in_colour() {
+        for (group, large, small) in crate::palettes::DRAFTING {
+            for tool in large.iter().chain(*small) {
+                assert!(drafting_name(tool.0).is_some(), "{group}: {} has no drafting icon", tool.1);
+            }
+        }
+        // The interface keeps its own icons.
+        for icon in [Icon::Save, Icon::Pan, Icon::Gear, Icon::Ortho, Icon::Bulb] {
+            assert_eq!(drafting_name(icon), None, "{icon:?}");
         }
     }
 

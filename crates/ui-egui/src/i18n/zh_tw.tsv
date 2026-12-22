@@ -1671,3 +1671,41 @@
 	Quick View Layouts	快速檢視配置
 	Close Quick View	關閉快速檢視
 	Layout from Template...	從樣板建立配置...
+	Filter...	篩選器...
+	Object Selection Filters	物件選取篩選器
+	Apply Filter	套用篩選器
+	Set Current Filter	設定目前的篩選器
+	Conditions From Object	從物件取得條件
+	Named Filters	具名篩選器
+	Save Filter	儲存篩選器
+	Delete Filter	刪除篩選器
+	Paste Special...	選擇性貼上...
+	Paste Special	選擇性貼上
+	Paste Special Formats	選擇性貼上格式
+	Copy Link	複製連結
+	>= Greater or equal	>= 大於或等於
+	<= Less or equal	<= 小於或等於
+	AND	且
+	OR	或
+	XOR	互斥或
+	NOT	非
+	AND: all of these	且：全部符合
+	OR: any of these	或：符合任一
+	XOR: exactly one of these two	互斥或：僅符合兩者之一
+	NOT: none of these	非：皆不符合
+	Clear List	清除清單
+	Property:	性質：
+	Add to List	加入清單
+	Add Selected Object	加入選取的物件
+	Select an object first	請先選取一個物件
+	Named filters:	具名篩選器：
+	*Unnamed	*未命名
+	Save as:	另存為：
+	Add conditions to the list. An object has to meet all of them.	將條件加入清單。物件必須符合所有條件。
+	Paste as:	貼上為：
+	The clipboard holds nothing that can be pasted into a drawing.	剪貼簿中沒有可貼到圖面的內容。
+	Drawing objects	圖面物件
+	Pastes the copied objects as they are.	依原樣貼上複製的物件。
+	Pastes the copied objects as one block reference.	將複製的物件貼上為一個圖塊參考。
+	Pastes the copied cells as a table you can edit.	將複製的儲存格貼上為可編輯的表格。
+	Pastes the copied text as multiline text.	將複製的文字貼上為多行文字。

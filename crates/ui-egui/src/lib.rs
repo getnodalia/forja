@@ -31,6 +31,7 @@ pub mod dialogs;
 pub mod docking;
 pub mod fault;
 // The Find and Replace window behind the FIND command.
+pub mod filterdlg;
 pub mod finddlg;
 pub mod hatchdlg;
 pub mod home;
@@ -65,6 +66,7 @@ pub mod opening;
 pub mod options;
 pub mod palettes;
 pub mod parametric;
+pub mod pastedlg;
 pub mod plotstyles;
 pub mod quick;
 pub mod quick_view;
@@ -73,6 +75,7 @@ pub mod shortcut_menus;
 pub mod theme;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod updates_ui;
+pub mod view_copy;
 pub mod viewcube;
 pub mod vpscale;
 
@@ -310,6 +313,8 @@ pub struct CadApp {
     pub canvas: canvas::CanvasState,
     /// The QVLAYOUT preview strip.
     pub quick_view: quick_view::QuickView,
+    /// COPYLINK was run: the next frame puts the picture of the view on the clipboard.
+    pub(crate) copy_view: bool,
     /// Desktop HID status and navigation preferences; the web host supplies no HID backend.
     pub spacemouse: spacemouse::State,
     /// Calculator data shared by its floating and docked views; durable fields live in prefs.
@@ -414,6 +419,7 @@ impl CadApp {
             services,
             canvas: canvas::CanvasState::default(),
             quick_view: Default::default(),
+            copy_view: false,
             spacemouse: spacemouse::State::default(),
             quickcalc: palettes::quickcalc::State::default(),
             cmd: cmdline::CmdLine::default(),
@@ -959,6 +965,7 @@ impl CadApp {
             return;
         }
         self.keep_one_tool_surface();
+        view_copy::tick(self, ctx);
         if self.restore_modifiers.is_some() {
             ctx.request_repaint();
         }

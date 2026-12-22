@@ -74,6 +74,34 @@ pub fn icon_of(id: &str) -> Option<Icon> {
     DRAFTING.iter().flat_map(|g| g.1.iter().chain(g.2)).find(|t| t.1 == id).map(|t| t.0)
 }
 
+/// The name of the icon of a menu row that runs `id`: its tool's, or for a variant that has no
+/// button of its own the drawing of what it makes.
+pub fn icon_name_of(id: &str) -> Option<&'static str> {
+    if let Some(icon) = icon_of(id) {
+        return Some(crate::ndl_icons::tool_name(icon));
+    }
+    Some(match id {
+        "circle.cd" => "circle-diameter",
+        "circle.2p" => "circle-2-points",
+        "circle.3p" => "circle-3-points",
+        "circle.ttr" => "circle-tangent-radius",
+        "circle.ttt" => "circle-tangent",
+        "arc.sce" | "arc.sca" | "arc.scl" | "arc.cse" | "arc.csa" | "arc.csl" => "arc-center",
+        "arc.sea" | "arc.sed" | "arc.ser" => "arc-start-end",
+        "arc.continue" => "arc-tangent",
+        "point" | "divide" | "measure" => "point",
+        "blend" => "smooth",
+        "arraypath" => "array",
+        "breakatpoint" => "break",
+        "dimjogged" => "dim-jogged",
+        "leader" => "leader",
+        _ => {
+            let (tool, _) = id.split_once('.')?;
+            return icon_of(tool).map(crate::ndl_icons::tool_name);
+        }
+    })
+}
+
 /// Where a group's panel comes from: the menu (and the submenu inside it) it lists, and the
 /// submenus left out because they are not 2D drafting.
 pub struct Panel {
@@ -124,6 +152,17 @@ mod tests {
                 assert!(forja_engine::find_command(id).is_some(), "variant {id} of {} is not a command", f.lead);
             }
         }
+    }
+
+    #[test]
+    fn every_row_of_a_family_menu_has_a_drafting_icon() {
+        for f in FAMILIES {
+            for id in std::iter::once(&f.lead).chain(f.also) {
+                let name = icon_name_of(id);
+                assert!(name.is_some_and(|n| nodalia_theme::icons::drafting::get(n).is_some()), "{id}: {name:?}");
+            }
+        }
+        assert_eq!(icon_name_of("no.such"), None);
     }
 
     #[test]

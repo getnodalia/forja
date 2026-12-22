@@ -78,6 +78,12 @@ fn context_menu_selection(app: &mut CadApp) {
 /// clipboard commands.
 #[test]
 fn clipboard_events_run_the_clipboard_commands() {
+    // A DXF writer for the clipboard text (the app installs the real one).
+    forja_engine::cmd::file::set_io(forja_engine::cmd::file::IoHooks {
+        read: |_, _| Ok(forja_engine::doc::Drawing::new_metric()),
+        write: |_, _| Ok(b"0\nSECTION\n0\nENDSEC\n0\nEOF\n".to_vec()),
+        plot: None,
+    });
     let mut app = CadApp::new(Session::new(), Services::default());
     app.run("line", json!({ "points": [[0, 0], [10, 0]] })).unwrap();
     let h = app.session.doc().unwrap().model.handles();
@@ -86,11 +92,19 @@ fn clipboard_events_run_the_clipboard_commands() {
     let frame = |app: &mut CadApp, events: Vec<egui::Event>| {
         ctx.begin_pass(egui::RawInput { events, ..Default::default() });
         forja_ui_egui::menus::shortcuts(app, &ctx);
-        ctx.end_pass().textures_delta.clear();
+        let mut out = ctx.end_pass();
+        out.textures_delta.clear();
+        out.platform_output.commands.into_iter().find_map(|c| if let egui::OutputCommand::CopyText(t) = c { Some(t) } else { None })
     };
     frame(&mut app, vec![egui::Event::Copy]);
     assert_eq!(app.session.clipboard.len(), 1, "Copy with a selection copies it");
+    let copied = frame(&mut app, vec![]).expect("on the system clipboard");
+    // Text copied in another program afterwards is what Paste means now...
     frame(&mut app, vec![egui::Event::Paste("text from another program".into())]);
+    assert_eq!(app.session.running.as_ref().map(|r| r.id.as_str()), Some("pastespec"));
+    app.session.input(forja_engine::Input::Cancel).unwrap();
+    // ...and the copied objects are when the system clipboard holds them.
+    frame(&mut app, vec![egui::Event::Paste(copied)]);
     assert_eq!(app.session.running.as_ref().map(|r| r.id.as_str()), Some("pasteclip"));
     assert!(app.session.prompt_text().contains("insertion point"));
 }

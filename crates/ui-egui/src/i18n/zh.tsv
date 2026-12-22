@@ -1773,3 +1773,41 @@ menu	View	视图
 	Quick View Layouts	快速查看布局
 	Close Quick View	关闭快速查看
 	Layout from Template...	来自样板的布局...
+	Filter...	过滤器...
+	Object Selection Filters	对象选择过滤器
+	Apply Filter	应用过滤器
+	Set Current Filter	设置当前过滤器
+	Conditions From Object	从对象获取条件
+	Named Filters	命名过滤器
+	Save Filter	保存过滤器
+	Delete Filter	删除过滤器
+	Paste Special...	选择性粘贴...
+	Paste Special	选择性粘贴
+	Paste Special Formats	选择性粘贴格式
+	Copy Link	复制链接
+	>= Greater or equal	>= 大于或等于
+	<= Less or equal	<= 小于或等于
+	AND	与
+	OR	或
+	XOR	异或
+	NOT	非
+	AND: all of these	与：满足全部
+	OR: any of these	或：满足任一
+	XOR: exactly one of these two	异或：仅满足两者之一
+	NOT: none of these	非：均不满足
+	Clear List	清空列表
+	Property:	特性:
+	Add to List	添加到列表
+	Add Selected Object	添加选定对象
+	Select an object first	请先选择一个对象
+	Named filters:	命名过滤器:
+	*Unnamed	*未命名
+	Save as:	另存为:
+	Add conditions to the list. An object has to meet all of them.	将条件添加到列表。对象必须满足所有条件。
+	Paste as:	粘贴为:
+	The clipboard holds nothing that can be pasted into a drawing.	剪贴板中没有可粘贴到图形中的内容。
+	Drawing objects	图形对象
+	Pastes the copied objects as they are.	按原样粘贴复制的对象。
+	Pastes the copied objects as one block reference.	将复制的对象粘贴为一个块参照。
+	Pastes the copied cells as a table you can edit.	将复制的单元格粘贴为可编辑的表格。
+	Pastes the copied text as multiline text.	将复制的文字粘贴为多行文字。

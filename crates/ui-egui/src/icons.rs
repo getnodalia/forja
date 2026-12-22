@@ -354,9 +354,12 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, dim: bool) {
     crate::ndl_icons::paint(p, rect, icon, alpha(t.icon), alpha(t.icon_accent));
 }
 
-/// [`paint`] for a tool button of the Tool Sets: every tool in the CAD style (fine stroke, the
-/// geometry it creates in the accent), so Copy, Rotate or Erase do not turn bold next to Trim.
+/// [`paint`] for a CAD tool: its coloured drafting icon, or a solid in volume. What has neither is
+/// drawn flat in the CAD style (fine stroke, the geometry it creates in the accent).
 pub fn paint_tool(p: &Painter, rect: Rect, icon: Icon, dim: bool) {
+    if crate::ndl_icons::paint_drafting(p, rect, icon, dim) {
+        return;
+    }
     if rect.width() >= crate::ndl_icons::VOLUMETRIC_FROM && crate::ndl_icons::paint_volumetric(p, rect, icon, dim) {
         return;
     }
@@ -375,7 +378,7 @@ pub fn button_bare(ui: &mut egui::Ui, icon: Icon, size: f32, tooltip: &str, sele
     button_with(ui, icon, size, tooltip, selected, paint)
 }
 
-/// A Tool Sets button: [`button`] drawn with [`paint_tool`].
+/// A CAD tool's button: [`button`] drawn with [`paint_tool`].
 pub fn tool_button(ui: &mut egui::Ui, icon: Icon, size: f32, tooltip: &str, selected: bool) -> egui::Response {
     button_with(ui, icon, size, tooltip, selected, paint_tool).on_hover_text(crate::i18n::t(tooltip))
 }
