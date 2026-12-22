@@ -1165,10 +1165,13 @@ impl CadApp {
         if self.ui.in_window_menu && !self.global_menu {
             menus::menu_bar(self, ui);
         }
-        if self.ui.show_status_bar {
-            chrome::status_bar(self, ui);
-        }
         let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
+        // Home has no layouts, coordinates or drafting toggles to show, only messages.
+        if has_doc && self.ui.show_status_bar {
+            chrome::status_bar(self, ui);
+        } else if !has_doc {
+            chrome::home_message(self, ui);
+        }
         if has_doc && !self.ui.show_toolsets && !self.ui.show_toolbar {
             palettes::toolsets_strip(self, ui);
         }

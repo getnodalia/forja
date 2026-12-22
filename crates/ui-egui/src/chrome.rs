@@ -272,6 +272,25 @@ fn draw_status_toggles(
     }
 }
 
+/// The status message on Home, where there is no status bar: a strip that lasts as long as it does.
+pub fn home_message(app: &CadApp, ui: &mut egui::Ui) {
+    let Some((message, left)) = live_message(app) else { return };
+    ui.ctx().request_repaint_after(left);
+    let t = Tokens::get();
+    let frame = egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::symmetric(12, 4));
+    egui::Panel::bottom("cc_home_message").frame(frame).show(ui, |ui| {
+        let text = egui::RichText::new(message).font(crate::theme::body()).color(t.warn);
+        ui.add(egui::Label::new(text).truncate());
+    });
+}
+
+/// The status message still on show, and how long it has left.
+fn live_message(app: &CadApp) -> Option<(&str, std::time::Duration)> {
+    let (message, at) = app.status.as_ref()?;
+    let left = 5000.0 - (crate::now_ms() - at);
+    (left > 0.0).then(|| (message.as_str(), std::time::Duration::try_from_secs_f64(left / 1000.0).unwrap_or_default()))
+}
+
 /// Status bar: layout tabs follow the left-hand layout actions, independent of palette docking.
 /// Coordinates and drafting toggles remain on the right.
 pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
@@ -281,10 +300,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         let p = ui.painter().clone();
         let mut x = r.left() + 8.0;
         // Clear the status message on time even when no input arrives (the app only repaints on input).
-        if let Some((_, at)) = &app.status
-            && crate::now_ms() - at < 5000.0
-        {
-            let left = std::time::Duration::try_from_secs_f64((5000.0 - (crate::now_ms() - at)) / 1000.0).unwrap_or_default();
+        if let Some((_, left)) = live_message(app) {
             ui.ctx().request_repaint_after(left);
         }
         let mut list_button = None;
@@ -443,8 +459,8 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
         }
         // A transient message occupies the same bounded readout slot as coordinates.
         // Ellipsis and a tooltip keep either value readable without covering layout tabs.
-        let message = app.status.as_ref().filter(|(_, at)| crate::now_ms() - at < 5000.0).map(|(message, _)| message);
-        let readout = message.cloned().or(coord);
+        let message = live_message(app).map(|(message, _)| message.to_string());
+        let readout = message.clone().or(coord);
         if let Some(text) = readout {
             let left = x + 8.0;
             let width = (coord_right - left).max(0.0);
