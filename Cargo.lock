@@ -1543,7 +1543,7 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "forja"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "chrono",
  "clap",
@@ -1554,10 +1554,12 @@ dependencies = [
  "forja-mcp",
  "forja-ui-egui",
  "hidapi",
+ "image",
  "log",
  "muda",
  "nodalia-global-menu",
  "nodalia-open",
+ "nodalia-splash",
  "nodalia-ui",
  "nodalia-window",
  "objc2-app-kit 0.3.2",
@@ -1575,7 +1577,7 @@ dependencies = [
 
 [[package]]
 name = "forja-bim"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "forja-geom",
  "thiserror 2.0.21",
@@ -1583,7 +1585,7 @@ dependencies = [
 
 [[package]]
 name = "forja-civil"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "forja-geom",
  "thiserror 2.0.21",
@@ -1591,7 +1593,7 @@ dependencies = [
 
 [[package]]
 name = "forja-cli"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -1607,14 +1609,14 @@ dependencies = [
 
 [[package]]
 name = "forja-color"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "forja-constraints"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "forja-doc",
  "forja-geom",
@@ -1624,7 +1626,7 @@ dependencies = [
 
 [[package]]
 name = "forja-doc"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "forja-color",
  "forja-geom",
@@ -1635,14 +1637,14 @@ dependencies = [
 
 [[package]]
 name = "forja-dwg"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "nodalia-dwg",
 ]
 
 [[package]]
 name = "forja-engine"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "chrono",
  "forja-bim",
@@ -1669,7 +1671,7 @@ dependencies = [
 
 [[package]]
 name = "forja-fonts"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "encoding_rs",
  "forja-geom",
@@ -1684,14 +1686,14 @@ dependencies = [
 
 [[package]]
 name = "forja-geom"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "forja-io"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "acadrust",
  "forja-color",
@@ -1716,7 +1718,7 @@ dependencies = [
 
 [[package]]
 name = "forja-mcp"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "clap",
  "forja-engine",
@@ -1733,7 +1735,7 @@ dependencies = [
 
 [[package]]
 name = "forja-mesh"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "forja-geom",
  "thiserror 2.0.21",
@@ -1741,7 +1743,7 @@ dependencies = [
 
 [[package]]
 name = "forja-render"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "forja-color",
  "forja-doc",
@@ -1756,7 +1758,7 @@ dependencies = [
 
 [[package]]
 name = "forja-ui-egui"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "chrono",
  "egui",
@@ -1773,6 +1775,7 @@ dependencies = [
  "log",
  "naga",
  "nodalia-image-codecs",
+ "nodalia-splash",
  "nodalia-theme",
  "nodalia-ui",
  "nodalia-update",
@@ -1784,7 +1787,7 @@ dependencies = [
 
 [[package]]
 name = "forja-web"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "eframe",
  "egui",
@@ -3205,6 +3208,14 @@ dependencies = [
 name = "nodalia-shx"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=e41e1c689c1e89fadeaa27b93e7fce31c24f6ecb#e41e1c689c1e89fadeaa27b93e7fce31c24f6ecb"
+
+[[package]]
+name = "nodalia-splash"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=a996063857f50d350b2d3acd0d3f9867caa31c02#a996063857f50d350b2d3acd0d3f9867caa31c02"
+dependencies = [
+ "egui",
+]
 
 [[package]]
 name = "nodalia-svg"
@@ -6160,7 +6171,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "chrono",
  "serde_json",
