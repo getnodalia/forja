@@ -732,7 +732,9 @@ version = "0.4.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
+ "iana-time-zone",
  "num-traits",
+ "windows-link",
 ]
 
 [[package]]
@@ -1097,7 +1099,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "bytemuck",
  "emath",
@@ -1107,7 +1109,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1144,7 +1146,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1165,7 +1167,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1184,7 +1186,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -1211,7 +1213,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1224,7 +1226,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "dify",
  "eframe",
@@ -1250,7 +1252,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "bytemuck",
  "serde",
@@ -1311,7 +1313,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1338,7 +1340,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/foundation?rev=64cb31c03120d9f6fcabd7415b039995e0607713#64cb31c03120d9f6fcabd7415b039995e0607713"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
 
 [[package]]
 name = "equivalent"
@@ -1543,7 +1545,7 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "forja"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "chrono",
  "clap",
@@ -1554,10 +1556,12 @@ dependencies = [
  "forja-mcp",
  "forja-ui-egui",
  "hidapi",
+ "image",
  "log",
  "muda",
  "nodalia-global-menu",
  "nodalia-open",
+ "nodalia-splash",
  "nodalia-ui",
  "nodalia-window",
  "objc2-app-kit 0.3.2",
@@ -1575,7 +1579,7 @@ dependencies = [
 
 [[package]]
 name = "forja-bim"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "forja-geom",
  "thiserror 2.0.21",
@@ -1583,7 +1587,7 @@ dependencies = [
 
 [[package]]
 name = "forja-civil"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "forja-geom",
  "thiserror 2.0.21",
@@ -1591,7 +1595,7 @@ dependencies = [
 
 [[package]]
 name = "forja-cli"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -1607,14 +1611,14 @@ dependencies = [
 
 [[package]]
 name = "forja-color"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "forja-constraints"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "forja-doc",
  "forja-geom",
@@ -1624,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "forja-doc"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "forja-color",
  "forja-geom",
@@ -1635,14 +1639,14 @@ dependencies = [
 
 [[package]]
 name = "forja-dwg"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "nodalia-dwg",
 ]
 
 [[package]]
 name = "forja-engine"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "chrono",
  "forja-bim",
@@ -1665,11 +1669,12 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "tiny-skia",
 ]
 
 [[package]]
 name = "forja-fonts"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "encoding_rs",
  "forja-geom",
@@ -1684,14 +1689,14 @@ dependencies = [
 
 [[package]]
 name = "forja-geom"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "forja-io"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "acadrust",
  "forja-color",
@@ -1716,7 +1721,7 @@ dependencies = [
 
 [[package]]
 name = "forja-mcp"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "clap",
  "forja-engine",
@@ -1733,7 +1738,7 @@ dependencies = [
 
 [[package]]
 name = "forja-mesh"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "forja-geom",
  "thiserror 2.0.21",
@@ -1741,7 +1746,7 @@ dependencies = [
 
 [[package]]
 name = "forja-render"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "forja-color",
  "forja-doc",
@@ -1756,7 +1761,7 @@ dependencies = [
 
 [[package]]
 name = "forja-ui-egui"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "chrono",
  "egui",
@@ -1773,6 +1778,7 @@ dependencies = [
  "log",
  "naga",
  "nodalia-image-codecs",
+ "nodalia-splash",
  "nodalia-theme",
  "nodalia-ui",
  "nodalia-update",
@@ -1784,7 +1790,7 @@ dependencies = [
 
 [[package]]
 name = "forja-web"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "eframe",
  "egui",
@@ -2235,6 +2241,30 @@ name = "httparse"
 version = "1.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
+
+[[package]]
+name = "iana-time-zone"
+version = "0.1.65"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470"
+dependencies = [
+ "android_system_properties",
+ "core-foundation-sys",
+ "iana-time-zone-haiku",
+ "js-sys",
+ "log",
+ "wasm-bindgen",
+ "windows-core",
+]
+
+[[package]]
+name = "iana-time-zone-haiku"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f"
+dependencies = [
+ "cc",
+]
 
 [[package]]
 name = "icu_collections"
@@ -3207,6 +3237,14 @@ version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=e41e1c689c1e89fadeaa27b93e7fce31c24f6ecb#e41e1c689c1e89fadeaa27b93e7fce31c24f6ecb"
 
 [[package]]
+name = "nodalia-splash"
+version = "0.2.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=a996063857f50d350b2d3acd0d3f9867caa31c02#a996063857f50d350b2d3acd0d3f9867caa31c02"
+dependencies = [
+ "egui",
+]
+
+[[package]]
 name = "nodalia-svg"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=83c36c038523c3ddf232ccf8b87bac3ff0085f7b#83c36c038523c3ddf232ccf8b87bac3ff0085f7b"
@@ -3222,7 +3260,7 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=dc9a156467ef2023c9c52306c9eff8c263d64c2c#dc9a156467ef2023c9c52306c9eff8c263d64c2c"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=a147495efec47bbbcaf91ff03cf00efe2176cf86#a147495efec47bbbcaf91ff03cf00efe2176cf86"
 dependencies = [
  "egui",
 ]
@@ -6160,7 +6198,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.17.0"
+version = "0.19.0"
 dependencies = [
  "chrono",
  "serde_json",

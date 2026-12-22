@@ -103,6 +103,8 @@ pub struct PdfOptions {
     /// Plot objects with their transparency (PDF alpha). `None` = the page setup's "Plot
     /// transparency" (off for model space).
     pub plot_transparency: Option<bool>,
+    /// The plot stamp to put on every sheet (PLOTSTAMP).
+    pub stamp: Option<forja_doc::StampJob>,
 }
 
 impl Default for PdfOptions {
@@ -127,6 +129,7 @@ impl Default for PdfOptions {
             margins: None,
             hyperlinks: true,
             plot_transparency: None,
+            stamp: None,
         }
     }
 }
@@ -134,7 +137,7 @@ impl Default for PdfOptions {
 impl PdfOptions {
     /// Parse `{paper?, width?, height?, landscape?, fit?, scale?, center?, offset?: [x,y] mm,
     /// lineweights?, compress?, title?, window?: [[x1, y1], [x2, y2]], margins?: [l, b, r, t] (mm),
-    /// hyperlinks?: bool, plotTransparency?: bool}`.
+    /// hyperlinks?: bool, plotTransparency?: bool, stamp?: [`forja_doc::StampJob`]}`.
     pub fn from_json(v: &Value) -> PdfOptions {
         let num = |k: &str| v.get(k).and_then(Value::as_f64).filter(|x| x.is_finite());
         let paper_mm = match (num("width"), num("height")) {
@@ -163,6 +166,7 @@ impl PdfOptions {
             margins: margins(v.get("margins")),
             hyperlinks: v.get("hyperlinks").and_then(Value::as_bool).unwrap_or(true),
             plot_transparency: v.get("plotTransparency").and_then(Value::as_bool),
+            stamp: v.get("stamp").and_then(|s| serde_json::from_value(s.clone()).ok()),
         }
     }
 }
@@ -242,6 +246,7 @@ pub fn plot(d: &Drawing, space: &Space, opts: &Value) -> Result<Vec<u8>> {
                 po.window = Some(w);
                 po.fit = Some(true);
                 po.compress = o.compress;
+                po.stamp = o.stamp.clone();
                 Ok((Space::Model, po))
             })
             .collect::<Result<Vec<_>>>()?;
@@ -519,6 +524,8 @@ struct SheetPage {
     links: Vec<(Bounds2, String)>,
     /// Page label: the layout name.
     label: String,
+    /// The plot stamp, drawn over the sheet (in the margins too) from its lower-left corner.
+    stamp: Option<Box<SheetPage>>,
 }
 
 /// `o` with a layout's saved page setup filled in where the options don't say: its plot window,
@@ -608,7 +615,19 @@ fn sheet(d: &Drawing, space: &Space, o: &PdfOptions, links_to: &[(Handle, String
         }
     }
     let links = links(&list, &map, &clip_pt, links_to);
-    Ok(SheetPage { media, list, map, clip_pt, layers, links, label: sheet_name(space) })
+    let stamp = sheet_stamp(o, space, &page, &sheet, s).map(|list| {
+        let map = Map { from: Vec2::ZERO, s: 1.0, to: Vec2::ZERO, k };
+        let clip_pt = Bounds2::new(Vec2::ZERO, media);
+        Box::new(SheetPage { media, list, map, clip_pt, layers: Vec::new(), links: Vec::new(), label: String::new(), stamp: None })
+    });
+    Ok(SheetPage { media, list, map, clip_pt, layers, links, label: sheet_name(space), stamp })
+}
+
+/// The plot stamp for a sheet plotted at `scale` paper units per drawing unit, if the options ask
+/// for one.
+pub(crate) fn sheet_stamp(o: &PdfOptions, space: &Space, page: &PageSetup, sheet: &Sheet, scale: f64) -> Option<forja_render::DisplayList> {
+    let job = o.stamp.as_ref()?;
+    forja_render::stamp::stamp_list(&job.stamp, &job.lines(space.tab_name(), &page.paper, scale), sheet)
 }
 
 /// Source and destination origins for the shared model-space PDF/PNG placement behavior.
@@ -771,10 +790,14 @@ fn write_page(doc: &mut kr::Document, p: &SheetPage, groups: &Groups, fonts: &mu
     surface.push_transform(&Transform::from_row(1.0, 0.0, 0.0, -1.0, 0.0, h));
     // Clip to the plot area.
     let mut drawn = Ok(());
-    if let Some(clip) = rect_path(p.clip_pt.min, p.clip_pt.max) {
-        surface.push_clip_path(&clip, &FillRule::NonZero);
-        drawn = marks(&mut surface, p, groups, fonts);
-        surface.pop();
+    for p in std::iter::once(p).chain(p.stamp.as_deref()) {
+        if drawn.is_ok()
+            && let Some(clip) = rect_path(p.clip_pt.min, p.clip_pt.max)
+        {
+            surface.push_clip_path(&clip, &FillRule::NonZero);
+            drawn = marks(&mut surface, p, groups, fonts);
+            surface.pop();
+        }
     }
     surface.pop();
     surface.finish();

@@ -21,6 +21,8 @@
 //! | `rightClickDefault`, `rightClickEdit` | a right-click with no command running and nothing (`Default`) or something (`Edit`) selected: `"menu"` (the shortcut menu, default) or `"repeat"` (the last command) |
 //! | `rightClickCommand` | a right-click while a command runs, with the time-sensitive right-click off: `"menu"` (default), `"enter"`, or `"menuWithOptions"` (the menu when the prompt has options, else Enter) |
 //! | `systemCursor` | keep the system cursor visible over the drawing area |
+//! | `startOnHome` | open on the Start page (default) instead of a new drawing; read at the next start |
+//! | `loadingBanner` | show the loading banner while Forja opens (default); kept in the settings folder, read at the next start |
 //! | `historyLines` | command-line history lines, 0–12 |
 //! | `modelBackground`, `paperBackground` | `"#rrggbb"`, or `null` for the default |
 //! | `selectionColor` | the colour selected objects are highlighted in: `"#rrggbb"`, or `null` for the theme's |
@@ -224,6 +226,8 @@ struct UiChanges {
     save_format: Option<crate::SaveFormat>,
     system_cursor: Option<bool>,
     history_lines: Option<usize>,
+    start_on_home: Option<bool>,
+    loading_banner: Option<bool>,
     model_background: Option<Option<Color32>>,
     paper_background: Option<Option<Color32>>,
     selection_color: Option<Option<Color32>>,
@@ -260,6 +264,8 @@ fn parse_ui(key: &str, v: &Value, c: &mut UiChanges) -> Result<bool, String> {
         }
         "saveFormat" => c.save_format = Some(crate::SaveFormat::parse(text()?).ok_or("saveFormat must be dxf or dwg")?),
         "systemCursor" => c.system_cursor = Some(v.as_bool().ok_or("systemCursor must be true or false")?),
+        "startOnHome" => c.start_on_home = Some(v.as_bool().ok_or("startOnHome must be true or false")?),
+        "loadingBanner" => c.loading_banner = Some(v.as_bool().ok_or("loadingBanner must be true or false")?),
         "historyLines" => {
             let n = v.as_u64().filter(|n| *n <= crate::cmdline::MAX_LINES as u64).ok_or("historyLines must be a whole number from 0 to 12")?;
             c.history_lines = Some(n as usize);
@@ -322,6 +328,8 @@ fn ui_json(app: &CadApp) -> Map<String, Value> {
     m.insert("saveFormat".into(), json!(app.ui.save_format.as_str()));
     m.insert("systemCursor".into(), json!(app.ui.system_cursor));
     m.insert("historyLines".into(), json!(app.ui.history_lines));
+    m.insert("startOnHome".into(), json!(app.ui.start_on_home));
+    m.insert("loadingBanner".into(), json!(nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref())));
     m.insert("modelBackground".into(), color_json(o.model_background));
     m.insert("paperBackground".into(), color_json(o.paper_background));
     m.insert("selectionColor".into(), color_json(o.selection_color));
@@ -382,6 +390,13 @@ fn run_json(app: &mut CadApp, params: &Value) -> Result<Value, String> {
     if let Some(n) = ui.history_lines {
         app.ui.history_lines = n;
     }
+    if let Some(b) = ui.start_on_home {
+        app.ui.start_on_home = b;
+    }
+    if let Some(b) = ui.loading_banner {
+        let dir = forja_engine::settings_dir::current().ok_or("loadingBanner: Forja has no settings folder to keep the choice in")?;
+        nodalia_splash::preference::set_enabled(&dir, b).map_err(|e| format!("loadingBanner: {e}"))?;
+    }
     if let Some(c) = ui.model_background {
         app.options.model_background = c;
     }
@@ -441,6 +456,7 @@ fn reset_ui(app: &mut CadApp) {
     app.ui.save_version = d.save_version;
     app.ui.system_cursor = app.system_cursor_default;
     app.ui.history_lines = d.history_lines;
+    app.ui.start_on_home = d.start_on_home;
     app.options = UiOptions::default();
 }
 

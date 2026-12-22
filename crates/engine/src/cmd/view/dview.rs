@@ -47,7 +47,7 @@ pub(super) fn spec() -> CommandSpec {
 /// The view DVIEW changes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Target {
-    /// The Model tab's view.
+    /// The Model tab's view, or a maximized viewport's.
     Model,
     /// The active (MSPACE) layout viewport: its own view twist.
     Viewport(Handle),
@@ -57,6 +57,10 @@ pub(super) enum Target {
 /// no active viewport has none.
 pub(super) fn target(s: &Session) -> Result<Target> {
     let st = s.state()?;
+    // A maximized viewport's view is the screen's own, as the Model tab's is.
+    if st.is_maximized() {
+        return Ok(Target::Model);
+    }
     if let Some((h, _)) = st.active_viewport() {
         return Ok(Target::Viewport(h));
     }

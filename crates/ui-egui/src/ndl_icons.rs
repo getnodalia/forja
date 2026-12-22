@@ -33,6 +33,8 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
         Pan => "pan",
         Orbit => "orbit",
         ZoomExtents | ZoomFit => "fit",
+        ViewportMax => "fullscreen",
+        ViewportMin => "fullscreen-exit",
         Help => "help",
         Table => "table",
         Copy => "copy",

@@ -31,8 +31,8 @@ const VP_SETTLE_MS: f64 = 150.0;
 pub(super) struct VpContent {
     list: DisplayList,
     /// What the list was built from: drawing, revision, document, viewport, tessellation band
-    /// and lineweight display.
-    pub(super) key: Option<(u64, u64, usize, Handle, i32, bool, bool)>,
+    /// lineweight and transparency display, and whether the viewport is maximized (VPMAX).
+    pub(super) key: Option<(u64, u64, usize, Handle, i32, bool, bool, bool)>,
     /// The viewport's view (centre, height) the list was built for, and the paper area it covers.
     view: (Vec2, f64),
     /// The view twist it was built for: [`vp_motion`] moves and scales a list, it can't turn it.
@@ -101,7 +101,7 @@ pub(super) fn ensure_vp_content(app: &mut CadApp, xf_paper: &Xf, ctx: &egui::Con
     };
     let px = 1.0 / xf_paper.scale.max(1e-300);
     let band = px.max(1e-300).log2().floor() as i32;
-    let key = (st.uid, st.revision, std::sync::Arc::as_ptr(&st.doc) as usize, h, band, lwdisplay, transparency);
+    let key = (st.uid, st.revision, std::sync::Arc::as_ptr(&st.doc) as usize, h, band, lwdisplay, transparency, st.is_maximized());
     let now = crate::now_ms();
     let view = (vp.view_center, vp.view_height);
     if view != c.last_view {
@@ -140,7 +140,7 @@ pub(super) fn ensure_vp_content(app: &mut CadApp, xf_paper: &Xf, ctx: &egui::Con
             transparency,
             cancel: None,
         };
-        c.list = forja_render::viewport_content(&st.doc, &st.space, h, area, &opts);
+        c.list = forja_render::viewport_content_as(&st.doc, &st.space, h, &vp, area, &opts);
         c.key = Some(key);
         c.view = view;
         c.twist = vp.view_twist();

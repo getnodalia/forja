@@ -53,6 +53,8 @@ fn tab_keywords(id: &str) -> String {
             crate::tl!("Interface language"),
             crate::tl!("Largest array"),
             crate::tl!("Time-sensitive right-click: a quick click is Enter, holding opens the menu"),
+            crate::tl!("Open on the Start page instead of a new drawing"),
+            crate::tl!("Show the loading banner while Forja opens"),
         ],
         "profiles" => &[],
         _ => &[
@@ -639,6 +641,19 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
         ui.end_row();
     });
     hint(ui, crate::tl!("An array that would create more objects than this is refused."));
+    ui.add_space(6.0);
+    let mut home = app.ui.start_on_home;
+    if ui.check(&mut home, crate::tl!("Open on the Start page instead of a new drawing")).changed() {
+        changes.insert("startOnHome".into(), json!(home));
+    }
+    // The web build has no settings folder to keep the choice in, and shows no banner.
+    if cfg!(not(target_arch = "wasm32")) {
+        let mut banner = nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref());
+        if ui.check(&mut banner, crate::tl!("Show the loading banner while Forja opens")).changed() {
+            changes.insert("loadingBanner".into(), json!(banner));
+        }
+    }
+    hint(ui, crate::tl!("Both take effect the next time Forja starts."));
     ui.add_space(6.0);
     let mut timed = app.options.time_sensitive_right_click;
     if ui.check(&mut timed, crate::tl!("Time-sensitive right-click: a quick click is Enter, holding opens the menu")).changed() {
