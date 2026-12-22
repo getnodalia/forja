@@ -190,3 +190,35 @@ fn the_ribbon_is_drawn_inside_a_rounded_island_at_every_window_width() {
         assert!(island.rect.min.y > 36.0, "the island overlaps the title bar: {:?}", island.rect);
     }
 }
+
+/// Stacked side islands (Layers over Properties) stand apart by the same gap as the columns,
+/// and no panel content is painted into that gap.
+#[test]
+fn stacked_side_islands_keep_a_gap_between_them() {
+    let gap = nodalia_theme::component::WINDOW_GAP;
+    for (height, scale) in [(900.0_f32, 1.0), (700.0, 2.0)] {
+        let width = 1500.0;
+        let h = harness(width, height, scale, false);
+        let mut islands = Vec::new();
+        for shape in &h.output().shapes {
+            flat_rects(&shape.shape, &mut islands);
+        }
+        islands
+            .retain(|r| r.corner_radius.nw > 0 && r.fill.a() > 0 && r.rect.min.x > width - 340.0 && r.rect.width() > 250.0 && r.rect.height() > 80.0);
+        let mut islands: Vec<Rect> = islands.iter().map(|r| r.rect).collect();
+        islands.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
+        islands.dedup_by(|a, b| (a.min.y - b.min.y).abs() < 1.0);
+        assert!(islands.len() >= 2, "expected Layers and Properties islands at {height}: {islands:?}");
+        let mut texts = Vec::new();
+        for shape in &h.output().shapes {
+            visible_text(&shape.shape, shape.clip_rect, &mut texts);
+        }
+        for pair in islands.windows(2) {
+            let (above, below) = (pair[0], pair[1]);
+            assert!(below.min.y - above.max.y >= gap - 0.5, "{height}: {above:?} and {below:?} are {} apart", below.min.y - above.max.y);
+            let strip = Rect::from_min_max(egui::pos2(above.min.x, above.max.y + 0.5), egui::pos2(above.max.x, below.min.y - 0.5));
+            let inside: Vec<_> = texts.iter().filter(|(_, r)| r.intersects(strip)).collect();
+            assert!(inside.is_empty(), "{height}: text painted in the gap {strip:?}: {inside:?}");
+        }
+    }
+}
