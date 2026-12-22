@@ -134,6 +134,8 @@ pub struct UiState {
     pub start_tab: bool,
     pub dialog: Option<String>,
     pub history_lines: usize,
+    /// Forja opens on the Start page (Home) rather than on a new drawing.
+    pub start_on_home: bool,
     /// The user's keyboard shortcuts ([`keys`]).
     pub shortcuts: keys::UserKeys,
     /// Interface theme: "system" (follow the OS light/dark appearance), "light" or "dark".
@@ -227,6 +229,7 @@ impl Default for UiState {
             start_tab: false,
             dialog: None,
             history_lines: 3,
+            start_on_home: true,
             shortcuts: keys::UserKeys::new(),
             theme: theme::ThemePref::default(),
             animations: animation::AnimationPref::default(),
@@ -602,6 +605,23 @@ impl CadApp {
         self.canvas.gpu_device = Some(rs.device.clone());
     }
 
+    /// Like [`Self::set_wgpu`], for a canvas pipeline built ahead of time on a worker thread
+    /// ([`gpu::install`] with this app's [`Self::gpu_faults`]).
+    pub fn adopt_gpu(&mut self, target: gpu::GpuTarget, device: egui_wgpu::wgpu::Device) {
+        self.canvas.gpu = Some(target);
+        self.canvas.gpu_device = Some(device);
+    }
+
+    /// Installs a font chain built ahead of time by [`theme::font_definitions`]. It is used only when
+    /// it was built for the language this app now shows; otherwise the first frame builds its own.
+    pub fn adopt_fonts(&mut self, ctx: &egui::Context, language: &'static str, fonts: egui::FontDefinitions) {
+        if self.language() == language && self.fonts_language != Some(language) {
+            mtext_editor::install_diameter_glyph(ctx);
+            ctx.set_fonts(fonts);
+            self.fonts_language = Some(language);
+        }
+    }
+
     pub fn with_control(mut self, rx: Receiver<ControlRequest>) -> Self {
         self.control_rx = Some(rx);
         self
@@ -689,6 +709,7 @@ impl CadApp {
             "saveFormat": self.ui.save_format.as_str(),
             "saveVersion": self.ui.save_version,
             "quickcalc": self.quickcalc.prefs(),
+            "startOnHome": self.ui.start_on_home,
         });
         if self.spacemouse.settings != spacemouse::Settings::default() {
             prefs["spacemouse"] = json!(self.spacemouse.settings);
@@ -722,6 +743,9 @@ impl CadApp {
         }
         if let Some(stamp) = v.get("plotStamp").and_then(|p| serde_json::from_value::<forja_doc::PlotStamp>(p.clone()).ok()) {
             self.session.settings.plot_stamp = stamp.sane();
+        }
+        if let Some(b) = v.get("startOnHome").and_then(Value::as_bool) {
+            self.ui.start_on_home = b;
         }
         if let Some(t) = v.get("theme").and_then(Value::as_str).and_then(theme::ThemePref::parse) {
             self.ui.theme = t;
@@ -1147,10 +1171,13 @@ impl CadApp {
         if self.ui.in_window_menu && !self.global_menu {
             menus::menu_bar(self, ui);
         }
-        if self.ui.show_status_bar {
-            chrome::status_bar(self, ui);
-        }
         let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
+        // Home has no layouts, coordinates or drafting toggles to show, only messages.
+        if has_doc && self.ui.show_status_bar {
+            chrome::status_bar(self, ui);
+        } else if !has_doc {
+            chrome::home_message(self, ui);
+        }
         if has_doc && !self.ui.show_toolsets && !self.ui.show_toolbar {
             palettes::toolsets_strip(self, ui);
         }

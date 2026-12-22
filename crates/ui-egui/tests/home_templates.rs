@@ -1,4 +1,5 @@
-//! Home lists the built-in templates and a click on one opens it as an untitled drawing.
+//! Home lists the built-in templates, a click on one opens it as an untitled drawing, and the
+//! drawing's status bar waits for that drawing.
 
 use egui::accesskit::Role;
 use egui_kittest::Harness;
@@ -34,4 +35,20 @@ fn home_names_every_template_and_a_click_opens_it() {
     assert!(!app.ui.start_tab, "and Home gave way to the drawing");
     let state = app.session.state().expect("a current drawing");
     assert!(state.doc.layers.iter().any(|l| l.name == "C-PROP"), "it has the civil layers");
+}
+
+#[test]
+fn home_has_no_status_bar_but_still_shows_messages() {
+    let mut h = home();
+    h.run();
+    assert!(h.query_by_label("Drafting Settings").is_none(), "no drafting toggles without a drawing");
+    assert!(h.query_by_label("New layout").is_none(), "no layout actions either");
+
+    h.state_mut().set_status("Could not open the file");
+    h.step();
+    h.get_by_label("Could not open the file");
+
+    h.get_by_role_and_label(Role::Button, "Civil site plan").click();
+    h.run();
+    assert!(h.query_by_label("Drafting Settings").is_some(), "the drawing brings its status bar");
 }
