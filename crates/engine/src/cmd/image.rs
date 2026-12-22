@@ -27,8 +27,12 @@ const MAX_LOADERS: usize = 4;
 /// Longest image path taken from a caller.
 const MAX_PATH: usize = 4096;
 
+pub(in crate::cmd) mod edit;
+
+pub(super) use edit::{has_clip, images_among, run_imageclip};
+
 pub fn specs() -> Vec<CommandSpec> {
-    vec![
+    let mut specs = vec![
         CommandSpec::new("imageattach", "Raster Image Reference...", run_imageattach).alias(&["iat"]).params(
             "{path: PNG/JPEG/BMP/TIFF file (saved as given; a relative path is relative to this drawing's folder), data?: base64 file contents \
              (instead of reading `path`), at?: [x,y] lower-left corner (default 0,0), scale?: number (default 1: the image is one drawing unit \
@@ -39,7 +43,9 @@ pub fn specs() -> Vec<CommandSpec> {
             .alias(&["im"])
             .params("{} → {images: [{name, path, foundAt, status: Loaded|Not Found|Not loaded, references, pixels?: [w, h]}]}")
             .noundo(),
-    ]
+    ];
+    specs.extend(edit::specs());
+    specs
 }
 
 /// Whether `ext` (lower case, no dot) is an image file type IMAGEATTACH reads.
@@ -258,7 +264,10 @@ pub(crate) fn run_imageattach(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let wanted = str_param(p, "name").map(str::trim).filter(|n| !n.is_empty()).map(str::to_string).unwrap_or_else(|| stem(&path));
     let name = def_name(s.doc()?, &path, &wanted);
+    // An image with see-through pixels shows what is under them from the start.
+    let see_through = if raster.opaque() { 0 } else { Image::TRANSPARENT };
     let image = Image {
+        display: Image::default().display | see_through,
         insert: place.at.to3(0.0),
         u: u.to3(0.0),
         v: v.to3(0.0),

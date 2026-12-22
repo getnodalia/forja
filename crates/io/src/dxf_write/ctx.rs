@@ -50,12 +50,16 @@ pub(super) struct Ctx {
     pub(super) block_records: HashMap<String, String>,
     /// Raster images' IMAGEDEF, IMAGEDEF_REACTOR and dictionary handles.
     pub(super) images: crate::dxf_image::Plan,
+    /// The WIPEOUTVARIABLES object, when the drawing needs one.
+    pub(super) wipeout_vars: Option<String>,
     /// The version the file ends up in (the DWG version for a DWG save): it decides which
     /// entity types exist (MULTILEADER from 2007).
     pub(super) target: Version,
     /// A VIEWPORT's frozen layers in group 341, as an R2000 DXF has them; otherwise 331 (DXF 2004
     /// and later, and the DWG bridge, which reads only 331).
     pub(super) frozen_341: bool,
+    /// The groups are for the DWG writer, not a DXF file.
+    pub(super) dwg_bridge: bool,
     /// MTEXT columns as the legacy groups 75..79 even from R2018 (the groups AutoLISP lists).
     pub(super) legacy_columns: bool,
 }
@@ -65,6 +69,11 @@ impl Ctx {
     /// older files get LEADER + MTEXT/INSERT.
     pub(super) fn native_mleader(&self) -> bool {
         self.target >= Version::R2007
+    }
+    /// Whether an IMAGE can say that its clip boundary is inverted (group 290, AutoCAD 2010 and
+    /// later). The DWG writer has no way to pass it on.
+    pub(super) fn native_inverted_clip(&self) -> bool {
+        self.target >= Version::R2010 && !self.dwg_bridge
     }
     pub(super) fn style(&self, name: &str) -> Option<String> {
         self.styles.get(&name.to_ascii_uppercase()).cloned()

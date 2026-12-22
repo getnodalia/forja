@@ -4,7 +4,7 @@
 
 Menu-breadth parity: a reference menu item counts as covered when a Forja command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.
 
-**Menu breadth: 302 / 491 items (62%)** · 520 registered commands.
+**Menu breadth: 308 / 491 items (63%)** · 526 registered commands.
 
 | Menu | Items | Covered | % |
 |---|---|---|---|
@@ -12,11 +12,11 @@ Menu-breadth parity: a reference menu item counts as covered when a Forja comman
 | Edit | 13 | 12 | 92% |
 | View | 75 | 37 | 49% |
 | Insert | 11 | 6 | 55% |
-| Format | 27 | 26 | 96% |
+| Format | 27 | 27 | 100% |
 | Tools | 85 | 68 | 80% |
 | Draw | 87 | 55 | 63% |
 | Dimension | 28 | 28 | 100% |
-| Modify | 113 | 54 | 48% |
+| Modify | 113 | 59 | 52% |
 | Window | 22 | 3 | 14% |
 | Help | 8 | 0 | 0% |
 
@@ -75,7 +75,6 @@ Menu-breadth parity: a reference menu item counts as covered when a Forja comman
 - Insert > Layout > Layout from Template...
 - Insert > ACIS File...
 - Insert > Drawing Exchange Binary...
-- Format > Transparency
 - Tools > Edit Xref in Place
 - Tools > New UCS > World
 - Tools > New UCS > Face
@@ -125,12 +124,7 @@ Menu-breadth parity: a reference menu item counts as covered when a Forja comman
 - Draw > 3D Modeling > Setup > Drawing
 - Draw > 3D Modeling > Setup > View
 - Draw > 3D Modeling > Setup > Profile
-- Modify > Object > External Reference > Frame
 - Modify > Object > Image > Adjust...
-- Modify > Object > Image > Quality
-- Modify > Object > Image > Transparency
-- Modify > Object > Image > Frame
-- Modify > Clip > Image
 - Modify > 3D Operations > 3D Move
 - Modify > 3D Operations > 3D Rotate
 - Modify > 3D Operations > 3D Align

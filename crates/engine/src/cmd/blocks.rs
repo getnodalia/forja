@@ -25,7 +25,7 @@ mod dyngrip;
 mod extract;
 pub(crate) mod refedit;
 mod wblock;
-mod xclip;
+pub(super) mod xclip;
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
