@@ -26,14 +26,19 @@ const MAX_PURGE_PASSES: usize = 64;
 
 /// The file a SAveas typed at the command line suggests: `<layout>.dwt` beside the drawing.
 pub(super) fn default_path(s: &Session, layout: &str) -> String {
-    // A layout name from a file may hold path separators or `..`; the suggestion is one file name
-    // beside the drawing, so those become `_`.
-    let name: String = layout.chars().map(|c| if matches!(c, '/' | '\\' | ':') || c.is_control() { '_' } else { c }).collect();
+    unused_beside(s, layout, "dwt")
+}
+
+/// `<name>.<extension>` beside the drawing, numbered when that file exists.
+pub(super) fn unused_beside(s: &Session, name: &str, extension: &str) -> String {
+    // A name from a file may hold path separators or `..`; the suggestion is one file name beside
+    // the drawing, so those become `_`.
+    let name: String = name.chars().map(|c| if matches!(c, '/' | '\\' | ':') || c.is_control() { '_' } else { c }).collect();
     // Windows reserves device names (`CON`, `NUL`, `COM1`...) with any extension, so prefix them.
     let base = name.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
     let reserved = matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL")
         || (base.len() == 4 && (base.starts_with("COM") || base.starts_with("LPT")) && base.ends_with(|c: char| ('1'..='9').contains(&c)));
-    let file = if reserved { format!("_{name}.dwt") } else { format!("{name}.dwt") };
+    let file = if reserved { format!("_{name}.{extension}") } else { format!("{name}.{extension}") };
     let candidate = match s.state().ok().and_then(|st| st.path.clone()) {
         Some(p) => std::path::Path::new(&p).with_file_name(&file),
         None => std::path::PathBuf::from(file),
@@ -41,8 +46,7 @@ pub(super) fn default_path(s: &Session, layout: &str) -> String {
     if !candidate.exists() {
         return candidate.to_string_lossy().into_owned();
     }
-    let stem = candidate.file_stem().and_then(|s| s.to_str()).unwrap_or("layout");
-    let extension = candidate.extension().and_then(|e| e.to_str()).unwrap_or("dwt");
+    let stem = candidate.file_stem().and_then(|s| s.to_str()).unwrap_or("forja");
     let parent = candidate.parent().unwrap_or_else(|| std::path::Path::new(""));
     // The suffix range never ends in practice; the fallback only keeps the code panic-free.
     let alternative = (2u64..)

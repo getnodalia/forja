@@ -4,14 +4,14 @@
 
 Menu-breadth parity: a reference menu item counts as covered when a Forja command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.
 
-**Menu breadth: 308 / 491 items (63%)** · 533 registered commands.
+**Menu breadth: 309 / 491 items (63%)** · 536 registered commands.
 
 | Menu | Items | Covered | % |
 |---|---|---|---|
 | File | 22 | 13 | 59% |
 | Edit | 13 | 12 | 92% |
 | View | 75 | 37 | 49% |
-| Insert | 11 | 6 | 55% |
+| Insert | 11 | 7 | 64% |
 | Format | 27 | 27 | 100% |
 | Tools | 85 | 68 | 80% |
 | Draw | 87 | 55 | 63% |
@@ -72,7 +72,6 @@ Menu-breadth parity: a reference menu item counts as covered when a Forja comman
 - View > Enter Full Screen
 - Insert > PDF Underlay...
 - Insert > Raster Image Reference...
-- Insert > Layout > Layout from Template...
 - Insert > ACIS File...
 - Insert > Drawing Exchange Binary...
 - Tools > Edit Xref in Place

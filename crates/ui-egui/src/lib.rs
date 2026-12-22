@@ -67,6 +67,7 @@ pub mod palettes;
 pub mod parametric;
 pub mod plotstyles;
 pub mod quick;
+pub mod quick_view;
 pub mod save_loss;
 pub mod shortcut_menus;
 pub mod theme;
@@ -307,6 +308,8 @@ pub struct CadApp {
     pub options: options::UiOptions,
     pub services: Services,
     pub canvas: canvas::CanvasState,
+    /// The QVLAYOUT preview strip.
+    pub quick_view: quick_view::QuickView,
     /// Desktop HID status and navigation preferences; the web host supplies no HID backend.
     pub spacemouse: spacemouse::State,
     /// Calculator data shared by its floating and docked views; durable fields live in prefs.
@@ -410,6 +413,7 @@ impl CadApp {
             options: options::UiOptions::default(),
             services,
             canvas: canvas::CanvasState::default(),
+            quick_view: Default::default(),
             spacemouse: spacemouse::State::default(),
             quickcalc: palettes::quickcalc::State::default(),
             cmd: cmdline::CmdLine::default(),
@@ -1177,6 +1181,9 @@ impl CadApp {
             chrome::status_bar(self, ui);
         } else if !has_doc {
             chrome::home_message(self, ui);
+        }
+        if has_doc {
+            quick_view::show(self, ui);
         }
         if has_doc && !self.ui.show_toolsets && !self.ui.show_toolbar {
             palettes::toolsets_strip(self, ui);

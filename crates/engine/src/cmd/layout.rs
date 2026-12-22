@@ -14,6 +14,7 @@ use super::{CommandSpec, bad, bool_or, find_command, point_param, point_value, s
 use crate::{Accept, Input, Interactive, Prompt, Result, Session, Step};
 use viewports::MviewM;
 
+mod dash;
 pub(crate) mod plotstamp;
 mod plotstyle;
 mod prompts;
@@ -23,8 +24,8 @@ mod vpmax;
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("layout", "Layout", run_layout)
-            .alias(&["lo"])
-            .params("{option: new|copy|delete|rename|saveas|set|list, name?, to?, path? (saveas)} (typed LAYOUT / -LAYOUT: option prompts)")
+            .alias(&["lo", "-layout"])
+            .params("{option: new|copy|delete|rename|saveas|set|template|list, name?, to?, path? (saveas, template), names? (template)} (typed LAYOUT / -LAYOUT: option prompts)")
             .interactive(|_| Ok(Box::new(prompts::LayoutM::default()))),
         CommandSpec::new("layout.new", "New Layout", run_new)
             .menu(&["Insert", "Layout", "New Layout"])
@@ -34,6 +35,10 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("layout.rename", "Rename Layout", run_rename).params("{from?: current layout, to}"),
         CommandSpec::new("layout.copy", "Copy Layout", run_copy).params("{from, to?}"),
         CommandSpec::new("layout.list", "List Layouts", run_list).params("→ [{name, tabOrder, page, viewports}]").noundo(),
+        CommandSpec::new("layout.template", "Layout from Template...", template::run_template)
+            .menu(&["Insert", "Layout", "Layout from Template..."])
+            .interactive(|_| Ok(Box::new(prompts::LayoutM::template())))
+            .params("{path: .dwt, .dwg or .dxf, names?: \"a,b*\" | [names] (default: every layout)} → {layouts, path}: the file's layouts with their objects and what they use; a taken name is numbered"),
         CommandSpec::new("layout.saveas", "Save Layout as Template", saveas::run_saveas)
             .params("{name?: layout (default: the current layout, else the first tab), path: .dwt (or .dwg, .dxf; no extension adds .dwt)} → {name, path, bytes, notSaved?}")
             .noundo(),
@@ -80,7 +85,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("pagesetup", "Page Setup Manager...", run_pagesetup)
             .menu(&["File", "Page Setup Manager..."])
             .params(
-                "{layout?: current, device?: plotter name (PLOTTERMANAGER) | \"None\", paper?: the device's paper | \"A4\"|\"A3\"|\"Letter\"|\"ANSI B\"|…, width?, height? (mm), landscape?, margins?: [l,b,r,t] mm, lineweights?, plotArea?, scale?, scaleToFit?, center?, plotStyleTable?: \"monochrome.ctb\"|\"grayscale.ctb\"|\"default.ctb\"|\"None\"|…, displayPlotStyles?: bool, plotTransparency?: bool}",
+                "{layout?: current, device?: plotter name (PLOTTERMANAGER) | \"None\", paper?: the device's paper | \"A4\"|\"A3\"|\"Letter\"|\"ANSI B\"|…, width?, height? (mm), landscape?, margins?: [l,b,r,t] mm, lineweights?, plotArea?, scale?, scaleToFit?, center?, offset?: [x,y] mm, plotStyleTable?: \"monochrome.ctb\"|\"grayscale.ctb\"|\"default.ctb\"|\"None\"|…, displayPlotStyles?: bool, plotTransparency?: bool}",
             ),
         CommandSpec::new("plot", "Print...", |s, p| run_plot(s, &super::plotters::plot_options(s, p, "plot")?, "plot"))
             .menu(&["File", "Print..."])
@@ -101,6 +106,7 @@ pub fn specs() -> Vec<CommandSpec> {
     .into_iter()
     .chain(vpmax::specs())
     .chain(plotstamp::specs())
+    .chain(dash::specs())
     .chain(plotstyle::specs())
     .chain(super::plotters::specs())
     .collect()
@@ -167,7 +173,8 @@ fn run_pspace(s: &mut Session, _p: &Value) -> Result<Value> {
 /// Characters AutoCAD does not allow in layout names.
 const BAD_CHARS: &[char] = &['<', '>', '/', '\\', '"', ':', ';', '?', '*', '|', ',', '=', '`'];
 
-fn check_name(cmd: &str, d: &Drawing, name: &str, except: Option<&str>) -> Result<String> {
+/// `name` trimmed, when it can be a layout's name.
+fn name_form<'a>(cmd: &str, name: &'a str) -> Result<&'a str> {
     let n = name.trim();
     if n.is_empty() {
         return Err(bad(cmd, "layout name is empty"));
@@ -181,6 +188,11 @@ fn check_name(cmd: &str, d: &Drawing, name: &str, except: Option<&str>) -> Resul
     if n.eq_ignore_ascii_case("model") {
         return Err(bad(cmd, "`Model` is reserved"));
     }
+    Ok(n)
+}
+
+fn check_name(cmd: &str, d: &Drawing, name: &str, except: Option<&str>) -> Result<String> {
+    let n = name_form(cmd, name)?;
     if d.layouts.iter().any(|l| l.name.eq_ignore_ascii_case(n) && except.is_none_or(|e| !l.name.eq_ignore_ascii_case(e))) {
         return Err(bad(cmd, format!("layout `{n}` already exists")));
     }
@@ -378,6 +390,7 @@ fn run_list(s: &mut Session, _p: &Value) -> Result<Value> {
 
 /// LAYOUT SAveas: a layout written as a drawing template.
 mod saveas;
+mod template;
 
 /// `-LAYOUT`-style dispatcher.
 fn run_layout(s: &mut Session, p: &Value) -> Result<Value> {
@@ -408,8 +421,9 @@ fn run_layout(s: &mut Session, p: &Value) -> Result<Value> {
             (set.run)(s, p)
         }
         "saveas" | "sa" => saveas::run_saveas(s, p),
+        "template" | "t" => template::run_template(s, p),
         "list" | "?" => run_list(s, p),
-        _ => Err(bad("layout", "option must be new, copy, delete, rename, saveas, set or list")),
+        _ => Err(bad("layout", "option must be new, copy, delete, rename, saveas, set, template or list")),
     }
 }
 
@@ -686,6 +700,7 @@ fn run_pagesetup(s: &mut Session, p: &Value) -> Result<Value> {
         "scale",
         "scaleToFit",
         "center",
+        "offset",
         "plotStyleTable",
         "displayPlotStyles",
         "plotTransparency",
@@ -752,6 +767,13 @@ fn run_pagesetup(s: &mut Session, p: &Value) -> Result<Value> {
     }
     if let Some(v) = p.get("scale") {
         page.scale = parse_scale(v).ok_or_else(|| bad(cmd, "`scale` must be positive"))?;
+    }
+    if let Some(v) = p.get("offset") {
+        let a: Vec<f64> = v.as_array().map(|a| a.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
+        match a[..] {
+            [x, y] if a.iter().all(|v| v.is_finite() && v.abs() <= forja_render::paper::MAX_PLOT_OFFSET_MM) => page.offset_mm = [x, y],
+            _ => return Err(bad(cmd, "`offset` must be [x, y] in mm, each within ±100000")),
+        }
     }
     if let Some(v) = str_param(p, "plotArea") {
         let v = v.to_ascii_lowercase();
