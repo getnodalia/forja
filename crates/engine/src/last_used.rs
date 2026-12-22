@@ -29,6 +29,8 @@ pub struct LastUsed {
     pub classic_array_polar: bool,
     /// RECTANG's chamfer, fillet, width, elevation, thickness and rotation.
     pub rectang: RectangModes,
+    /// FILTER's current filter: the conditions (JSON, as `filter` takes them) of its last use.
+    pub filter: Option<serde_json::Value>,
 }
 
 impl Default for LastUsed {
@@ -45,6 +47,7 @@ impl Default for LastUsed {
             breakline: cmd::BreaklineOptions::default(),
             classic_array_polar: false,
             rectang: RectangModes::default(),
+            filter: None,
         }
     }
 }

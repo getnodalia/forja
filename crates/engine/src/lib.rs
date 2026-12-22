@@ -137,6 +137,8 @@ pub struct Session {
     pub viewport_px: (f64, f64),
     pub clipboard: Vec<Entity>,
     pub clipboard_base: Vec2,
+    /// Text another program put on the system clipboard (from the UI), for PASTESPEC.
+    pub clipboard_text: Option<String>,
     pub pending_window: Option<PendingWindow>,
     /// A selection mode typed at "Select objects" (W, C, F, WP, CP) collecting its points.
     pub select_mode: Option<select::SelectMode>,
@@ -205,6 +207,7 @@ impl Session {
             viewport_px: (1200.0, 800.0),
             clipboard: Vec::new(),
             clipboard_base: Vec2::ZERO,
+            clipboard_text: None,
             pending_window: None,
             select_mode: None,
             select_single: false,

@@ -18,6 +18,8 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         "language" => language(app, ctx, &mut open),
         "layers" => crate::layers::dialog(app, ctx, &mut open),
         "qselect" => crate::quick::qselect_dialog(app, ctx, &mut open),
+        crate::filterdlg::DIALOG => crate::filterdlg::dialog(app, ctx, &mut open),
+        crate::pastedlg::DIALOG => crate::pastedlg::dialog(app, ctx, &mut open),
         "parameters" => crate::parametric::parameters_dialog(app, ctx, &mut open),
         "dsettings" => dsettings(app, ctx, &mut open),
         "units" => units(app, ctx, &mut open),

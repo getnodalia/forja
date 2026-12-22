@@ -26,6 +26,39 @@ fn hash(text: &str) -> u64 {
     h.finish()
 }
 
+/// What a pasted text shows to be the newest copy on the system clipboard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Newest {
+    /// The drawing clipboard: this Forja's last copy, or another's, which is the clipboard now.
+    Objects,
+    /// Text copied in another program, kept in the session for PASTESPEC.
+    Text,
+    /// Text that may be older than the last copy, which could not be put on the system clipboard.
+    Unknown,
+}
+
+/// Take the system clipboard's text: DXF from another Forja becomes the clipboard, and any other
+/// text is kept for PASTESPEC.
+pub(crate) fn take(app: &mut CadApp, ctx: &egui::Context, text: &str) -> Newest {
+    let h = hash(text);
+    let ours = ctx.data(|d| d.get_temp::<u64>(text_id()));
+    if ours == Some(h) {
+        app.session.clipboard_text = None;
+        return Newest::Objects;
+    }
+    if clipboard::load_system_text(&mut app.session, text) {
+        ctx.data_mut(|d| d.insert_temp(text_id(), h));
+        app.session.clipboard_text = None;
+        return Newest::Objects;
+    }
+    app.session.clipboard_text = Some(text.to_string()).filter(|t| !t.trim().is_empty());
+    match &app.session.clipboard_text {
+        None => Newest::Unknown,
+        Some(_) if ours.is_some() || app.session.clipboard.is_empty() => Newest::Text,
+        Some(_) => Newest::Unknown,
+    }
+}
+
 /// Put a new copy (COPYCLIP, CUTCLIP, COPYBASE from anywhere) on the system clipboard, once.
 pub fn mirror(app: &CadApp, ctx: &egui::Context) {
     let Some(src) = &app.session.clipboard_source else { return };
@@ -33,14 +66,21 @@ pub fn mirror(app: &CadApp, ctx: &egui::Context) {
         return;
     }
     ctx.data_mut(|d| d.insert_temp(serial_id(), src.serial));
-    if let Some(text) = clipboard::system_text(&app.session) {
-        ctx.data_mut(|d| d.insert_temp(text_id(), hash(&text)));
-        ctx.copy_text(text);
+    match clipboard::system_text(&app.session) {
+        Some(text) => {
+            ctx.data_mut(|d| d.insert_temp(text_id(), hash(&text)));
+            ctx.copy_text(text);
+        }
+        None => ctx.data_mut(|d| d.remove::<u64>(text_id())),
     }
 }
 
+/// The longest answer pasted into the command line.
+const MAX_ANSWER: usize = 4096;
+
 /// The commands the Cut/Copy/Paste events of this frame ask for. Pasted DXF text that isn't our
-/// own last copy (another Forja's) becomes the clipboard first.
+/// own last copy (another Forja's) becomes the clipboard first; text from another program goes to
+/// the command that is asking, or into the drawing as a table or multiline text.
 pub fn shortcut_commands(app: &mut CadApp, ctx: &egui::Context) -> Vec<&'static str> {
     let (events, shift) = ctx.input(|i| {
         let ev: Vec<egui::Event> =
@@ -52,12 +92,22 @@ pub fn shortcut_commands(app: &mut CadApp, ctx: &egui::Context) -> Vec<&'static 
         match e {
             egui::Event::Copy => out.push(if shift { "copybase" } else { "copyclip" }),
             egui::Event::Cut => out.push("cutclip"),
+            // The Paste Special window reads it.
+            egui::Event::Paste(_) if app.ui.dialog.as_deref() == Some(crate::pastedlg::DIALOG) => {}
             egui::Event::Paste(text) => {
-                let h = hash(&text);
-                if ctx.data(|d| d.get_temp::<u64>(text_id())) != Some(h) && clipboard::load_system_text(&mut app.session, &text) {
-                    ctx.data_mut(|d| d.insert_temp(text_id(), h));
+                let newest = take(app, ctx, &text);
+                if shift {
+                    out.push("pasteblock");
+                } else if newest != Newest::Text {
+                    out.push("pasteclip");
+                } else if app.session.prompting() {
+                    // A command that asks for something takes the text as its answer, to look over
+                    // before Enter.
+                    let line = text.trim().lines().next().unwrap_or_default();
+                    app.cmd.buffer.extend(line.chars().filter(|c| !c.is_control()).take(MAX_ANSWER));
+                } else if let Some(format) = crate::pastedlg::text_format(app) {
+                    crate::pastedlg::place(app, &format);
                 }
-                out.push(if shift { "pasteblock" } else { "pasteclip" });
             }
             _ => {}
         }
