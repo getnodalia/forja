@@ -1,4 +1,4 @@
-//! The undecorated Linux root viewport. Drawing and CAD input stay inside the resize bands.
+//! The undecorated root viewport on Linux and Windows. Drawing and CAD input stay inside the resize bands.
 
 use egui::{CursorIcon, PointerButton, Rect, ResizeDirection, Sense, Ui, ViewportCommand, pos2};
 use nodalia_theme::titlebar::{Placement, Side};
@@ -8,14 +8,37 @@ use crate::theme;
 
 pub(crate) const RESIZE_INSET: i8 = space::XS as i8;
 
+/// Windows draws caption buttons in its own style ([`nodalia_caption`]) instead of the NDL ones.
+const CAPTION: bool = nodalia_caption::WANTED;
+
+/// Whether the root viewport draws its own frame and window controls: on Linux and Windows.
+/// macOS keeps its traffic lights, over the title bar.
+pub const POSSIBLE: bool = cfg!(target_os = "linux") || CAPTION;
+
 /// The end of the title bar the NDL window controls sit at: the side the desktop keeps its own on
 /// (the right unless its button layout puts them at the left).
 pub(crate) fn side() -> Side {
+    if CAPTION {
+        return Side::Right;
+    }
     nodalia_theme::titlebar::system_side()
 }
 
-/// Draw the NDL window controls at the `side` end of `row`, inset by the NDL margin, and act on them.
+/// Draw the window controls at the `side` end of `row` and act on them: the NDL ones inset by the
+/// NDL margin, Windows' flush with the corner.
 pub(crate) fn controls(ui: &mut Ui, row: Rect, side: Side) {
+    if CAPTION {
+        let labels = nodalia_caption::Labels {
+            minimize: crate::tl!("Minimize"),
+            maximize: crate::tl!("Maximize"),
+            restore: crate::tl!("Restore"),
+            close: crate::tl!("Close"),
+        };
+        if let Some(command) = nodalia_caption::show(ui, row, labels) {
+            ui.ctx().send_viewport_cmd(command);
+        }
+        return;
+    }
     let (focused, maximized) = ui.input(|i| (i.focused, i.viewport().maximized.unwrap_or(false)));
     let buttons = Placement::nodalia(side).controls_rect(row);
     let labels = window_controls::Labels {
@@ -34,7 +57,7 @@ pub(crate) fn controls(ui: &mut Ui, row: Rect, side: Side) {
 }
 
 /// Width the controls take at the right edge of the title bar, margin included.
-pub(crate) const CONTROLS_WIDTH: f32 = window_controls::WIDTH + 2.0 * space::SM;
+pub(crate) const CONTROLS_WIDTH: f32 = if CAPTION { nodalia_caption::WIDTH } else { window_controls::WIDTH + 2.0 * space::SM };
 
 fn viewport_command(action: window_controls::Action) -> ViewportCommand {
     use window_controls::Action;
@@ -104,6 +127,12 @@ fn resize_bands(full: Rect) -> [(ResizeDirection, CursorIcon, Rect); 12] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn linux_and_windows_draw_their_own_frame() {
+        assert_eq!(POSSIBLE, !cfg!(target_os = "macos"));
+        assert_eq!(CAPTION, cfg!(windows));
+    }
 
     #[test]
     fn controls_request_the_standard_viewport_actions() {
