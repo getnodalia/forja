@@ -3211,7 +3211,7 @@ source = "git+https://github.com/getnodalia/foundation?rev=e41e1c689c1e89fadeaa2
 [[package]]
 name = "nodalia-splash"
 version = "0.2.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=d8b2920ad19dc8a1684ed037fea18437dcc6ac99#d8b2920ad19dc8a1684ed037fea18437dcc6ac99"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=a996063857f50d350b2d3acd0d3f9867caa31c02#a996063857f50d350b2d3acd0d3f9867caa31c02"
 dependencies = [
  "egui",
 ]

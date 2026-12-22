@@ -571,6 +571,11 @@ struct Prepared {
     fonts: (&'static str, egui::FontDefinitions),
 }
 
+/// Why the work behind the banner did not finish: the message of the panic that stopped it.
+#[derive(Debug, thiserror::Error)]
+#[error("{0}")]
+struct PrepareFailed(String);
+
 /// Forja while it starts: the loading banner over the window until `prepare` has run on its worker
 /// thread, then the app itself. With the banner off, both run before the first frame instead.
 // `Loading` lives for a fraction of a second and then becomes `Ready`; boxing it would only add a hop.
@@ -580,7 +585,7 @@ enum Boot {
         splash: nodalia_splash::Splash,
         loader: nodalia_splash::Loader<Prepared>,
         /// The worker's answer, held until the banner has been up long enough to read.
-        loaded: Option<Result<Prepared, String>>,
+        loaded: Option<Result<Prepared, PrepareFailed>>,
         build: Option<Box<dyn FnOnce(Prepared) -> App>>,
         failed: Option<String>,
         started: std::time::Instant,
@@ -632,7 +637,7 @@ impl Boot {
     fn advance(&mut self) {
         let Boot::Loading { splash, loader, loaded, build, failed, started } = self else { return };
         if loaded.is_none() {
-            *loaded = loader.poll();
+            *loaded = loader.poll().map(|answer| answer.map_err(PrepareFailed));
         }
         if loaded.is_none() || !splash.visible_long_enough() {
             return;
@@ -647,7 +652,7 @@ impl Boot {
         }
         match result {
             Ok(prepared) => *self = Boot::Ready(Box::new(build(prepared))),
-            Err(message) => *failed = Some(message),
+            Err(why) => *failed = Some(why.to_string()),
         }
     }
 }
