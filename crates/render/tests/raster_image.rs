@@ -4,10 +4,10 @@
 use std::sync::Arc;
 
 use forja_color::Rgb;
-use forja_doc::{Block, Common, Drawing, Entity, EntityKind, Handle, Image, Insert, Line, Raster, Space, Transparency, Viewport};
+use forja_doc::{Block, ClipBoundary, Common, Drawing, Entity, EntityKind, Handle, Image, Insert, Line, Raster, Space, Transparency, Viewport};
 use forja_geom::{Vec2, Vec3};
 use forja_render::raster::{RasterOptions, View, render};
-use forja_render::{Kind, Options, build};
+use forja_render::{Kind, Options, build, build_plot};
 
 const RED: [u8; 4] = [255, 0, 0, 255];
 const GREEN: [u8; 4] = [0, 255, 0, 255];
@@ -318,13 +318,22 @@ fn object_transparency_and_pixel_alpha_blend_with_what_is_under() {
     near(pixel_at(&d, &Options { transparency: true, ..Options::default() }, 25, 25), mixed);
     near(pixel_at(&d, &Options::default(), 25, 25), RED);
 
-    // Half transparent pixels in the file.
-    let mut d = drawing(image(), false);
-    d.rasters.insert("map.png", Arc::new(Raster::new(2, 2, [[255, 0, 0, 128], GREEN, BLUE, [0, 0, 0, 0]].concat()).unwrap()));
+    // Half transparent pixels in the file, with the image's transparency on.
+    let see_through = Arc::new(Raster::new(2, 2, [[255, 0, 0, 128], GREEN, BLUE, [0, 0, 0, 0]].concat()).unwrap());
+    let mut d = drawing(Image { display: 7 | Image::TRANSPARENT, ..image() }, false);
+    d.rasters.insert("map.png", see_through.clone());
     let q = quarters(&d);
     near(q[0], mixed);
     near(q[1], GREEN);
     near(q[3], bg());
+
+    // Off: they are drawn over white.
+    let mut d = drawing(image(), false);
+    d.rasters.insert("map.png", see_through);
+    let q = quarters(&d);
+    near(q[0], [255, 127, 127, 255]);
+    near(q[1], GREEN);
+    near(q[3], WHITE);
 
     // Half faded.
     let d = drawing(Image { fade: 50, ..image() }, true);
@@ -340,4 +349,131 @@ fn two_references_share_one_set_of_pixels() {
     assert!(Arc::ptr_eq(&list.images[0].raster, &list.images[1].raster));
     let kinds: Vec<Kind> = list.prims.iter().map(|p| p.kind).filter(|k| matches!(k, Kind::Image { .. })).collect();
     assert_eq!(kinds, [Kind::Image { index: 0 }, Kind::Image { index: 1 }]);
+}
+
+/// How many polylines the image draws: its frame, and its diagonals when it has no pixels.
+fn frame_lines(d: &Drawing, plot: bool) -> usize {
+    let list = if plot { build_plot(d, &Space::Model, &Options::default()) } else { build(d, &Space::Model, &Options::default()) };
+    list.prims.iter().filter(|p| p.kind == Kind::Polyline).count()
+}
+
+#[test]
+fn an_inverted_clip_boundary_hides_what_is_inside() {
+    // The left pixel column is cut out.
+    let clip = vec![Vec2::new(-0.5, -0.5), Vec2::new(0.5, 1.5)];
+    let i = Image { clip: clip.clone(), clipping: true, clip_inverted: true, ..image() };
+    shows(quarters(&drawing(i.clone(), true)), [bg(), GREEN, bg(), WHITE]);
+    // Switched off, all of it shows.
+    shows(quarters(&drawing(Image { clipping: false, ..i }, true)), [RED, GREEN, BLUE, WHITE]);
+    // A hole in the middle, smaller than the image, leaves all four quarters.
+    let i = Image { clip: vec![Vec2::new(0.4, 0.4), Vec2::new(0.6, 0.6)], clipping: true, clip_inverted: true, ..image() };
+    let d = drawing(i, true);
+    shows(quarters(&d), [RED, GREEN, BLUE, WHITE]);
+    near(pixel_at(&d, &Options::default(), 50, 50), bg());
+    // On a turned image the hole turns too: its top edge is the square's left edge.
+    let i = Image {
+        insert: Vec3::new(10.0, 0.0, 0.0),
+        u: Vec3::new(0.0, 5.0, 0.0),
+        v: Vec3::new(-5.0, 0.0, 0.0),
+        clip,
+        clipping: true,
+        clip_inverted: true,
+        ..image()
+    };
+    shows(quarters(&drawing(i, true)), [GREEN, WHITE, bg(), bg()]);
+}
+
+#[test]
+fn brightness_and_contrast_change_the_pixels() {
+    // One mid-dark grey pixel over the square.
+    let grey = |brightness: u8, contrast: u8| {
+        let i = Image { u: Vec3::new(10.0, 0.0, 0.0), v: Vec3::new(0.0, 10.0, 0.0), size: Vec2::new(1.0, 1.0), brightness, contrast, ..image() };
+        let mut d = drawing(i, false);
+        d.rasters.insert("map.png", Arc::new(Raster::new(1, 1, vec![100, 100, 200, 255]).unwrap()));
+        pixel_at(&d, &Options::default(), 50, 50)
+    };
+    near(grey(50, 50), [100, 100, 200, 255]);
+    // Brightness moves every channel, up to white and down to black.
+    near(grey(60, 50), [151, 151, 251, 255]);
+    near(grey(100, 50), WHITE);
+    near(grey(0, 50), [0, 0, 0, 255]);
+    // Contrast spreads them around mid grey, down to an even grey and up to pure colours.
+    near(grey(50, 75), [73, 73, 255, 255]);
+    near(grey(50, 0), [128, 128, 128, 255]);
+    near(grey(50, 100), [0, 0, 255, 255]);
+    // The pixels kept with the drawing are not touched.
+    let d = drawing(Image { brightness: 100, ..image() }, true);
+    let list = build(&d, &Space::Model, &Options::default());
+    assert_eq!(list.images[0].raster.pixel(0, 0), Some(RED));
+    assert_eq!(list.images[0].pixels().pixel(1, 0), Some([255, 255, 255, 255]));
+    // Without changes the file's own pixels are drawn, not a copy.
+    let list = build(&drawing(image(), true), &Space::Model, &Options::default());
+    assert!(Arc::ptr_eq(&list.images[0].raster, &list.images[0].pixels()));
+}
+
+#[test]
+fn image_frames_follow_imageframe() {
+    let mut d = drawing(image(), true);
+    assert_eq!((frame_lines(&d, false), frame_lines(&d, true)), (1, 1), "shown and plotted unless the drawing says otherwise");
+    d.header.set_i64("IMAGEFRAME", 2);
+    assert_eq!((frame_lines(&d, false), frame_lines(&d, true)), (1, 0), "shown, not plotted");
+    d.header.set_i64("IMAGEFRAME", 0);
+    assert_eq!((frame_lines(&d, false), frame_lines(&d, true)), (0, 0));
+    // Without pixels the crossed frame is all there is to see: it stays on screen.
+    let mut d = drawing(image(), false);
+    d.header.set_i64("IMAGEFRAME", 0);
+    assert_eq!((frame_lines(&d, false), frame_lines(&d, true)), (3, 0));
+}
+
+#[test]
+fn the_frame_follows_the_clip_boundary() {
+    let frame = |i: Image| {
+        let d = drawing(i, true);
+        let list = build(&d, &Space::Model, &Options::default());
+        let lines: Vec<Vec<Vec2>> = list.prims.iter().filter(|p| p.kind == Kind::Polyline).map(|p| list.points(p).to_vec()).collect();
+        (lines, list.bounds, d.extents(&Space::Model))
+    };
+    let at = |pts: [(f64, f64); 5]| pts.map(|(x, y)| Vec2::new(x, y)).to_vec();
+    let clip = vec![Vec2::new(-0.5, -0.5), Vec2::new(0.5, 0.5)];
+    let quarter = at([(0.0, 10.0), (5.0, 10.0), (5.0, 5.0), (0.0, 5.0), (0.0, 10.0)]);
+    let whole = at([(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0), (0.0, 0.0)]);
+    let (lines, drawn, extents) = frame(Image { clip: clip.clone(), clipping: true, ..image() });
+    assert_eq!(lines, std::slice::from_ref(&quarter));
+    for b in [drawn, extents] {
+        assert_eq!((b.min, b.max), (Vec2::new(0.0, 5.0), Vec2::new(5.0, 10.0)), "only what shows counts");
+    }
+    // Inverted: the image's own frame and the hole's.
+    let (lines, drawn, extents) = frame(Image { clip: clip.clone(), clipping: true, clip_inverted: true, ..image() });
+    assert_eq!(lines, [whole.clone(), quarter]);
+    for b in [drawn, extents] {
+        assert_eq!((b.min, b.max), (Vec2::ZERO, Vec2::new(10.0, 10.0)));
+    }
+    // Off: the full image and frame.
+    assert_eq!(frame(Image { clip, clipping: false, ..image() }).0, [whole]);
+}
+
+#[test]
+fn draft_quality_shows_each_pixel_as_a_block_on_screen_only() {
+    let mut d = drawing(image(), true);
+    // Just left of the middle: red blends into green in high quality.
+    let beside = |d: &Drawing| pixel_at(d, &Options::default(), 45, 25);
+    assert!(beside(&d)[1] > 60, "{:?}", beside(&d));
+    d.header.set_i64(forja_render::IMAGE_QUALITY, 0);
+    near(beside(&d), RED);
+    assert!(!build(&d, &Space::Model, &Options::default()).images[0].smooth);
+    assert!(build_plot(&d, &Space::Model, &Options::default()).images[0].smooth, "plots are always in high quality");
+}
+
+#[test]
+fn an_inverted_xclip_cuts_the_images_of_a_block() {
+    let mut d = Drawing::new_imperial();
+    let mut blk = Block::new("MAP");
+    blk.entities.push(Entity::new(Handle(900), EntityKind::Image(image())));
+    d.blocks.insert("MAP".into(), Arc::new(blk));
+    // The top left quarter is hidden.
+    let clip = ClipBoundary { points: vec![Vec2::new(0.0, 5.0), Vec2::new(5.0, 10.0)], enabled: true, inverted: true };
+    let ins = Insert { block: "MAP".into(), clip: Some(clip), ..Insert::default() };
+    d.add(&Space::Model, Common::default(), EntityKind::Insert(ins)).unwrap();
+    d.rasters.insert("map.png", pixels());
+    shows(quarters(&d), [bg(), GREEN, BLUE, WHITE]);
 }

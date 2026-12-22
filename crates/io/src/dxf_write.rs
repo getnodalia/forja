@@ -120,7 +120,7 @@ pub fn write(d: &Drawing) -> String {
 
 /// The drawing's DXF tags, declaring `version` in `$ACADVER`.
 pub fn tags(d: &Drawing, version: Version) -> Vec<Tag> {
-    tags_for(d, version, version, version < Version::R2004)
+    tags_for(d, version, version, false)
 }
 
 /// The source-version DXF used for DWG conversion. Preserved foreign records must be
@@ -133,7 +133,7 @@ pub(crate) fn dwg_bridge(d: &Drawing, dwg: Version) -> String {
 /// [`dwg_bridge`] without the records of the given types, and how many of each it left out:
 /// the retry when the DWG writer can't take a kind of foreign object a file carried.
 pub(crate) fn dwg_bridge_without(d: &Drawing, dwg: Version, skip: &[&str]) -> String {
-    let mut tags = tags_for(d, crate::save_version(d), dwg, false);
+    let mut tags = tags_for(d, crate::save_version(d), dwg, true);
     bridge_markers(&mut tags);
     if !skip.is_empty() {
         tags = without_records(tags, skip).0;

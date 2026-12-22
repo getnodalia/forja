@@ -267,9 +267,9 @@ pub fn blank_outside_pixels(pm: &mut Pixmap, top_left: (f64, f64), bottom_right:
 
 /// Draw `img` with the object opacity `alpha`, cut to its clip outlines.
 fn image(pm: &mut Pixmap, img: &DImage, view: &View, alpha: u8, antialias: bool) {
-    let r = &img.raster;
     let Some(to_screen) = grid_to_screen(img, view) else { return };
     let Ok(mask) = clip_mask(pm, img, view, antialias) else { return };
+    let r = &*img.pixels();
     // tiny-skia wants premultiplied pixels; opaque ones already are.
     let owned;
     let pixels = if r.opaque() {
@@ -283,7 +283,7 @@ fn image(pm: &mut Pixmap, img: &DImage, view: &View, alpha: u8, antialias: bool)
         shader: tiny_skia::Pattern::new(
             pixels,
             tiny_skia::SpreadMode::Pad,
-            tiny_skia::FilterQuality::Bilinear,
+            if img.smooth { tiny_skia::FilterQuality::Bilinear } else { tiny_skia::FilterQuality::Nearest },
             img.opacity(alpha),
             Transform::identity(),
         ),

@@ -289,20 +289,40 @@ fn draw_mleader(b: &mut Builder, ctx: &Ctx, e: &Entity, m: &forja_doc::MLeader, 
 }
 
 fn draw_image(b: &mut Builder, ctx: &Ctx, i: &forja_doc::Image, rgb: Ink, lw: f32) {
-    let o = i.insert.xy();
-    let u = i.u.xy() * i.size.x;
-    let v = i.v.xy() * i.size.y;
     // Display flag 1: show the image. Without pixels (file not found, not loaded yet, hidden)
     // the rectangle is crossed out.
-    let raster = if i.display & 1 != 0 { ctx.d.rasters.get(&i.path) } else { None };
+    let raster = if i.display & forja_doc::Image::SHOWN != 0 { ctx.d.rasters.get(&i.path) } else { None };
     if let Some(r) = raster {
         b.image(ctx, rgb, i, r);
     }
-    b.polyline(ctx, rgb, lw, &[o, o + u, o + u + v, o + v, o]);
-    if raster.is_none() {
-        b.polyline(ctx, rgb, lw, &[o, o + u + v]);
-        b.polyline(ctx, rgb, lw, &[o + u, o + v]);
+    // IMAGEFRAME: 0 = no frame, 1 = shown and plotted, 2 = shown but not plotted. An image
+    // without pixels keeps its frame on screen, where nothing else says it is there.
+    let frame = match ctx.d.header.i64("IMAGEFRAME", 1) {
+        0 => raster.is_none() && !b.plotting,
+        2 => !b.plotting,
+        _ => true,
+    };
+    if !frame {
+        return;
     }
+    let around = i.corners();
+    let clip = i.clip_outline();
+    if clip.is_none() || i.clip_inverted {
+        b.polyline(ctx, rgb, lw, &closed(&around));
+    }
+    if let Some(outline) = &clip {
+        b.polyline(ctx, rgb, lw, &closed(outline));
+    }
+    if raster.is_none() {
+        let [a, c, d, e] = around;
+        b.polyline(ctx, rgb, lw, &[a, d]);
+        b.polyline(ctx, rgb, lw, &[c, e]);
+    }
+}
+
+/// `outline` with its first point again at the end.
+fn closed(outline: &[Vec2]) -> Vec<Vec2> {
+    outline.iter().chain(outline.first()).copied().collect()
 }
 
 fn draw_wipeout(b: &mut Builder, ctx: &Ctx, w: &forja_doc::Wipeout, rgb: Ink, lw: f32) {

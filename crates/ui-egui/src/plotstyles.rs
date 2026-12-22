@@ -205,7 +205,7 @@ fn window(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
                 ui.separator();
                 ui.horizontal(|ui| {
                     let label = ui.label(crate::tl!("New style"));
-                    ui.add(egui::TextEdit::singleline(&mut new_style).desired_width(160.0)).labelled_by(label.id);
+                    ui.add(egui::TextEdit::singleline(&mut new_style).frame(crate::theme::field()).desired_width(160.0)).labelled_by(label.id);
                     if ui.add_enabled(!new_style.trim().is_empty(), egui::Button::new(crate::tl!("Add"))).clicked() {
                         action = set(&table.name, json!({ "name": new_style.trim() }));
                         new_style.clear();

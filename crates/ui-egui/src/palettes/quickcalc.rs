@@ -279,7 +279,7 @@ pub fn open(app: &mut CadApp) -> Result<Value, String> {
 /// unexplained "1" example.
 fn value_row(ui: &mut egui::Ui, value: &mut String) {
     let label = ui.label(crate::tl!("Value"));
-    ui.add(egui::TextEdit::singleline(value).hint_text(crate::tl!("Value")).desired_width(120.0)).labelled_by(label.id);
+    ui.add(egui::TextEdit::singleline(value).frame(crate::theme::field()).hint_text(crate::tl!("Value")).desired_width(120.0)).labelled_by(label.id);
 }
 
 /// Quick Calculator dock body: expression entry with evaluation, variables and unit conversion.
@@ -294,7 +294,11 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         let w = ui.available_width() - 12.0;
         ui.horizontal(|ui| {
             ui.add_space(6.0);
-            let field = egui::TextEdit::singleline(&mut st.input).hint_text(crate::tl!("Expression")).font(crate::theme::mono()).desired_width(w);
+            let field = egui::TextEdit::singleline(&mut st.input)
+                .frame(crate::theme::field())
+                .hint_text(crate::tl!("Expression"))
+                .font(crate::theme::mono())
+                .desired_width(w);
             let r = ui.add(field);
             if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 st.evaluate(app);
@@ -428,9 +432,14 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
                 st.vars.remove(i);
             }
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut st.var_name).hint_text(crate::tl!("Name")).desired_width(60.0));
+                ui.add(egui::TextEdit::singleline(&mut st.var_name).frame(crate::theme::field()).hint_text(crate::tl!("Name")).desired_width(60.0));
                 ui.label("=");
-                ui.add(egui::TextEdit::singleline(&mut st.var_expr).hint_text(crate::tl!("Expression")).desired_width(110.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut st.var_expr)
+                        .frame(crate::theme::field())
+                        .hint_text(crate::tl!("Expression"))
+                        .desired_width(110.0),
+                );
                 if ui.button(crate::tl!("Add")).clicked() {
                     st.add_var(app);
                 }

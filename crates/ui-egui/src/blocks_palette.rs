@@ -855,7 +855,7 @@ pub fn section(app: &mut CadApp, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         ui.add_space(8.0);
         let w = (ui.available_width() - 150.0).max(80.0);
-        ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(crate::tl!("Filter")).desired_width(w));
+        ui.add(egui::TextEdit::singleline(&mut st.filter).frame(crate::theme::field()).hint_text(crate::tl!("Filter")).desired_width(w));
         let view_label = ui.label(crate::tl!("View"));
         nodalia_ui::ComboBox::from_id_salt("blocks-view")
             .selected_text(st.view.label())
@@ -1055,7 +1055,7 @@ fn libraries_bar(ui: &mut egui::Ui, st: &mut State, act: &mut Option<Act>) {
         ui.add_space(8.0);
         let label = ui.label(crate::tl!("Folder or file"));
         let w = (ui.available_width() - 70.0).max(60.0);
-        let edit = ui.add(egui::TextEdit::singleline(&mut st.new_library).desired_width(w)).labelled_by(label.id);
+        let edit = ui.add(egui::TextEdit::singleline(&mut st.new_library).frame(crate::theme::field()).desired_width(w)).labelled_by(label.id);
         let typed = !st.new_library.trim().is_empty();
         let add = ui.add_enabled(typed, egui::Button::new(crate::tl!("Add"))).clicked()
             || (typed && edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)));

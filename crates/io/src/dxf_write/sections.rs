@@ -344,7 +344,12 @@ fn write_classes(w: &mut W, cx: &Ctx, every: &[&Entity]) {
         classes.push(("IMAGE", "AcDbRasterImage", 127, true));
         classes.push(("IMAGEDEF", "AcDbRasterImageDef", 0, false));
         classes.push(("IMAGEDEF_REACTOR", "AcDbRasterImageDefReactor", 1, false));
+    }
+    if cx.images.vars.is_some() {
         classes.push(("RASTERVARIABLES", "AcDbRasterVariables", 0, false));
+    }
+    if cx.wipeout_vars.is_some() {
+        classes.push(("WIPEOUTVARIABLES", "AcDbWipeoutVariables", 0, false));
     }
     classes.push(("SCALE", "AcDbScale", 0, false));
     for (dxf_name, cpp, proxy, is_entity) in classes {
@@ -594,8 +599,10 @@ fn write_root_group_objects(
     if !cx.images.is_empty() {
         w.s(3, "ACAD_IMAGE_DICT");
         w.s(350, cx.images.dict.clone());
+    }
+    if let Some(vars) = &cx.images.vars {
         w.s(3, "ACAD_IMAGE_VARS");
-        w.s(350, cx.images.vars.clone());
+        w.s(350, vars.clone());
     }
     w.s(3, "ACAD_LAYOUT");
     w.s(350, layout_dict.clone());
@@ -607,6 +614,10 @@ fn write_root_group_objects(
     w.s(350, pstyle_dict.clone());
     w.s(3, "ACAD_TABLESTYLE");
     w.s(350, table_style_dict.clone());
+    if let Some(vars) = &cx.wipeout_vars {
+        w.s(3, "ACAD_WIPEOUT_VARS");
+        w.s(350, vars.clone());
+    }
     for (key, h, _) in xrecords {
         w.s(3, *key);
         w.s(350, h);
@@ -764,8 +775,17 @@ fn write_objects(w: &mut W, plan: ObjectWritePlan<'_>) {
     write_named_objects(w, &plan);
     write_associative_objects(w, plan.cx);
     write_layout_objects(w, &plan);
-    // Raster image definitions.
+    // Raster image definitions and settings.
     w.t.extend(crate::dxf_image::objects(&plan.cx.images, plan.root_dict));
+    w.t.extend(crate::dxf_image::settings(&plan.d.header, &plan.cx.images, plan.root_dict));
+    if let Some(vars) = &plan.cx.wipeout_vars {
+        w.s(0, "WIPEOUTVARIABLES");
+        w.s(5, vars.clone());
+        w.group("ACAD_REACTORS", 330, &[plan.root_dict]);
+        w.s(330, plan.root_dict.clone());
+        w.s(100, "AcDbWipeoutVariables");
+        w.i(70, plan.d.header.i64("WIPEOUTFRAME", 1).clamp(0, 2));
+    }
     w.s(0, "ENDSEC");
 }
 
@@ -918,8 +938,8 @@ fn plan_dimension_associations(d: &Drawing, all_spaces: &[&EntityStore], w: &mut
 
 /// The drawing's DXF tags, declaring `version` in `$ACADVER`, with what `target` (the version the
 /// file ends up in: `version`, or the DWG version the bridge writes) has.
-/// `frozen_341`: see [`Ctx::frozen_341`].
-pub(super) fn tags_for(d: &Drawing, version: Version, target: Version, frozen_341: bool) -> Vec<Tag> {
+/// `dwg_bridge`: see [`Ctx::dwg_bridge`].
+pub(super) fn tags_for(d: &Drawing, version: Version, target: Version, dwg_bridge: bool) -> Vec<Tag> {
     // An in-place block edit in progress is not written: the drawing as before it.
     let committed = d.committed();
     let d: &Drawing = &committed;
@@ -949,7 +969,7 @@ pub(super) fn tags_for(d: &Drawing, version: Version, target: Version, frozen_34
         .collect();
     user_blocks.iter_mut().for_each(|b| b.1 = format!("{:X}", 0));
     let user_blocks: Vec<(String, String, &Block)> = user_blocks.into_iter().map(|(n, _, b)| (n, w.h(), b)).collect();
-    let mut cx = Ctx { paper_views: paper_views(d), target, frozen_341, ..Ctx::default() };
+    let mut cx = Ctx { paper_views: paper_views(d), target, frozen_341: !dwg_bridge && version < Version::R2004, dwg_bridge, ..Ctx::default() };
     cx.block_records = user_blocks.iter().map(|(n, h, _)| (n.to_ascii_uppercase(), h.clone())).collect();
     let all_spaces: Vec<&EntityStore> = std::iter::once(&d.model).chain(d.layouts.iter().map(|l| &l.entities)).collect();
     let mut dim_defs = dimension_block_definitions(d, &all_spaces, &dim_plan, &mut w, &mut cx);
@@ -962,7 +982,10 @@ pub(super) fn tags_for(d: &Drawing, version: Version, target: Version, frozen_34
     let mut arrow_defs = arrow_block_definitions(d, &every, &user_blocks, &mut w, &mut cx);
     let mut table_defs = table_block_definitions(d, &every, &mut w, &mut cx);
     // Image definitions (IMAGEDEF objects) of raster images anywhere in the drawing.
-    cx.images = crate::dxf_image::plan(every.iter().copied(), || w.h());
+    cx.images = crate::dxf_image::plan(d, every.iter().copied(), || w.h());
+    if every.iter().any(|e| matches!(e.kind, EntityKind::Wipeout(_))) || d.header.i64("WIPEOUTFRAME", 1) != 1 {
+        cx.wipeout_vars = Some(w.h());
+    }
     cx.mlines = crate::dxf_mline::plan(d, every.iter().copied(), || w.h());
     plan_dimension_associations(d, &all_spaces, &mut w, &mut cx);
     let default_table_style = [TableStyle::default()];

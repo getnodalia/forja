@@ -1,9 +1,11 @@
-//! SVG export of a space (vector, for the web and documents).
+//! SVG export of a space (vector, for the web and documents). Raster images are embedded as PNG.
 
 use forja_color::Rgb;
 use forja_doc::{Drawing, Space};
-use forja_geom::Bounds2;
+use forja_geom::{Bounds2, Vec2};
 use forja_render::Kind;
+
+use crate::placed_image;
 
 /// Export with a white background (colour 7 prints black), fitted to the extents.
 pub fn export(d: &Drawing, space: &Space) -> String {
@@ -66,6 +68,7 @@ pub fn export_list(list: &forja_render::DisplayList, window: Option<Bounds2>) ->
     let white = Rgb(255, 255, 255);
     let tx = |x: f64| x - x0;
     let ty = |y: f64| y1 - y;
+    let mut clips = 0_usize;
     for p in &list.prims {
         let c = p.display_rgb(white).hex();
         let op = opacity(p);
@@ -95,7 +98,45 @@ pub fn export_list(list: &forja_render::DisplayList, window: Option<Bounds2>) ->
                 }
                 tag.attr("d", path).empty();
             }
-            Kind::Image { .. } => {}
+            Kind::Image { index } => {
+                let Some(img) = list.images.get(index as usize) else { continue };
+                let opacity = img.opacity(p.alpha());
+                let placed =
+                    placed_image::place(img, |q| Vec2::new(tx(q.x), ty(q.y)), window.map(|_| Bounds2::new(Vec2::ZERO, Vec2::new(vw, vh))).as_ref());
+                let Some((placed, png)) =
+                    placed.filter(|_| opacity > 0.0).and_then(|i| crate::raster::encode_png(&i.pixels).ok().map(|png| (i, png)))
+                else {
+                    continue;
+                };
+                // Each outline narrows the ones around it.
+                for outline in &placed.clips {
+                    clips += 1;
+                    let id = format!("image-clip-{clips}");
+                    let d: Vec<String> = outline.iter().map(|q| format!("{} {}", num(q.x, dp), num(q.y, dp))).collect();
+                    writer.tag("clipPath").attr("id", &id).open();
+                    writer.tag("path").attr("clip-rule", "evenodd").attr("d", format!("M{}Z", d.join("L"))).empty();
+                    writer.close();
+                    writer.tag("g").attr("clip-path", format!("url(#{id})")).open();
+                }
+                // A pixel can be far smaller than a drawing unit: give its size more decimals.
+                let [a, b, c, d] = [placed.right.x, placed.right.y, placed.down.x, placed.down.y].map(|v| num(v, 15));
+                let mut tag = writer
+                    .tag("image")
+                    .attr("width", placed.pixels.width().to_string())
+                    .attr("height", placed.pixels.height().to_string())
+                    .attr("transform", format!("matrix({a} {b} {c} {d} {} {})", num(placed.origin.x, dp), num(placed.origin.y, dp)))
+                    .attr("preserveAspectRatio", "none");
+                if opacity < 1.0 {
+                    tag = tag.attr("opacity", format!("{opacity:.2}"));
+                }
+                if !img.smooth {
+                    tag = tag.attr("image-rendering", "pixelated");
+                }
+                tag.attr("href", format!("data:image/png;base64,{}", nodalia_mime::base64::STANDARD.encode(png))).empty();
+                for _ in &placed.clips {
+                    writer.close();
+                }
+            }
             Kind::Point => {
                 if let Some(q) = pts.first() {
                     let mut tag =

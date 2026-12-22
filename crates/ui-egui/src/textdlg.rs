@@ -98,7 +98,11 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, spec: &str, open: &mut bool
         .show(ctx, |ui| {
             let head = format!("{} · {}", crate::i18n::t(&st.kind), st.handle);
             ui.label(RichText::new(head).color(t.text_faint).small());
-            let edit = if st.multiline { egui::TextEdit::multiline(&mut st.text).desired_rows(3) } else { egui::TextEdit::singleline(&mut st.text) };
+            let edit = if st.multiline {
+                egui::TextEdit::multiline(&mut st.text).desired_rows(3)
+            } else {
+                egui::TextEdit::singleline(&mut st.text).frame(crate::theme::field())
+            };
             let r = ui.add(edit.id(field).desired_width(f32::INFINITY).hint_text(crate::tl!("Text")));
             // Ctrl+Enter commits from inside the field, so a multiline text can keep plain Enter;
             // a one-line field commits on Enter too.

@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex, Weak};
 use egui::{Color32, Mesh, Rect, Shape, TextureHandle, TextureOptions, epaint::Vertex, pos2};
 use forja_doc::Raster;
 use forja_geom::{Bounds2, Vec2};
-use forja_render::{DImage, DisplayList, Kind};
+use forja_render::{DImage, DisplayList, ImageLook, Kind};
 
 use super::Xf;
 
@@ -33,16 +33,28 @@ struct Level {
     tiles: HashMap<(usize, usize), TextureHandle>,
 }
 
+/// Passes an adjusted copy of an image's pixels is kept without being drawn.
+const ADJUSTED_KEPT: u64 = 2;
+
 /// The pyramid of one image; it goes when its pixels do.
 struct Pyramid {
     pixels: Weak<Raster>,
+    /// The pixels with the image's brightness, contrast and transparency applied, when those
+    /// change them.
+    adjusted: Option<Arc<Raster>>,
+    /// The pass that last drew it.
+    drawn: u64,
     levels: Vec<Level>,
 }
 
-/// Pyramids by the address of the pixels they were made from, kept between frames. Behind a
-/// mutex of its own: uploading a texture takes the context's lock, which `Context::data_mut` holds.
+/// What a pyramid was made from: the address of the pixels, how they are changed, and whether the
+/// textures are smoothed.
+type Key = (usize, ImageLook, bool);
+
+/// Pyramids kept between frames. Behind a mutex of its own: uploading a texture takes the
+/// context's lock, which `Context::data_mut` holds.
 #[derive(Clone, Default)]
-struct Textures(Arc<Mutex<HashMap<usize, Pyramid>>>);
+struct Textures(Arc<Mutex<HashMap<Key, Pyramid>>>);
 
 /// `rgba` (`width` x `height`) at half the size, each pixel the average of up to four.
 fn halved(rgba: &[u8], width: usize, height: usize) -> Option<(Vec<u8>, usize, usize)> {
@@ -74,9 +86,12 @@ fn level_for(img: &DImage, px_per_unit: f64) -> usize {
 }
 
 impl Pyramid {
-    fn new(raster: &Arc<Raster>) -> Option<Pyramid> {
+    fn new(img: &DImage) -> Option<Pyramid> {
+        let raster = &img.raster;
+        let adjusted = (!img.look.neutral(raster)).then(|| img.pixels());
         let (width, height) = (usize::try_from(raster.width()).ok()?, usize::try_from(raster.height()).ok()?);
-        Some(Pyramid { pixels: Arc::downgrade(raster), levels: vec![Level { width, height, rgba: Vec::new(), tiles: HashMap::new() }] })
+        let levels = vec![Level { width, height, rgba: Vec::new(), tiles: HashMap::new() }];
+        Some(Pyramid { pixels: Arc::downgrade(raster), adjusted, drawn: 0, levels })
     }
 
     /// Make the levels up to `wanted` (fewer for a small image); the index of the last one to use.
@@ -100,7 +115,14 @@ impl Pyramid {
 }
 
 /// The texture of tile (`col`, `row`), `side` pixels on a side at most, of level `l`.
-fn tile(ctx: &egui::Context, l: &mut Level, raster: &Raster, side: usize, col: usize, row: usize) -> Option<TextureHandle> {
+fn tile(
+    ctx: &egui::Context,
+    l: &mut Level,
+    raster: &Raster,
+    options: TextureOptions,
+    side: usize,
+    (col, row): (usize, usize),
+) -> Option<TextureHandle> {
     if let Some(t) = l.tiles.get(&(col, row)) {
         return Some(t.clone());
     }
@@ -114,7 +136,7 @@ fn tile(ctx: &egui::Context, l: &mut Level, raster: &Raster, side: usize, col: u
     }
     let name = format!("raster-{:x}-{}x{}-{col}-{row}", std::ptr::from_ref(raster) as usize, l.width, l.height);
     let image = egui::ColorImage::from_rgba_unmultiplied([w, h], &bytes);
-    let texture = ctx.load_texture(name, image, TextureOptions::LINEAR);
+    let texture = ctx.load_texture(name, image, options);
     l.tiles.insert((col, row), texture.clone());
     Some(texture)
 }
@@ -160,8 +182,11 @@ fn axis_rect(outline: &[Vec2]) -> Option<Bounds2> {
 pub(super) fn draw(p: &egui::Painter, xf: &Xf, list: &DisplayList) {
     // Pyramids whose pixels are gone (drawing closed, image undone) go, also when the list has
     // no images left to draw.
+    // Adjusted copies go as soon as they are not drawn: a slider leaves one behind at each step.
+    let now = p.ctx().cumulative_pass_nr();
     if let Ok(mut pyramids) = textures(p.ctx()).0.lock() {
-        pyramids.retain(|_, pyramid| pyramid.pixels.strong_count() > 0);
+        let in_use = |y: &Pyramid| y.adjusted.is_none() || now.saturating_sub(y.drawn) <= ADJUSTED_KEPT;
+        pyramids.retain(|_, pyramid| pyramid.pixels.strong_count() > 0 && in_use(pyramid));
     }
     if list.images.is_empty() {
         return;
@@ -196,14 +221,20 @@ fn draw_one(p: &egui::Painter, xf: &Xf, img: &DImage, alpha: u8) {
     let color = Color32::from_white_alpha((img.opacity(alpha) * 255.0) as u8);
     let textures = textures(ctx);
     let Ok(mut pyramids) = textures.0.lock() else { return };
-    let key = Arc::as_ptr(raster) as usize;
+    // Settings that leave the pixels alone share one pyramid.
+    let look = if img.look.neutral(raster) { ImageLook::default() } else { img.look };
+    let key = (Arc::as_ptr(raster) as usize, look, img.smooth);
     let pyramid = match pyramids.entry(key) {
         Entry::Occupied(e) => e.into_mut(),
         Entry::Vacant(e) => {
-            let Some(new) = Pyramid::new(raster) else { return };
+            let Some(new) = Pyramid::new(img) else { return };
             e.insert(new)
         }
     };
+    pyramid.drawn = ctx.cumulative_pass_nr();
+    let adjusted = pyramid.adjusted.clone();
+    let raster = adjusted.as_ref().unwrap_or(raster);
+    let options = if img.smooth { TextureOptions::LINEAR } else { TextureOptions::NEAREST };
     let index = pyramid.reach(raster, level_for(img, xf.scale * f64::from(ctx.pixels_per_point())));
     let Some(level) = pyramid.levels.get_mut(index) else { return };
     let side = ctx.input(|i| i.max_texture_side).clamp(1, MAX_TILE_SIDE);
@@ -237,7 +268,7 @@ fn draw_one(p: &egui::Painter, xf: &Xf, img: &DImage, alpha: u8) {
             if mesh.indices.is_empty() {
                 continue;
             }
-            let Some(texture) = tile(ctx, level, raster, side, col, row) else { continue };
+            let Some(texture) = tile(ctx, level, raster, options, side, (col, row)) else { continue };
             mesh.texture_id = texture.id();
             p.with_clip_rect(cut.rect).add(Shape::mesh(mesh));
             drawn.push((col, row));
@@ -361,7 +392,16 @@ mod tests {
 
     #[test]
     fn the_level_follows_the_zoom() {
-        let img = |px: f64| DImage { raster: raster(1, 1), origin: v(0.0, 0.0), right: v(px, 0.0), down: v(0.0, -px), clips: Vec::new(), fade: 0 };
+        let img = |px: f64| DImage {
+            raster: raster(1, 1),
+            origin: v(0.0, 0.0),
+            right: v(px, 0.0),
+            down: v(0.0, -px),
+            clips: Vec::new(),
+            fade: 0,
+            look: ImageLook::default(),
+            smooth: true,
+        };
         // One raster pixel to a screen pixel or larger: all of them.
         assert_eq!(level_for(&img(1.0), 1.0), 0);
         assert_eq!(level_for(&img(1.0), 5.0), 0);
@@ -470,6 +510,56 @@ mod tests {
             assert!((vert.pos.x / 100.0 - vert.uv.x).abs() < 1e-4 && (vert.pos.y / 100.0 - vert.uv.y).abs() < 1e-4, "{vert:?}");
             assert!(vert.pos.x + vert.pos.y <= 100.0 + 1e-3, "inside the triangle: {vert:?}");
         }
+    }
+
+    #[test]
+    fn an_inverted_boundary_cuts_a_hole_in_the_mesh() {
+        // The left pixel column is hidden.
+        let (_c, shapes) = painted(&list(|i| {
+            i.clip = vec![v(-0.5, -0.5), v(0.5, 1.5)];
+            i.clipping = true;
+            i.clip_inverted = true;
+        }));
+        let m = meshes(&shapes);
+        assert_eq!(m.len(), 1);
+        let mesh = m[0].1;
+        let triangles: Vec<[egui::Pos2; 3]> = mesh.indices.as_chunks::<3>().0.iter().map(|t| t.map(|i| mesh.vertices[i as usize].pos)).collect();
+        let size = |[a, b, c]: &[egui::Pos2; 3]| ((*b - *a).x * (*c - *a).y - (*b - *a).y * (*c - *a).x).abs() / 2.0;
+        let area: f32 = triangles.iter().map(size).sum();
+        assert!((area - 5000.0).abs() < 1.0, "half of the square: {area}");
+        // The outline runs along the hidden half's edges too: nothing with an area is there.
+        assert!(triangles.iter().filter(|t| size(t) > 1e-2).flatten().all(|q| q.x >= 50.0 - 1e-3));
+    }
+
+    #[test]
+    fn changed_pixels_get_a_texture_of_their_own_that_goes_when_no_longer_drawn() {
+        let r = raster(4, 4);
+        let ctx = egui::Context::default();
+        let rect = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(100.0, 100.0));
+        let xf = Xf { rect, center: v(5.0, 5.0), scale: 10.0, twist: 0.0 };
+        // Draw with these settings; the texture used.
+        let frame = |brightness: u8, smooth: bool| {
+            let mut l = list(|i| i.brightness = brightness);
+            l.images[0].raster = r.clone();
+            l.images[0].smooth = smooth;
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(rect), ..Default::default() }, |ui| {
+                let painter = ui.ctx().layer_painter(egui::LayerId::background()).with_clip_rect(rect);
+                draw(&painter, &xf, &l);
+            });
+            out.textures_delta.clear();
+            meshes(&out.shapes)[0].1.texture_id
+        };
+        let count = || textures(&ctx).0.lock().unwrap().len();
+        let plain = frame(50, true);
+        let bright = frame(80, true);
+        assert_ne!(plain, bright);
+        assert_ne!(plain, frame(50, false), "draft quality is another texture");
+        // A slider dragged: every step is another copy, and the steps passed are let go.
+        for b in 51..80 {
+            frame(b, true);
+        }
+        assert!(count() <= 2 + 1 + ADJUSTED_KEPT as usize, "{} pyramids", count());
+        assert_eq!(frame(50, true), plain, "the file's own pixels stay");
     }
 
     #[test]

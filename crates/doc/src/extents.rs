@@ -509,12 +509,7 @@ fn bounds_in<'a>(d: &'a Drawing, e: &Entity, depth: usize, blocks: &mut HashMap<
         }
         // Text widths estimated like `text_box`; the renderer measures the font.
         EntityKind::Tolerance(t) => t.layout(d, &|s, h| h * 0.9 * s.chars().count() as f64).bounds,
-        EntityKind::Image(i) => {
-            let o = i.insert.xy();
-            let u = i.u.xy() * i.size.x;
-            let v = i.v.xy() * i.size.y;
-            Bounds2::from_points([o, o + u, o + v, o + u + v])
-        }
+        EntityKind::Image(i) => image_bounds(i),
         EntityKind::LwPolyline(p) => lwpolyline_bounds(p),
         // An OLE object's content is not drawn, but its frame is, so the frame counts (#2422).
         EntityKind::Unknown(u) if u.is_ole_frame() => ole_frame(&u.tags).map_or(Bounds2::EMPTY, Bounds2::from_points),
@@ -537,6 +532,16 @@ fn bounds_in<'a>(d: &'a Drawing, e: &Entity, depth: usize, blocks: &mut HashMap<
             b
         }
     }
+}
+
+/// A clipped image is as large as its boundary, where that lies on the image.
+fn image_bounds(i: &crate::Image) -> Bounds2 {
+    let whole = Bounds2::from_points(i.corners());
+    let Some(outline) = i.clip_outline().filter(|_| !i.clip_inverted) else { return whole };
+    let boundary = Bounds2::from_points(outline);
+    let shown = boundary.intersection(&whole);
+    // A boundary beside the image hides all of it: its frame is what can be picked.
+    if shown.is_empty() { boundary } else { shown }
 }
 
 /// The polyline's drawn extent: its centre line, widened by the filled band of every segment,

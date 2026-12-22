@@ -16,6 +16,7 @@ nodalia-dxf = { workspace = true }
 nodalia-dwg = { workspace = true }
 nodalia-svg = { workspace = true }
 nodalia-image-codecs = { workspace = true }
+nodalia-mime = { workspace = true }
 forja-render = { workspace = true }
 forja-fonts = { workspace = true }
 thiserror = { workspace = true }
