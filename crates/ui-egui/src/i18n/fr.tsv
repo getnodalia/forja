@@ -1597,3 +1597,98 @@
 	No saved states yet.	Aucun état enregistré pour le moment.
 	Restore these layer settings	Restaurer ces paramètres de calques
 	Save the layers as…	Enregistrer les calques sous…
+	The colours, the size and the movement of the whole window.	Les couleurs, la taille et les mouvements de toute la fenêtre.
+	The language and the limits that suit you.	La langue et les limites qui vous conviennent.
+	What the wheel and the right button do over the drawing.	Ce que font la molette et le bouton droit sur le dessin.
+	Your settings, kept for your account and ready to copy.	Vos réglages, conservés pour votre compte et prêts à être copiés.
+	The colours, the grid and the cursor of the drawing. The sample follows the settings.	Les couleurs, la grille et le curseur du dessin. L'exemple suit les réglages.
+	How points are found and marked while you draw.	Comment les points sont trouvés et marqués pendant le dessin.
+	How objects are picked and how the picked ones look.	Comment les objets sont choisis et comment ils apparaissent ensuite.
+	The areas you drag to select, and what lights up under the cursor.	Les zones tracées pour sélectionner et ce qui s'éclaire sous le curseur.
+	The format of new drawings, automatic saves and backup copies.	Le format des nouveaux dessins, l'enregistrement automatique et les copies de sauvegarde.
+	The system's	Celui du système
+	The drawing keeps its own background	Le dessin garde son propre fond
+	Menus, palettes, dialogs and the command line	Menus, palettes, boîtes de dialogue et ligne de commande
+	Menus that fade in and smooth scrolling	Menus en fondu et défilement fluide
+	Lines of earlier commands above the one you type	Lignes des commandes précédentes au-dessus de la saisie
+	Wheel	Molette
+	Zooms in	Agrandit
+	Zooms out	Réduit
+	Zoom direction	Sens du zoom
+	What turning the wheel away from you does	Effet de la molette tournée vers l'avant
+	How far one step of the wheel goes	Effet d'un cran de la molette
+	How long the button is held to open the menu	Durée d'appui avant l'ouverture du menu
+	Either	Selon le cas
+	Menu if there are options	Menu s'il y a des options
+	Colours	Couleurs
+	The theme's	Celui du thème
+	Black	Noir
+	Graphite	Graphite
+	Blueprint	Bleu de plan
+	Cream	Crème
+	The grid and the crosshair adapt to it	La grille et le réticule s'y adaptent
+	Another colour	Autre couleur
+	For the background of the model	Pour le fond du modèle
+	Only on screen; it is not plotted	À l'écran seulement ; il n'est pas tracé
+	Crosshair	Réticule
+	Small	Petit
+	Medium	Moyen
+	Edge to edge	D'un bord à l'autre
+	As a share of the height of the drawing area	En proportion de la hauteur de la zone de dessin
+	Exact size	Taille exacte
+	Fine	Fin
+	Thick	Épais
+	Easier to follow on a big screen	Plus facile à suivre sur un grand écran
+	Crosshair weight	Épaisseur du réticule
+	Crosshair colour	Couleur du réticule
+	By default it contrasts with what is under it	Par défaut, il contraste avec ce qu'il recouvre
+	Grid	Grille
+	Lines	Lignes
+	Dots	Points
+	The isometric grid is always in lines	La grille isométrique est toujours en lignes
+	Grid style	Style de la grille
+	Faint	Léger
+	Strong	Marqué
+	How much it stands out from the background	À quel point elle ressort du fond
+	Grid contrast	Contraste de la grille
+	On the drawing	Sur le dessin
+	What is shown	Ce qui est affiché
+	Click one to show it or hide it	Cliquez pour afficher ou masquer
+	Show lineweights	Afficher les épaisseurs de ligne
+	Draws each line with its own thickness	Dessine chaque ligne avec sa propre épaisseur
+	Object snap markers	Marqueurs d'accrochage aux objets
+	The mark on a point that was found	La marque sur un point trouvé
+	Marker colour	Couleur du marqueur
+	Also of the tracking paths	Aussi des lignes de repérage
+	Show the name of the point	Afficher le nom du point
+	Endpoint, Midpoint, Center… beside the marker	Extrémité, Milieu, Centre… à côté du marqueur
+	Snap to hatches	Accrochage aux hachures
+	Object snaps also find the lines of a hatch	L'accrochage trouve aussi les lignes d'une hachure
+	While you draw	Pendant le dessin
+	Type lengths and angles beside the cursor	Saisir longueurs et angles près du curseur
+	More drafting aids	Autres aides au dessin
+	The square that must touch an object to pick it	Le carré qui doit toucher un objet pour le choisir
+	Picking one object of a group picks them all	Choisir un objet d'un groupe les choisit tous
+	The outline of the selected objects	Le contour des objets sélectionnés
+	The handles that move and stretch an object	Les poignées qui déplacent et étirent un objet
+	Grip colour	Couleur des poignées
+	With more objects than this, none shows its grips	Au-delà de ce nombre, aucun objet n'affiche ses poignées
+	Fills the area while you drag it	Remplit la zone pendant le tracé
+	Picks what is wholly inside	Choisit ce qui est entièrement dedans
+	Picks everything it touches	Choisit tout ce qu'elle touche
+	Lights up the object under the cursor	Éclaire l'objet sous le curseur
+	New drawings	Nouveaux dessins
+	For drawings with no file yet	Pour les dessins sans fichier
+	Safety copies	Copies de sécurité
+	0 minutes turns automatic save off	0 minute désactive l'enregistrement automatique
+	The file before the last save, with the .bak extension	Le fichier d'avant le dernier enregistrement, avec l'extension .bak
+	Mouse	Souris
+	Drawing Area	Zone de dessin
+	Visual Effects	Effets visuels
+	Interface	Interface
+	Design	Conception
+	Search settings	Rechercher un réglage
+	No setting matches	Aucun réglage ne correspond
+	Mouse wheel zoom speed	Vitesse de zoom de la molette
+	lines	lignes
+	Major grid line every	Ligne de grille principale toutes les

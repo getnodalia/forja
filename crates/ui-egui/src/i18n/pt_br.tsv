@@ -1658,3 +1658,98 @@ menu	View	Exibir
 	No saved states yet.	Nenhum estado salvo ainda.
 	Restore these layer settings	Restaurar estas configurações de camada
 	Save the layers as…	Salvar as camadas como…
+	The colours, the size and the movement of the whole window.	As cores, o tamanho e o movimento de toda a janela.
+	The language and the limits that suit you.	O idioma e os limites que melhor lhe servem.
+	What the wheel and the right button do over the drawing.	O que a roda e o botão direito fazem sobre o desenho.
+	Your settings, kept for your account and ready to copy.	Suas configurações, guardadas na sua conta e prontas para copiar.
+	The colours, the grid and the cursor of the drawing. The sample follows the settings.	As cores, a grade e o cursor do desenho. A amostra segue as configurações.
+	How points are found and marked while you draw.	Como os pontos são encontrados e marcados ao desenhar.
+	How objects are picked and how the picked ones look.	Como os objetos são escolhidos e como ficam os escolhidos.
+	The areas you drag to select, and what lights up under the cursor.	As áreas que você arrasta para selecionar e o que se ilumina sob o cursor.
+	The format of new drawings, automatic saves and backup copies.	O formato dos desenhos novos, o salvamento automático e as cópias de segurança.
+	The system's	O do sistema
+	The drawing keeps its own background	O desenho mantém o próprio fundo
+	Menus, palettes, dialogs and the command line	Menus, paletas, caixas de diálogo e linha de comando
+	Menus that fade in and smooth scrolling	Menus que surgem aos poucos e rolagem suave
+	Lines of earlier commands above the one you type	Linhas de comandos anteriores acima da que você digita
+	Wheel	Roda
+	Zooms in	Aproxima
+	Zooms out	Afasta
+	Zoom direction	Sentido do zoom
+	What turning the wheel away from you does	O que acontece ao girar a roda para a frente
+	How far one step of the wheel goes	Quanto avança cada passo da roda
+	How long the button is held to open the menu	Quanto tempo segurar o botão para abrir o menu
+	Either	Conforme o caso
+	Menu if there are options	Menu se há opções
+	Colours	Cores
+	The theme's	O do tema
+	Black	Preto
+	Graphite	Grafite
+	Blueprint	Planta azul
+	Cream	Creme
+	The grid and the crosshair adapt to it	A grade e o cursor em cruz se adaptam
+	Another colour	Outra cor
+	For the background of the model	Para o fundo do modelo
+	Only on screen; it is not plotted	Só na tela; não é plotado
+	Crosshair	Cursor em cruz
+	Small	Pequeno
+	Medium	Médio
+	Edge to edge	De borda a borda
+	As a share of the height of the drawing area	Em proporção à altura da área de desenho
+	Exact size	Tamanho exato
+	Fine	Fino
+	Thick	Grosso
+	Easier to follow on a big screen	Mais fácil de seguir em uma tela grande
+	Crosshair weight	Espessura do cursor em cruz
+	Crosshair colour	Cor do cursor em cruz
+	By default it contrasts with what is under it	Por padrão, contrasta com o que está embaixo
+	Grid	Grade
+	Lines	Linhas
+	Dots	Pontos
+	The isometric grid is always in lines	A grade isométrica é sempre de linhas
+	Grid style	Estilo da grade
+	Faint	Tênue
+	Strong	Forte
+	How much it stands out from the background	Quanto se destaca do fundo
+	Grid contrast	Contraste da grade
+	On the drawing	Sobre o desenho
+	What is shown	O que é mostrado
+	Click one to show it or hide it	Clique em um para mostrar ou ocultar
+	Show lineweights	Mostrar espessuras de linha
+	Draws each line with its own thickness	Desenha cada linha com a própria espessura
+	Object snap markers	Marcadores de snap a objeto
+	The mark on a point that was found	A marca sobre um ponto encontrado
+	Marker colour	Cor do marcador
+	Also of the tracking paths	Também das linhas de rastreamento
+	Show the name of the point	Mostrar o nome do ponto
+	Endpoint, Midpoint, Center… beside the marker	Ponto final, Ponto médio, Centro… ao lado do marcador
+	Snap to hatches	Snap a hachuras
+	Object snaps also find the lines of a hatch	Os snaps também encontram as linhas de uma hachura
+	While you draw	Enquanto você desenha
+	Type lengths and angles beside the cursor	Digite comprimentos e ângulos ao lado do cursor
+	More drafting aids	Mais auxílios de desenho
+	The square that must touch an object to pick it	O quadrado que deve tocar um objeto para escolhê-lo
+	Picking one object of a group picks them all	Escolher um objeto de um grupo escolhe todos
+	The outline of the selected objects	O contorno dos objetos selecionados
+	The handles that move and stretch an object	As alças que movem e esticam um objeto
+	Grip colour	Cor dos grips
+	With more objects than this, none shows its grips	Com mais objetos que isso, nenhum mostra os grips
+	Fills the area while you drag it	Preenche a área enquanto você a arrasta
+	Picks what is wholly inside	Escolhe o que fica inteiro dentro
+	Picks everything it touches	Escolhe tudo o que toca
+	Lights up the object under the cursor	Ilumina o objeto sob o cursor
+	New drawings	Desenhos novos
+	For drawings with no file yet	Para desenhos ainda sem arquivo
+	Safety copies	Cópias de segurança
+	0 minutes turns automatic save off	0 minutos desativa o salvamento automático
+	The file before the last save, with the .bak extension	O arquivo anterior ao último salvamento, com a extensão .bak
+	Mouse	Mouse
+	Drawing Area	Área de desenho
+	Visual Effects	Efeitos visuais
+	Interface	Interface
+	Design	Projeto
+	Search settings	Buscar configurações
+	No setting matches	Nenhuma configuração corresponde
+	Mouse wheel zoom speed	Velocidade do zoom com a roda do mouse
+	lines	linhas
+	Major grid line every	Linha principal da grade a cada

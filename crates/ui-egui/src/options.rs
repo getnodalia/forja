@@ -24,6 +24,12 @@
 //! | `historyLines` | command-line history lines, 0–12 |
 //! | `modelBackground`, `paperBackground` | `"#rrggbb"`, or `null` for the default |
 //! | `selectionColor` | the colour selected objects are highlighted in: `"#rrggbb"`, or `null` for the theme's |
+//! | `crosshairColor`, `snapColor`, `gripColor` | the crosshair, the object snap markers and the grips: `"#rrggbb"`, or `null` for the default |
+//! | `crosshairWidth` | how thick the crosshair is, 1–4 points (1) |
+//! | `gridStyle` | `"lines"` (default) or `"dots"` |
+//! | `gridStrength` | how much the grid stands out: `"faint"`, `"normal"` (default) or `"strong"` |
+//! | `snapNames` | show the name of an object snap beside its marker (default) |
+//! | `wheelReversed` | turn the mouse wheel's zoom the other way round |
 //! | `snapMarkerSize` | object snap marker size in points, 5–31 |
 //! | `interfaceScale` | the interface's size, 0.5–3 (1: the system's own) |
 //!
@@ -45,7 +51,7 @@ use forja_engine::cmd::file::MAX_ALIAS_PROFILE_BYTES;
 
 use crate::CadApp;
 use crate::animation::AnimationPref;
-use crate::theme::{self, ThemePref};
+use crate::theme::{self, GridStrength, GridStyle, ThemePref};
 
 /// The host storage key for [`CadApp::profile_json`].
 pub const PROFILE_KEY: &str = "forja.profile";
@@ -64,6 +70,9 @@ const MAX_PATH_CHARS: usize = 1024;
 
 /// Object snap marker sizes the Options dialog offers, in points.
 pub const SNAP_MARKER_SIZES: std::ops::RangeInclusive<f32> = 5.0..=31.0;
+
+/// Crosshair widths, in points.
+pub const CROSSHAIR_WIDTHS: std::ops::RangeInclusive<f32> = 1.0..=4.0;
 
 /// Interface scales the JSON form accepts (1: the system's own size).
 pub const INTERFACE_SCALES: std::ops::RangeInclusive<f32> = 0.5..=3.0;
@@ -139,6 +148,19 @@ pub struct UiOptions {
     pub snap_marker_size: f32,
     /// The selection highlight colour; `None` keeps the theme's.
     pub selection_color: Option<Color32>,
+    /// The crosshair's colour; `None` contrasts with what is under it.
+    pub crosshair_color: Option<Color32>,
+    /// How thick the crosshair is, in points.
+    pub crosshair_width: f32,
+    /// Object snap markers and grips; `None` keeps the theme's.
+    pub snap_color: Option<Color32>,
+    pub grip_color: Option<Color32>,
+    /// Whether the name of an object snap shows beside its marker.
+    pub snap_names: bool,
+    pub grid_style: GridStyle,
+    pub grid_strength: GridStrength,
+    /// Turning the wheel away from you zooms out instead of in.
+    pub wheel_reversed: bool,
     /// While a command runs: a quick right-click is Enter and a held one opens the shortcut menu
     /// (AutoCAD's time-sensitive right-click). Off: [`Self::right_click_command`] decides.
     pub time_sensitive_right_click: bool,
@@ -161,6 +183,14 @@ impl Default for UiOptions {
             paper_background: None,
             snap_marker_size: theme::SNAP_MARKER,
             selection_color: None,
+            crosshair_color: None,
+            crosshair_width: 1.0,
+            snap_color: None,
+            grip_color: None,
+            snap_names: true,
+            grid_style: GridStyle::Lines,
+            grid_strength: GridStrength::Normal,
+            wheel_reversed: false,
             time_sensitive_right_click: true,
             right_click_hold_ms: (crate::context_menu::HOLD_SECS * 1000.0) as u32,
             right_click_default: IdleClick::Menu,
@@ -179,6 +209,13 @@ impl UiOptions {
             paper: self.paper_background,
             snap_marker: self.snap_marker_size,
             selection: self.selection_color,
+            crosshair: self.crosshair_color,
+            crosshair_width: self.crosshair_width,
+            snap: self.snap_color,
+            snap_name: self.snap_names,
+            grip: self.grip_color,
+            grid_style: self.grid_style,
+            grid_strength: self.grid_strength,
         }
     }
 }
@@ -227,6 +264,14 @@ struct UiChanges {
     model_background: Option<Option<Color32>>,
     paper_background: Option<Option<Color32>>,
     selection_color: Option<Option<Color32>>,
+    crosshair_color: Option<Option<Color32>>,
+    crosshair_width: Option<f32>,
+    snap_color: Option<Option<Color32>>,
+    grip_color: Option<Option<Color32>>,
+    snap_names: Option<bool>,
+    grid_style: Option<GridStyle>,
+    grid_strength: Option<GridStrength>,
+    wheel_reversed: Option<bool>,
     snap_marker_size: Option<f32>,
     save_version: Option<crate::SaveVersion>,
     savetime: Option<u32>,
@@ -267,6 +312,17 @@ fn parse_ui(key: &str, v: &Value, c: &mut UiChanges) -> Result<bool, String> {
         "modelBackground" => c.model_background = Some(color_param(key, v)?),
         "paperBackground" => c.paper_background = Some(color_param(key, v)?),
         "selectionColor" => c.selection_color = Some(color_param(key, v)?),
+        "crosshairColor" => c.crosshair_color = Some(color_param(key, v)?),
+        "snapColor" => c.snap_color = Some(color_param(key, v)?),
+        "gripColor" => c.grip_color = Some(color_param(key, v)?),
+        "crosshairWidth" => {
+            let n = v.as_f64().filter(|n| n.is_finite() && CROSSHAIR_WIDTHS.contains(&(*n as f32))).ok_or("crosshairWidth must be from 1 to 4")?;
+            c.crosshair_width = Some(n as f32);
+        }
+        "snapNames" => c.snap_names = Some(v.as_bool().ok_or("snapNames must be true or false")?),
+        "gridStyle" => c.grid_style = Some(GridStyle::parse(text()?).ok_or("gridStyle must be lines or dots")?),
+        "gridStrength" => c.grid_strength = Some(GridStrength::parse(text()?).ok_or("gridStrength must be faint, normal or strong")?),
+        "wheelReversed" => c.wheel_reversed = Some(v.as_bool().ok_or("wheelReversed must be true or false")?),
         "snapMarkerSize" => {
             let n = v.as_f64().filter(|n| SNAP_MARKER_SIZES.contains(&(*n as f32)) && n.is_finite()).ok_or("snapMarkerSize must be from 5 to 31")?;
             c.snap_marker_size = Some(n as f32);
@@ -325,6 +381,14 @@ fn ui_json(app: &CadApp) -> Map<String, Value> {
     m.insert("modelBackground".into(), color_json(o.model_background));
     m.insert("paperBackground".into(), color_json(o.paper_background));
     m.insert("selectionColor".into(), color_json(o.selection_color));
+    m.insert("crosshairColor".into(), color_json(o.crosshair_color));
+    m.insert("crosshairWidth".into(), json!(o.crosshair_width));
+    m.insert("snapColor".into(), color_json(o.snap_color));
+    m.insert("gripColor".into(), color_json(o.grip_color));
+    m.insert("snapNames".into(), json!(o.snap_names));
+    m.insert("gridStyle".into(), json!(o.grid_style.as_str()));
+    m.insert("gridStrength".into(), json!(o.grid_strength.as_str()));
+    m.insert("wheelReversed".into(), json!(o.wheel_reversed));
     m.insert("snapMarkerSize".into(), json!(o.snap_marker_size));
     m.insert("interfaceScale".into(), json!(o.interface_scale));
     m.insert("saveVersion".into(), json!(app.ui.save_version));
@@ -412,8 +476,26 @@ fn run_json(app: &mut CadApp, params: &Value) -> Result<Value, String> {
     if let Some(b) = ui.time_sensitive_right_click {
         app.options.time_sensitive_right_click = b;
     }
+    apply_drawing_area(&mut app.options, &ui);
     apply_right_click(&mut app.options, &ui);
     Ok(report(app))
+}
+
+/// How the crosshair, the grid, the markers and the wheel look and behave, from `c`.
+fn apply_drawing_area(o: &mut UiOptions, c: &UiChanges) {
+    fn set<T: Copy>(slot: &mut T, value: Option<T>) {
+        if let Some(value) = value {
+            *slot = value;
+        }
+    }
+    set(&mut o.crosshair_color, c.crosshair_color);
+    set(&mut o.crosshair_width, c.crosshair_width);
+    set(&mut o.snap_color, c.snap_color);
+    set(&mut o.grip_color, c.grip_color);
+    set(&mut o.snap_names, c.snap_names);
+    set(&mut o.grid_style, c.grid_style);
+    set(&mut o.grid_strength, c.grid_strength);
+    set(&mut o.wheel_reversed, c.wheel_reversed);
 }
 
 /// Right-Click Customization's settings (the time-sensitive switch aside) from `c`.
@@ -458,6 +540,14 @@ impl CadApp {
             "modelBackground": color_json(self.options.model_background),
             "paperBackground": color_json(self.options.paper_background),
             "selectionColor": color_json(self.options.selection_color),
+            "crosshairColor": color_json(self.options.crosshair_color),
+            "crosshairWidth": self.options.crosshair_width,
+            "snapColor": color_json(self.options.snap_color),
+            "gripColor": color_json(self.options.grip_color),
+            "snapNames": self.options.snap_names,
+            "gridStyle": self.options.grid_style.as_str(),
+            "gridStrength": self.options.grid_strength.as_str(),
+            "wheelReversed": self.options.wheel_reversed,
             "snapMarkerSize": self.options.snap_marker_size,
             "timeSensitiveRightClick": self.options.time_sensitive_right_click,
             "rightClickDuration": self.options.right_click_hold_ms,
@@ -490,6 +580,14 @@ impl CadApp {
             "modelBackground",
             "paperBackground",
             "selectionColor",
+            "crosshairColor",
+            "crosshairWidth",
+            "snapColor",
+            "gripColor",
+            "snapNames",
+            "gridStyle",
+            "gridStrength",
+            "wheelReversed",
             "snapMarkerSize",
             "timeSensitiveRightClick",
             "rightClickDuration",
@@ -521,6 +619,7 @@ impl CadApp {
         if let Some(b) = c.time_sensitive_right_click {
             self.options.time_sensitive_right_click = b;
         }
+        apply_drawing_area(&mut self.options, &c);
         apply_right_click(&mut self.options, &c);
         if let Some(n) = c.interface_scale {
             self.options.interface_scale = n;

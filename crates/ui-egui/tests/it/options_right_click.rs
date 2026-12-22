@@ -1,4 +1,4 @@
-//! Options ▸ User Preferences ▸ Right-Click Customization: the time-sensitive right-click's
+//! Options ▸ Mouse ▸ Right-Click Customization: the time-sensitive right-click's
 //! duration, and what a right-click does with nothing selected (Default mode), with a selection
 //! (Edit mode) and while a command runs (Command mode), through the OPTIONS JSON form, the
 //! drawing area and the dialog.
@@ -172,39 +172,61 @@ fn shot(h: &mut Harness<'static, CadApp>, name: &str) {
 }
 
 #[test]
-fn the_customization_window_sets_every_mode() {
+fn the_mouse_page_sets_every_mode() {
     let mut a = app();
     menus::activate(&mut a, "options");
-    a.ui.dialog = Some("options:preferences".into());
+    a.ui.dialog = Some("options:mouse".into());
     let mut h = harness(a);
-    h.get_by_label("Right-Click Customization...").click();
-    h.run_steps(3);
-    h.get_by_label("Longer click duration:");
-    shot(&mut h, "options-right-click.png");
+    shot(&mut h, "options-mouse.png");
 
+    // Some of the page is below what the window shows, so the cards are clicked through AccessKit.
     // Default mode's "Repeat last command" comes first, Edit mode's second.
     if let Some(n) = h.get_all_by_label("Repeat last command").next() {
-        n.click();
+        n.click_accesskit();
     }
     h.run_steps(3);
     assert_eq!(h.state().options.right_click_default, IdleClick::Repeat);
     assert_eq!(h.state().options.right_click_edit, IdleClick::Menu);
 
     // Command mode applies once the time-sensitive right-click is off.
-    h.get_by_label("Turn on time-sensitive right-click").click();
+    h.get_by_role_and_label(egui::Role::CheckBox, "Turn on time-sensitive right-click").click();
     h.run_steps(3);
     assert!(!h.state().options.time_sensitive_right_click);
-    h.get_by_label("Shortcut Menu: enabled when command options are present").click();
+    h.get_by_label("Either").click_accesskit();
     h.run_steps(3);
     assert_eq!(h.state().options.right_click_command, CommandClick::MenuWithOptions);
 
     let unnamed = h.unnamed_widgets();
     assert!(unnamed.is_empty(), "unnamed controls: {unnamed:?}");
-    // The window's Close comes after the Options dialog's in the tree.
-    if let Some(n) = h.get_all_by_label("Close").last() {
-        n.click();
+    assert_eq!(h.state().ui.dialog.as_deref(), Some("options:mouse"));
+}
+
+/// Every page, in both themes and in Spanish, for a look (only with `FORJA_OPTIONS_SHOTS`).
+#[test]
+fn every_page_can_be_looked_at() {
+    if std::env::var_os(SHOTS).is_none() {
+        return;
     }
-    h.run_steps(3);
-    assert!(h.query_by_label("Longer click duration:").is_none());
-    assert_eq!(h.state().ui.dialog.as_deref(), Some("options:preferences"));
+    for theme in ["light", "dark"] {
+        for page in ["display", "preferences", "mouse", "profiles", "canvas", "drafting", "selection", "effects", "files"] {
+            let mut a = app();
+            a.run("options", json!({"theme": theme, "interfaceLanguage": "es"})).unwrap();
+            a.ui.dialog = Some(format!("options:{page}"));
+            let mut h = harness(a);
+            h.run_steps(8);
+            shot(&mut h, &format!("{page}-{theme}-1.png"));
+            for step in 2..4 {
+                h.event(egui::Event::PointerMoved(egui::pos2(900.0, 600.0)));
+                h.event(egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: egui::vec2(0.0, -480.0),
+                    phase: egui::TouchPhase::Move,
+                    source: egui::MouseWheelSource::Unknown,
+                    modifiers: egui::Modifiers::NONE,
+                });
+                h.run_steps(30);
+                shot(&mut h, &format!("{page}-{theme}-{step}.png"));
+            }
+        }
+    }
 }

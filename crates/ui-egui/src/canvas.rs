@@ -23,10 +23,11 @@ mod grid;
 mod grips;
 mod list;
 mod pick;
+mod preview;
 mod viewport;
 mod widgets;
 
-use cursor::{draw_crosshair, draw_snap_marker, draw_tracking, effective_point, override_cursor};
+use cursor::{crosshair_lines, draw_snap_marker, draw_tracking, effective_point, override_cursor};
 use cycle::{CycleList, cycle_badge, cycle_click, cycle_list, over_canvas_menu, shift_space_cycle};
 pub(crate) use draw::{Look, draw_highlight, draw_list};
 use draw::{dashed_polygon, dashed_rect, draw_drag_gpu, draw_highlight_gpu, draw_list_gpu, list_mesh_key, paint_lasso, selection_area_fill};
@@ -38,6 +39,7 @@ use list::{OnlyList, PrimIndex, ensure_list, rebuilt_preview};
 #[cfg(test)]
 use list::{preview_options, prims_of};
 use pick::{edit_text_at, hatch_at, wheel_zoom_points};
+pub(crate) use preview::{Subject, preview};
 #[cfg(test)]
 use viewport::viewport_highlight_tolerance;
 use viewport::{VpContent, VpHighlight, draw_vp_content, ensure_vp_content};
@@ -332,7 +334,7 @@ fn handle_scroll_zoom(app: &mut CadApp, ui: &mut egui::Ui, nav: &Navigation<'_>,
         && wheel != 0.0
         && let Some(at) = p.hover_pos
     {
-        let factor = app.session.wheel_zoom_factor(f64::from(wheel));
+        let factor = app.session.wheel_zoom_factor(f64::from(if app.options.wheel_reversed { -wheel } else { wheel }));
         let about = nav.xf.to_world(at);
         let _ = app.session.zoom_about(factor, about);
     }
@@ -570,8 +572,9 @@ fn paint_pointer_overlay(
         if let Some(hp) = hover_pos {
             // Use the painted sheet even in MSPACE, where the editing transform follows a
             // model viewport. The whole cursor takes one colour from its centre.
-            let ink = paper_rect.map_or(t.crosshair, |paper| crate::theme::crosshair_color(if paper.contains(hp) { t.paper } else { surround }));
-            draw_crosshair(app, painter, rect, hp, selecting, ink);
+            let under = |paper: Rect| crate::theme::crosshair_color(if paper.contains(hp) { t.paper } else { surround });
+            let ink = crate::theme::canvas_prefs().crosshair.unwrap_or_else(|| paper_rect.map_or(t.crosshair, under));
+            crosshair_lines(app, painter, rect, hp, selecting, ink);
             if app.canvas.cycle_badge && app.canvas.cycle.is_none() {
                 cycle_badge(painter, hp);
             }
