@@ -39,7 +39,7 @@ fn unnamed_text_inputs(h: &Harness<'_, CadApp>) -> Vec<String> {
         .collect()
 }
 
-/// The Options ▸ Files autosave path field is labelled by its visible row label, and no text input in the dialog is unnamed.
+/// The Options ▸ Files autosave path field is named as its visible row label, and no text input in the dialog is unnamed.
 #[test]
 fn options_autosave_path_has_a_semantic_label() {
     let mut app = CadApp::new(Session::new(), Services::default());
@@ -49,10 +49,9 @@ fn options_autosave_path_has_a_semantic_label() {
     let h = harness(app);
     let name = "Automatic save file location";
     let field = h.get_by_role_and_label(Role::TextInput, name);
-    let labelled_by: Vec<_> = field.accesskit_node().labelled_by().map(|node| node.id()).collect();
-    assert_eq!(labelled_by.len(), 1, "the field is labelled by the visible row label");
-    let label = h.get_all_by_role(Role::Label).find(|node| node.accesskit_node().id() == labelled_by[0]).expect("the referenced label node");
-    assert_eq!(label.accesskit_node().value().as_deref(), Some(name));
+    assert_eq!(field.accesskit_node().label().as_deref(), Some(name));
+    // The name is the one that can be read beside it.
+    assert!(h.get_all_by_role(Role::Label).any(|node| node.accesskit_node().value().as_deref() == Some(name)), "the visible row label");
     let unnamed = unnamed_text_inputs(&h);
     assert!(unnamed.is_empty(), "unnamed text inputs in OPTIONS: {unnamed:?}");
 }
@@ -62,7 +61,7 @@ fn options_autosave_path_has_a_semantic_label() {
 /// tab-by-tab coverage explicit and reports the offending tab in its own assertion.
 #[test]
 fn every_options_tab_names_its_controls() {
-    for tab in ["display", "files", "drafting", "selection", "preferences", "profiles"] {
+    for tab in ["display", "preferences", "mouse", "profiles", "canvas", "drafting", "selection", "effects", "files"] {
         let mut app = CadApp::new(Session::new(), Services::default());
         menus::activate(&mut app, "options");
         app.ui.dialog = Some(format!("options:{tab}"));

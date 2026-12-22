@@ -1,4 +1,5 @@
 use super::{Bounds2, CadApp, Shape, Stroke, Tokens, Vec2, Xf};
+use crate::theme::{GridStrength, GridStyle};
 
 /// Grid spacing adapted to the zoom: multiply the unit until lines are at least `min_px` apart.
 fn adaptive(unit: f64, scale: f64, min_px: f64) -> f64 {
@@ -48,7 +49,9 @@ pub(super) fn draw_grid(app: &CadApp, p: &egui::Painter, xf: &Xf) {
     } else if s.gridmode {
         let major_n = f64::from(s.gridmajor.max(1));
         let unit = if s.gridunit.x == 0.0 { s.snapunit.x } else { s.gridunit.x };
-        let minor = adaptive(unit, xf.scale, 8.0);
+        let dots = crate::theme::canvas_prefs().grid_style == GridStyle::Dots;
+        // Dots need more room between them than lines to read as a grid.
+        let minor = adaptive(unit, xf.scale, if dots { 12.0 } else { 8.0 });
         let major = minor * major_n;
         let mut lines = Vec::new();
         // The grid follows SNAPBASE and SNAPANG in the current UCS: lines are laid out in that frame
@@ -56,7 +59,16 @@ pub(super) fn draw_grid(app: &CadApp, p: &egui::Painter, xf: &Xf) {
         let (origin, angle) = grid_frame(app);
         let fb = frame_bounds(&wb, origin, angle);
         let to_world = |q: Vec2| origin + q.rotate(angle);
-        if let Some(((x0, x1), (y0, y1))) = grid_index_ranges(&fb, minor) {
+        let ranges = grid_index_ranges(&fb, minor);
+        if let (true, Some(((x0, x1), (y0, y1)))) = (dots, ranges) {
+            let on_major = |i: i64| i.rem_euclid(i64::from(s.gridmajor.max(1))) == 0;
+            for i in x0..=x1 {
+                for j in y0..=y1 {
+                    let at = xf.to_screen(to_world(Vec2::new(i as f64 * minor, j as f64 * minor)));
+                    grid_dot(&mut lines, at, on_major(i) && on_major(j), &t);
+                }
+            }
+        } else if let Some(((x0, x1), (y0, y1))) = ranges {
             for i in x0..=x1 {
                 let x = i as f64 * minor;
                 let is_major = (x / major).round() * major - x == 0.0 || ((x / major) - (x / major).round()).abs() < 1e-6;
@@ -83,6 +95,14 @@ pub(super) fn draw_grid(app: &CadApp, p: &egui::Painter, xf: &Xf) {
     if (wb.min.x..=wb.max.x).contains(&0.0) {
         p.line_segment([xf.to_screen(Vec2::new(0.0, wb.min.y)), xf.to_screen(Vec2::new(0.0, wb.max.y))], Stroke::new(1.0, t.axis_y));
     }
+}
+
+/// A dot of the grid: a small square, cheaper than a circle when there are thousands.
+pub(super) fn grid_dot(shapes: &mut Vec<Shape>, at: egui::Pos2, major: bool, t: &Tokens) {
+    // Lines cover many more pixels than dots, so a dot takes a stronger ink to look alike.
+    let ink = GridStrength::Strong.apply(t.canvas, if major { t.grid_major } else { t.grid_minor });
+    let side = if major { 2.6 } else { 1.6 };
+    shapes.push(Shape::rect_filled(egui::Rect::from_center_size(at, egui::vec2(side, side)), 0.0, ink));
 }
 
 /// The isometric grid (SNAPSTYL 1): lines at 30°, 90° and 150° through the snap lattice, GRIDUNIT

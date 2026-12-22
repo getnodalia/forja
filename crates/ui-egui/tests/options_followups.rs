@@ -89,9 +89,9 @@ fn autosave_save_version_and_right_click_in_options() {
     for l in ["Default save version", "2010", "Automatic save every", "\n25\n", "Automatic save file location"] {
         assert!(text.contains(l), "{l} missing:\n{text}");
     }
-    a.ui.dialog = Some("options:preferences".into());
+    a.ui.dialog = Some("options:mouse".into());
     frame(&mut a, &ctx, Vec::new(), 0.2);
-    assert!(frame(&mut a, &ctx, Vec::new(), 0.3).contains("Time-sensitive right-click"));
+    assert!(frame(&mut a, &ctx, Vec::new(), 0.3).contains("time-sensitive right-click"));
 
     // Turned off, a quick right-click during a command opens the menu instead of acting as Enter.
     a.ui.dialog = None;

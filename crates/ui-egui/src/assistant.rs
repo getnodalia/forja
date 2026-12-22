@@ -52,6 +52,19 @@ impl CadApp {
         self.assistant_rt.assistant.as_mut()
     }
 
+    /// Takes the assistant out while the Options dialog draws with the rest of the app borrowed.
+    pub(crate) fn take_assistant(&mut self) -> Option<Assistant> {
+        let lang = lang(self);
+        let mut assistant = self.assistant_rt.assistant.take()?;
+        assistant.lang = lang;
+        Some(assistant)
+    }
+
+    /// Puts back what [`Self::take_assistant`] took.
+    pub(crate) fn put_assistant(&mut self, assistant: Option<Assistant>) {
+        self.assistant_rt.assistant = assistant;
+    }
+
     /// Whether the window offers the chat: the person did not turn it off, and a drawing is in
     /// front for it to work on.
     fn assistant_offered(&self) -> bool {
@@ -170,17 +183,14 @@ pub fn panel(app: &mut CadApp, ui: &mut egui::Ui) {
 }
 
 /// The Assistant page of the Options dialog.
-pub fn preferences(app: &mut CadApp, ui: &mut egui::Ui) {
-    let lang = lang(app);
-    match app.assistant() {
-        Some(a) => {
-            a.lang = lang;
-            nodalia_assistant::ui::preferences_for(ui, &look(), a, "Forja");
-        }
+pub fn preferences(assistant: Option<&mut Assistant>, ui: &mut egui::Ui, cx: &nodalia_theme::engineering::preferences::Cx) {
+    let words = format!("{} {}", crate::tl!("AI provider, model and API key"), crate::tl!("Your own agents over MCP"));
+    cx.block(ui, &words, |ui| match assistant {
+        Some(a) => nodalia_assistant::ui::preferences_for(ui, &look(), a, "Forja"),
         None => {
             ui.label(crate::tl!("The assistant is not available here."));
         }
-    }
+    });
 }
 
 /// `ui.assistant {open?}`: opens or closes the chat; without `open`, the other way round. Turned

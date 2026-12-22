@@ -197,7 +197,10 @@ fn every_tab_renders() {
     let mut a = app();
     let ctx = egui::Context::default();
     for (tab, label) in [
-        ("display", "Crosshair size"),
+        ("display", "Interface scale"),
+        ("canvas", "Model background"),
+        ("mouse", "Mouse wheel zoom speed"),
+        ("effects", "Indicate selection area"),
         ("files", "Save new drawings as"),
         ("drafting", "Object snap aperture"),
         ("selection", "Pickbox size"),
@@ -211,7 +214,7 @@ fn every_tab_renders() {
     }
     // Unknown tabs show the first one.
     a.ui.dialog = Some("options:nope".into());
-    assert!(render(&mut a, &ctx).contains("Crosshair size"));
+    assert!(render(&mut a, &ctx).contains("Interface scale"));
     assert_eq!(options::PROFILE_KEY, "forja.profile");
     let _: Value = serde_json::from_str(&a.profile_json()).unwrap();
 }
@@ -236,44 +239,52 @@ fn selection_highlight_settings_set_save_and_show_in_the_selection_tab() {
     assert_eq!(a.options.selection_color, None);
     forja_ui_egui::theme::set_canvas(forja_ui_egui::theme::Canvas::default());
 
-    // The Selection tab is laid out as AutoCAD's.
+    // The Selection page has what AutoCAD's tab has.
     let ctx = egui::Context::default();
     a.cmdline("options");
     a.ui.dialog = Some("options:selection".into());
     let text = render(&mut a, &ctx);
-    for label in [
-        "Selection modes",
-        "Object grouping",
-        "Selection effect color",
-        "Grips",
-        "Show grips",
-        "Object selection limit for display of grips",
-        "Selection preview",
-        "When a command is active",
-        "When no command is active",
-        "Visual Effect Settings...",
-    ] {
+    for label in ["Selection modes", "Pickbox size", "Select using two clicks only", "Object grouping"] {
         assert!(text.contains(label), "{label} missing from:\n{text}");
+    }
+    // The rest is further down the page: the search brings it up.
+    for (query, labels) in [
+        ("effect", &["Selection effect color"][..]),
+        ("grip", &["Grips", "Show grips", "Grip size", "Object selection limit for display of grips"][..]),
+    ] {
+        search(&mut a, &ctx, query);
+        let text = render(&mut a, &ctx);
+        for label in labels {
+            assert!(text.contains(label), "{label} missing from:\n{text}");
+        }
     }
     // HIGHLIGHT, SELECTIONEFFECT and PREVIEWEFFECT are typed, not offered (as in AutoCAD), so
     // the highlight can't be switched off or changed by accident.
     for label in ["Highlight selected objects", "Preview effect", "Dashed"] {
         assert!(!text.contains(label), "{label} offered");
     }
-    // Visual Effect Settings: the selection area and the preview filter.
-    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("cc_options_visual_effects"), true));
-    let text = render(&mut a, &ctx);
-    for label in [
-        "Selection Area Effect",
-        "Indicate selection area",
-        "Window selection color:",
-        "Selection area opacity:",
-        "Selection Preview Filter",
-        "Objects on locked layers",
-        "Hatches",
+    // AutoCAD's Visual Effect Settings are a page: the selection area, the preview and its filter.
+    for (query, labels) in [
+        ("area", &["Selection Area Effect", "Indicate selection area", "Selection area opacity"][..]),
+        ("color", &["Window selection color", "Crossing selection color"][..]),
+        ("command is", &["Selection preview", "When a command is active", "When no command is active"][..]),
+        ("hatch", &["Selection Preview Filter", "Hatches"][..]),
+        ("locked", &["Objects on locked layers"][..]),
     ] {
-        assert!(text.contains(label), "{label} missing from:\n{text}");
+        search(&mut a, &ctx, query);
+        let text = render(&mut a, &ctx);
+        for label in labels {
+            assert!(text.contains(label), "{label} missing from:\n{text}");
+        }
     }
+}
+
+/// Type `query` in the search field of the dialog.
+fn search(app: &mut CadApp, ctx: &egui::Context, query: &str) {
+    use nodalia_theme::engineering::preferences::State;
+    let id = egui::Id::NULL.with("forja_options_state");
+    ctx.data_mut(|d| d.get_temp_mut_or_default::<State>(id).query = query.to_owned());
+    render(app, ctx);
 }
 
 /// The painted texts with their place and what they are clipped to, once the dialog has settled.
@@ -306,7 +317,7 @@ fn every_section_keeps_the_window_where_it_was() {
         let ctx = egui::Context::default();
         a.run("options", json!({ "interfaceLanguage": language })).unwrap();
         let mut first = None;
-        for tab in ["display", "preferences", "profiles", "files", "drafting", "selection"] {
+        for tab in ["display", "preferences", "mouse", "profiles", "canvas", "drafting", "selection", "effects", "files"] {
             a.ui.dialog = Some(format!("options:{tab}"));
             let texts = placed_text(&mut a, &ctx);
             let search = forja_ui_egui::i18n::tr(language, "Search settings");
@@ -319,6 +330,9 @@ fn every_section_keeps_the_window_where_it_was() {
                 "profiles" => "Profiles",
                 "files" => "Open and Save",
                 "drafting" => "Drafting",
+                "mouse" => "Mouse",
+                "canvas" => "Drawing Area",
+                "effects" => "Visual Effects",
                 _ => "Selection",
             };
             let label = forja_ui_egui::i18n::tr(language, label);
@@ -331,4 +345,48 @@ fn every_section_keeps_the_window_where_it_was() {
             }
         }
     }
+}
+
+#[test]
+fn drawing_area_settings_are_checked_reach_the_drawing_and_survive_a_restart() {
+    use forja_ui_egui::theme::{self, GridStrength, GridStyle};
+    let mut a = app();
+    let r = a
+        .run(
+            "options",
+            json!({"crosshairColor": "#00FF00", "crosshairWidth": 2, "snapColor": "#ff00ff", "gripColor": "#123456", "snapNames": false,
+                   "gridStyle": "dots", "gridStrength": "strong", "wheelReversed": true}),
+        )
+        .unwrap();
+    assert_eq!((r["crosshairColor"].clone(), r["gridStyle"].clone(), r["wheelReversed"].clone()), (json!("#00ff00"), json!("dots"), json!(true)));
+
+    let before = a.run("options", json!({})).unwrap();
+    for bad in [
+        json!({"crosshairWidth": 0}),
+        json!({"crosshairWidth": f64::NAN, "PICKBOX": 9}),
+        json!({"gridStyle": "crosses"}),
+        json!({"gridStrength": 2}),
+        json!({"snapColor": "pink"}),
+        json!({"snapNames": 1}),
+        json!({"wheelReversed": "yes"}),
+    ] {
+        assert!(a.run("options", bad.clone()).is_err(), "{bad}");
+        assert_eq!(a.run("options", json!({})).unwrap(), before, "{bad} changed nothing");
+    }
+
+    let mut b = app();
+    b.load_profile(&a.profile_json());
+    assert_eq!(b.options, a.options);
+    assert_eq!((b.options.grid_style, b.options.grid_strength), (GridStyle::Dots, GridStrength::Strong));
+
+    let plain = Tokens::get();
+    theme::set_canvas(b.options.canvas());
+    let t = Tokens::get();
+    assert_eq!((t.crosshair, t.snap, t.grip), (Color32::GREEN, Color32::from_rgb(255, 0, 255), Color32::from_rgb(0x12, 0x34, 0x56)));
+    let away = |c: Color32| (theme::luminance(c) - theme::luminance(t.canvas)).abs();
+    assert!(away(t.grid_major) > away(plain.grid_major), "a strong grid stands out more");
+    theme::set_canvas(theme::Canvas::default());
+
+    let r = b.run("options", json!({"reset": true})).unwrap();
+    assert_eq!((r["crosshairWidth"].clone(), r["gridStrength"].clone(), r["snapNames"].clone()), (json!(1.0), json!("normal"), json!(true)));
 }
