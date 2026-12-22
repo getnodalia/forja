@@ -15,8 +15,8 @@ const INVALID_REQUEST: i64 = -32600;
 const METHOD_NOT_FOUND: i64 = -32601;
 const INVALID_PARAMS: i64 = -32602;
 
-const INSTRUCTIONS: &str = "Forja is a 2D/3D CAD drafting app (an AutoCAD clone). Coordinates are drawing units, \
-y up. Fastest path: command_line with AutoCAD syntax, e.g. `line 0,0 10,0 10,5 c`, `circle 5,2.5 1`, \
+const INSTRUCTIONS: &str = "Forja is a 2D/3D CAD drafting app with AutoCAD-style commands. Coordinates are drawing units, \
+y up. For a whole drawing use set_up_drawing, draw, view_drawing, review_drawing and make_sheet, as the guide below says. For a quick edit: command_line with AutoCAD syntax, e.g. `line 0,0 10,0 10,5 c`, `circle 5,2.5 1`, \
 `rectang 0,0 4,3`, `offset 1` then pick, `zoom e`. Or execute with JSON (list_commands shows ids and params). \
 Verify with inspect_drawing / query_entities and look with render.";
 
@@ -82,7 +82,7 @@ impl Server {
             |request| {
                 let mut server = server.borrow_mut();
                 if request.method == "initialize" {
-                    let instructions = format!("{INSTRUCTIONS} Backend: {}.", server.backend.describe());
+                    let instructions = format!("{INSTRUCTIONS} Backend: {}.\n\n{}", server.backend.describe(), forja_agent::guide());
                     server.session.set_instructions(instructions);
                 }
                 if let Some(result) = server.session.request(request, msg.is_array()) {

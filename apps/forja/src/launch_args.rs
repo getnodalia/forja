@@ -24,6 +24,11 @@ pub(crate) struct LaunchArgs {
     /// Open with the sample drawing
     #[arg(long)]
     pub(crate) sample: bool,
+    /// Connect an AI agent (an MCP client) to the Forja that is open, over standard input and
+    /// output. Allow it first in Preferences, Assistant
+    // `main` serves it before the arguments are parsed; it is here for `--help`.
+    #[arg(long, exclusive = true)]
+    pub(crate) mcp: bool,
 }
 
 /// The command line. An empty or blank variable counts as unset.

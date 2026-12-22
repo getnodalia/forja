@@ -877,7 +877,7 @@ fn dialog_names() -> Vec<String> {
     .iter()
     .map(|n| (*n).to_owned())
     .collect();
-    names.extend(["display", "files", "drafting", "selection", "preferences", "profiles"].iter().map(|id| format!("options:{id}")));
+    names.extend(["display", "files", "drafting", "selection", "preferences", "profiles", "assistant"].iter().map(|id| format!("options:{id}")));
     names
 }
 

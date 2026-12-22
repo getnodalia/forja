@@ -115,16 +115,21 @@ fn title_bar(app: &mut CadApp, ui: &mut egui::Ui, row: Rect) {
         controls_width,
         leading_width,
     };
+    let moves_window = app.integrated_titlebar || app.ndl_window_chrome;
     let out = ui
         .scope_builder(egui::UiBuilder::new().max_rect(row), |ui| {
-            eng::title_bar_with(ui, &look, &bar, |ui, rect| {
+            let background = |ui: &mut egui::Ui, rect: Rect| {
                 // The platform's window move (AppKit's drag loop on macOS) and double-click action.
-                if app.integrated_titlebar || app.ndl_window_chrome {
+                if moves_window {
                     nodalia_window::title_bar::empty_area(ui, rect.with_max_x(rect.right() - controls_width))
                 } else {
                     ui.interact(rect, ui.scope_id().with("title_empty"), Sense::hover())
                 }
-            })
+            };
+            #[cfg(not(target_arch = "wasm32"))]
+            return eng::title_bar_trailing(ui, &look, &bar, background, |ui| crate::assistant::button(app, ui));
+            #[cfg(target_arch = "wasm32")]
+            eng::title_bar_with(ui, &look, &bar, background)
         })
         .inner;
     if app.ndl_window_chrome {

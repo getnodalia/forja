@@ -19,14 +19,20 @@ use serde_json::{Value, json};
 mod args;
 mod draw;
 mod guide;
+mod json;
 mod look;
 mod registry;
 mod setup;
 mod sheet;
 mod specs;
 
+pub use json::{all_tools_json, call_json, guide, tools_json};
+
 /// Most objects a snapshot of the drawing lists; the model reads the rest with `read_objects`.
 const SNAPSHOT_OBJECTS: usize = 120;
+
+/// What an agent is told on Home.
+const NOTHING_OPEN: &str = "no drawing is open: start one with new_drawing";
 
 /// An agent's hands on the open drawing.
 pub struct Cad<'a> {
@@ -94,6 +100,9 @@ impl Host for Cad<'_> {
     }
 
     fn context(&mut self) -> Result<Value, String> {
+        if self.session.docs.is_empty() {
+            return Ok(json!({"open": false, "note": NOTHING_OPEN}));
+        }
         let mut out = self.exec("drawing.inspect", &json!({"limit": SNAPSHOT_OBJECTS}))?;
         let units = self.session.doc().map_err(|e| e.to_string())?.header.i64("INSUNITS", 0);
         if let Some(o) = out.as_object_mut() {
@@ -119,7 +128,10 @@ impl Host for Cad<'_> {
 
     fn call(&mut self, tool: &str, input: &Value) -> Result<Value, String> {
         let read_only = self.tools().iter().any(|t| t.name == tool && t.read_only);
-        if !read_only {
+        if self.session.docs.is_empty() && tool != "new_drawing" && tool != "list_commands" {
+            return Err(NOTHING_OPEN.into());
+        }
+        if !read_only && !self.session.docs.is_empty() {
             self.make_room()?;
         }
         if let Some(done) = commands::call(self, tool, input) {
@@ -132,7 +144,7 @@ impl Host for Cad<'_> {
     }
 
     fn call_rich(&mut self, tool: &str, input: &Value) -> Result<ToolOutput, String> {
-        if tool == "view_drawing" { self.view(input) } else { self.call(tool, input).map(ToolOutput::from) }
+        if tool == "view_drawing" && !self.session.docs.is_empty() { self.view(input) } else { self.call(tool, input).map(ToolOutput::from) }
     }
 
     fn review(&mut self) -> Option<String> {

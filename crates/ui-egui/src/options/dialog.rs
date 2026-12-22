@@ -14,10 +14,12 @@ use crate::theme::{ThemePref, Tokens};
 use nodalia_theme::engineering::preferences as prefs;
 
 /// The tabs: (id in the dialog name, label).
-pub(super) const TABS: [(&str, &str); 6] = [
+pub(super) const TABS: &[(&str, &str)] = &[
     ("display", "Display"),
     ("preferences", "User Preferences"),
     ("profiles", "Profiles"),
+    #[cfg(not(target_arch = "wasm32"))]
+    ("assistant", "Assistant"),
     ("files", "Open and Save"),
     ("drafting", "Drafting"),
     ("selection", "Selection"),
@@ -57,6 +59,7 @@ fn tab_keywords(id: &str) -> String {
             crate::tl!("Show the loading banner while Forja opens"),
         ],
         "profiles" => &[],
+        "assistant" => &[crate::tl!("AI provider, model and API key"), crate::tl!("Your own agents over MCP")],
         _ => &[
             crate::tl!("Interface theme"),
             crate::tl!("Animation effects"),
@@ -105,6 +108,8 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
                     "selection" => selection(app, ui, &mut changes),
                     "preferences" => preferences(app, ui, &mut changes),
                     "profiles" => profiles(app, ui, &mut changes),
+                    #[cfg(not(target_arch = "wasm32"))]
+                    "assistant" => crate::assistant::preferences(app, ui),
                     _ => display(app, ui, &mut changes),
                 });
             });

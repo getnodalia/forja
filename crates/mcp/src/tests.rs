@@ -412,3 +412,35 @@ fn legacy_protocol_routing_and_version_negotiation() {
         json!([{"jsonrpc":"2.0","id":[1],"result":{}},{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"missing `method`"}}])
     );
 }
+
+/// The assistant's tools reach a session without a window: a client reads the guide, starts a
+/// drawing, draws several objects in one call as one undo step, looks at it and checks it.
+#[test]
+fn the_assistants_tools_draw_a_whole_part_headless() {
+    let mut s = Server::new(Box::new(Headless::default()));
+    let mut ask = |method: &str, params: Value| s.handle(json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})).unwrap();
+    let hello = ask("initialize", json!({"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}));
+    assert!(hello["result"]["instructions"].as_str().unwrap().contains("DO THE WHOLE JOB"));
+    let listed = ask("tools/list", json!({}));
+    let names: Vec<&str> = listed["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+    let unique: std::collections::BTreeSet<&&str> = names.iter().collect();
+    assert_eq!(unique.len(), names.len(), "a tool is listed twice: {names:?}");
+    let mut tool = |name: &str, arguments: Value| ask("tools/call", json!({"name": name, "arguments": arguments}))["result"].clone();
+    tool("new_drawing", json!({"metric": true}));
+    let set = tool("set_up_drawing", json!({"units": "mm", "scale": "1:2", "layers": [{"name": "OUTLINE", "lineweight": 0.5}]}));
+    assert_ne!(set["isError"], true, "{set}");
+    let drawn = tool(
+        "draw",
+        json!({"items": [
+            {"type": "rectangle", "p1": [0, 0], "p2": [120, 60], "layer": "OUTLINE"},
+            {"type": "circle", "center": [60, 30], "radius": 12, "layer": "OUTLINE"},
+        ]}),
+    );
+    assert_ne!(drawn["isError"], true, "{drawn}");
+    let seen = tool("view_drawing", json!({}));
+    assert_eq!(seen["content"][0]["type"], "image", "{seen}");
+    assert_eq!(seen["content"][0]["mimeType"], "image/png");
+    assert!(tool("review_drawing", json!({}))["content"][0]["text"].as_str().unwrap().contains("findings"));
+    let wrong = tool("draw", json!({"items": [{"type": "circle", "radius": -1}]}));
+    assert_eq!(wrong["isError"], true, "{wrong}");
+}

@@ -1684,6 +1684,7 @@ dependencies = [
  "image",
  "log",
  "muda",
+ "nodalia-assistant",
  "nodalia-global-menu",
  "nodalia-open",
  "nodalia-splash",
@@ -1861,12 +1862,14 @@ name = "forja-mcp"
 version = "0.19.1"
 dependencies = [
  "clap",
+ "forja-agent",
  "forja-engine",
  "forja-io",
  "forja-render",
  "getrandom 0.4.3",
  "libc",
  "log",
+ "nodalia-assistant",
  "nodalia-jsonrpc",
  "nodalia-mcp",
  "serde_json",
@@ -1904,6 +1907,7 @@ dependencies = [
  "egui",
  "egui-wgpu",
  "egui_kittest",
+ "forja-agent",
  "forja-color",
  "forja-doc",
  "forja-engine",
@@ -1914,6 +1918,7 @@ dependencies = [
  "image",
  "log",
  "naga",
+ "nodalia-assistant",
  "nodalia-caption",
  "nodalia-image-codecs",
  "nodalia-splash",
@@ -3245,9 +3250,11 @@ name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=ee8a4127af38f0f999cf56295587e23798928e2b#ee8a4127af38f0f999cf56295587e23798928e2b"
 dependencies = [
+ "egui",
  "getrandom 0.4.3",
  "keyring",
  "nodalia-secrets",
+ "nodalia-theme",
  "serde_json",
  "ureq",
 ]

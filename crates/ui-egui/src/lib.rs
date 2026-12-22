@@ -17,6 +17,8 @@ pub const UPDATE_APP: nodalia_update::App =
 pub mod about;
 pub mod aliasdlg;
 pub mod animation;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod assistant;
 pub mod autosave;
 pub mod bedit;
 pub mod canvas;
@@ -399,6 +401,9 @@ pub struct CadApp {
     /// The startup update check and its prompt (desktop; [`updates_ui`]).
     #[cfg(not(target_arch = "wasm32"))]
     pub updates_rt: updates_ui::Runtime,
+    /// The AI assistant (desktop; [`assistant`]).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub assistant_rt: assistant::Runtime,
 }
 
 impl CadApp {
@@ -460,6 +465,8 @@ impl CadApp {
             bedit: bedit::State::default(),
             #[cfg(not(target_arch = "wasm32"))]
             updates_rt: updates_ui::Runtime::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            assistant_rt: assistant::Runtime::default(),
             pending_pick: None,
         }
     }
@@ -974,6 +981,8 @@ impl CadApp {
         self.autosave_tick(ctx);
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::tick(self, ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        assistant::tick(self, ctx);
         if !self.synthetic.is_empty() || self.synthetic_injected {
             request_paint_while_hidden(ctx);
         }
@@ -1188,6 +1197,8 @@ impl CadApp {
         if has_doc && !self.ui.show_toolsets && !self.ui.show_toolbar {
             palettes::toolsets_strip(self, ui);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        assistant::panel(self, ui);
         // The window frame around the Nodalia islands (the docked panels and the drawing): the same
         // gap on every side, so the islands stand clear of the file tabs above them too.
         let gap = nodalia_theme::component::WINDOW_GAP as i8;

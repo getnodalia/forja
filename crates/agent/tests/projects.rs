@@ -188,3 +188,15 @@ fn every_tool_survives_any_input() {
         }
     }
 }
+
+#[test]
+fn from_home_an_agent_is_told_to_start_a_drawing_and_can() {
+    let mut s = Session::empty();
+    assert_eq!(Cad::new(&mut s, Lang::English).context().unwrap()["open"], false);
+    for tool in ["draw", "set_up_drawing", "view_drawing", "read_objects", "run_command"] {
+        let refused = Cad::new(&mut s, Lang::English).call_rich(tool, &json!({})).unwrap_err();
+        assert!(refused.contains("new_drawing"), "{tool}: {refused}");
+    }
+    call(&mut s, "new_drawing", json!({"units": "mm"}));
+    assert_eq!(s.docs.len(), 1);
+}

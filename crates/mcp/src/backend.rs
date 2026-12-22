@@ -4,7 +4,9 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
+use forja_agent::Cad;
 use forja_engine::Session;
+use nodalia_assistant::Lang;
 use serde_json::{Value, json};
 
 /// Something that answers control-channel methods (`engine.execute`, `cmdline.input`,
@@ -199,7 +201,8 @@ fn launch_app(addr: &str) -> std::io::Result<()> {
 fn is_read_only(method: &str) -> bool {
     matches!(
         method,
-        "drawing.inspect"
+        "agent.tools"
+            | "drawing.inspect"
             | "document.inspect"
             | "engine.commands"
             | "cmdline.state"
@@ -311,6 +314,8 @@ const HEADLESS_METHODS: &[(&str, &str, &str)] = &[
     ("engine.execute", "{command, params}", "Run any command with JSON parameters. Never opens a dialog."),
     ("engine.commands", "", "Every command: id, label, menu path, shortcut, aliases, params doc, enabled."),
     ("drawing.inspect", "{entities?, limit?}", "Drawing summary and entities with handles and geometry."),
+    ("agent.tools", "", "The tools an AI assistant works with: name, description, input schema, whether they only read."),
+    ("agent.call", "{tool, input?}", "Run one of them, as one undo step; replies value and images."),
     ("ui.render", "{path?, width?, height?, fit?, window?, background?, plot_style?}", "Render the drawing; replies pngBase64."),
     ("app.open", "{path}", "Open a drawing."),
     ("app.save", "{path?}", "Save the drawing (Save As with a path)."),
@@ -405,6 +410,8 @@ impl Backend for Headless {
             "engine.commands" => {
                 Ok(Value::Array(forja_engine::command_specs().iter().map(|c| serde_json::to_value(c.info(s)).unwrap_or_default()).collect()))
             }
+            "agent.tools" => Ok(forja_agent::all_tools_json()),
+            "agent.call" => forja_agent::call_json(&mut Cad::new(s, Lang::English), &p),
             "drawing.inspect" | "document.inspect" => s.execute("drawing.inspect", &p).map_err(|e| e.to_string()),
             "ui.render" => {
                 let w = p.get("width").and_then(Value::as_f64).unwrap_or(1600.0).clamp(16.0, 8192.0) as u32;

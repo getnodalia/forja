@@ -2,7 +2,25 @@
 
 Forja speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio.
 
+The same tools serve two doors: Forja's own assistant (the button in the title bar, with the
+provider and key each person chooses in Preferences ▸ Assistant) and any MCP client.
+
 ## Start it
+
+To let an agent work in the window you have open, turn on **Let agents on this computer work in Nodalia apps** in
+Preferences ▸ Assistant and point the client at Forja itself (**Copy MCP setup** gives you this with
+the right path):
+
+```json
+{ "mcpServers": { "forja": { "command": "/path/to/forja", "args": ["--mcp"] } } }
+```
+
+Nothing listens until that is on. The app then listens on the loopback address only, with a new
+secret each time it starts, kept in a file only your account can read. Each call shows on screen
+and is one undo step. Through this door an agent has the tools under *Whole drawings* below and
+cannot open, save, print or export: that stays with you.
+
+`forja-cli` serves more tools, files included, with or without a window:
 
 ```sh
 # Headless: an in-process drawing session, no window.
@@ -31,6 +49,23 @@ Example client configuration (Claude Code / Claude Desktop):
 ```json
 { "mcpServers": { "forja": { "command": "forja-cli", "args": ["mcp"] } } }
 ```
+
+## Whole drawings
+
+A project in a few calls instead of hundreds. A call is one undo step, and one that fails changes
+nothing.
+
+| Tool | What it does |
+|---|---|
+| `set_up_drawing {units?, scale?, layers?, dimension_ends?, decimals?}` | Units, the scale it prints at (which sizes texts, dimensions and linetypes) and the layers. Answers with the text heights to use. |
+| `draw {items, layer?}` | Many objects at once: lines, outlines, circles, texts, dimensions, hatches, walls with their doors and windows, tables, and any command. Later items name earlier ones as `@id`. |
+| `make_sheet {…}` | A sheet with its frame, title block and views at true scale. |
+| `view_drawing {window?, sheet?, size?}` | A picture of the drawing, an area or a sheet, as it prints. |
+| `review_drawing {}` | What a checker would mark: work on layer 0, duplicates, open outlines, texts too small or on top of each other, sheets out of scale… |
+| `read_objects {what?, type?, layer?, window?, …}` | Objects, texts or closed shapes, with handles. |
+| `run_command {command, params?}`, `run_commands {steps}` | Any command, or several as one step. |
+
+The server's `instructions` hold the drafting guide the assistant itself follows.
 
 ## Tools
 
