@@ -1605,3 +1605,100 @@
 	No saved states yet.	Noch keine gespeicherten Zustände.
 	Restore these layer settings	Diese Layer-Einstellungen wiederherstellen
 	Save the layers as…	Layer speichern als…
+	The colours, the size and the movement of the whole window.	Farben, Größe und Bewegung des ganzen Fensters.
+	The language and the limits that suit you.	Die Sprache und die Grenzen, die zu Ihnen passen.
+	What the wheel and the right button do over the drawing.	Was das Rad und die rechte Taste über der Zeichnung tun.
+	Your settings, kept for your account and ready to copy.	Ihre Einstellungen, für Ihr Konto gespeichert und bereit zum Kopieren.
+	The colours, the grid and the cursor of the drawing. The sample follows the settings.	Farben, Raster und Cursor der Zeichnung. Das Muster folgt den Einstellungen.
+	How points are found and marked while you draw.	Wie Punkte beim Zeichnen gefunden und markiert werden.
+	How objects are picked and how the picked ones look.	Wie Objekte gewählt werden und wie die gewählten aussehen.
+	The areas you drag to select, and what lights up under the cursor.	Die Bereiche, die Sie zum Auswählen aufziehen, und was unter dem Cursor aufleuchtet.
+	The format of new drawings, automatic saves and backup copies.	Format neuer Zeichnungen, automatisches Speichern und Sicherungskopien.
+	The system's	Wie das System
+	The drawing keeps its own background	Die Zeichnung behält ihren eigenen Hintergrund
+	Menus, palettes, dialogs and the command line	Menüs, Paletten, Dialoge und die Befehlszeile
+	Menus that fade in and smooth scrolling	Sanft einblendende Menüs und weiches Scrollen
+	Lines of earlier commands above the one you type	Zeilen früherer Befehle über der Eingabe
+	Wheel	Rad
+	Zooms in	Vergrößert
+	Zooms out	Verkleinert
+	Zoom direction	Zoomrichtung
+	What turning the wheel away from you does	Was beim Drehen des Rads nach vorn geschieht
+	How far one step of the wheel goes	Wie weit ein Schritt des Rads reicht
+	How long the button is held to open the menu	Wie lange die Taste bis zum Menü gehalten wird
+	Either	Je nach Fall
+	Menu if there are options	Menü bei Optionen
+	Colours	Farben
+	The theme's	Vom Thema
+	Black	Schwarz
+	Graphite	Graphit
+	Blueprint	Blaupause
+	Cream	Creme
+	The grid and the crosshair adapt to it	Raster und Fadenkreuz passen sich an
+	Another colour	Andere Farbe
+	For the background of the model	Für den Hintergrund des Modells
+	Only on screen; it is not plotted	Nur am Bildschirm; wird nicht geplottet
+	Crosshair	Fadenkreuz
+	Small	Klein
+	Medium	Mittel
+	Edge to edge	Von Rand zu Rand
+	As a share of the height of the drawing area	Als Anteil der Höhe des Zeichenbereichs
+	Exact size	Genaue Größe
+	Fine	Fein
+	Thick	Dick
+	Easier to follow on a big screen	Auf großen Bildschirmen leichter zu verfolgen
+	Crosshair weight	Stärke des Fadenkreuzes
+	Crosshair colour	Farbe des Fadenkreuzes
+	By default it contrasts with what is under it	Hebt sich standardmäßig vom Untergrund ab
+	Grid	Raster
+	Lines	Linien
+	Dots	Punkte
+	The isometric grid is always in lines	Das isometrische Raster besteht immer aus Linien
+	Grid style	Rasterstil
+	Faint	Schwach
+	Strong	Kräftig
+	How much it stands out from the background	Wie stark es sich vom Hintergrund abhebt
+	Grid contrast	Rasterkontrast
+	On the drawing	Auf der Zeichnung
+	What is shown	Was angezeigt wird
+	Click one to show it or hide it	Zum Ein- oder Ausblenden anklicken
+	Show lineweights	Linienstärken anzeigen
+	Draws each line with its own thickness	Zeichnet jede Linie in ihrer eigenen Stärke
+	Object snap markers	Objektfangmarkierungen
+	The mark on a point that was found	Die Markierung auf einem gefundenen Punkt
+	Marker colour	Farbe der Markierung
+	Also of the tracking paths	Auch der Spurlinien
+	Show the name of the point	Namen des Punkts anzeigen
+	Endpoint, Midpoint, Center… beside the marker	Endpunkt, Mittelpunkt, Zentrum… neben der Markierung
+	Snap to hatches	Schraffuren fangen
+	Object snaps also find the lines of a hatch	Der Objektfang findet auch die Linien einer Schraffur
+	While you draw	Beim Zeichnen
+	Type lengths and angles beside the cursor	Längen und Winkel neben dem Cursor eingeben
+	More drafting aids	Weitere Zeichenhilfen
+	The square that must touch an object to pick it	Das Quadrat, das ein Objekt zum Wählen berühren muss
+	Picking one object of a group picks them all	Ein Objekt einer Gruppe wählt alle
+	The outline of the selected objects	Der Umriss der gewählten Objekte
+	The handles that move and stretch an object	Die Griffe, die ein Objekt verschieben und strecken
+	Grip colour	Farbe der Griffe
+	With more objects than this, none shows its grips	Bei mehr Objekten zeigt keines seine Griffe
+	Fills the area while you drag it	Füllt den Bereich beim Aufziehen
+	Picks what is wholly inside	Wählt, was ganz innen liegt
+	Picks everything it touches	Wählt alles, was berührt wird
+	Lights up the object under the cursor	Hebt das Objekt unter dem Cursor hervor
+	New drawings	Neue Zeichnungen
+	For drawings with no file yet	Für Zeichnungen ohne Datei
+	Safety copies	Sicherungskopien
+	0 minutes turns automatic save off	0 Minuten schaltet das automatische Speichern aus
+	The file before the last save, with the .bak extension	Die Datei vor dem letzten Speichern, mit der Endung .bak
+	Mouse	Maus
+	Drawing Area	Zeichenbereich
+	Visual Effects	Visuelle Effekte
+	Interface	Oberfläche
+	Design	Entwurf
+	Search settings	Einstellungen suchen
+	No setting matches	Keine Einstellung gefunden
+	Mouse wheel zoom speed	Zoomgeschwindigkeit des Mausrads
+	lines	Linien
+	Major grid line every	Hauptrasterlinie alle
+	Start-up	Beim Start
+	Takes effect the next time Forja starts	Gilt ab dem nächsten Start von Forja

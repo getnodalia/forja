@@ -6,8 +6,8 @@
 //!   Pan/Zoom, Quick Select, Find, Properties and Options.
 //! - **While a command runs** ([`command_entries`]): a quick right-click is Enter; holding the
 //!   button for [`HOLD_SECS`] opens Enter, Cancel, Recent Input, the prompt's options, Snap
-//!   Overrides and Pan/Zoom instead (AutoCAD's time-sensitive right-click; Options ▸ User
-//!   Preferences ▸ Right-Click Customization sets how long, `rightClickDuration`). With that turned
+//!   Overrides and Pan/Zoom instead (AutoCAD's time-sensitive right-click; Options ▸
+//!   Mouse ▸ Right-Click Customization sets how long, `rightClickDuration`). With that turned
 //!   off (`timeSensitiveRightClick`), Command mode says what a right-click does
 //!   (`rightClickCommand`: the menu, Enter, or the menu only when the prompt has options).
 //!   `rightClickDefault` and `rightClickEdit` can make a right-click with no command running

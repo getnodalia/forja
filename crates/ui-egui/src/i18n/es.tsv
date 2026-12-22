@@ -1705,6 +1705,96 @@
 	Show image	Mostrar imagen
 	Show clipped	Mostrar delimitada
 	Background transparency	Transparencia del fondo
+	The colours, the size and the movement of the whole window.	Los colores, el tamaño y el movimiento de toda la ventana.
+	The language and the limits that suit you.	El idioma y los límites que mejor te vengan.
+	What the wheel and the right button do over the drawing.	Lo que hacen la rueda y el botón derecho sobre el dibujo.
+	Your settings, kept for your account and ready to copy.	Tus ajustes, guardados en tu cuenta y listos para copiar.
+	The colours, the grid and the cursor of the drawing. The sample follows the settings.	Los colores, la rejilla y el cursor del dibujo. La muestra cambia con los ajustes.
+	How points are found and marked while you draw.	Cómo se encuentran y se marcan los puntos al dibujar.
+	How objects are picked and how the picked ones look.	Cómo se eligen los objetos y cómo se ven los elegidos.
+	The areas you drag to select, and what lights up under the cursor.	Las áreas que arrastras para seleccionar y lo que se ilumina bajo el cursor.
+	The format of new drawings, automatic saves and backup copies.	El formato de los dibujos nuevos, el guardado automático y las copias de seguridad.
+	The system's	El del sistema
+	The drawing keeps its own background	El dibujo conserva su propio fondo
+	Menus, palettes, dialogs and the command line	Menús, paletas, diálogos y la línea de comandos
+	Menus that fade in and smooth scrolling	Menús que aparecen poco a poco y desplazamiento suave
+	Lines of earlier commands above the one you type	Líneas de órdenes anteriores sobre la que escribes
+	Wheel	Rueda
+	Zooms in	Acerca
+	Zooms out	Aleja
+	Zoom direction	Sentido del zoom
+	What turning the wheel away from you does	Qué ocurre al girar la rueda hacia delante
+	How far one step of the wheel goes	Cuánto avanza cada paso de la rueda
+	How long the button is held to open the menu	Cuánto hay que mantener el botón para abrir el menú
+	Either	Según el caso
+	Menu if there are options	Menú si hay opciones
+	Colours	Colores
+	The theme's	El del tema
+	Black	Negro
+	Graphite	Grafito
+	Blueprint	Cianotipo
+	Cream	Crema
+	The grid and the crosshair adapt to it	La rejilla y el cursor en cruz se adaptan
+	Another colour	Otro color
+	For the background of the model	Para el fondo del modelo
+	Only on screen; it is not plotted	Solo en pantalla; no se imprime
+	Crosshair	Cursor en cruz
+	Small	Pequeño
+	Medium	Medio
+	Edge to edge	De lado a lado
+	As a share of the height of the drawing area	En proporción a la altura del área de dibujo
+	Exact size	Tamaño exacto
+	Fine	Fino
+	Thick	Grueso
+	Easier to follow on a big screen	Más fácil de seguir en una pantalla grande
+	Crosshair weight	Grosor del cursor en cruz
+	Crosshair colour	Color del cursor en cruz
+	By default it contrasts with what is under it	Por defecto contrasta con lo que tiene debajo
+	Grid	Rejilla
+	Lines	Líneas
+	Dots	Puntos
+	The isometric grid is always in lines	La rejilla isométrica siempre es de líneas
+	Grid style	Estilo de la rejilla
+	Faint	Tenue
+	Strong	Marcado
+	How much it stands out from the background	Cuánto destaca sobre el fondo
+	Grid contrast	Contraste de la rejilla
+	On the drawing	Sobre el dibujo
+	What is shown	Lo que se muestra
+	Click one to show it or hide it	Haz clic en uno para mostrarlo u ocultarlo
+	Show lineweights	Mostrar grosores de línea
+	Draws each line with its own thickness	Dibuja cada línea con su propio grosor
+	Object snap markers	Marcadores de referencia a objetos
+	The mark on a point that was found	La marca sobre un punto encontrado
+	Marker colour	Color del marcador
+	Also of the tracking paths	También de las líneas de rastreo
+	Show the name of the point	Mostrar el nombre del punto
+	Endpoint, Midpoint, Center… beside the marker	Punto final, Punto medio, Centro… junto al marcador
+	Snap to hatches	Referencia a sombreados
+	Object snaps also find the lines of a hatch	Las referencias a objetos también encuentran las líneas de un sombreado
+	While you draw	Mientras dibujas
+	Type lengths and angles beside the cursor	Escribe longitudes y ángulos junto al cursor
+	More drafting aids	Más ayudas al dibujo
+	The square that must touch an object to pick it	El cuadrado que debe tocar un objeto para elegirlo
+	Picking one object of a group picks them all	Al elegir un objeto de un grupo se eligen todos
+	The outline of the selected objects	El contorno de los objetos seleccionados
+	The handles that move and stretch an object	Los tiradores que mueven y estiran un objeto
+	Grip colour	Color de los pinzamientos
+	With more objects than this, none shows its grips	Con más objetos que estos, ninguno muestra sus pinzamientos
+	Fills the area while you drag it	Rellena el área mientras la arrastras
+	Picks what is wholly inside	Elige lo que queda entero dentro
+	Picks everything it touches	Elige todo lo que toca
+	Lights up the object under the cursor	Ilumina el objeto bajo el cursor
+	New drawings	Dibujos nuevos
+	For drawings with no file yet	Para dibujos que aún no tienen archivo
+	Safety copies	Copias de seguridad
+	0 minutes turns automatic save off	0 minutos desactiva el guardado automático
+	The file before the last save, with the .bak extension	El archivo anterior al último guardado, con la extensión .bak
+	Mouse	Ratón
+	Drawing Area	Área de dibujo
+	Visual Effects	Efectos visuales
+	Start-up	Al arrancar
+	Takes effect the next time Forja starts	Se aplica la próxima vez que arranque Forja
 	Maximize Viewport	Maximizar ventana gráfica
 	Minimize Viewport	Minimizar ventana gráfica
 	Redefine Block with Attributes	Redefinir bloque con atributos

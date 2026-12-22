@@ -2,124 +2,122 @@
 //! only through the OPTIONS JSON form (`app.run("options", …)`), so the dialog, scripts and the
 //! control channel share one path. Changes apply at once.
 //!
-//! The open tab is part of the dialog name (`"options:selection"`), so `ui.set` can show any tab.
+//! The pages are the engineering suite's: what changes how something looks is picked from
+//! pictures, and the pages about the drawing area open with a sample that the drawing area's own
+//! code paints. The open page is part of the dialog name (`"options:selection"`), so `ui.set` can
+//! show any of them.
 
-use egui::{Color32, RichText, Sense, Stroke, vec2};
+mod pictures;
+
+use egui::{Color32, DragValue, RichText, Stroke, Ui, vec2};
 use serde_json::{Map, Value, json};
 
+use super::{CommandClick, IdleClick};
 use crate::CadApp;
 use crate::animation::AnimationPref;
-use crate::ndl_widgets::NdlUi as _;
-use crate::theme::{ThemePref, Tokens};
-use nodalia_theme::engineering::preferences as prefs;
+use crate::canvas::{Subject, preview};
+use crate::theme::{GridStrength, GridStyle, ThemePref, Tokens};
+use nodalia_theme::engineering::preferences::pictures as pics;
+use nodalia_theme::engineering::preferences::{self as prefs, Card, Cx};
+use nodalia_theme::{Accent, Mode};
 
-/// The tabs: (id in the dialog name, label).
-pub(super) const TABS: [(&str, &str); 6] = [
-    ("display", "Display"),
-    ("preferences", "User Preferences"),
-    ("profiles", "Profiles"),
-    ("files", "Open and Save"),
-    ("drafting", "Drafting"),
-    ("selection", "Selection"),
+/// The pages: (id in the dialog name, label, icon).
+pub(super) const TABS: [(&str, &str, &str); 9] = [
+    ("display", "Display", "appearance"),
+    ("preferences", "User Preferences", "user"),
+    ("mouse", "Mouse", "select"),
+    ("profiles", "Profiles", "users"),
+    ("canvas", "Drawing Area", "grid"),
+    ("drafting", "Drafting", "osnap"),
+    ("selection", "Selection", "select-objects"),
+    ("effects", "Visual Effects", "marquee"),
+    ("files", "Open and Save", "save"),
 ];
 
-/// The sidebar group a tab sits in, as Circuito and Ábaco group theirs: how the app looks and
+/// The sidebar group a page sits in, as Circuito and Ábaco group theirs: how the app looks and
 /// behaves, then what the drawing work needs.
 fn group(id: &str) -> &'static str {
     match id {
-        "files" | "drafting" | "selection" => crate::tl!("Design"),
-        _ => crate::tl!("Interface"),
+        "display" | "preferences" | "mouse" | "profiles" => crate::tl!("Interface"),
+        _ => crate::tl!("Design"),
     }
 }
 
-/// What a tab's settings are called, so the search finds the tab that holds one.
-fn tab_keywords(id: &str) -> String {
-    let words: &[&str] = match id {
-        "files" => &[
-            crate::tl!("Save new drawings as"),
-            crate::tl!("Default save version"),
-            crate::tl!("Units of new drawings"),
-            crate::tl!("Automatic save every"),
-            crate::tl!("Backup copy"),
-            crate::tl!("Automatic save file location"),
-        ],
-        "drafting" => &[crate::tl!("Object snap marker size"), crate::tl!("Object snap aperture"), crate::tl!("Major grid line every")],
-        "selection" => &[
-            crate::tl!("Object selection limit for display of grips"),
-            crate::tl!("Window selection color:"),
-            crate::tl!("Crossing selection color:"),
-        ],
-        "preferences" => &[
-            crate::tl!("Interface language"),
-            crate::tl!("Largest array"),
-            crate::tl!("Time-sensitive right-click: a quick click is Enter, holding opens the menu"),
-            crate::tl!("Open on the Start page instead of a new drawing"),
-            crate::tl!("Show the loading banner while Forja opens"),
-        ],
-        "profiles" => &[],
-        _ => &[
-            crate::tl!("Interface theme"),
-            crate::tl!("Animation effects"),
-            crate::tl!("Interface scale"),
-            crate::tl!("Model background"),
-            crate::tl!("Layout paper"),
-            crate::tl!("Crosshair size"),
-            crate::tl!("Command line history"),
-            crate::tl!("Mouse wheel zoom speed"),
-        ],
-    };
-    words.join(" ")
+/// The sentence under the title of a page.
+fn about(id: &str) -> &'static str {
+    match id {
+        "display" => crate::tl!("The colours, the size and the movement of the whole window."),
+        "preferences" => crate::tl!("The language and the limits that suit you."),
+        "mouse" => crate::tl!("What the wheel and the right button do over the drawing."),
+        "profiles" => crate::tl!("Your settings, kept for your account and ready to copy."),
+        "canvas" => crate::tl!("The colours, the grid and the cursor of the drawing. The sample follows the settings."),
+        "drafting" => crate::tl!("How points are found and marked while you draw."),
+        "selection" => crate::tl!("How objects are picked and how the picked ones look."),
+        "effects" => crate::tl!("The areas you drag to select, and what lights up under the cursor."),
+        _ => crate::tl!("The format of new drawings, automatic saves and backup copies."),
+    }
 }
 
-/// Show the Options dialog (`name` is `"options"` or `"options:<tab>"`).
+/// What a page works with: the app as it is, and what the page asks to change.
+struct Page<'a> {
+    app: &'a CadApp,
+    /// The OPTIONS JSON call that makes the changes.
+    changes: Map<String, Value>,
+    /// Commands to run with `{"on": …}`: what shows on the drawing is not an OPTIONS setting.
+    toggles: Vec<(&'static str, bool)>,
+    /// A command to start interactively.
+    start: Option<&'static str>,
+}
+
+/// Show the Options dialog (`name` is `"options"` or `"options:<page>"`).
 pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool) {
-    let tab = name.strip_prefix("options:").and_then(|t| TABS.iter().find(|(id, _)| *id == t)).map_or("display", |(id, _)| *id);
-    let mut changes = Map::new();
+    let tab = name.strip_prefix("options:").and_then(|t| TABS.iter().find(|(id, ..)| *id == t)).map_or("display", |(id, ..)| *id);
+    let mut page = Page { app, changes: Map::new(), toggles: Vec::new(), start: None };
     let mut next_tab = None;
-    let mut start = None;
     let mut close = false;
     let look = crate::menus::look();
-    let width = (ctx.content_rect().width() - 80.0).clamp(560.0, 860.0);
-    let height = (ctx.content_rect().height() - 190.0).clamp(280.0, 520.0);
+    let room = ctx.content_rect().size();
+    // One size for every page: only a small window makes it smaller.
+    let width = (room.x - 80.0).clamp(560.0, 940.0);
+    let height = (room.y - 210.0).clamp(280.0, 600.0);
     let frame = nodalia_theme::engineering::island(&look)
         .inner_margin(16)
         .stroke(Stroke::new(1.0, nodalia_theme::for_egui::color(look.palette.border_subtle)));
-    let about = nodalia_theme::engineering::about_look(&look);
+    let heading = nodalia_theme::engineering::about_look(&look);
     let response = crate::modal::instant(ctx, egui::Id::unique("cc_options")).frame(frame).show(ctx, |ui| {
-        ui.set_width(width.min(ctx.content_rect().width() - 40.0));
-        close = nodalia_theme::about::heading(ui, &about, crate::tl!("Options"), egui::Id::NULL.with("forja.options.close")).closed;
+        ui.set_width(width.min(room.x - 40.0));
+        close = nodalia_theme::about::heading(ui, &heading, crate::tl!("Options"), egui::Id::NULL.with("forja.options.close")).closed;
         ui.add_space(6.0);
-        let pages: Vec<prefs::Page> = TABS.iter().map(|(id, label)| prefs::Page::new(id, crate::i18n::t(label), group(id))).collect();
+        let pages: Vec<prefs::Page> =
+            TABS.iter().map(|(id, label, icon)| prefs::Page::new(id, crate::i18n::t(label), group(id)).icon(icon).about(about(id))).collect();
         let mut state = ui.data(|d| d.get_temp::<prefs::State>(egui::Id::NULL.with("forja_options_state"))).unwrap_or_default();
         if state.query.is_empty() {
             state.page = tab.to_owned();
         }
         let before = state.page.clone();
         let labels = prefs::Labels { search: crate::tl!("Search settings"), no_match: crate::tl!("No setting matches") };
-        ui.allocate_ui(vec2(width - 40.0, height), |ui| {
-            prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| {
-                let words = tab_keywords(id);
-                cx.block(ui, &words, |ui| match id {
-                    "files" => files(app, ui, &mut changes),
-                    "drafting" => drafting(app, ui, &mut changes, &mut start),
-                    "selection" => selection(app, ui, &mut changes),
-                    "preferences" => preferences(app, ui, &mut changes),
-                    "profiles" => profiles(app, ui, &mut changes),
-                    _ => display(app, ui, &mut changes),
-                });
+        ui.allocate_ui(vec2(ui.available_width(), height), |ui| {
+            prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| match id {
+                "preferences" => page.preferences(ui, cx),
+                "mouse" => page.mouse(ui, cx),
+                "profiles" => page.profiles(ui, cx),
+                "canvas" => page.canvas(ui, cx),
+                "drafting" => page.drafting(ui, cx),
+                "selection" => page.selection(ui, cx),
+                "effects" => page.effects(ui, cx),
+                "files" => page.files(ui, cx),
+                _ => page.display(ui, cx),
             });
         });
         if state.page != before {
-            next_tab = TABS.iter().find(|(id, _)| *id == state.page).map(|(id, _)| *id);
+            next_tab = TABS.iter().find(|(id, ..)| *id == state.page).map(|(id, ..)| *id);
         }
         ui.data_mut(|d| d.insert_temp(egui::Id::NULL.with("forja_options_state"), state));
         ui.add_space(6.0);
         ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
     });
-    if response.should_close() {
-        close = true;
-    }
-    if close {
+    let Page { changes, toggles, start, .. } = page;
+    if close || response.should_close() {
         *open = false;
     }
     if let Some(t) = next_tab {
@@ -128,644 +126,608 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
     if !changes.is_empty() {
         let _ = app.run("options", Value::Object(changes));
     }
+    for (id, on) in toggles {
+        let _ = app.run(id, json!({ "on": on }));
+    }
     if let Some(id) = start {
         app.start(id);
     }
 }
 
-fn grid(ui: &mut egui::Ui, id: &str, add: impl FnOnce(&mut egui::Ui)) {
-    egui::Grid::new(id).num_columns(2).spacing(vec2(14.0, 8.0)).show(ui, add);
+// --- Rows ---------------------------------------------------------------------------------------
+
+/// Name `response` by the label of its row, for a screen reader: the shared row draws its label
+/// after the control, so the control cannot point at it.
+fn named(response: egui::Response, label: &str) -> egui::Response {
+    response.ctx.accesskit_node_builder(response.id, |node| node.set_label(label));
+    response
 }
 
-fn hint(ui: &mut egui::Ui, text: &str) {
-    ui.label(RichText::new(text).small().color(Tokens::get().text_dim));
+/// A number, dragged or typed.
+fn number<N: egui::emath::Numeric>(
+    ui: &mut Ui,
+    cx: &Cx,
+    (label, hint): (&str, &str),
+    value: &mut N,
+    range: std::ops::RangeInclusive<N>,
+    suffix: &str,
+) -> bool {
+    let field = |ui: &mut Ui| named(ui.add(DragValue::new(value).range(range).suffix(suffix)), label).changed();
+    cx.row(ui, label.trim_end_matches(':'), hint, field).unwrap_or(false)
 }
 
-fn theme_label(t: ThemePref) -> &'static str {
-    match t {
-        ThemePref::System => crate::tl!("Use System Setting"),
-        ThemePref::Light => crate::tl!("Light"),
-        ThemePref::Dark => crate::tl!("Dark"),
-    }
+/// A size: a slider and its value.
+fn size<N: egui::emath::Numeric>(
+    ui: &mut Ui,
+    cx: &Cx,
+    (label, hint): (&str, &str),
+    value: &mut N,
+    range: std::ops::RangeInclusive<N>,
+    suffix: &str,
+) -> bool {
+    let controls = |ui: &mut Ui| {
+        // From the right edge: the value, then the slider before it.
+        let field = named(ui.add(DragValue::new(value).range(range.clone()).max_decimals(0).suffix(suffix)), label).changed();
+        ui.spacing_mut().slider_width = 180.0;
+        let slider = named(crate::ndl_widgets::slider(ui, value, range, true), label).changed();
+        field || slider
+    };
+    cx.row(ui, label.trim_end_matches(':'), hint, controls).unwrap_or(false)
 }
 
-fn animations_label(a: AnimationPref) -> &'static str {
-    match a {
-        AnimationPref::System => crate::tl!("Use System Setting"),
-        AnimationPref::On => crate::tl!("On"),
-        AnimationPref::Off => crate::tl!("Off"),
-    }
-}
-
-/// A colour button, its hex value and a Default button; a change goes into `changes` under `key`.
-/// `label` is the visible row label, so a screen reader names the colour well by it.
-fn color_row(ui: &mut egui::Ui, current: Option<Color32>, default: Color32, key: &str, changes: &mut Map<String, Value>, label: egui::Id) {
-    ui.horizontal(|ui| {
+/// A colour: the well, its hex value and a button back to the default. `Some(None)` is the default.
+fn colour(ui: &mut Ui, cx: &Cx, (label, hint): (&str, &str), current: Option<Color32>, default: Color32) -> Option<Option<Color32>> {
+    cx.row(ui, label, hint, |ui| {
         let shown = current.unwrap_or(default);
-        let mut rgb = [shown.r(), shown.g(), shown.b()];
-        if ui.color_edit_button_srgb(&mut rgb).labelled_by(label).changed() {
-            changes.insert(key.into(), json!(super::hex(Color32::from_rgb(rgb[0], rgb[1], rgb[2]))));
+        let mut picked = None;
+        if ui.add_enabled(current.is_some(), egui::Button::new(crate::tl!("Default"))).clicked() {
+            picked = Some(None);
         }
         ui.monospace(super::hex(shown));
-        if ui.add_enabled(current.is_some(), egui::Button::new(crate::tl!("Default"))).clicked() {
-            changes.insert(key.into(), Value::Null);
+        let mut rgb = [shown.r(), shown.g(), shown.b()];
+        if named(ui.color_edit_button_srgb(&mut rgb), label).changed() {
+            picked = Some(Some(Color32::from_rgb(rgb[0], rgb[1], rgb[2])));
         }
-    });
+        picked
+    })
+    .flatten()
 }
 
-/// A square of `side` points in `color` on the drawing-area background (marker and pickbox
-/// previews).
-fn preview_square(ui: &mut egui::Ui, side: f32, color: Color32) {
-    let t = Tokens::get();
-    let (rect, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
-    let p = ui.painter();
-    p.rect_filled(rect, 3.0, t.canvas);
-    let side = side.clamp(1.0, 32.0);
-    p.rect_stroke(egui::Rect::from_center_size(rect.center(), vec2(side, side)), 0.0, Stroke::new(2.0, color), egui::StrokeKind::Middle);
+/// The place of `value` in `values`; past the end when it is none of them, so no card is marked.
+fn position<T: PartialEq>(values: &[T], value: &T) -> usize {
+    values.iter().position(|v| v == value).unwrap_or(values.len())
 }
 
-/// Display tab: interface theme, animation preference and scale, drawing-area colours, crosshair size, history length and the system-cursor option; edits accumulate in `changes`.
-fn display(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    grid(ui, "options_display", |ui| {
-        let theme_caption = ui.label(crate::tl!("Interface theme"));
-        let mut theme = app.ui.theme;
-        let theme_combo = crate::ndl_widgets::combo("options_theme").selected_text(theme_label(theme)).show_ui(ui, |ui| {
-            for t in ThemePref::ALL {
-                ui.selectable_value(&mut theme, t, theme_label(t));
+/// Backgrounds to pick at a glance; any other colour goes in the row below them.
+const BACKGROUNDS: [Option<Color32>; 6] = [
+    None,
+    Some(Color32::BLACK),
+    Some(Color32::from_rgb(0x3a, 0x40, 0x49)),
+    Some(Color32::from_rgb(0x14, 0x30, 0x4f)),
+    Some(Color32::WHITE),
+    Some(Color32::from_rgb(0xfb, 0xf6, 0xe6)),
+];
+
+const SCALES: [u16; 6] = [75, 100, 125, 150, 200, 300];
+
+impl Page<'_> {
+    fn set(&mut self, key: &str, value: impl Into<Value>) {
+        self.changes.insert(key.into(), value.into());
+    }
+
+    fn set_colour(&mut self, key: &str, picked: Option<Option<Color32>>) {
+        if let Some(c) = picked {
+            self.set(key, c.map_or(Value::Null, |c| json!(super::hex(c))));
+        }
+    }
+
+    /// A switch for a system variable that is 0 or 1.
+    fn flag(&mut self, ui: &mut Ui, cx: &Cx, (label, hint): (&str, &str), key: &str, mut on: bool) {
+        if cx.switch(ui, label, hint, &mut on) {
+            self.set(key, i32::from(on));
+        }
+    }
+
+    fn sample(&self, ui: &mut Ui, cx: &Cx, subject: Subject) {
+        cx.preview(ui, 190.0, |painter, rect| preview(self.app, painter, rect, subject));
+    }
+
+    // --- Interface ------------------------------------------------------------------------------
+
+    fn display(&mut self, ui: &mut Ui, cx: &Cx) {
+        cx.section(ui, crate::tl!("Window"), |ui| {
+            let values = [ThemePref::Light, ThemePref::Dark, ThemePref::System];
+            let (light, dark) = (pics::theme(Mode::Light, Accent::Forja), pics::theme(Mode::Dark, Accent::Forja));
+            let system = pics::theme_system(Accent::Forja);
+            let cards =
+                [Card::new(crate::tl!("Light"), &light), Card::new(crate::tl!("Dark"), &dark), Card::new(crate::tl!("The system's"), &system)];
+            let at = position(&values, &self.app.ui.theme);
+            let picked = cx.cards(ui, crate::tl!("Interface theme"), crate::tl!("The drawing keeps its own background"), &cards, at);
+            if let Some(t) = picked.and_then(|i| values.get(i)) {
+                self.set("theme", t.as_str());
+            }
+
+            let drawn = SCALES.map(|n| pics::interface_size(f32::from(n) / 100.0));
+            let names = SCALES.map(|n| format!("{n} %"));
+            let cards: Vec<Card> = names.iter().zip(&drawn).map(|(name, picture)| Card::new(name, picture)).collect();
+            let now = (self.app.options.interface_scale * 100.0).round() as u16;
+            let picked = cx.cards(
+                ui,
+                crate::tl!("Interface scale"),
+                crate::tl!("Menus, palettes, dialogs and the command line"),
+                &cards,
+                position(&SCALES, &now),
+            );
+            if let Some(n) = picked.and_then(|i| SCALES.get(i)) {
+                self.set("interfaceScale", f64::from(*n) / 100.0);
+            }
+
+            let values = [AnimationPref::On, AnimationPref::Off, AnimationPref::System];
+            let (moves, still) = (pics::motion(true), pics::motion(false));
+            let cards = [
+                Card::new(crate::tl!("On"), &moves),
+                Card::new(crate::tl!("Off"), &still),
+                Card::new(crate::tl!("The system's"), &pictures::motion_system),
+            ];
+            let at = position(&values, &self.app.ui.animations);
+            let picked = cx.cards(ui, crate::tl!("Animation effects"), crate::tl!("Menus that fade in and smooth scrolling"), &cards, at);
+            if let Some(a) = picked.and_then(|i| values.get(i)) {
+                self.set("animations", a.as_str());
             }
         });
-        theme_combo.response.labelled_by(theme_caption.id);
-        if theme != app.ui.theme {
-            changes.insert("theme".into(), json!(theme.as_str()));
-        }
-        ui.end_row();
-
-        let animations_caption = ui.label(crate::tl!("Animation effects"));
-        let mut animations = app.ui.animations;
-        let animations_combo = crate::ndl_widgets::combo("options_animations").selected_text(animations_label(animations)).show_ui(ui, |ui| {
-            for a in AnimationPref::ALL {
-                ui.selectable_value(&mut animations, a, animations_label(a));
+        cx.section(ui, crate::tl!("Command Line"), |ui| {
+            let mut lines = self.app.ui.history_lines;
+            let words = (crate::tl!("Command line history"), crate::tl!("Lines of earlier commands above the one you type"));
+            if number(ui, cx, words, &mut lines, 0..=crate::cmdline::MAX_LINES, "") {
+                self.set("historyLines", lines);
             }
         });
-        animations_combo.response.labelled_by(animations_caption.id);
-        if animations != app.ui.animations {
-            changes.insert("animations".into(), json!(animations.as_str()));
-        }
-        ui.end_row();
+    }
 
-        let scale_caption = ui.label(crate::tl!("Interface scale"));
-        let scale = app.options.interface_scale;
-        let percent = |s: f32| format!("{} %", (s * 100.0).round());
-        let scale_combo = crate::ndl_widgets::combo("options_interface_scale").selected_text(percent(scale)).show_ui(ui, |ui| {
-            for n in [75u16, 100, 125, 150, 175, 200, 250, 300] {
-                let s = f32::from(n) / 100.0;
-                if ui.selectable_label((scale - s).abs() < 1e-4, format!("{n} %")).clicked() && (scale - s).abs() >= 1e-4 {
-                    changes.insert("interfaceScale".into(), json!(s));
+    /// Interface language, the largest array and what happens when Forja starts.
+    fn preferences(&mut self, ui: &mut Ui, cx: &Cx) {
+        let label = crate::tl!("Interface language");
+        let mut lang = self.app.ui.interface_language;
+        cx.row(ui, label, "", |ui| {
+            let combo = crate::ndl_widgets::combo("options_language").selected_text(lang.name()).show_ui(ui, |ui| {
+                for p in crate::i18n::Preference::for_picker() {
+                    ui.selectable_value(&mut lang, p, p.name());
+                }
+            });
+            named(combo.response, label);
+        });
+        if lang != self.app.ui.interface_language {
+            self.set("interfaceLanguage", lang.code());
+        }
+        let label = crate::tl!("Largest array");
+        let mut max = self.app.session.settings.maxarray;
+        let changed = cx.row(ui, label, crate::tl!("An array that would create more objects than this is refused."), |ui| {
+            let suffix = format!(" {}", crate::tl!("objects"));
+            named(ui.add(DragValue::new(&mut max).range(100..=10_000_000).speed(1000.0).suffix(suffix)), label).changed()
+        });
+        if changed == Some(true) {
+            self.set("MAXARRAY", max);
+        }
+        cx.section(ui, crate::tl!("Start-up"), |ui| {
+            let mut home = self.app.ui.start_on_home;
+            let next = crate::tl!("Takes effect the next time Forja starts");
+            if cx.switch(ui, crate::tl!("Open on the Start page instead of a new drawing"), next, &mut home) {
+                self.set("startOnHome", home);
+            }
+            // The web build has no settings folder to keep the choice in, and shows no banner.
+            if cfg!(not(target_arch = "wasm32")) {
+                let mut banner = nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref());
+                if cx.switch(ui, crate::tl!("Show the loading banner while Forja opens"), next, &mut banner) {
+                    self.set("loadingBanner", banner);
                 }
             }
         });
-        scale_combo.response.labelled_by(scale_caption.id);
-        ui.end_row();
+    }
 
-        let background_caption = ui.label(crate::tl!("Model background"));
-        color_row(ui, app.options.model_background, Tokens::DARK.canvas, "modelBackground", changes, background_caption.id);
-        ui.end_row();
-
-        let paper_caption = ui.label(crate::tl!("Layout paper"));
-        color_row(ui, app.options.paper_background, Tokens::DARK.paper, "paperBackground", changes, paper_caption.id);
-        ui.end_row();
-
-        let crosshair_caption = ui.label(crate::tl!("Crosshair size"));
-        ui.horizontal(|ui| {
-            let mut size = app.session.settings.cursorsize;
-            // The slider's own value box is a separate spin button: name both halves with the row label.
-            let slider = crate::ndl_widgets::slider(ui, &mut size, 1.0..=100.0, true).labelled_by(crosshair_caption.id);
-            let field = ui.add(egui::DragValue::new(&mut size).range(1.0..=100.0).max_decimals(0).suffix(" %")).labelled_by(crosshair_caption.id);
-            if slider.changed() || field.changed() {
-                changes.insert("CURSORSIZE".into(), json!(size));
+    /// The wheel, and Right-Click Customization: the time-sensitive right-click and its duration,
+    /// and what a right-click does in Default, Edit and Command modes.
+    fn mouse(&mut self, ui: &mut Ui, cx: &Cx) {
+        let o = &self.app.options;
+        cx.section(ui, crate::tl!("Wheel"), |ui| {
+            let cards = [Card::new(crate::tl!("Zooms in"), &pictures::wheel_in), Card::new(crate::tl!("Zooms out"), &pictures::wheel_out)];
+            let picked = cx.cards(
+                ui,
+                crate::tl!("Zoom direction"),
+                crate::tl!("What turning the wheel away from you does"),
+                &cards,
+                usize::from(o.wheel_reversed),
+            );
+            if let Some(i) = picked {
+                self.set("wheelReversed", i == 1);
+            }
+            let mut zoom = self.app.session.settings.zoomfactor;
+            let words = (crate::tl!("Mouse wheel zoom speed"), crate::tl!("How far one step of the wheel goes"));
+            if size(ui, cx, words, &mut zoom, 3..=100, "") {
+                self.set("ZOOMFACTOR", zoom);
+            }
+            let mut shown = self.app.ui.system_cursor;
+            let words = (
+                crate::tl!("Keep the system cursor visible over the drawing area"),
+                crate::tl!("Screen magnifiers, screen readers and recorders follow the system cursor."),
+            );
+            if cx.switch(ui, words.0, words.1, &mut shown) {
+                self.set("systemCursor", shown);
             }
         });
-        ui.end_row();
-
-        let zoom_caption = ui.label(crate::tl!("Mouse wheel zoom speed"));
-        let mut zoom = app.session.settings.zoomfactor;
-        if ui.add(egui::DragValue::new(&mut zoom).range(3..=100)).labelled_by(zoom_caption.id).changed() {
-            changes.insert("ZOOMFACTOR".into(), json!(zoom));
-        }
-        ui.end_row();
-
-        let history_caption = ui.label(crate::tl!("Command line history"));
-        let mut lines = app.ui.history_lines;
-        if ui.add(egui::DragValue::new(&mut lines).range(0..=crate::cmdline::MAX_LINES)).labelled_by(history_caption.id).changed() {
-            changes.insert("historyLines".into(), json!(lines));
-        }
-        ui.end_row();
-    });
-    ui.add_space(6.0);
-    let mut system_cursor = app.ui.system_cursor;
-    if ui.check(&mut system_cursor, crate::tl!("Keep the system cursor visible over the drawing area")).changed() {
-        changes.insert("systemCursor".into(), json!(system_cursor));
+        cx.section(ui, crate::tl!("Right-Click Customization"), |ui| {
+            let mut timed = o.time_sensitive_right_click;
+            let words = (
+                crate::tl!("Turn on time-sensitive right-click"),
+                crate::tl!("While a command runs, a quick click is Enter and a longer click opens the shortcut menu."),
+            );
+            if cx.switch(ui, words.0, words.1, &mut timed) {
+                self.set("timeSensitiveRightClick", timed);
+            }
+            if o.time_sensitive_right_click {
+                let mut ms = o.right_click_hold_ms;
+                let words = (crate::tl!("Longer click duration:"), crate::tl!("How long the button is held to open the menu"));
+                if number(ui, cx, words, &mut ms, super::RIGHT_CLICK_DURATIONS, " ms") {
+                    self.set("rightClickDuration", ms);
+                }
+            } else {
+                let values = CommandClick::ALL;
+                let cards = [
+                    Card::new(crate::tl!("ENTER"), &pictures::enter_key),
+                    Card::new(crate::tl!("Shortcut Menu"), &pictures::shortcut_menu),
+                    Card::new(crate::tl!("Either"), &pictures::menu_or_enter).note(crate::tl!("Menu if there are options")),
+                ];
+                let at = position(&values, &o.right_click_command);
+                let picked = cx.cards(ui, crate::tl!("Command Mode"), crate::tl!("While a command runs:"), &cards, at);
+                if let Some(c) = picked.and_then(|i| values.get(i)) {
+                    self.set("rightClickCommand", c.as_str());
+                }
+            }
+            for (title, note, key, current) in [
+                (crate::tl!("Default Mode"), crate::tl!("No objects selected and no command running:"), "rightClickDefault", o.right_click_default),
+                (crate::tl!("Edit Mode"), crate::tl!("Objects selected and no command running:"), "rightClickEdit", o.right_click_edit),
+            ] {
+                let values = IdleClick::ALL;
+                let cards = [
+                    Card::new(crate::tl!("Repeat last command"), &pictures::repeat),
+                    Card::new(crate::tl!("Shortcut Menu"), &pictures::shortcut_menu),
+                ];
+                let picked = cx.cards(ui, title, note, &cards, position(&values, &current));
+                if let Some(c) = picked.and_then(|i| values.get(i)) {
+                    self.set(key, c.as_str());
+                }
+            }
+        });
     }
-    hint(ui, crate::tl!("Screen magnifiers, screen readers and recorders follow the system cursor."));
-}
 
-/// Files tab: save format and default version, new-drawing units, autosave interval and autosave file location; edits accumulate in `changes`.
-fn files(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    grid(ui, "options_files", |ui| {
-        save_format_row(ui, app, changes);
-        ui.end_row();
-        save_version_row(ui, app, changes);
-        ui.end_row();
-        units_row(ui, app, changes);
-        ui.end_row();
-        autosave_row(ui, changes);
-        ui.end_row();
-        backup_row(ui, changes);
-        ui.end_row();
-        savefile_row(ui, changes);
-        ui.end_row();
-    });
-    hint(ui, crate::tl!("New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE)."));
-    hint(ui, crate::tl!("A drawing opened from a file keeps that file's format."));
-    hint(ui, crate::tl!("Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off."));
-}
+    fn profiles(&mut self, ui: &mut Ui, cx: &Cx) {
+        let kept = crate::tl!(
+            "Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
+        );
+        let label = crate::tl!("Copy as JSON");
+        if cx.row(ui, label, kept, |ui| ui.button(label).clicked()) == Some(true) {
+            ui.ctx().copy_text(serde_json::to_string_pretty(&super::report(self.app)).unwrap_or_default());
+        }
+        let label = crate::tl!("Reset to Defaults");
+        if cx.row(ui, label, crate::tl!("Reset keeps the interface language."), |ui| ui.button(label).clicked()) == Some(true) {
+            self.set("reset", true);
+        }
+    }
 
-fn save_format_row(ui: &mut egui::Ui, app: &CadApp, changes: &mut Map<String, Value>) {
-    ui.label(crate::tl!("Save new drawings as"));
-    ui.horizontal(|ui| {
-        for f in crate::SaveFormat::ALL {
-            let label = match f {
+    // --- Design ---------------------------------------------------------------------------------
+
+    fn canvas(&mut self, ui: &mut Ui, cx: &Cx) {
+        self.sample(ui, cx, Subject::Area);
+        let o = &self.app.options;
+        let plain = Tokens::of(crate::theme::active());
+        cx.section(ui, crate::tl!("Colours"), |ui| {
+            let drawn = BACKGROUNDS.map(|c| pictures::background(c.unwrap_or(plain.canvas)));
+            let names = [
+                crate::tl!("The theme's"),
+                crate::tl!("Black"),
+                crate::tl!("Graphite"),
+                crate::tl!("Blueprint"),
+                crate::tl!("White"),
+                crate::tl!("Cream"),
+            ];
+            let cards: Vec<Card> = names.iter().zip(&drawn).map(|(name, picture)| Card::new(name, picture)).collect();
+            let hint = crate::tl!("The grid and the crosshair adapt to it");
+            let picked = cx.cards(ui, crate::tl!("Model background"), hint, &cards, position(&BACKGROUNDS, &o.model_background));
+            self.set_colour("modelBackground", picked.and_then(|i| BACKGROUNDS.get(i).copied()));
+            let words = (crate::tl!("Another colour"), crate::tl!("For the background of the model"));
+            self.set_colour("modelBackground", colour(ui, cx, words, o.model_background, plain.canvas));
+            let words = (crate::tl!("Layout paper"), crate::tl!("Only on screen; it is not plotted"));
+            self.set_colour("paperBackground", colour(ui, cx, words, o.paper_background, plain.paper));
+        });
+        cx.section(ui, crate::tl!("Crosshair"), |ui| {
+            let values = [5.0, 25.0, 100.0];
+            let drawn = values.map(pictures::crosshair);
+            let cards = [
+                Card::new(crate::tl!("Small"), &drawn[0]),
+                Card::new(crate::tl!("Medium"), &drawn[1]),
+                Card::new(crate::tl!("Edge to edge"), &drawn[2]),
+            ];
+            let mut length = self.app.session.settings.cursorsize;
+            let hint = crate::tl!("As a share of the height of the drawing area");
+            let picked = cx.cards(ui, crate::tl!("Crosshair size"), hint, &cards, position(&values, &length));
+            if let Some(v) = picked.and_then(|i| values.get(i)) {
+                self.set("CURSORSIZE", *v);
+            }
+            if size(ui, cx, (crate::tl!("Exact size"), ""), &mut length, 1.0..=100.0, " %") {
+                self.set("CURSORSIZE", length);
+            }
+            let values = [1.0_f32, 2.0, 3.0];
+            let drawn = values.map(pictures::crosshair_width);
+            let cards =
+                [Card::new(crate::tl!("Fine"), &drawn[0]), Card::new(crate::tl!("Medium"), &drawn[1]), Card::new(crate::tl!("Thick"), &drawn[2])];
+            let hint = crate::tl!("Easier to follow on a big screen");
+            let picked = cx.cards(ui, crate::tl!("Crosshair weight"), hint, &cards, position(&values, &o.crosshair_width));
+            if let Some(v) = picked.and_then(|i| values.get(i)) {
+                self.set("crosshairWidth", *v);
+            }
+            let words = (crate::tl!("Crosshair colour"), crate::tl!("By default it contrasts with what is under it"));
+            let plain = o.model_background.map_or(plain, |bg| plain.with_model_background(bg));
+            self.set_colour("crosshairColor", colour(ui, cx, words, o.crosshair_color, plain.crosshair));
+        });
+        cx.section(ui, crate::tl!("Grid"), |ui| {
+            let values = GridStyle::ALL;
+            let cards = [Card::new(crate::tl!("Lines"), &pictures::grid_lines), Card::new(crate::tl!("Dots"), &pictures::grid_dots)];
+            let hint = crate::tl!("The isometric grid is always in lines");
+            let picked = cx.cards(ui, crate::tl!("Grid style"), hint, &cards, position(&values, &o.grid_style));
+            if let Some(v) = picked.and_then(|i| values.get(i)) {
+                self.set("gridStyle", v.as_str());
+            }
+            let values = GridStrength::ALL;
+            let drawn = values.map(pictures::grid_strength);
+            let cards =
+                [Card::new(crate::tl!("Faint"), &drawn[0]), Card::new(crate::tl!("Normal"), &drawn[1]), Card::new(crate::tl!("Strong"), &drawn[2])];
+            let hint = crate::tl!("How much it stands out from the background");
+            let picked = cx.cards(ui, crate::tl!("Grid contrast"), hint, &cards, position(&values, &o.grid_strength));
+            if let Some(v) = picked.and_then(|i| values.get(i)) {
+                self.set("gridStrength", v.as_str());
+            }
+            let mut major = self.app.session.settings.gridmajor;
+            let suffix = format!(" {}", crate::tl!("lines"));
+            if number(ui, cx, (crate::tl!("Major grid line every"), ""), &mut major, 1..=100, &suffix) {
+                self.set("GRIDMAJOR", major);
+            }
+        });
+        cx.section(ui, crate::tl!("On the drawing"), |ui| {
+            let st = &self.app.ui;
+            let tiles = [
+                (Card::new(crate::tl!("ViewCube"), &pictures::view_cube), st.show_viewcube),
+                (Card::new(crate::tl!("UCS Icon"), &pictures::ucs_icon), st.show_ucs_icon),
+                (Card::new(crate::tl!("Command Line"), &pictures::command_line), st.show_command_line),
+            ];
+            let ids =
+                [("ui.toggle.viewcube", st.show_viewcube), ("ui.toggle.ucsicon", st.show_ucs_icon), ("ui.toggle.cmdline", st.show_command_line)];
+            let picked = cx.tiles(ui, crate::tl!("What is shown"), crate::tl!("Click one to show it or hide it"), &tiles);
+            if let Some((id, on)) = picked.and_then(|i| ids.get(i)) {
+                self.toggles.push((id, !on));
+            }
+            let words = (crate::tl!("Show lineweights"), crate::tl!("Draws each line with its own thickness"));
+            self.flag(ui, cx, words, "LWDISPLAY", self.app.session.settings.lwdisplay);
+        });
+    }
+
+    fn drafting(&mut self, ui: &mut Ui, cx: &Cx) {
+        self.sample(ui, cx, Subject::Snap);
+        let (o, st) = (&self.app.options, &self.app.session.settings);
+        let plain = Tokens::of(crate::theme::active());
+        cx.section(ui, crate::tl!("Object snap markers"), |ui| {
+            let mut marker = o.snap_marker_size;
+            let words = (crate::tl!("Object snap marker size"), crate::tl!("The mark on a point that was found"));
+            if size(ui, cx, words, &mut marker, super::SNAP_MARKER_SIZES, "") {
+                self.set("snapMarkerSize", marker);
+            }
+            let words = (crate::tl!("Marker colour"), crate::tl!("Also of the tracking paths"));
+            self.set_colour("snapColor", colour(ui, cx, words, o.snap_color, plain.snap));
+            let mut names = o.snap_names;
+            let words = (crate::tl!("Show the name of the point"), crate::tl!("Endpoint, Midpoint, Center… beside the marker"));
+            if cx.switch(ui, words.0, words.1, &mut names) {
+                self.set("snapNames", names);
+            }
+            let mut aperture = st.aperture;
+            let words = (
+                crate::tl!("Object snap aperture"),
+                crate::tl!("The aperture is how near the cursor must come to a point for an object snap to find it."),
+            );
+            if size(ui, cx, words, &mut aperture, 1.0..=50.0, " px") {
+                self.set("APERTURE", aperture);
+            }
+            let words = (crate::tl!("Snap to hatches"), crate::tl!("Object snaps also find the lines of a hatch"));
+            self.flag(ui, cx, words, "OSNAPHATCH", st.osnaphatch);
+        });
+        cx.section(ui, crate::tl!("While you draw"), |ui| {
+            let words = (crate::tl!("Dynamic Input"), crate::tl!("Type lengths and angles beside the cursor"));
+            let mut on = st.dynmode;
+            if cx.switch(ui, words.0, words.1, &mut on) {
+                self.set("DYNMODE", if on { 3 } else { 0 });
+            }
+            let label = crate::tl!("Drafting Settings...");
+            let hint = crate::tl!("Snap, grid, polar tracking and Dynamic Input:");
+            if cx.row(ui, crate::tl!("More drafting aids"), hint.trim_end_matches(':'), |ui| ui.button(label).clicked()) == Some(true) {
+                self.start = Some("dsettings");
+            }
+        });
+    }
+
+    fn selection(&mut self, ui: &mut Ui, cx: &Cx) {
+        self.sample(ui, cx, Subject::Selection);
+        let (o, st) = (&self.app.options, &self.app.session.settings);
+        let plain = Tokens::of(crate::theme::active());
+        cx.section(ui, crate::tl!("Selection modes"), |ui| {
+            let mut pickbox = st.pickbox;
+            let words = (crate::tl!("Pickbox size"), crate::tl!("The square that must touch an object to pick it"));
+            if size(ui, cx, words, &mut pickbox, 0.0..=50.0, " px") {
+                self.set("PICKBOX", pickbox);
+            }
+            self.flag(ui, cx, (crate::tl!("Select objects first, then choose a command"), ""), "PICKFIRST", st.pickfirst);
+            let mut shift_adds = !st.pickadd;
+            if cx.switch(ui, crate::tl!("Hold Shift to add to the selection"), "", &mut shift_adds) {
+                self.set("PICKADD", i32::from(!shift_adds));
+            }
+            let mut two_clicks = !st.pickdrag;
+            let words = (crate::tl!("Select using two clicks only"), crate::tl!("Define each corner of the selection window with a separate click."));
+            if cx.switch(ui, words.0, words.1, &mut two_clicks) {
+                self.set("PICKDRAG", if two_clicks { 0 } else { 2 });
+            }
+            let mut grouping = st.pickstyle & 1 != 0;
+            if cx.switch(ui, crate::tl!("Object grouping"), crate::tl!("Picking one object of a group picks them all"), &mut grouping) {
+                self.set("PICKSTYLE", (st.pickstyle & !1) | u8::from(grouping));
+            }
+            self.flag(ui, cx, (crate::tl!("Show Quick Properties for selected objects"), ""), "QPMODE", st.qpmode);
+            let words = (crate::tl!("Selection effect color"), crate::tl!("The outline of the selected objects"));
+            self.set_colour("selectionColor", colour(ui, cx, words, o.selection_color, plain.selection));
+        });
+        cx.section(ui, crate::tl!("Grips"), |ui| {
+            self.flag(ui, cx, (crate::tl!("Show grips"), crate::tl!("The handles that move and stretch an object")), "GRIPS", st.grips > 0);
+            let mut grip = st.gripsize;
+            if size(ui, cx, (crate::tl!("Grip size"), ""), &mut grip, 1.0..=20.0, " px") {
+                self.set("GRIPSIZE", grip);
+            }
+            self.set_colour("gripColor", colour(ui, cx, (crate::tl!("Grip colour"), ""), o.grip_color, plain.grip));
+            let mut limit = st.gripobjlimit;
+            let words = (crate::tl!("Object selection limit for display of grips"), crate::tl!("With more objects than this, none shows its grips"));
+            if number(ui, cx, words, &mut limit, 0..=32_767, "") {
+                self.set("GRIPOBJLIMIT", limit);
+            }
+        });
+    }
+
+    /// The selection area (window and crossing fills) and what lights up under the cursor
+    /// (SELECTIONPREVIEW, PREVIEWFILTER).
+    fn effects(&mut self, ui: &mut Ui, cx: &Cx) {
+        self.sample(ui, cx, Subject::Effects);
+        let st = &self.app.session.settings;
+        cx.section(ui, crate::tl!("Selection Area Effect"), |ui| {
+            self.flag(
+                ui,
+                cx,
+                (crate::tl!("Indicate selection area"), crate::tl!("Fills the area while you drag it")),
+                "SELECTIONAREA",
+                st.selectionarea,
+            );
+            for (label, hint, key, current) in [
+                (crate::tl!("Window selection color:"), crate::tl!("Picks what is wholly inside"), "WINDOWAREACOLOR", st.windowareacolor),
+                (crate::tl!("Crossing selection color:"), crate::tl!("Picks everything it touches"), "CROSSINGAREACOLOR", st.crossingareacolor),
+            ] {
+                if let Some(aci) = palette_colour(ui, cx, (label, hint), current) {
+                    self.set(key, aci);
+                }
+            }
+            let mut opacity = st.selectionareaopacity;
+            if size(ui, cx, (crate::tl!("Selection area opacity:"), ""), &mut opacity, 0..=100, " %") {
+                self.set("SELECTIONAREAOPACITY", opacity);
+            }
+        });
+        cx.section(ui, crate::tl!("Selection preview"), |ui| {
+            let (mut asking, mut idle) = (st.selectionpreview & 2 != 0, st.selectionpreview & 1 != 0);
+            let hint = crate::tl!("Lights up the object under the cursor");
+            let a = cx.switch(ui, crate::tl!("When a command is active"), hint, &mut asking);
+            let b = cx.switch(ui, crate::tl!("When no command is active"), hint, &mut idle);
+            if a || b {
+                self.set("SELECTIONPREVIEW", u8::from(idle) | (u8::from(asking) << 1));
+            }
+        });
+        cx.section(ui, crate::tl!("Selection Preview Filter"), |ui| {
+            for (bit, label) in [
+                (1u8, crate::tl!("Objects on locked layers")),
+                (2, crate::tl!("Xrefs")),
+                (4, crate::tl!("Tables")),
+                (32, crate::tl!("Groups")),
+                (8, crate::tl!("Multiline text")),
+                (16, crate::tl!("Hatches")),
+            ] {
+                // PREVIEWFILTER holds what is left out; the switch says what lights up.
+                let mut lit = st.previewfilter & bit == 0;
+                if cx.switch(ui, label, "", &mut lit) {
+                    self.set("PREVIEWFILTER", if lit { st.previewfilter & !bit } else { st.previewfilter | bit });
+                }
+            }
+        });
+    }
+
+    fn files(&mut self, ui: &mut Ui, cx: &Cx) {
+        let (ui_state, st) = (&self.app.ui, &self.app.session.settings);
+        cx.section(ui, crate::tl!("New drawings"), |ui| {
+            let values = crate::SaveFormat::ALL;
+            let names = values.map(|f| match f {
                 crate::SaveFormat::Dxf => crate::tl!("DXF"),
                 crate::SaveFormat::Dwg => crate::tl!("DWG"),
-            };
-            if ui.choice(app.ui.save_format == f, label).clicked() && app.ui.save_format != f {
-                changes.insert("saveFormat".into(), json!(f.as_str()));
-            }
-        }
-    });
-}
-
-fn save_version_row(ui: &mut egui::Ui, app: &CadApp, changes: &mut Map<String, Value>) {
-    let version_caption = ui.label(crate::tl!("Default save version"));
-    let current = crate::SaveVersion::parse(&app.ui.save_version).unwrap_or_default();
-    let mut version = current;
-    let version_combo = crate::ndl_widgets::combo("options_save_version").selected_text(version.year()).show_ui(ui, |ui| {
-        for v in crate::SaveVersion::ALL {
-            ui.selectable_value(&mut version, v, v.year());
-        }
-    });
-    version_combo.response.labelled_by(version_caption.id);
-    if version != current {
-        changes.insert("saveVersion".into(), json!(version.year()));
-    }
-}
-
-fn units_row(ui: &mut egui::Ui, app: &CadApp, changes: &mut Map<String, Value>) {
-    ui.label(crate::tl!("Units of new drawings"));
-    ui.horizontal(|ui| {
-        let metric = app.session.settings.measureinit;
-        if ui.choice(!metric, crate::tl!("Imperial (inches)")).clicked() && metric {
-            changes.insert("MEASUREINIT".into(), json!(0));
-        }
-        if ui.choice(metric, crate::tl!("Metric (millimetres)")).clicked() && !metric {
-            changes.insert("MEASUREINIT".into(), json!(1));
-        }
-    });
-}
-
-fn autosave_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    let minutes_caption = ui.label(crate::tl!("Automatic save every"));
-    let mut minutes = forja_engine::autosave::savetime();
-    let max = forja_engine::autosave::MAX_SAVETIME;
-    if ui.add(egui::DragValue::new(&mut minutes).range(0..=max).suffix(format!(" {}", crate::tl!("min")))).labelled_by(minutes_caption.id).changed() {
-        changes.insert("SAVETIME".into(), json!(minutes));
-    }
-}
-
-/// ISAVEBAK: keep the previous file as `<name>.bak` when saving over a drawing.
-fn backup_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    ui.label(crate::tl!("Backup copy"));
-    let mut bak = forja_engine::autosave::isavebak();
-    // Text in a grid does not wrap unless told to, and this label is wider than the column in some
-    // languages. The point less is egui's rounding of text widths.
-    let toggled = ui.scope(|ui| {
-        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
-        ui.set_max_width(ui.available_width() - 1.0);
-        ui.check(&mut bak, crate::tl!("Create backup copy with each save")).changed()
-    });
-    if toggled.inner {
-        changes.insert("ISAVEBAK".into(), json!(i32::from(bak)));
-    }
-}
-
-fn savefile_row(ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    let savefile_label = ui.label(crate::tl!("Automatic save file location"));
-    // Edited as text; the folder changes when the field loses focus.
-    let id = egui::Id::unique("cc_options_savefilepath");
-    let current = forja_engine::autosave::savefilepath();
-    let mut path = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
-    let r = ui
-        .add(egui::TextEdit::singleline(&mut path).frame(crate::theme::field()).desired_width(ui.available_width().min(330.0)))
-        .labelled_by(savefile_label.id);
-    if r.changed() {
-        ui.data_mut(|d| d.insert_temp(id, path.clone()));
-    }
-    if r.lost_focus() {
-        ui.data_mut(|d| d.remove::<String>(id));
-        if path.trim() != current {
-            changes.insert("SAVEFILEPATH".into(), json!(path.trim()));
-        }
-    }
-}
-
-/// Drafting tab: object-snap marker size and aperture previews plus the Drafting Settings entry; edits accumulate in `changes` and the entry may request a command through `start`.
-fn drafting(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>, start: &mut Option<&'static str>) {
-    let t = Tokens::get();
-    grid(ui, "options_drafting", |ui| {
-        let marker_caption = ui.label(crate::tl!("Object snap marker size"));
-        ui.horizontal(|ui| {
-            let mut size = app.options.snap_marker_size;
-            let slider = crate::ndl_widgets::slider(ui, &mut size, super::SNAP_MARKER_SIZES, true).labelled_by(marker_caption.id);
-            let field = ui.add(egui::DragValue::new(&mut size).range(super::SNAP_MARKER_SIZES).max_decimals(0)).labelled_by(marker_caption.id);
-            if slider.changed() || field.changed() {
-                changes.insert("snapMarkerSize".into(), json!(size));
-            }
-            preview_square(ui, size, t.snap);
-        });
-        ui.end_row();
-
-        let aperture_caption = ui.label(crate::tl!("Object snap aperture"));
-        ui.horizontal(|ui| {
-            let mut aperture = app.session.settings.aperture;
-            let slider = crate::ndl_widgets::slider(ui, &mut aperture, 1.0..=50.0, true).labelled_by(aperture_caption.id);
-            let field = ui.add(egui::DragValue::new(&mut aperture).range(1.0..=50.0).max_decimals(0).suffix(" px")).labelled_by(aperture_caption.id);
-            if slider.changed() || field.changed() {
-                changes.insert("APERTURE".into(), json!(aperture));
-            }
-            preview_square(ui, aperture as f32, t.crosshair);
-        });
-        ui.end_row();
-        ui.end_row();
-    });
-    hint(ui, crate::tl!("The aperture is how near the cursor must come to a point for an object snap to find it."));
-    ui.add_space(6.0);
-    grid(ui, "options_drafting_grid", |ui| {
-        let major_caption = ui.label(crate::tl!("Major grid line every"));
-        let mut major = app.session.settings.gridmajor;
-        if ui.add(egui::DragValue::new(&mut major).range(1..=100).suffix(format!(" {}", crate::tl!("lines")))).labelled_by(major_caption.id).changed()
-        {
-            changes.insert("GRIDMAJOR".into(), json!(major));
-        }
-        ui.end_row();
-    });
-    ui.add_space(8.0);
-    ui.horizontal(|ui| {
-        ui.label(crate::tl!("Snap, grid, polar tracking and Dynamic Input:"));
-        if ui.button(crate::tl!("Drafting Settings...")).clicked() {
-            *start = Some("dsettings");
-        }
-    });
-}
-
-/// Selection tab: pickbox and selection-mode controls, selection preview/area effects and the Visual Effect Settings window; edits accumulate in `changes`.
-fn selection(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    let t = Tokens::get();
-    let st = &app.session.settings;
-    let mut effects = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::unique(VISUAL_EFFECTS)).unwrap_or(false));
-    ui.columns(2, |cols| {
-        let [left, right] = cols else { return };
-        // Left: how objects are picked.
-        let pickbox_caption = heading(left, crate::tl!("Pickbox size"));
-        left.horizontal(|ui| {
-            let mut pickbox = st.pickbox;
-            let slider = crate::ndl_widgets::slider(ui, &mut pickbox, 0.0..=50.0, true).labelled_by(pickbox_caption.id);
-            let field = ui.add(egui::DragValue::new(&mut pickbox).range(0.0..=50.0).max_decimals(0).suffix(" px")).labelled_by(pickbox_caption.id);
-            if slider.changed() || field.changed() {
-                changes.insert("PICKBOX".into(), json!(pickbox));
-            }
-            preview_square(ui, (pickbox * 3.0) as f32, t.crosshair);
-        });
-        left.add_space(8.0);
-        heading(left, crate::tl!("Selection modes"));
-        let mut pickfirst = st.pickfirst;
-        if left.check(&mut pickfirst, crate::tl!("Select objects first, then choose a command")).changed() {
-            changes.insert("PICKFIRST".into(), json!(i32::from(pickfirst)));
-        }
-        let mut shift_adds = !st.pickadd;
-        if left.check(&mut shift_adds, crate::tl!("Hold Shift to add to the selection")).changed() {
-            changes.insert("PICKADD".into(), json!(i32::from(!shift_adds)));
-        }
-        let mut grouping = st.pickstyle & 1 != 0;
-        let mut two_clicks = !st.pickdrag;
-        if left
-            .check(&mut two_clicks, crate::tl!("Select using two clicks only"))
-            .on_hover_text(crate::tl!("Define each corner of the selection window with a separate click."))
-            .changed()
-        {
-            changes.insert("PICKDRAG".into(), json!(if two_clicks { 0 } else { 2 }));
-        }
-        if left.check(&mut grouping, crate::tl!("Object grouping")).changed() {
-            changes.insert("PICKSTYLE".into(), json!((st.pickstyle & !1) | u8::from(grouping)));
-        }
-        let mut qp = st.qpmode;
-        if left.check(&mut qp, crate::tl!("Show Quick Properties for selected objects")).changed() {
-            changes.insert("QPMODE".into(), json!(i32::from(qp)));
-        }
-        left.add_space(4.0);
-        let selection_caption = left.label(crate::tl!("Selection effect color"));
-        color_row(
-            left,
-            app.options.selection_color,
-            crate::theme::Tokens::of(crate::theme::active()).selection,
-            "selectionColor",
-            changes,
-            selection_caption.id,
-        );
-
-        // Right: grips and the preview under the cursor.
-        let grip_caption = heading(right, crate::tl!("Grip size"));
-        right.horizontal(|ui| {
-            let mut grip = st.gripsize;
-            let slider = crate::ndl_widgets::slider(ui, &mut grip, 1.0..=20.0, true).labelled_by(grip_caption.id);
-            let field = ui.add(egui::DragValue::new(&mut grip).range(1.0..=20.0).max_decimals(0).suffix(" px")).labelled_by(grip_caption.id);
-            if slider.changed() || field.changed() {
-                changes.insert("GRIPSIZE".into(), json!(grip));
-            }
-            preview_square(ui, (grip * 2.0) as f32, t.grip);
-        });
-        right.add_space(8.0);
-        heading(right, crate::tl!("Grips"));
-        let mut grips = st.grips > 0;
-        if right.check(&mut grips, crate::tl!("Show grips")).changed() {
-            changes.insert("GRIPS".into(), json!(u8::from(grips)));
-        }
-        right.horizontal(|ui| {
-            let mut limit = st.gripobjlimit;
-            let field = ui.add_enabled(st.grips > 0, egui::DragValue::new(&mut limit).range(0..=32_767));
-            let caption = ui.add(egui::Label::new(crate::tl!("Object selection limit for display of grips")).wrap());
-            if field.labelled_by(caption.id).changed() {
-                changes.insert("GRIPOBJLIMIT".into(), json!(limit));
-            }
-        });
-        right.add_space(8.0);
-        heading(right, crate::tl!("Preview"));
-        right.label(crate::tl!("Selection preview"));
-        let (mut asking, mut idle) = (st.selectionpreview & 2 != 0, st.selectionpreview & 1 != 0);
-        let a = right.check(&mut asking, crate::tl!("When a command is active")).changed();
-        let b = right.check(&mut idle, crate::tl!("When no command is active")).changed();
-        if a || b {
-            changes.insert("SELECTIONPREVIEW".into(), json!(u8::from(idle) | (u8::from(asking) << 1)));
-        }
-        if right.button(crate::tl!("Visual Effect Settings...")).clicked() {
-            effects = true;
-        }
-    });
-    if effects {
-        visual_effects(ui.ctx(), st, &mut effects, changes);
-    }
-    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(VISUAL_EFFECTS), effects));
-}
-
-/// Whether the Visual Effect Settings window is open (egui temp data).
-const VISUAL_EFFECTS: &str = "cc_options_visual_effects";
-
-/// Strong (bold) label for section headings in the Options Selection tab and the Visual Effect Settings window.
-fn heading(ui: &mut egui::Ui, text: &str) -> egui::Response {
-    ui.label(RichText::new(text).strong())
-}
-
-/// Visual Effect Settings: the selection area (window and crossing fills) and the objects the
-/// cursor never highlights (PREVIEWFILTER). Changes apply at once, as on the Options tabs.
-fn visual_effects(ctx: &egui::Context, st: &forja_engine::Settings, open: &mut bool, changes: &mut Map<String, Value>) {
-    let mut close = false;
-    crate::ndl_window::Window::new(crate::tl!("Visual Effect Settings"))
-        .id(egui::Id::unique("cc_visual_effects"))
-        .open(open)
-        .resizable(false)
-        .collapsible(false)
-        .pivot(egui::Align2::CENTER_CENTER)
-        .default_pos(ctx.content_rect().center())
-        .show(ctx, |ui| {
-            ui.columns(2, |cols| {
-                let [left, right] = cols else { return };
-                heading(left, crate::tl!("Selection Area Effect"));
-                let mut area = st.selectionarea;
-                if left.check(&mut area, crate::tl!("Indicate selection area")).changed() {
-                    changes.insert("SELECTIONAREA".into(), json!(i32::from(area)));
-                }
-                left.add_enabled_ui(st.selectionarea, |ui| {
-                    let window_caption = ui.label(crate::tl!("Window selection color:"));
-                    aci_row(ui, st.windowareacolor, "WINDOWAREACOLOR", changes, window_caption.id);
-                    let crossing_caption = ui.label(crate::tl!("Crossing selection color:"));
-                    aci_row(ui, st.crossingareacolor, "CROSSINGAREACOLOR", changes, crossing_caption.id);
-                    let opacity_caption = ui.label(crate::tl!("Selection area opacity:"));
-                    ui.horizontal(|ui| {
-                        let mut opacity = st.selectionareaopacity;
-                        let slider = crate::ndl_widgets::slider(ui, &mut opacity, 0..=100, false).labelled_by(opacity_caption.id);
-                        let field = ui.add(egui::DragValue::new(&mut opacity).range(0..=100)).labelled_by(opacity_caption.id);
-                        if slider.changed() || field.changed() {
-                            changes.insert("SELECTIONAREAOPACITY".into(), json!(opacity));
-                        }
-                    });
-                });
-
-                heading(right, crate::tl!("Selection Preview Filter"));
-                right.label(crate::tl!("Exclude:"));
-                for (bit, label) in [
-                    (1u8, crate::tl!("Objects on locked layers")),
-                    (2, crate::tl!("Xrefs")),
-                    (4, crate::tl!("Tables")),
-                    (32, crate::tl!("Groups")),
-                    (8, crate::tl!("Multiline text")),
-                    (16, crate::tl!("Hatches")),
-                ] {
-                    let mut on = st.previewfilter & bit != 0;
-                    if right.check(&mut on, label).changed() {
-                        changes.insert("PREVIEWFILTER".into(), json!(if on { st.previewfilter | bit } else { st.previewfilter & !bit }));
-                    }
-                }
             });
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(crate::tl!("Close")).clicked() {
-                        close = true;
+            let hint = crate::tl!("A drawing opened from a file keeps that file's format.");
+            let picked = cx.choice(ui, crate::tl!("Save new drawings as"), hint, &names, position(&values, &ui_state.save_format));
+            if let Some(f) = picked.and_then(|i| values.get(i)) {
+                self.set("saveFormat", f.as_str());
+            }
+
+            let label = crate::tl!("Default save version");
+            let current = crate::SaveVersion::parse(&ui_state.save_version).unwrap_or_default();
+            let mut version = current;
+            cx.row(ui, label, crate::tl!("For drawings with no file yet"), |ui| {
+                let combo = crate::ndl_widgets::combo("options_save_version").selected_text(version.year()).show_ui(ui, |ui| {
+                    for v in crate::SaveVersion::ALL {
+                        ui.selectable_value(&mut version, v, v.year());
                     }
                 });
+                named(combo.response, label);
             });
+            if version != current {
+                self.set("saveVersion", version.year());
+            }
+
+            let cards =
+                [Card::new(crate::tl!("Imperial (inches)"), &pictures::imperial), Card::new(crate::tl!("Metric (millimetres)"), &pictures::metric)];
+            let hint = crate::tl!("New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).");
+            let picked = cx.cards(ui, crate::tl!("Units of new drawings"), hint, &cards, usize::from(st.measureinit));
+            if let Some(i) = picked {
+                self.set("MEASUREINIT", i);
+            }
         });
-    if close {
-        *open = false;
+        cx.section(ui, crate::tl!("Safety copies"), |ui| {
+            let mut minutes = forja_engine::autosave::savetime();
+            let words = (crate::tl!("Automatic save every"), crate::tl!("0 minutes turns automatic save off"));
+            if number(ui, cx, words, &mut minutes, 0..=forja_engine::autosave::MAX_SAVETIME, &format!(" {}", crate::tl!("min"))) {
+                self.set("SAVETIME", minutes);
+            }
+            self.savefile(ui, cx);
+            let words = (crate::tl!("Create backup copy with each save"), crate::tl!("The file before the last save, with the .bak extension"));
+            self.flag(ui, cx, words, "ISAVEBAK", forja_engine::autosave::isavebak());
+        });
+    }
+
+    /// The folder of automatic saves, edited as text: it changes when the field loses focus.
+    fn savefile(&mut self, ui: &mut Ui, cx: &Cx) {
+        let label = crate::tl!("Automatic save file location");
+        let id = egui::Id::unique("cc_options_savefilepath");
+        let current = forja_engine::autosave::savefilepath();
+        let mut path = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| current.clone());
+        let done = cx.row(ui, label, "", |ui| {
+            let field = egui::TextEdit::singleline(&mut path).frame(crate::theme::field()).desired_width(330.0);
+            let r = named(ui.add(field), label);
+            if r.changed() {
+                ui.data_mut(|d| d.insert_temp(id, path.clone()));
+            }
+            r.lost_focus()
+        });
+        if done == Some(true) {
+            ui.data_mut(|d| d.remove::<String>(id));
+            if path.trim() != current {
+                self.set("SAVEFILEPATH", path.trim());
+            }
+        }
     }
 }
 
-/// A colour by its index (ACI 1-255): a swatch and the number; a change goes into `changes`.
-fn aci_row(ui: &mut egui::Ui, current: u8, key: &str, changes: &mut Map<String, Value>, label: egui::Id) {
-    ui.horizontal(|ui| {
+/// A colour of the drawing palette (ACI 1–255): a swatch and its number.
+fn palette_colour(ui: &mut Ui, cx: &Cx, (label, hint): (&str, &str), current: u8) -> Option<u8> {
+    let mut value = current;
+    let changed = cx.row(ui, label.trim_end_matches(':'), hint, |ui| {
+        let changed = named(ui.add(DragValue::new(&mut value).range(1..=255).prefix(format!("{} ", crate::tl!("Color")))), label).changed();
         let c = forja_color::aci_rgb(current);
-        let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), egui::Sense::hover());
-        ui.painter().rect_filled(r, 2.0, Color32::from_rgb(c.0, c.1, c.2));
-        let mut v = current;
-        if ui.add(egui::DragValue::new(&mut v).range(1..=255).prefix(format!("{} ", crate::tl!("Color")))).labelled_by(label).changed() {
-            changes.insert(key.into(), json!(v));
-        }
+        let (r, _) = ui.allocate_exact_size(vec2(20.0, 20.0), egui::Sense::hover());
+        ui.painter().rect_filled(r, 5.0, Color32::from_rgb(c.0, c.1, c.2));
+        changed
     });
-}
-
-/// Preferences tab: interface language, largest-array limit, time-sensitive right-click and the Right-Click Customization window; edits accumulate in `changes`.
-fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    let mut right_click = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::unique(RIGHT_CLICK)).unwrap_or(false));
-    grid(ui, "options_preferences", |ui| {
-        let language_caption = ui.label(crate::tl!("Interface language"));
-        let mut lang = app.ui.interface_language;
-        let language_combo = crate::ndl_widgets::combo("options_language").selected_text(lang.name()).show_ui(ui, |ui| {
-            for p in crate::i18n::Preference::for_picker() {
-                ui.selectable_value(&mut lang, p, p.name());
-            }
-        });
-        language_combo.response.labelled_by(language_caption.id);
-        if lang != app.ui.interface_language {
-            changes.insert("interfaceLanguage".into(), json!(lang.code()));
-        }
-        ui.end_row();
-
-        let array_caption = ui.label(crate::tl!("Largest array"));
-        let mut max = app.session.settings.maxarray;
-        if ui
-            .add(egui::DragValue::new(&mut max).range(100..=10_000_000).speed(1000.0).suffix(format!(" {}", crate::tl!("objects"))))
-            .labelled_by(array_caption.id)
-            .changed()
-        {
-            changes.insert("MAXARRAY".into(), json!(max));
-        }
-        ui.end_row();
-    });
-    hint(ui, crate::tl!("An array that would create more objects than this is refused."));
-    ui.add_space(6.0);
-    let mut home = app.ui.start_on_home;
-    if ui.check(&mut home, crate::tl!("Open on the Start page instead of a new drawing")).changed() {
-        changes.insert("startOnHome".into(), json!(home));
-    }
-    // The web build has no settings folder to keep the choice in, and shows no banner.
-    if cfg!(not(target_arch = "wasm32")) {
-        let mut banner = nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref());
-        if ui.check(&mut banner, crate::tl!("Show the loading banner while Forja opens")).changed() {
-            changes.insert("loadingBanner".into(), json!(banner));
-        }
-    }
-    hint(ui, crate::tl!("Both take effect the next time Forja starts."));
-    ui.add_space(6.0);
-    let mut timed = app.options.time_sensitive_right_click;
-    if ui.check(&mut timed, crate::tl!("Time-sensitive right-click: a quick click is Enter, holding opens the menu")).changed() {
-        changes.insert("timeSensitiveRightClick".into(), json!(timed));
-    }
-    hint(ui, crate::tl!("Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode."));
-    if ui.button(crate::tl!("Right-Click Customization...")).clicked() {
-        right_click = true;
-    }
-    if right_click {
-        right_click_window(&app.options, ui.ctx(), &mut right_click, changes);
-    }
-    ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(RIGHT_CLICK), right_click));
-}
-
-/// Whether the Right-Click Customization window is open (egui temp data).
-const RIGHT_CLICK: &str = "cc_options_right_click";
-
-/// Right-Click Customization (Options ▸ User Preferences): the time-sensitive right-click and its
-/// duration, and what a right-click does in Default, Edit and Command modes. Changes apply at
-/// once, as on the Options tabs.
-fn right_click_window(o: &super::UiOptions, ctx: &egui::Context, open: &mut bool, changes: &mut Map<String, Value>) {
-    use super::{CommandClick, IdleClick};
-    let mut close = false;
-    // Options is a modal, which blocks windows beneath it, so this opens as a modal on top of it.
-    let look = crate::menus::look();
-    let frame = nodalia_theme::engineering::island(&look)
-        .inner_margin(16)
-        .stroke(Stroke::new(1.0, nodalia_theme::for_egui::color(look.palette.border_subtle)));
-    let about = nodalia_theme::engineering::about_look(&look);
-    let response = crate::modal::instant(ctx, egui::Id::unique("cc_right_click")).frame(frame).show(ctx, |ui| {
-        ui.set_width(460.0);
-        if nodalia_theme::about::heading(ui, &about, crate::tl!("Right-Click Customization"), egui::Id::NULL.with("forja.rightclick.close")).closed {
-            close = true;
-        }
-        ui.add_space(6.0);
-        ui.set_width(460.0);
-        let mut timed = o.time_sensitive_right_click;
-        if ui.check(&mut timed, crate::tl!("Turn on time-sensitive right-click")).changed() {
-            changes.insert("timeSensitiveRightClick".into(), json!(timed));
-        }
-        ui.add_enabled_ui(o.time_sensitive_right_click, |ui| {
-            ui.horizontal(|ui| {
-                ui.add_space(20.0);
-                let caption = ui.label(crate::tl!("Longer click duration:"));
-                let mut ms = o.right_click_hold_ms;
-                let range = super::RIGHT_CLICK_DURATIONS;
-                if ui.add(egui::DragValue::new(&mut ms).range(range).speed(10.0)).labelled_by(caption.id).changed() {
-                    changes.insert("rightClickDuration".into(), json!(ms));
-                }
-                ui.label(crate::tl!("milliseconds"));
-            });
-            hint(ui, crate::tl!("While a command runs, a quick click is Enter and a longer click opens the shortcut menu."));
-        });
-        ui.add_space(6.0);
-        for (title, note, key, current) in [
-            (crate::tl!("Default Mode"), crate::tl!("No objects selected and no command running:"), "rightClickDefault", o.right_click_default),
-            (crate::tl!("Edit Mode"), crate::tl!("Objects selected and no command running:"), "rightClickEdit", o.right_click_edit),
-        ] {
-            heading(ui, title);
-            ui.group(|ui| {
-                ui.set_width(ui.available_width());
-                hint(ui, note);
-                for (choice, label) in [(IdleClick::Repeat, crate::tl!("Repeat last command")), (IdleClick::Menu, crate::tl!("Shortcut Menu"))] {
-                    if ui.choice(current == choice, label).clicked() && current != choice {
-                        changes.insert(key.into(), json!(choice.as_str()));
-                    }
-                }
-            });
-        }
-        ui.add_enabled_ui(!o.time_sensitive_right_click, |ui| {
-            heading(ui, crate::tl!("Command Mode"));
-            ui.group(|ui| {
-                ui.set_width(ui.available_width());
-                hint(ui, crate::tl!("While a command runs:"));
-                for (choice, label) in [
-                    (CommandClick::Enter, crate::tl!("ENTER")),
-                    (CommandClick::Menu, crate::tl!("Shortcut Menu: always enabled")),
-                    (CommandClick::MenuWithOptions, crate::tl!("Shortcut Menu: enabled when command options are present")),
-                ] {
-                    if ui.choice(o.right_click_command == choice, label).clicked() && o.right_click_command != choice {
-                        changes.insert("rightClickCommand".into(), json!(choice.as_str()));
-                    }
-                }
-            });
-        });
-        ui.separator();
-        ui.horizontal(|ui| {
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button(crate::tl!("Close")).clicked() {
-                    close = true;
-                }
-            });
-        });
-    });
-    if close || response.should_close() {
-        *open = false;
-    }
-}
-
-fn profiles(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
-    ui.label(crate::tl!(
-        "Forja keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
-    ));
-    ui.add_space(8.0);
-    ui.horizontal(|ui| {
-        if ui.button(crate::tl!("Reset to Defaults")).clicked() {
-            changes.insert("reset".into(), json!(true));
-        }
-        if ui.button(crate::tl!("Copy as JSON")).clicked() {
-            ui.ctx().copy_text(serde_json::to_string_pretty(&super::report(app)).unwrap_or_default());
-        }
-    });
-    hint(ui, crate::tl!("Reset keeps the interface language."));
+    (changed == Some(true)).then_some(value)
 }

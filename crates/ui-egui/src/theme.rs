@@ -323,6 +323,77 @@ pub struct Canvas {
     pub snap_marker: f32,
     /// The colour selected objects are highlighted in.
     pub selection: Option<Color32>,
+    /// The colour of the crosshair; `None` contrasts with what is under it.
+    pub crosshair: Option<Color32>,
+    /// How thick the crosshair is, in points.
+    pub crosshair_width: f32,
+    /// The colour of object snap markers and tracking paths.
+    pub snap: Option<Color32>,
+    /// Whether the name of an object snap shows beside its marker.
+    pub snap_name: bool,
+    pub grip: Option<Color32>,
+    pub grid_style: GridStyle,
+    pub grid_strength: GridStrength,
+}
+
+/// What the drawing grid is made of.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GridStyle {
+    #[default]
+    Lines,
+    /// A dot at every crossing. The isometric grid stays in lines.
+    Dots,
+}
+
+impl GridStyle {
+    pub const ALL: [GridStyle; 2] = [GridStyle::Lines, GridStyle::Dots];
+
+    /// The JSON name.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            GridStyle::Lines => "lines",
+            GridStyle::Dots => "dots",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<GridStyle> {
+        GridStyle::ALL.into_iter().find(|c| c.as_str().eq_ignore_ascii_case(s.trim()))
+    }
+}
+
+/// How much the drawing grid stands out from the background.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GridStrength {
+    Faint,
+    #[default]
+    Normal,
+    Strong,
+}
+
+impl GridStrength {
+    pub const ALL: [GridStrength; 3] = [GridStrength::Faint, GridStrength::Normal, GridStrength::Strong];
+
+    /// The JSON name.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            GridStrength::Faint => "faint",
+            GridStrength::Normal => "normal",
+            GridStrength::Strong => "strong",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<GridStrength> {
+        GridStrength::ALL.into_iter().find(|c| c.as_str().eq_ignore_ascii_case(s.trim()))
+    }
+
+    /// `line` over the background `bg`, nearer to it or further away.
+    pub fn apply(self, bg: Color32, line: Color32) -> Color32 {
+        match self {
+            GridStrength::Faint => mix(bg, line, 0.5),
+            GridStrength::Normal => line,
+            GridStrength::Strong => mix(bg, line, 2.2),
+        }
+    }
 }
 
 /// The default object snap marker size.
@@ -330,7 +401,19 @@ pub const SNAP_MARKER: f32 = 11.0;
 
 impl Default for Canvas {
     fn default() -> Self {
-        Canvas { model: None, paper: None, snap_marker: SNAP_MARKER, selection: None }
+        Canvas {
+            model: None,
+            paper: None,
+            snap_marker: SNAP_MARKER,
+            selection: None,
+            crosshair: None,
+            crosshair_width: 1.0,
+            snap: None,
+            snap_name: true,
+            grip: None,
+            grid_style: GridStyle::Lines,
+            grid_strength: GridStrength::Normal,
+        }
     }
 }
 
@@ -340,7 +423,16 @@ impl Canvas {
             Some(bg) => t.with_model_background(bg),
             None => t,
         };
-        Tokens { paper: self.paper.unwrap_or(t.paper), selection: self.selection.unwrap_or(t.selection), ..t }
+        Tokens {
+            paper: self.paper.unwrap_or(t.paper),
+            selection: self.selection.unwrap_or(t.selection),
+            crosshair: self.crosshair.unwrap_or(t.crosshair),
+            snap: self.snap.unwrap_or(t.snap),
+            grip: self.grip.unwrap_or(t.grip),
+            grid_minor: self.grid_strength.apply(t.canvas, t.grid_minor),
+            grid_major: self.grid_strength.apply(t.canvas, t.grid_major),
+            ..t
+        }
     }
 }
 
@@ -353,9 +445,14 @@ pub fn set_canvas(c: Canvas) {
     CANVAS.with(|v| v.set(c));
 }
 
+/// The drawing-area preferences in use.
+pub fn canvas_prefs() -> Canvas {
+    CANVAS.with(Cell::get)
+}
+
 /// Half the side of an object snap marker, in points.
 pub fn snap_marker_half() -> f32 {
-    CANVAS.with(Cell::get).snap_marker / 2.0
+    canvas_prefs().snap_marker / 2.0
 }
 
 /// Relative luminance of `c` (0 black … 1 white).

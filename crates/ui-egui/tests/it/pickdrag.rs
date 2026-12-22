@@ -44,7 +44,7 @@ fn selection_tab_checkbox_updates_and_persists_the_preference() {
     let mut h = harness();
     h.state_mut().ui.dialog = Some("options:selection".into());
     h.run_steps(3);
-    h.get_by_label("Select using two clicks only").click();
+    h.get_by_role_and_label(egui::Role::CheckBox, "Select using two clicks only").click();
     h.run_steps(2);
     assert!(!h.state().session.settings.pickdrag);
     let saved = h.state().profile_json();
@@ -56,7 +56,7 @@ fn selection_tab_checkbox_updates_and_persists_the_preference() {
         std::fs::create_dir_all(&dir).unwrap();
         h.render().unwrap().save(dir.join("selection-two-clicks.png")).unwrap();
     }
-    h.get_by_label("Select using two clicks only").click();
+    h.get_by_role_and_label(egui::Role::CheckBox, "Select using two clicks only").click();
     h.run_steps(2);
     assert!(h.state().session.settings.pickdrag);
 }
