@@ -95,6 +95,7 @@ pub(super) fn ensure_list(app: &mut CadApp, xf: &Xf, views: &[(Bounds2, f64)], c
         use std::hash::{Hash, Hasher};
         let mut s = std::collections::hash_map::DefaultHasher::new();
         split.hash(&mut s);
+        st.is_maximized().hash(&mut s);
         if split.is_none()
             && let Some((h, vp)) = st.active_viewport()
         {
@@ -126,6 +127,11 @@ pub(super) fn ensure_list(app: &mut CadApp, xf: &Xf, views: &[(Bounds2, f64)], c
     let visible = views.iter().fold(Bounds2::EMPTY, |acc, v| acc.union(&v.0));
     let inside = app.canvas.window.is_none_or(|w| visible.is_empty() || w.contains_box(&visible));
     if app.canvas.list.is_some() && app.canvas.key == key && inside {
+        return;
+    }
+    // A maximized viewport (VPMAX) hides the sheet: only its contents show, over the canvas.
+    if st.is_maximized() {
+        app.canvas.install(key, None, rebuild::Built { list: DisplayList::default(), build_ms: 0.0, mesh: None });
         return;
     }
     // Only the view moved: keep drawing the current list and build the new one in the background.

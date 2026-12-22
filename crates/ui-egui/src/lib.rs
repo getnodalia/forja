@@ -714,6 +714,9 @@ impl CadApp {
         if self.spacemouse.settings != spacemouse::Settings::default() {
             prefs["spacemouse"] = json!(self.spacemouse.settings);
         }
+        if self.session.settings.plot_stamp != forja_doc::PlotStamp::default() {
+            prefs["plotStamp"] = json!(self.session.settings.plot_stamp);
+        }
         if !self.ui.recent_files.is_empty() {
             prefs["recentFiles"] = json!(self.ui.recent_files);
         }
@@ -737,6 +740,9 @@ impl CadApp {
         }
         if let Some(prefs) = v.get("spacemouse") {
             let _ = self.spacemouse.load_settings(prefs);
+        }
+        if let Some(stamp) = v.get("plotStamp").and_then(|p| serde_json::from_value::<forja_doc::PlotStamp>(p.clone()).ok()) {
+            self.session.settings.plot_stamp = stamp.sane();
         }
         if let Some(b) = v.get("startOnHome").and_then(Value::as_bool) {
             self.ui.start_on_home = b;
@@ -1414,6 +1420,21 @@ mod tests {
         assert_eq!(ctx.theme(), egui::Theme::Dark);
         let ui: UiState = serde_json::from_value(json!({ "theme": "system" })).unwrap_or_default();
         assert_eq!(ui.theme, ThemePref::System);
+    }
+
+    #[test]
+    fn the_plot_stamp_is_kept_between_runs() {
+        let mut a = app();
+        assert!(!a.prefs_json().contains("plotStamp"), "nothing to keep");
+        assert!(a.run("plotstamp", json!({ "on": true, "user1": "Rev B", "location": "topRight" })).is_ok());
+        let mut b = app();
+        b.load_prefs(&a.prefs_json());
+        assert_eq!(b.session.settings.plot_stamp, a.session.settings.plot_stamp);
+        // Malformed settings are ignored; numbers out of range are brought back in.
+        b.load_prefs(r#"{"plotStamp": {"user1": 3}}"#);
+        assert_eq!(b.session.settings.plot_stamp.user1, "Rev B");
+        b.load_prefs(r#"{"plotStamp": {"height": 1e300}}"#);
+        assert!(b.session.settings.plot_stamp.height <= forja_doc::STAMP_HEIGHT_MM.1);
     }
 
     #[test]

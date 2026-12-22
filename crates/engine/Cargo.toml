@@ -32,9 +32,15 @@ chrono = { workspace = true }
 # R-tree spatial index for picking, window selection and object snaps (MIT OR Apache-2.0).
 rstar = { version = "0.13", default-features = false }
 
+# The plot stamp's local date and time.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+chrono = { workspace = true, features = ["clock"] }
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
 [dev-dependencies]
+# Reads rendered PNGs back.
+tiny-skia = { workspace = true }
 # Real DXF files for the external reference tests (io is a lower layer).
 forja-io = { workspace = true }

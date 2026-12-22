@@ -141,18 +141,18 @@ fn edit(s: &mut Session, name: &str, tag: &str, c: &Change) -> Result<String> {
     Ok(result)
 }
 
-/// Put the attribute definitions of `b` in the order `order` (handles of all of them), leaving
-/// every other object where it is.
-fn reorder(b: &mut Block, order: &[Handle]) {
+/// The attribute definitions of `store` in the order `order` (handles of all of them), every
+/// other object where it is.
+fn reordered(store: &EntityStore, order: &[Handle]) -> EntityStore {
     let mut next = order.iter();
-    let mut store = EntityStore::new();
-    for e in b.entities.iter() {
+    let mut out = EntityStore::new();
+    for e in store.iter() {
         let h = if matches!(e.kind, EntityKind::AttDef(_)) { next.next().copied().unwrap_or(e.handle) } else { e.handle };
-        if let Some(e) = b.entities.get(h) {
-            store.push((**e).clone());
+        if let Some(e) = store.get(h) {
+            out.push((**e).clone());
         }
     }
-    b.entities = store;
+    out
 }
 
 /// Move the definition tagged `tag` one place up (`by` -1) or down (+1); at either end nothing moves.
@@ -163,30 +163,66 @@ fn shift(s: &mut Session, name: &str, tag: &str, by: isize) -> Result<()> {
         let Some(i) = order.iter().position(|o| *o == h) else { return Ok(()) };
         if let Some(j) = i.checked_add_signed(by).filter(|j| *j < order.len()) {
             order.swap(i, j);
-            reorder(b, &order);
+            b.entities = reordered(&b.entities, &order);
         }
         Ok(())
     })
 }
 
-/// Put the definitions in the order of `tags`, which must name each of them once.
-fn set_order(s: &mut Session, name: &str, tags: &[String]) -> Result<()> {
-    update_block(s, name, |b| {
-        let all = defs(b).len();
-        let mut order: Vec<Handle> = Vec::with_capacity(all);
-        for t in tags.iter().take(all.saturating_add(1)) {
-            let h = find(b, t)?;
-            if order.contains(&h) {
-                return Err(EngineError::Other(format!("\"{t}\" is listed twice.")));
-            }
-            order.push(h);
+/// Put the definitions of block `name` in the order of `tags`, which must name each of them once.
+pub(super) fn set_order(s: &mut Session, name: &str, tags: &[String]) -> Result<()> {
+    update_block(s, name, |b| order_store(&mut b.entities, &b.name, tags))
+}
+
+/// Put the attribute definitions of `store`, the objects of block `name`, in the order of `tags`
+/// (any case), which must name each of them once.
+pub(super) fn order_store(store: &mut EntityStore, name: &str, tags: &[String]) -> Result<()> {
+    let all: Vec<(Handle, &Attrib)> = attdefs_in(store).collect();
+    let mut order: Vec<Handle> = Vec::with_capacity(all.len());
+    for t in tags.iter().take(all.len().saturating_add(1)) {
+        let h = all
+            .iter()
+            .find(|(_, a)| a.tag.eq_ignore_ascii_case(t.trim()))
+            .map(|(h, _)| *h)
+            .ok_or_else(|| EngineError::Other(format!("Block \"{name}\" has no attribute tagged \"{}\".", t.trim())))?;
+        if order.contains(&h) {
+            return Err(EngineError::Other(format!("\"{t}\" is listed twice.")));
         }
-        if order.len() != all {
-            return Err(EngineError::Other(format!("The order must list each of the {all} attribute tags once.")));
-        }
-        reorder(b, &order);
-        Ok(())
+        order.push(h);
+    }
+    if order.len() != all.len() {
+        return Err(EngineError::Other(format!("The order must list each of the {} attribute tags once.", all.len())));
+    }
+    *store = reordered(store, &order);
+    Ok(())
+}
+
+fn attdefs_in(store: &EntityStore) -> impl Iterator<Item = (Handle, &Attrib)> {
+    store.iter().filter_map(|e| match &e.kind {
+        EntityKind::AttDef(a) => Some((e.handle, a)),
+        _ => None,
     })
+}
+
+/// The tags of the attribute definitions of `store`, in order.
+pub(super) fn tags_in(store: &EntityStore) -> Vec<String> {
+    attdefs_in(store).map(|(_, a)| a.tag.clone()).collect()
+}
+
+/// Block `name` as the drawing names it, and the tags of its attribute definitions, in order.
+pub(super) fn tags(s: &Session, name: &str) -> Result<(String, Vec<String>)> {
+    let b = block(s, name)?;
+    Ok((b.name.clone(), tags_in(&b.entities)))
+}
+
+/// The `order` parameter of `cmd`: an array of tags.
+pub(super) fn tag_list(cmd: &str, p: &Value) -> Result<Vec<String>> {
+    p.get("order")
+        .and_then(Value::as_array)
+        .ok_or_else(|| bad(cmd, "`order` (an array of tags) is required"))?
+        .iter()
+        .map(|v| v.as_str().map(str::to_string).ok_or_else(|| bad(cmd, "`order` must hold tags (strings)")))
+        .collect()
 }
 
 fn remove(s: &mut Session, name: &str, tag: &str) -> Result<()> {
@@ -239,13 +275,7 @@ fn run(s: &mut Session, p: &Value) -> Result<Value> {
         "up" => shift(s, &name, &tag()?, -1)?,
         "down" => shift(s, &name, &tag()?, 1)?,
         "order" => {
-            let tags: Vec<String> = p
-                .get("order")
-                .and_then(Value::as_array)
-                .ok_or_else(|| bad("battman", "`order` (an array of tags) is required"))?
-                .iter()
-                .map(|v| v.as_str().map(str::to_string).ok_or_else(|| bad("battman", "`order` must hold tags (strings)")))
-                .collect::<Result<_>>()?;
+            let tags = tag_list("battman", p)?;
             set_order(s, &name, &tags)?;
         }
         other => return Err(bad("battman", format!("unknown action \"{other}\" (list, edit, remove, up, down, order or sync)"))),

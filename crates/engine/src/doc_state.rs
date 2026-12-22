@@ -36,6 +36,8 @@ pub struct DocState {
     pub tiles: ModelTiles,
     /// MSPACE: the layout viewport whose model space is being edited (None = paper space).
     pub mspace: Option<Handle>,
+    /// VPMAX: the active viewport shown over the whole drawing area (see [`DocState::maximized`]).
+    pub(crate) maximized: Option<Maximized>,
     pub views: Vec<(Space, View)>,
     pub view_history: Vec<View>,
     pub uid: u64,
@@ -50,6 +52,19 @@ pub struct DocState {
     /// when they change.
     pub(crate) fonts_noted: String,
 }
+
+/// A layout viewport shown over the whole drawing area (VPMAX). Its view is the screen's own, so
+/// looking around leaves the viewport on the sheet, and the drawing, as they were.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Maximized {
+    pub(crate) handle: Handle,
+    pub(crate) view: View,
+    /// The viewport was active before (VPMIN goes back into it, not to paper space).
+    pub(crate) from_model: bool,
+}
+
+/// Width / height of a maximized viewport: wider than any screen, so that it always fills it.
+const MAXIMIZED_ASPECT: f64 = 4.0;
 
 static NEXT_UID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
@@ -73,6 +88,7 @@ impl DocState {
             space: Space::Model,
             tiles: ModelTiles::default(),
             mspace: None,
+            maximized: None,
             views: Vec::new(),
             view_history: Vec::new(),
             uid: NEXT_UID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
@@ -129,9 +145,33 @@ impl DocState {
     pub fn edit_space(&self) -> Space {
         if self.active_viewport().is_some() { Space::Model } else { self.space.clone() }
     }
-    /// The active MSPACE viewport, if it still exists in the current layout.
+    /// The active MSPACE viewport, if it still exists in the current layout. A maximized one
+    /// ([`DocState::maximized`]) is as large as the screen, unclipped and unlocked, with the
+    /// screen's view.
     pub fn active_viewport(&self) -> Option<(Handle, forja_doc::Viewport)> {
-        self.active_viewport_ref().map(|(h, v)| (h, v.clone()))
+        let (h, v) = self.active_viewport_ref()?;
+        let mut v = v.clone();
+        if let Some(m) = self.maximized() {
+            let pv = self.paper_view();
+            v.center.x = pv.center.x;
+            v.center.y = pv.center.y;
+            v.height = pv.height;
+            v.width = pv.height * MAXIMIZED_ASPECT;
+            v.view_center = m.view.center;
+            v.view_height = m.view.height;
+            v.twist = m.view.twist;
+            v.clip = None;
+            v.locked = false;
+        }
+        Some((h, v))
+    }
+    /// The maximized viewport (VPMAX), while it is still the active one.
+    pub(crate) fn maximized(&self) -> Option<&Maximized> {
+        self.maximized.as_ref().filter(|m| self.active_viewport_ref().is_some_and(|(h, _)| h == m.handle))
+    }
+    /// Whether the active layout viewport is shown over the whole drawing area (VPMAXIMIZEDSTATE).
+    pub fn is_maximized(&self) -> bool {
+        self.maximized().is_some()
     }
     /// [`DocState::active_viewport`] without copying the viewport.
     fn active_viewport_ref(&self) -> Option<(Handle, &forja_doc::Viewport)> {
@@ -210,6 +250,13 @@ impl DocState {
     /// A finite request can still map to a view too large to represent: then nothing changes and
     /// this returns false.
     fn store_view(&mut self, v: View) -> bool {
+        if self.is_maximized()
+            && let Some(m) = &mut self.maximized
+        {
+            let twist = if v.twist.is_finite() { v.twist } else { m.view.twist };
+            m.view = View { twist, ..v };
+            return true;
+        }
         if let Some((h, vp)) = self.active_viewport() {
             let pv = self.paper_view();
             let k = v.height / pv.height.max(1e-12);
@@ -313,9 +360,10 @@ impl DocState {
             None => self.view(),
         }
     }
-    /// Width / height of the area ZOOM fits into: the active unlocked viewport, else `screen`.
+    /// Width / height of the area ZOOM fits into: the active unlocked viewport, else `screen` (a
+    /// maximized viewport fills it).
     pub fn zoom_aspect(&self, screen: f64) -> f64 {
-        self.zoom_viewport().map_or(screen, |v| v.width / v.height)
+        self.zoom_viewport().filter(|_| !self.is_maximized()).map_or(screen, |v| v.width / v.height)
     }
     /// Set the view ZOOM works on (see [`Self::zoom_frame`]), recording view history.
     pub fn set_zoom_frame(&mut self, f: View) {

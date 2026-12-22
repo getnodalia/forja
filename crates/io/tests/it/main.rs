@@ -61,6 +61,7 @@ mod pdf_layers;
 mod pdf_read;
 mod plot_layout_scale;
 mod plot_model_png_scale;
+mod plot_stamp;
 mod plot_styles;
 mod polyface_roundtrip;
 mod portable_fonts;

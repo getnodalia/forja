@@ -1638,3 +1638,33 @@
 	Show clipped	顯示剪裁
 	Background transparency	背景透明
 	Width	寬度
+	Maximize Viewport	最大化視埠
+	Minimize Viewport	最小化視埠
+	Redefine Block with Attributes	重新定義含屬性的圖塊
+	Edit Attribute In-Place	現地編輯屬性
+	Attribute Order	屬性順序
+	Plot Stamp...	出圖戳記...
+	Plot Stamp	出圖戳記
+	Plot stamp on	開啟出圖戳記
+	Plot Stamp Settings...	出圖戳記設定...
+	Write the drawing, the layout, the date and more in a corner of the sheet	在圖紙的一角寫入圖面、配置、日期等資訊
+	Stamp every plot	在每次出圖時加上戳記
+	Plot stamp fields	出圖戳記欄位
+	Drawing name	圖面名稱
+	Layout name	配置名稱
+	Date and time	日期和時間
+	Login name	登入名稱
+	Device name	設備名稱
+	Plot scale	出圖比例
+	User field 1	使用者欄位 1
+	User field 2	使用者欄位 2
+	Text height (mm)	文字高度 (mm)
+	Single line plot stamp	單行出圖戳記
+	Location and offset	位置和偏移
+	Location	位置
+	X offset (mm)	X 偏移 (mm)
+	Y offset (mm)	Y 偏移 (mm)
+	Vertical stamp	垂直戳記
+	Stamp upside down	戳記上下顛倒
+	Offset from the printable area	相對於可列印區域偏移
+	Offset from the paper border	相對於圖紙邊界偏移
