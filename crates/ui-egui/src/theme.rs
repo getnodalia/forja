@@ -1130,6 +1130,11 @@ pub fn apply(ctx: &egui::Context, theme: Theme, follow_system: bool) {
     set_active(theme);
     ctx.set_visuals_of(Theme::Dark, visuals(Theme::Dark));
     ctx.set_visuals_of(Theme::Light, visuals(Theme::Light));
+    let accent = match theme {
+        Theme::Dark => NDL_DARK.accent_default,
+        Theme::Light => NDL_LIGHT.accent_default,
+    };
+    nodalia_theme::slider::set_accent(ctx, nodalia_theme::for_egui::color(accent));
     // A System choice keeps egui's own System preference: a concrete Light/Dark would pin the native
     // window appearance (winit then stops reporting OS changes) and the app would never follow again.
     ctx.set_theme(if follow_system { egui::ThemePreference::System } else { egui::ThemePreference::from(theme) });
