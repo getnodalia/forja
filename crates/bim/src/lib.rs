@@ -27,7 +27,7 @@ pub mod quantity;
 pub mod step;
 
 pub use budget::{Budget, Measure, Price, Surcharges, budget, budget_csv};
-pub use element::{Element, Form, Kind, Opening, OpeningKind, Profile};
+pub use element::{DoorSymbol, Element, Form, Kind, Opening, OpeningKind, Profile, Swing};
 pub use error::{Error, Result};
 pub use mesh::Mesh;
 pub use quantity::{Quantities, Row, quantities, takeoff, takeoff_csv};

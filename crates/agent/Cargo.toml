@@ -1,0 +1,17 @@
+[package]
+name = "forja-agent"
+description = "Forja's tools for AI agents: the assistant in the window and MCP clients work through the same ones"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nodalia-assistant = { workspace = true }
+forja-doc = { workspace = true }
+forja-engine = { workspace = true }
+forja-geom = { workspace = true }
+forja-render = { workspace = true }
+serde_json = { workspace = true }

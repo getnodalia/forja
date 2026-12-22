@@ -4,8 +4,8 @@
 //! `FORJA_BIM`, so it survives DXF and DWG and other programs still see the outline.
 
 use forja_bim::geometry::MAX_POLYGON_VERTICES;
-use forja_bim::{Element, Form, Kind, Opening, OpeningKind, Profile};
-use forja_doc::{Circle, EntityKind, Handle, LwPolyline, RawTag, Space};
+use forja_bim::{Element, Form, Kind, Opening, OpeningKind, Profile, Swing};
+use forja_doc::{Arc, Circle, EntityKind, Handle, Line, LwPolyline, RawTag, Space};
 use forja_geom::{PolyVertex, Vec2, Vec3};
 use serde_json::{Value, json};
 
@@ -295,7 +295,7 @@ pub fn draw(s: &mut Session, cmd: &str, e: &Element, layer: Option<&str>) -> Res
 }
 
 /// Draw the footprint of an opening of wall `e` as a plain closed polyline.
-pub fn draw_opening(s: &mut Session, e: &Element, o: &Opening) -> Result<Handle> {
+pub fn draw_opening(s: &mut Session, e: &Element, o: &Opening, layer: Option<&str>) -> Result<Handle> {
     let outline = e.opening_footprint(o).ok_or_else(|| bad("opening", "the opening has no place on the wall"))?;
     let kind = EntityKind::LwPolyline(LwPolyline {
         vertices: outline.into_iter().map(PolyVertex::new).collect(),
@@ -304,7 +304,29 @@ pub fn draw_opening(s: &mut Session, e: &Element, o: &Opening) -> Result<Handle>
         elevation: e.z0 + o.sill,
         plinegen: false,
     });
-    add_on(s, opening_layer(o.kind), kind, Vec::new())
+    add_on(s, layer.unwrap_or_else(|| opening_layer(o.kind)), kind, Vec::new())
+}
+
+/// Draw what a plan shows in an opening: a door's leaf and the arc it sweeps, a window's glass.
+pub fn draw_symbol(s: &mut Session, e: &Element, o: &Opening, swing: Swing, layer: Option<&str>) -> Result<Vec<Handle>> {
+    let z = e.z0 + o.sill;
+    let at = |p: Vec2| Vec3::new(p.x, p.y, z);
+    let kinds = match o.kind {
+        OpeningKind::Door => {
+            let d = e.door_symbol(o, swing).ok_or_else(|| bad("opening", "the door has no place on the wall"))?;
+            vec![
+                EntityKind::Line(Line { a: at(d.hinge), b: at(d.leaf_end) }),
+                EntityKind::Arc(Arc { center: at(d.hinge), radius: o.width, start: d.start, end: d.end }),
+            ]
+        }
+        OpeningKind::Window => {
+            let (a, b) = e.glass_line(o).ok_or_else(|| bad("opening", "the window has no place on the wall"))?;
+            vec![EntityKind::Line(Line { a: at(a), b: at(b) })]
+        }
+        OpeningKind::Void => Vec::new(),
+    };
+    let layer = layer.unwrap_or_else(|| opening_layer(o.kind));
+    kinds.into_iter().map(|k| add_on(s, layer, k, Vec::new())).collect()
 }
 
 /// Replace the definition stored on `h` (and move the object's own geometry to match).

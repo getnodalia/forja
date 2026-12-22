@@ -45,7 +45,7 @@ pub fn quantities(e: &Element) -> Result<Quantities> {
     e.validate()?;
     let profile = e.profile()?;
     let footprint = profile.area();
-    let outline = profile.perimeter();
+    let outline = e.ring().map_or_else(|| profile.perimeter(), |(outer, inner)| perimeter(&outer) + perimeter(&inner));
     let mut q = Quantities {
         height: e.height,
         width: e.width(),

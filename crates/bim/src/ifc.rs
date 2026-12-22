@@ -81,6 +81,13 @@ impl Writer {
         self.add(format!("IFCCARTESIANPOINT(({},{}))", real(p.x * m), real(p.y * m)))
     }
 
+    /// A closed polyline through `pts`.
+    fn outline(&mut self, pts: &[Vec2], m: f64) -> usize {
+        let mut ring: Vec<usize> = pts.iter().map(|p| self.point2(*p, m)).collect();
+        ring.extend(ring.first().copied());
+        self.add(format!("IFCPOLYLINE(({}))", ids(&ring)))
+    }
+
     fn point3(&mut self, x: f64, y: f64, z: f64) -> usize {
         self.add(format!("IFCCARTESIANPOINT(({},{},{}))", real(x), real(y), real(z)))
     }
@@ -257,16 +264,16 @@ pub fn write_all(elements: &[Element], meshes: &[Mesh], opts: &WriteOptions) -> 
         let place = w.placement3([0.0, 0.0, (e.z0 - storey_z) * m], None, Some(storey_place));
 
         let profile = e.profile()?;
-        let profile_id = match &profile {
-            Profile::Polygon(pts) => {
-                let mut ring: Vec<usize> = pts.iter().map(|p| w.point2(*p, m)).collect();
-                if let Some(first) = ring.first().copied() {
-                    ring.push(first);
-                }
-                let poly = w.add(format!("IFCPOLYLINE(({}))", ids(&ring)));
+        let profile_id = match (&profile, e.ring()) {
+            (_, Some((outer, inner))) => {
+                let (outer, inner) = (w.outline(&outer, m), w.outline(&inner, m));
+                w.add(format!("IFCARBITRARYPROFILEDEFWITHVOIDS(.AREA.,$,#{outer},(#{inner}))"))
+            }
+            (Profile::Polygon(pts), None) => {
+                let poly = w.outline(pts, m);
                 w.add(format!("IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#{poly})"))
             }
-            Profile::Circle { center, radius } => {
+            (Profile::Circle { center, radius }, None) => {
                 let c = w.point2(*center, m);
                 let pos = w.add(format!("IFCAXIS2PLACEMENT2D(#{c},$)"));
                 w.add(format!("IFCCIRCLEPROFILEDEF(.AREA.,$,#{pos},{})", real(radius * m)))

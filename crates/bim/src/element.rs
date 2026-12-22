@@ -6,7 +6,8 @@ use forja_geom::Vec2;
 
 use crate::error::{Error, Result, finite, positive};
 use crate::geometry::{
-    MAX_POLYGON_VERTICES, counter_clockwise, path_length, perimeter, point_along, rectangle, require_simple, signed_area, wall_outline,
+    MAX_POLYGON_VERTICES, counter_clockwise, is_ring, path_length, perimeter, point_along, rectangle, require_simple, ring_outlines, signed_area,
+    wall_outline,
 };
 
 /// What an element is in a building.
@@ -255,6 +256,14 @@ impl Element {
         })
     }
 
+    /// The outer and the inner outline of a ring of walls; `None` for everything else.
+    pub fn ring(&self) -> Option<(Vec<Vec2>, Vec<Vec2>)> {
+        match &self.form {
+            Form::Wall { path, thickness } if is_ring(path) => ring_outlines(path, *thickness).ok(),
+            _ => None,
+        }
+    }
+
     /// The centre line of a wall or beam, or `None` for the other elements.
     pub fn axis(&self) -> Option<Vec<Vec2>> {
         match &self.form {
@@ -344,6 +353,46 @@ impl Element {
     }
 }
 
+/// How a door opens, seen along the direction of its wall.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Swing {
+    /// Hinged at the opening's far edge instead of its first.
+    pub far_hinge: bool,
+    /// Opens to the right of the wall's direction instead of the left.
+    pub right: bool,
+}
+
+/// The plan symbol of a door: its leaf, open, and the arc it sweeps.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DoorSymbol {
+    pub hinge: Vec2,
+    pub leaf_end: Vec2,
+    /// The arc about the hinge, counter-clockwise, in radians.
+    pub start: f64,
+    pub end: f64,
+}
+
+impl Element {
+    /// The symbol of door `o`, hinged on the wall's face on the side it opens to.
+    pub fn door_symbol(&self, o: &Opening, swing: Swing) -> Option<DoorSymbol> {
+        let (c, d) = self.opening_position(o)?;
+        let left = Vec2::new(-d.y, d.x);
+        let out = if swing.right { left * -1.0 } else { left };
+        let along = if swing.far_hinge { d * -1.0 } else { d };
+        let hinge = c - along * (o.width / 2.0) + out * (self.width() / 2.0);
+        let (open, shut) = (out.angle(), along.angle());
+        let (start, end) = if along.cross(out) > 0.0 { (shut, open) } else { (open, shut) };
+        Some(DoorSymbol { hinge, leaf_end: hinge + out * o.width, start, end })
+    }
+
+    /// The glass of window `o`: a line along the middle of the wall.
+    pub fn glass_line(&self, o: &Opening) -> Option<(Vec2, Vec2)> {
+        let (c, d) = self.opening_position(o)?;
+        let half = d * (o.width / 2.0);
+        Some((c - half, c + half))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -365,6 +414,23 @@ mod tests {
         let (Profile::Polygon(a), Profile::Polygon(b)) = (before, w.profile().unwrap()) else { panic!("polygons") };
         for (p, q) in a.iter().zip(&b) {
             assert!((q.x - p.x - 3.0).abs() < 1e-12 && (q.y - p.y + 2.0).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn a_door_swings_from_its_hinge_to_the_other_jamb() {
+        let w = wall();
+        let o = Opening { kind: OpeningKind::Door, name: String::new(), offset: 1.0, width: 0.9, height: 2.1, sill: 0.0 };
+        for (swing, hinge, leaf) in [
+            (Swing::default(), v(1.0, 0.1), v(1.0, 1.0)),
+            (Swing { far_hinge: true, right: false }, v(1.9, 0.1), v(1.9, 1.0)),
+            (Swing { far_hinge: false, right: true }, v(1.0, -0.1), v(1.0, -1.0)),
+            (Swing { far_hinge: true, right: true }, v(1.9, -0.1), v(1.9, -1.0)),
+        ] {
+            let s = w.door_symbol(&o, swing).unwrap();
+            assert!(s.hinge.near(hinge, 1e-12) && s.leaf_end.near(leaf, 1e-12), "{s:?}");
+            let sweep = (s.end - s.start).rem_euclid(std::f64::consts::TAU);
+            assert!((sweep - std::f64::consts::FRAC_PI_2).abs() < 1e-9, "a quarter turn: {s:?}");
         }
     }
 
