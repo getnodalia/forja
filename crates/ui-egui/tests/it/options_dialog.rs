@@ -106,6 +106,29 @@ fn json_form_sets_interface_and_engine_preferences_all_or_nothing() {
 }
 
 #[test]
+fn forja_opens_on_the_start_page_unless_preferences_ask_for_a_drawing() {
+    let mut a = app();
+    assert!(a.ui.start_on_home, "the Start page is the default");
+    assert_eq!(a.run("options", json!({})).unwrap()["startOnHome"], json!(true));
+    let r = a.run("options", json!({"startOnHome": false})).unwrap();
+    assert_eq!(r["startOnHome"], json!(false));
+    // The choice is kept with the other interface preferences and read back at the next start.
+    let mut b = app();
+    b.load_prefs(&a.prefs_json());
+    assert!(!b.ui.start_on_home);
+    // A prefs file from before this setting leaves the default.
+    let mut c = app();
+    c.load_prefs(r#"{"theme":"light"}"#);
+    assert!(c.ui.start_on_home);
+    for bad in [json!({"startOnHome": "no"}), json!({"startOnHome": 0}), json!({"loadingBanner": "off"}), json!({"loadingBanner": null})] {
+        assert!(a.run("options", bad.clone()).is_err(), "{bad}");
+    }
+    assert!(!a.ui.start_on_home, "a refused value changes nothing");
+    // Reset goes back to the Start page.
+    assert_eq!(a.run("options", json!({"reset": true})).unwrap()["startOnHome"], json!(true));
+}
+
+#[test]
 fn profile_survives_a_restart_and_keeps_the_prefs_format() {
     let mut a = app();
     let prefs = a.prefs_json();

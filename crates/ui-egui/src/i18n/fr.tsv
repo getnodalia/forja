@@ -1335,6 +1335,14 @@
 	The aperture is how near the cursor must come to a point for an object snap to find it.	L'ouverture définit à quelle distance d'un point le curseur doit venir pour que l'accrochage aux objets le trouve.
 	There is nothing here yet. To get started, create or open a drawing.	Il n'y a encore rien ici. Pour commencer, créez ou ouvrez un dessin.
 	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Clic droit selon la durée : un clic rapide vaut Entrée, un clic maintenu ouvre le menu
+	Open on the Start page instead of a new drawing	Ouvrir sur la page d’accueil plutôt que sur un nouveau dessin
+	Show the loading banner while Forja opens	Afficher la bannière de chargement à l’ouverture de Forja
+	Starting	Démarrage
+	Reading the workspace	Lecture de l’espace de travail
+	Preparing the drawing area	Préparation de la zone de dessin
+	Loading fonts	Chargement des polices
+	Opening Forja	Ouverture de Forja
+	Both take effect the next time Forja starts.	Les deux réglages s’appliquent au prochain démarrage de Forja.
 	To	Jusqu'à
 	Tolerance...	Tolérance...
 	Top left	En haut à gauche
@@ -1692,3 +1700,5 @@
 	Mouse wheel zoom speed	Vitesse de zoom de la molette
 	lines	lignes
 	Major grid line every	Ligne de grille principale toutes les
+	Start-up	Au démarrage
+	Takes effect the next time Forja starts	Prend effet au prochain démarrage de Forja

@@ -284,7 +284,7 @@ impl Page<'_> {
         });
     }
 
-    /// Interface language and the largest array.
+    /// Interface language, the largest array and what happens when Forja starts.
     fn preferences(&mut self, ui: &mut Ui, cx: &Cx) {
         let label = crate::tl!("Interface language");
         let mut lang = self.app.ui.interface_language;
@@ -308,6 +308,20 @@ impl Page<'_> {
         if changed == Some(true) {
             self.set("MAXARRAY", max);
         }
+        cx.section(ui, crate::tl!("Start-up"), |ui| {
+            let mut home = self.app.ui.start_on_home;
+            let next = crate::tl!("Takes effect the next time Forja starts");
+            if cx.switch(ui, crate::tl!("Open on the Start page instead of a new drawing"), next, &mut home) {
+                self.set("startOnHome", home);
+            }
+            // The web build has no settings folder to keep the choice in, and shows no banner.
+            if cfg!(not(target_arch = "wasm32")) {
+                let mut banner = nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref());
+                if cx.switch(ui, crate::tl!("Show the loading banner while Forja opens"), next, &mut banner) {
+                    self.set("loadingBanner", banner);
+                }
+            }
+        });
     }
 
     /// The wheel, and Right-Click Customization: the time-sensitive right-click and its duration,

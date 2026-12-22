@@ -729,6 +729,14 @@
 	Thaw Layer	Descongelar camada
 	The aperture is how near the cursor must come to a point for an object snap to find it.	A abertura é o quanto o cursor precisa se aproximar de um ponto para que o snap a objetos o encontre.
 	Time-sensitive right-click: a quick click is Enter, holding opens the menu	Clique direito sensível ao tempo: um clique rápido é Enter; mantê-lo pressionado abre o menu
+	Open on the Start page instead of a new drawing	Abrir na página inicial em vez de um desenho novo
+	Show the loading banner while Forja opens	Mostrar o banner de carregamento ao abrir o Forja
+	Starting	Iniciando
+	Reading the workspace	Lendo o espaço de trabalho
+	Preparing the drawing area	Preparando a área de desenho
+	Loading fonts	Carregando as fontes
+	Opening Forja	Abrindo o Forja
+	Both take effect the next time Forja starts.	As duas opções valem na próxima vez que o Forja for iniciado.
 	To	A
 	Tolerance...	Tolerância...
 	Track orthogonally only	Rastrear somente ortogonalmente
@@ -1753,3 +1761,5 @@ menu	View	Exibir
 	Mouse wheel zoom speed	Velocidade do zoom com a roda do mouse
 	lines	linhas
 	Major grid line every	Linha principal da grade a cada
+	Start-up	Ao iniciar
+	Takes effect the next time Forja starts	Passa a valer na próxima vez que o Forja iniciar

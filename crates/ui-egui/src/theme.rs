@@ -167,6 +167,15 @@ pub fn ndl_palette() -> nodalia_theme::Palette {
     }
 }
 
+/// The NDL palette of `theme`, for what is drawn before the app's own theme is in place (the loading
+/// banner).
+pub fn ndl_palette_of(theme: Theme) -> nodalia_theme::Palette {
+    match theme {
+        Theme::Dark => NDL_DARK,
+        Theme::Light => NDL_LIGHT,
+    }
+}
+
 /// An NDL colour as egui's.
 pub fn ndl_color(c: nodalia_theme::Rgba) -> Color32 {
     nodalia_theme::for_egui::color(c)
@@ -484,6 +493,20 @@ pub fn mono() -> FontId {
 /// ([`korean_font`]).
 pub fn install_fonts(ctx: &egui::Context, language: &str) {
     crate::mtext_editor::install_diameter_glyph(ctx);
+    ctx.set_fonts(font_definitions(language));
+}
+
+/// Only the suite's own typeface (embedded, so instant): enough for the loading banner, until
+/// [`install_fonts`] or [`font_definitions`] brings the full chain.
+pub fn install_banner_fonts(ctx: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+    nodalia_theme::engineering::add_fonts(&mut fonts);
+    ctx.set_fonts(fonts);
+}
+
+/// The font chain [`install_fonts`] installs, built without touching the UI: it reads system font
+/// files (tens of MB for a CJK face), so the loading banner has it built on a worker thread.
+pub fn font_definitions(language: &str) -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
     let mut added: Vec<(String, std::sync::Arc<egui::FontData>)> = Vec::new();
     #[cfg(not(target_arch = "wasm32"))]
@@ -576,7 +599,7 @@ pub fn install_fonts(ctx: &egui::Context, language: &str) {
     // The engineering suite's faces (IBM Plex Sans and Mono) lead; everything above stays behind
     // them as fallbacks for the scripts Plex doesn't cover.
     nodalia_theme::engineering::add_fonts(&mut fonts);
-    ctx.set_fonts(fonts);
+    fonts
 }
 
 /// The system interface fonts [`install_fonts`] looks for, in order; it loads the first installed
