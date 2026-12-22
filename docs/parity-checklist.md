@@ -1,10 +1,10 @@
 # Parity checklist
 
-> **Generated:** 2026-12-21 by `cargo xtask parity`. Do not edit by hand.
+> **Generated:** 2026-12-22 by `cargo xtask parity`. Do not edit by hand.
 
 Menu-breadth parity: a reference menu item counts as covered when a Forja command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.
 
-**Menu breadth: 308 / 491 items (63%)** · 526 registered commands.
+**Menu breadth: 308 / 491 items (63%)** · 531 registered commands.
 
 | Menu | Items | Covered | % |
 |---|---|---|---|

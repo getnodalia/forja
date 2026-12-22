@@ -345,6 +345,7 @@ pub fn status_bar(app: &mut CadApp, ui: &mut egui::Ui) {
                 app.canvas.list = None;
             }
             coord_right = br.left() - 10.0;
+            coord_right = crate::vpscale::maximize_button(app, ui, coord_right + 4.0, r.center().y) - 6.0;
             // Scale and lock of the active or selected viewport.
             coord_right = crate::vpscale::status(app, ui, coord_right + 4.0, r.center().y) - 10.0;
         }

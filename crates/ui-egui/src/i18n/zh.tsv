@@ -1742,3 +1742,8 @@ menu	View	视图
 	Show image	显示图像
 	Show clipped	显示剪裁
 	Background transparency	背景透明
+	Maximize Viewport	最大化视口
+	Minimize Viewport	最小化视口
+	Redefine Block with Attributes	重定义带属性的块
+	Edit Attribute In-Place	在位编辑属性
+	Attribute Order	属性顺序

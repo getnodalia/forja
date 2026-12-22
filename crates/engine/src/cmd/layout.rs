@@ -17,6 +17,7 @@ use viewports::MviewM;
 mod plotstyle;
 mod prompts;
 mod viewports;
+mod vpmax;
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
@@ -97,6 +98,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("pspace", "Paper Space", run_pspace).alias(&["ps"]).noundo(),
     ]
     .into_iter()
+    .chain(vpmax::specs())
     .chain(plotstyle::specs())
     .chain(super::plotters::specs())
     .collect()
@@ -138,6 +140,8 @@ fn run_mspace(s: &mut Session, p: &Value) -> Result<Value> {
         }
     };
     let st = s.state_mut()?;
+    // A viewport that was maximized before it was left comes back as it is on the sheet.
+    st.maximized = st.maximized.filter(|m| st.mspace == Some(m.handle));
     st.mspace = Some(pick);
     st.selection.clear();
     s.pending_window = None;

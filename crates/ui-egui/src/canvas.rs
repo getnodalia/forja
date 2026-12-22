@@ -445,6 +445,10 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
         );
         let heavy = Stroke::new(3.0, Color32::from_rgb(0x2a, 0x2a, 0x2a));
         match &active_clip {
+            // A maximized viewport (VPMAX): a dashed frame around the drawing area says so.
+            _ if app.session.state().is_ok_and(|st| st.is_maximized()) => {
+                painter.extend(draw::dashed_rect(rect, rect.shrink(2.0), Stroke::new(1.5, t.accent), 10.0, 6.0));
+            }
             Some(c) => {
                 let mut pts: Vec<egui::Pos2> = c.polygon().iter().map(|q| xf_paper.to_screen(*q)).collect();
                 pts.extend(pts.first().copied());

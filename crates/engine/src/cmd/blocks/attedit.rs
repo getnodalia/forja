@@ -18,7 +18,7 @@ const MAX_VALUE: usize = 65_536;
 pub(super) fn attedit_spec() -> CommandSpec {
     CommandSpec::new("attedit", "Single...", run)
         .menu(&["Modify", "Object", "Attribute", "Single..."])
-        .alias(&["ate", "eattedit"])
+        .alias(&["ate", "eattedit", "ddatte"])
         .params("{handle, values: {TAG: value} (tags in any case)} → {changed, unknownTags?}")
         .interactive(|_| Ok(Box::new(AtteditM::default())))
 }
@@ -135,6 +135,12 @@ fn edit(s: &mut Session, (h, k): (Handle, usize), f: impl FnOnce(&str) -> Option
         }
     })?;
     Ok(changed)
+}
+
+/// Give attribute `at` (block reference, place among its attributes) the value `value`; returns
+/// whether it had another one.
+pub(super) fn set_value_of(s: &mut Session, at: (Handle, usize), value: String) -> Result<bool> {
+    edit(s, at, |_| Some(value))
 }
 
 /// Refresh the derived baseline after a value change, even one within the writer's

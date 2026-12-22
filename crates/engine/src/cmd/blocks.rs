@@ -19,6 +19,7 @@ use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, St
 
 mod attdef;
 mod attedit;
+mod attredef;
 mod burst;
 mod description;
 mod dyngrip;
@@ -95,6 +96,7 @@ pub fn specs() -> Vec<CommandSpec> {
     ]
     .into_iter()
     .chain(attribs::attdisp_menu_specs())
+    .chain(attredef::specs())
     .chain(xref::specs())
     .chain(library::specs())
     .chain(refedit::specs())

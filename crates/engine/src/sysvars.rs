@@ -28,6 +28,7 @@ const SESSION_VARS: &[&str] = &[
     "GRIDUNIT",
     "UNDOCTL",
     "UNDOMARKS",
+    "VPMAXIMIZEDSTATE",
     "GRIDMAJOR",
     "DYNDIGRIP",
     "DYNDIVIS",
@@ -171,6 +172,8 @@ pub fn get(s: &Session, name: &str) -> Option<Value> {
         "DWGTITLED" => json!(s.state().map(|d| i32::from(d.path.is_some())).unwrap_or(0)),
         "CMDACTIVE" => json!(i32::from(s.running.is_some())),
         "TILEMODE" => json!(i32::from(s.state().is_ok_and(|d| d.space.layout().is_none()))),
+        // 1 while a layout viewport is maximized (VPMAX).
+        "VPMAXIMIZEDSTATE" => json!(i32::from(s.state().is_ok_and(|d| d.is_maximized()))),
         "PLATFORM" => json!(std::env::consts::OS),
         "BLOCKEDITOR" => json!(i32::from(s.state().is_ok_and(|d| d.block_edit.is_some()))),
         // The template NEW/QNEW start from (a profile setting, like FONTALT; "" = none).
@@ -267,6 +270,7 @@ const READ_ONLY: &[&str] = &[
     "EXTMAX",
     "UNDOCTL",
     "UNDOMARKS",
+    "VPMAXIMIZEDSTATE",
 ];
 
 pub fn is_read_only(name: &str) -> bool {
