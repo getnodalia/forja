@@ -275,3 +275,60 @@ fn selection_highlight_settings_set_save_and_show_in_the_selection_tab() {
         assert!(text.contains(label), "{label} missing from:\n{text}");
     }
 }
+
+/// The painted texts with their place and what they are clipped to, once the dialog has settled.
+fn placed_text(app: &mut CadApp, ctx: &egui::Context) -> Vec<(String, egui::Rect, egui::Rect)> {
+    fn collect(shape: &egui::Shape, clip: egui::Rect, texts: &mut Vec<(String, egui::Rect, egui::Rect)>) {
+        match shape {
+            egui::Shape::Text(s) => texts.push((s.galley.text().to_owned(), s.galley.rect.translate(s.pos.to_vec2()), clip)),
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| collect(s, clip, texts)),
+            _ => {}
+        }
+    }
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 1000.0))), ..Default::default() };
+    let mut texts = Vec::new();
+    for _ in 0..4 {
+        app.logic(ctx);
+        let mut output = ctx.run_ui(input.clone(), |ui| app.ui(ui));
+        output.textures_delta.clear();
+        texts.clear();
+        output.shapes.iter().for_each(|s| collect(&s.shape, s.clip_rect, &mut texts));
+    }
+    texts
+}
+
+/// Picking another section leaves the window, and so its title, close control and sidebar, where
+/// they were, and every section fits the width it has.
+#[test]
+fn every_section_keeps_the_window_where_it_was() {
+    for language in ["en", "es"] {
+        let mut a = app();
+        let ctx = egui::Context::default();
+        a.run("options", json!({ "interfaceLanguage": language })).unwrap();
+        let mut first = None;
+        for tab in ["display", "preferences", "profiles", "files", "drafting", "selection"] {
+            a.ui.dialog = Some(format!("options:{tab}"));
+            let texts = placed_text(&mut a, &ctx);
+            let search = forja_ui_egui::i18n::tr(language, "Search settings");
+            let at = texts.iter().rev().find(|(text, ..)| *text == search).map(|(_, rect, _)| rect.min).unwrap();
+            assert_eq!(*first.get_or_insert(at), at, "{language} {tab}: the window moved");
+            // The section's title is the first text of the scrolled column.
+            let label = match tab {
+                "display" => "Display",
+                "preferences" => "User Preferences",
+                "profiles" => "Profiles",
+                "files" => "Open and Save",
+                "drafting" => "Drafting",
+                _ => "Selection",
+            };
+            let label = forja_ui_egui::i18n::tr(language, label);
+            let column =
+                texts.iter().filter(|(text, rect, _)| *text == label && rect.left() > at.x + 200.0).map(|(.., clip)| *clip).next_back().unwrap();
+            for (text, rect, clip) in &texts {
+                if *clip == column {
+                    assert!(rect.right() <= column.right(), "{language} {tab}: {text:?} runs past the column: {rect:?} in {column:?}");
+                }
+            }
+        }
+    }
+}
