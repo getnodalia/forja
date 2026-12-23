@@ -122,7 +122,7 @@ dimensions are edited).
 | Several hot grips at once (Shift-click) | yes | yes; STRETCH moves them together (`cmd/griphot.rs`) |
 | Multifunctional grip hover menus (Add Vertex, Remove Vertex, Convert to Arc, Lengthen …) | yes | on right-click only, not on hover (`grips.rs`, #425); none on dimensions, MLEADER, hatches or text |
 | Grip dimensional input (length/angle fields) | yes | yes while one grip is stretched: DYNDIVIS and DYNDIGRIP choose the fields (`grip_dims.rs`) |
-| Dynamic block grips | yes | yes: arrows, squares and list triangles per visibility state, dragged to change the parameter (#883) |
+| Dynamic block grips | yes | yes: arrows, squares and list triangles per visibility state, dragged to change the parameter (#883), with the round rotation grip and the flip arrow; the Block Editor has a ribbon tab and a Block Authoring palette and draws its parameters and actions, with a warning on a parameter that does nothing yet |
 | Grip appearance (GRIPSIZE, colours, hover) | yes | GRIPSIZE, GRIPS and GRIPOBJLIMIT honoured (Options ▸ Selection); polyline segment midpoints use rectangles, vertices use squares; the grip colour is set in Options ▸ Selection, the hot and hover ones are fixed |
 
 ## Selection (≈ 40%)
@@ -164,7 +164,7 @@ dimensions are edited).
 | Tool Bar, File tabs, Start tab, layout tabs | yes | yes: Forja opens on the Start tab by default (0.18.0; Preferences can open a new drawing instead) with a loading banner that can be turned off or kept for at least 1, 2, 3 or 5 seconds, and that offers the default settings after two starts that never finished; the Tool Bar is a tabbed ribbon in a rounded NDL island (light and dark checked with offscreen screenshots, 2026-12-17); split buttons and group panels from 2026-12-11; the drafting icons (draw, modify, dimension) were redrawn on 2026-12-17 with one language: accent = what the tool creates, ink and grips = what exists, dashes only for geometry that is not real (38 of about 90 flat CAD icons, second batch 2026-12-17: radius, diameter, angle, arc dimension, grid, snap and ortho; layers, constraints, blocks, leaders and object snaps keep the earlier drawing); not compared with AutoCAD side by side |
 | Tool Sets palette (Drafting, Modeling, … with flyouts) | yes | yes for 2D groups |
 | Properties Inspector, Quick Properties | yes | yes (every control acts or is visibly unavailable, #182); block references show read-only Position X/Y/Z from their stored insertion point; coordinate editing is still missing; numeric fields take feet and inches and show lengths in the drawing's units (#870) |
-| Layer Properties Manager (filters, states, VP overrides) | yes | yes |
+| Layer Properties Manager (filters, states, VP overrides) | yes | yes; layers not reconciled yet carry a mark and have a filter of their own |
 | Blocks palette, Content | yes | Blocks window (click to insert, #28) |
 | Status bar toggles | ~25 | most toggles; Annotation Visibility and Workspace do nothing |
 | ViewCube | interactive 3D | clickable for 2D (Top/Home → extents); dragging does nothing (#7) |
@@ -208,6 +208,7 @@ dimensions are edited).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-23 | minor | Block Editor ribbon tab and Block Authoring palette; mark and filter for layers not reconciled |
 | 2026-12-17 | minor | Second icon batch (radius, diameter, angle as `cad-angle`, arc dimension, grid, snap, ortho; nodalia-design PR 139, Forja pins c52c4ba of the egui 0.37 line). Evidence: before/after status bar captures in light and dark, `ndl_icons` tests. Matrix: A covered, B not evaluated, C offscreen captures only. Measured: no; estimated: no. |
 | 2026-12-17 | minor | 31 flat CAD drafting icons redrawn in nodalia-design (PR 137, shared with Torno and Vortia; Forja pins 2f0c4a2 of the egui 0.37 line) and Forja maps five names to new `cad-` variants (text, gradient, polygon, chamfer, pattern). Evidence: before/after light and dark captures of the Home ribbon, `ndl_icons` tests (3), nodalia-design icons tests (16) and crate tests. Matrix: A covered, B not evaluated with real users, C offscreen captures only. Measured: no; estimated: no. |
 | 2026-12-17 | minor | The ribbon sits in the engineering suite's rounded island again (`engineering::island`, as in Circuito); ribbon height constants grew by the island's padding. Evidence: `ribbon_families` tests (5) and light/dark screenshots; row "Tool Bar" above. Measured: no; estimated: no; not evaluated: pixel comparison with AutoCAD. |

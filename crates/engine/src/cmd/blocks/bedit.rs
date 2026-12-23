@@ -35,7 +35,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
     ]
 }
 
-fn editing(s: &Session) -> std::result::Result<(), String> {
+pub(super) fn editing(s: &Session) -> std::result::Result<(), String> {
     match s.state() {
         Ok(st) if st.block_edit.is_some() => Ok(()),
         Ok(_) => Err("The Block Editor is not open.".into()),
@@ -159,7 +159,7 @@ fn open_closed(s: &mut Session, name: &str, create: bool) -> Result<Value> {
     let dynamic =
         |be: &crate::blockedit::BlockEdit| crate::blockedit::has_dynamic_data(&be.host.doc, if be.current { "*Model_Space" } else { &be.name });
     if s.state().is_ok_and(|st| st.block_edit.as_ref().is_some_and(dynamic)) {
-        s.echo("This is a dynamic block: its parameters and actions are kept but can't be edited in Forja yet.");
+        s.echo("This is a dynamic block: BAUTHORPALETTE shows its parameters and actions.");
     }
     Ok(json!({ "block": name, "new": new }))
 }

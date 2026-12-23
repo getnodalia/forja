@@ -488,6 +488,12 @@ impl Session {
         #[cfg(test)]
         crate::guard::tests::panic_if_armed();
         cmd::groups::after_command(self, before);
+        if let Ok(st) = self.state_mut()
+            && st.block_edit.is_some()
+            && before.is_some()
+        {
+            st.follow_block_state(before);
+        }
         cmd::constraints::after_command(self, before, ok);
         assoc::after_command(self, before, uid);
     }
