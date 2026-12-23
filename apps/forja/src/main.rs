@@ -309,6 +309,8 @@ const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/forja-256.p
 /// The loading banner's background: a photograph of the Eiffel Tower (1890s),
 /// public domain; see `ATTRIBUTION.md`.
 const SPLASH_BACKDROP_JPG: &[u8] = include_bytes!("../../../assets/splash/forja.jpg");
+/// The panels and window layout, in the settings folder (see `workspace`).
+const WORKSPACE_FILE: &str = "workspace.json";
 const SPLASH_CREDIT: &str = "Eiffel Tower, 1890s";
 
 fn app_icon() -> Option<egui::IconData> {
@@ -321,7 +323,6 @@ fn version_string() -> String {
 
 /// Parse CLI options (`--control`, `--sample`, files, `--version`), install logging and I/O hooks, build the services and app, and run eframe.
 fn main() -> eframe::Result {
-    let started = std::time::Instant::now();
     // A copy of this program started to read or write a DWG file does only that.
     if let Some(code) = forja_io::dwg_worker::serve_if_asked() {
         std::process::exit(code);
@@ -364,6 +365,11 @@ fn main() -> eframe::Result {
     }
     if let Some(list) = &vars.font_fallback {
         forja_engine::fonts::ttf::set_fallback_fonts(list);
+    }
+    if let (Some(dir), Some(storage)) = (&vars.config_dir, eframe::storage_dir(APP_ID))
+        && let Err(e) = finish_reset(dir, &storage)
+    {
+        log::warn!("the saved preferences could not be put aside: {e}");
     }
     let surface = forja_ui_egui::gpu::surface_config(vars.vsync, cfg!(all(unix, not(target_os = "macos"))));
     let mut options = eframe::NativeOptions {
@@ -448,7 +454,8 @@ fn main() -> eframe::Result {
             let build_faults = std::sync::Arc::clone(&faults);
             let build_ctx = ctx.clone();
             let build_state = render_state.clone();
-            let build = Box::new(move |prepared: Prepared| -> App {
+            let vars_config_dir = vars.config_dir.clone();
+            let build = move |_: &egui::Context, prepared: Prepared| -> App {
                 let mut app = CadApp::new(Session::empty(), services());
                 app.gpu_faults = build_faults;
                 // File dialogs are sheets on macOS: a modal loop inside the event handler crashes the
@@ -542,7 +549,7 @@ fn main() -> eframe::Result {
                     #[cfg(target_os = "macos")]
                     movable: None,
                 }
-            });
+            };
             // The language the saved preferences ask for: the banner speaks it, and the fonts are built for it.
             let locales: Vec<String> = vars_locale.map(|l| vec![l]).unwrap_or_else(|| sys_locale::get_locales().collect());
             let language = saved_language.resolve(&locales);
@@ -557,7 +564,8 @@ fn main() -> eframe::Result {
                 progress.step(0.95, i18n::tr(language, "Opening Forja"));
                 Prepared { workspace, gpu, fonts }
             };
-            Ok(Box::new(Boot::start(&ctx, banner, theme, language, prepare, build, started)))
+            let splash = banner.then(|| loading_banner(&ctx, theme, language, vars_config_dir));
+            Ok(Box::new(nodalia_splash::Boot::start(&ctx, splash, prepare, build)))
         }),
     )
 }
@@ -571,139 +579,78 @@ struct Prepared {
     fonts: (&'static str, egui::FontDefinitions),
 }
 
-/// Why the work behind the banner did not finish: the message of the panic that stopped it.
-#[derive(Debug, thiserror::Error)]
-#[error("{0}")]
-struct PrepareFailed(String);
-
-/// Forja while it starts: the loading banner over the window until `prepare` has run on its worker
-/// thread, then the app itself. With the banner off, both run before the first frame instead.
-// `Loading` lives for a fraction of a second and then becomes `Ready`; boxing it would only add a hop.
-#[allow(clippy::large_enum_variant)]
-enum Boot {
-    Loading {
-        splash: nodalia_splash::Splash,
-        loader: nodalia_splash::Loader<Prepared>,
-        /// The worker's answer, held until the banner has been up long enough to read.
-        loaded: Option<Result<Prepared, PrepareFailed>>,
-        build: Option<Box<dyn FnOnce(Prepared) -> App>>,
-        failed: Option<String>,
-        started: std::time::Instant,
-    },
-    Ready(Box<App>),
+/// The loading banner in the person's theme and language, over the window until `prepare` has run on
+/// its worker thread. After two starts in a row that never finished it offers the default settings,
+/// which puts the workspace file aside; [`finish_reset`] does the rest at the start that follows.
+fn loading_banner(ctx: &egui::Context, theme: egui::Theme, language: &'static str, config_dir: Option<std::path::PathBuf>) -> nodalia_splash::Splash {
+    // The banner already speaks in the suite's typeface; the full font chain follows with the app.
+    forja_ui_egui::theme::install_banner_fonts(ctx);
+    let p = forja_ui_egui::theme::ndl_palette_of(theme);
+    let c = forja_ui_egui::theme::ndl_color;
+    let colors = nodalia_splash::Colors::new(
+        c(p.surface_window),
+        c(p.surface_panel),
+        c(p.text_primary),
+        c(p.text_secondary),
+        c(p.accent_default),
+        c(p.control_track),
+    );
+    let mut splash = nodalia_splash::Splash::new("Forja", forja_engine::build_version(), colors)
+        .with_status(i18n::tr(language, "Starting"))
+        .with_home(config_dir, &[WORKSPACE_FILE], language);
+    if let Some(icon) = app_icon() {
+        splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
+    }
+    match image::load_from_memory_with_format(SPLASH_BACKDROP_JPG, image::ImageFormat::Jpeg) {
+        Ok(img) => {
+            let rgba = img.to_rgba8();
+            let (w, h) = rgba.dimensions();
+            splash = splash.with_backdrop_rgba(rgba.into_raw(), w, h).with_credit(SPLASH_CREDIT);
+        }
+        Err(e) => log::warn!("loading banner picture: {e}"),
+    }
+    splash
 }
 
-impl Boot {
-    fn start(
-        ctx: &egui::Context,
-        banner: bool,
-        theme: egui::Theme,
-        language: &'static str,
-        prepare: impl FnOnce(&nodalia_splash::Progress) -> Prepared + Send + 'static,
-        build: Box<dyn FnOnce(Prepared) -> App>,
-        started: std::time::Instant,
-    ) -> Boot {
-        if !banner {
-            return Boot::Ready(Box::new(build(prepare(&nodalia_splash::Progress::detached()))));
-        }
-        // The banner already speaks in the suite's typeface; the full font chain follows with the app.
-        forja_ui_egui::theme::install_banner_fonts(ctx);
-        let p = forja_ui_egui::theme::ndl_palette_of(theme);
-        let c = forja_ui_egui::theme::ndl_color;
-        let colors = nodalia_splash::Colors::new(
-            c(p.surface_window),
-            c(p.surface_panel),
-            c(p.text_primary),
-            c(p.text_secondary),
-            c(p.accent_default),
-            c(p.control_track),
-        );
-        let mut splash = nodalia_splash::Splash::new("Forja", forja_engine::build_version(), colors).with_status(i18n::tr(language, "Starting"));
-        if let Some(icon) = app_icon() {
-            splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
-        }
-        match image::load_from_memory_with_format(SPLASH_BACKDROP_JPG, image::ImageFormat::Jpeg) {
-            Ok(img) => {
-                let rgba = img.to_rgba8();
-                let (w, h) = rgba.dimensions();
-                splash = splash.with_backdrop_rgba(rgba.into_raw(), w, h).with_credit(SPLASH_CREDIT);
-            }
-            Err(e) => log::warn!("loading banner picture: {e}"),
-        }
-        Boot::Loading { splash, loader: nodalia_splash::Loader::spawn(ctx, prepare), loaded: None, build: Some(build), failed: None, started }
+/// Forja's settings live in two folders, and the banner's reset puts aside only the file in its
+/// own. When it just did, this sets the preferences and the options profile (`app.ron` in
+/// `storage`) aside too, so the start is really one with the default settings. Copies of both stay.
+fn finish_reset(config_dir: &std::path::Path, storage: &std::path::Path) -> std::io::Result<()> {
+    let aside = config_dir.join(format!("{WORKSPACE_FILE}.before-reset"));
+    if !aside.is_file() {
+        return Ok(());
     }
-
-    /// Moves from the banner to the app once the worker has answered.
-    fn advance(&mut self) {
-        let Boot::Loading { splash, loader, loaded, build, failed, started } = self else { return };
-        if loaded.is_none() {
-            *loaded = loader.poll().map(|answer| answer.map_err(PrepareFailed));
-        }
-        if loaded.is_none() || !splash.visible_long_enough() {
-            return;
-        }
-        let (Some(result), Some(build)) = (loaded.take(), build.take()) else { return };
-        if let Some(at) = splash.first_paint() {
-            log::info!(
-                "loading banner: first frame {} ms after launch, gone after {} ms",
-                at.duration_since(*started).as_millis(),
-                started.elapsed().as_millis()
-            );
-        }
-        match result {
-            Ok(prepared) => *self = Boot::Ready(Box::new(build(prepared))),
-            Err(why) => *failed = Some(why.to_string()),
-        }
+    match std::fs::rename(storage.join("app.ron"), storage.join("app.ron.before-reset")) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+        _ => {}
     }
-}
-
-impl eframe::App for Boot {
-    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
-        self.advance();
-        match self {
-            Boot::Ready(app) => eframe::App::logic(&mut **app, ctx, frame),
-            Boot::Loading { .. } => {}
-        }
-    }
-    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        if let Boot::Ready(app) = self {
-            eframe::App::raw_input_hook(&mut **app, ctx, raw);
-        }
-    }
-    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
-        match self {
-            Boot::Ready(app) => eframe::App::ui(&mut **app, ui, frame),
-            Boot::Loading { splash, loader, failed, .. } => {
-                let progress = loader.progress();
-                match failed {
-                    Some(message) => {
-                        let message = format!("Forja could not start: {message}");
-                        progress.step(0.0, &message);
-                        splash.ui(ui, &progress);
-                    }
-                    None => splash.ui(ui, &progress),
-                }
-            }
-        }
-    }
-    fn on_exit(&mut self) {
-        if let Boot::Ready(app) = self {
-            eframe::App::on_exit(&mut **app);
-        }
-    }
-    fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        if let Boot::Ready(app) = self {
-            eframe::App::save(&mut **app, storage);
-        }
-    }
-    fn persist_egui_memory(&self) -> bool {
-        false
-    }
+    // Under another name, so the next start doesn't take it for a new reset.
+    std::fs::rename(aside, config_dir.join("workspace.before-reset.json"))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{filters_for_save, follow_desktop, saved_window, window_options};
+    use super::{filters_for_save, finish_reset, follow_desktop, saved_window, window_options};
+
+    #[test]
+    fn a_reset_from_the_banner_puts_the_preferences_aside_once() {
+        let root = std::env::temp_dir().join(format!("forja-reset-{}", std::process::id()));
+        let (config, storage) = (root.join("config"), root.join("storage"));
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::create_dir_all(&storage).unwrap();
+        let ron = storage.join("app.ron");
+        std::fs::write(&ron, "old").unwrap();
+        finish_reset(&config, &storage).unwrap();
+        assert!(ron.is_file(), "no reset, nothing moves");
+        std::fs::write(config.join("workspace.json.before-reset"), "{}").unwrap();
+        finish_reset(&config, &storage).unwrap();
+        assert!(!ron.exists() && config.join("workspace.before-reset.json").is_file());
+        assert_eq!(std::fs::read_to_string(storage.join("app.ron.before-reset")).unwrap(), "old");
+        std::fs::write(&ron, "new").unwrap();
+        finish_reset(&config, &storage).unwrap();
+        assert_eq!(std::fs::read_to_string(&ron).unwrap(), "new", "the new preferences stay");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 
     #[test]
     fn save_dialog_offers_dwg_with_the_drawing_format_first() {
