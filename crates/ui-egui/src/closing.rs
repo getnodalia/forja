@@ -68,6 +68,8 @@ impl CadApp {
     /// about each drawing first and quit once all are dealt with. Returns whether the close has to
     /// wait (the caller then cancels the window close).
     pub fn request_quit(&mut self) -> bool {
+        // The app must not go away with a file half written.
+        let _ = self.settle_saves(None);
         if self.quit_confirmed || !self.session.docs.iter().any(|d| d.is_dirty()) {
             return false;
         }
@@ -149,6 +151,7 @@ impl CadApp {
 
     /// Go on closing after the drawing `uid` was asked to save with result `r`.
     fn close_after_save(&mut self, uid: u64, r: Result<Value, String>) {
+        let r = self.settle_saves(Some(uid)).and(r);
         let saved = r.is_ok() && self.doc_index(uid).and_then(|i| self.session.docs.get(i)).is_some_and(|d| !d.is_dirty());
         match (saved, self.doc_index(uid)) {
             (true, Some(i)) => {
@@ -175,6 +178,8 @@ impl CadApp {
             // A prompt is already open; it has to be answered first.
             return;
         }
+        // A drawing being written is only clean once its file is there.
+        let _ = self.settle_saves(None);
         self.closing = Some(Closing { queue: uids.into(), asking: None, quit: false });
         self.advance_close();
     }

@@ -96,7 +96,7 @@ impl CadApp {
             (Choice::SaveAnyway, Some(i)) => {
                 self.activate_doc(i);
                 self.save_loss_accepted = Some(loss);
-                let _ = self.run("qsave", json!({}));
+                let _ = self.user_save();
             }
         }
     }
