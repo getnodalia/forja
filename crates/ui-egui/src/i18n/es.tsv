@@ -1286,7 +1286,7 @@
 	Edit Text	Editar texto
 	The drawing changed. Close the window and open it again.	El dibujo cambió. Cierre la ventana y ábrala de nuevo.
 # Home, Options, hatch, block editor, aliases, shortcuts and save dialogs (added with the Nodalia interface).
-	A bracket with its layouts	Un soporte con sus presentaciones
+	A bracket with its layouts	Soporte con presentaciones
 	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	Un atajo que asignes tiene prioridad sobre el de Forja. Los cambios se aplican al momento y se conservan para la próxima vez.
 	Add: Pick points	Añadir: designar puntos
 	Add: Select objects	Añadir: seleccionar objetos
@@ -1635,9 +1635,9 @@
 	Mechanical, A3	Mecánico, A3
 	ISO sheet in mm with a title block	Hoja ISO en mm con cajetín
 	Architecture plan	Plano de arquitectura
-	Metric, structural grid and layers	Métrico, retícula estructural y capas
-	Civil site plan	Plano de emplazamiento civil
-	Metres, survey grid and C-layers	Metros, cuadrícula topográfica y capas C
+	Metric, structural grid and layers	Métrico, ejes y capas
+	Civil site plan	Plano de situación
+	Metres, survey grid and C-layers	Metros, retícula y capas C
 	Electrical, A3	Eléctrico, A3
 	Single-line sheet with symbols	Hoja unifilar con símbolos
 	Drawing Units	Unidades del dibujo

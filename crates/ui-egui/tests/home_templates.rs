@@ -52,3 +52,18 @@ fn home_has_no_status_bar_but_still_shows_messages() {
     h.run();
     assert!(h.query_by_label("Drafting Settings").is_some(), "the drawing brings its status bar");
 }
+
+/// Home shows only what works without a drawing: the menu bar and save, undo and redo come with it.
+#[test]
+fn home_has_no_menu_bar_or_drawing_actions() {
+    let bar = |h: &Harness<'_, CadApp>| ["Dimension", "Modify", "Undo", "Redo"].map(|label| h.query_all_by_label(label).count() > 0);
+    let mut h = home();
+    h.state_mut().ui.in_window_menu = true;
+    h.run_steps(3);
+    assert_eq!(bar(&h), [false; 4]);
+
+    h.state_mut().run("new", serde_json::json!({})).unwrap();
+    h.state_mut().ui.start_tab = false;
+    h.run_steps(3);
+    assert_eq!(bar(&h), [true; 4]);
+}
