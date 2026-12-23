@@ -45,6 +45,7 @@ pub mod plotters;
 mod props;
 pub use blocks::library::{clear_library_cache, list_library, read_library_file};
 pub use draw2::breakline::BreaklineOptions;
+pub use layer::unreconciled_layers;
 pub use props::MatchProps;
 pub(crate) use props::UNIT_RANGES;
 pub(crate) use props::{current_color_value, set_current_color_value};

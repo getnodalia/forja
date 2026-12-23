@@ -306,6 +306,11 @@ impl Tokens {
             ..self
         }
     }
+
+    /// The warning colour that shows on the drawing area, whichever theme the windows have.
+    pub(crate) fn canvas_warn(self) -> Color32 {
+        if luminance(self.canvas) > 0.5 { Tokens::LIGHT.warn } else { Tokens::DARK.warn }
+    }
 }
 
 /// The thin crosshair and pickbox contrast with the surface under their centre.

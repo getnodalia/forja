@@ -12,7 +12,8 @@ use std::collections::{BTreeMap, HashMap};
 use forja_geom::Vec3;
 use serde::Serialize;
 
-use super::{ActionKind, DynamicBlock, ParameterKind, dynamic_block};
+use super::eval::{angle, blocked};
+use super::{ActionKind, DynamicBlock, Parameter, ParameterKind, dynamic_block};
 use crate::foreign::ForeignObject;
 use crate::{Drawing, EntityKind, Handle};
 
@@ -29,6 +30,44 @@ pub enum Value {
     Point { at: Vec3 },
     /// A two-point parameter's points.
     Points { base: Vec3, end: Vec3 },
+    /// A flip parameter's reflection line, and whether it is flipped.
+    Flip { base: Vec3, end: Vec3, flipped: bool },
+}
+
+/// What one custom property of a parameter is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Prop {
+    State,
+    Lookup,
+    Flip,
+    Distance,
+    Angle,
+    /// A position's or a horizontal and vertical distance's x or y.
+    X,
+    Y,
+}
+
+/// The custom properties of parameter `p`, as the Properties palette names them.
+pub(super) fn properties(p: &Parameter) -> Vec<(String, Prop)> {
+    match &p.kind {
+        ParameterKind::Linear { label, .. } => vec![(label.clone(), Prop::Distance)],
+        ParameterKind::Polar { label, angle_label, .. } => vec![(label.clone(), Prop::Distance), (angle_label.clone(), Prop::Angle)],
+        ParameterKind::Xy { x_label, y_label, .. } => vec![(x_label.clone(), Prop::X), (y_label.clone(), Prop::Y)],
+        ParameterKind::Rotation { label, .. } => vec![(label.clone(), Prop::Angle)],
+        ParameterKind::Flip { label, .. } => vec![(label.clone(), Prop::Flip)],
+        ParameterKind::Point { label, .. } => vec![(format!("{label} X"), Prop::X), (format!("{label} Y"), Prop::Y)],
+        ParameterKind::Visibility { label, .. } => vec![(label.clone(), Prop::State)],
+        ParameterKind::Lookup { label, .. } => vec![(label.clone(), Prop::Lookup)],
+        ParameterKind::Alignment { .. } | ParameterKind::BasePoint { .. } | ParameterKind::Other { .. } => Vec::new(),
+    }
+}
+
+/// The direction rotation parameter `kind`'s angle is measured from (block coordinates).
+pub(super) fn zero_angle(kind: &ParameterKind) -> f64 {
+    match kind {
+        ParameterKind::Rotation { base, zero, .. } => angle(*zero - *base),
+        _ => 0.0,
+    }
 }
 
 /// A dynamic block reference.
@@ -91,8 +130,9 @@ fn entries(objects: &HashMap<Handle, &ForeignObject>, dict: Handle) -> Vec<(Stri
     out
 }
 
-/// A value XRECORD: its text (group 1) when it has one, else its points (10/20/30).
-fn value(o: &ForeignObject) -> Option<Value> {
+/// A value XRECORD: its text (group 1) when it has one, else its points (10/20/30); a flip's points
+/// are followed by whether it is flipped (70).
+fn value(o: &ForeignObject, flip: bool) -> Option<Value> {
     if let Some(t) = o.tags.iter().find(|t| t.code == 1) {
         return Some(Value::Text { value: t.value.clone() });
     }
@@ -101,6 +141,10 @@ fn value(o: &ForeignObject) -> Option<Value> {
     };
     let point = |i: usize| Some(Vec3::new(num(10, i)?, num(20, i)?, num(30, i).unwrap_or(0.0)));
     match (point(0), point(1)) {
+        (Some(base), Some(end)) if flip => {
+            let state = o.tags.iter().skip_while(|t| t.code != 10).filter(|t| t.code == 70).last();
+            Some(Value::Flip { base, end, flipped: state.is_some_and(|t| t.value.trim() != "0") })
+        }
         (Some(base), Some(end)) => Some(Value::Points { base, end }),
         (Some(at), None) => Some(Value::Point { at }),
         _ => None,
@@ -122,11 +166,14 @@ pub fn reference(d: &Drawing, insert: Handle) -> Option<Reference> {
     let target = data.tags.iter().find(|t| t.code == 340).and_then(|t| Handle::parse_hex(&t.value))?;
     let (kind, name) = d.foreign.targets.get(&target)?;
     let definition = d.block(name).filter(|_| kind == "BLOCK_RECORD")?.name.clone();
-    dynamic_block(d, &definition)?;
+    let m = dynamic_block(d, &definition)?;
+    let flips: std::collections::HashSet<i32> =
+        m.parameters.iter().filter(|p| matches!(p.kind, ParameterKind::Flip { .. })).map(|p| p.node).collect();
     let mut values = BTreeMap::new();
     let cache = entry(&objects, rep, "AppDataCache").and_then(|c| entry(&objects, c, "ACAD_ENHANCEDBLOCKDATA"));
     for (key, h) in cache.map(|c| entries(&objects, c)).unwrap_or_default().into_iter().take(MAX_VALUES) {
-        if let (Ok(node), Some(v)) = (key.trim().parse::<i32>(), objects.get(&h).and_then(|o| value(o))) {
+        let Ok(node) = key.trim().parse::<i32>() else { continue };
+        if let Some(v) = objects.get(&h).and_then(|o| value(o, flips.contains(&node))) {
             values.insert(node, v);
         }
     }
@@ -137,6 +184,14 @@ pub fn reference(d: &Drawing, insert: Handle) -> Option<Reference> {
 fn number(d: &Drawing, v: f64) -> String {
     let prec = usize::try_from(d.header.i64("LUPREC", 4).clamp(0, 8)).unwrap_or(4);
     format!("{v:.prec$}")
+}
+
+/// An angle as Properties shows it: degrees, with AUPREC decimals (two at least).
+fn degrees(d: &Drawing, a: f64) -> String {
+    let prec = usize::try_from(d.header.i64("AUPREC", 0).clamp(2, 8)).unwrap_or(2);
+    let a = a.rem_euclid(std::f64::consts::TAU).to_degrees();
+    // Just under a full turn reads as none.
+    format!("{:.prec$}", if a > 360.0 - 0.5 * 0.1f64.powi(i32::try_from(prec).unwrap_or(2)) { 0.0 } else { a })
 }
 
 /// Whether table cell `cell` reads as `value` (numbers compare as numbers).
@@ -151,6 +206,8 @@ fn same(cell: &str, value: &str) -> bool {
 struct Current<'a> {
     m: &'a DynamicBlock,
     values: &'a BTreeMap<i32, Value>,
+    /// The block's base point, from which positions are measured.
+    base: Vec3,
 }
 
 impl Current<'_> {
@@ -169,6 +226,13 @@ impl Current<'_> {
                     _ => (*base, *end),
                 };
                 Some(format!("{}", (e - b).len()))
+            }
+            (ParameterKind::Point { at, .. }, prop @ ("updatedx" | "updatedy")) => {
+                let at = match v {
+                    Some(Value::Point { at }) => *at,
+                    _ => *at,
+                };
+                Some(format!("{}", if prop == "updatedx" { at.x - self.base.x } else { at.y - self.base.y }))
             }
             (ParameterKind::Lookup { .. }, "lookupstring") => match v {
                 Some(Value::Text { value }) => Some(value.clone()),
@@ -226,44 +290,59 @@ pub fn custom_properties(d: &Drawing, insert: Handle) -> Option<(String, Vec<Cus
     let m = dynamic_block(d, &r.definition)?;
     let base = d.block(&r.definition).map(|b| b.base).unwrap_or_default();
     let (sx, sy) = (ins.scale.x.abs(), ins.scale.y.abs());
-    let cur = Current { m: &m, values: &r.values };
+    let cur = Current { m: &m, values: &r.values, base };
     let mut out = Vec::new();
     for p in m.parameters.iter().filter(|p| p.show_properties) {
-        let v = r.values.get(&p.node);
-        match &p.kind {
-            ParameterKind::Linear { base: b, end: e, label, values, .. } => {
-                let (b, e) = match v {
-                    Some(Value::Points { base, end }) => (*base, *end),
-                    _ => (*b, *e),
-                };
-                let choices = if values.is_list() { values.list.iter().map(|x| number(d, x * sx)).collect() } else { Vec::new() };
-                out.push(CustomProperty { name: label.clone(), value: number(d, (e - b).len() * sx), choices, editable: true });
-            }
-            ParameterKind::Point { at, label, .. } => {
-                let at = match v {
-                    Some(Value::Point { at }) => *at,
-                    _ => *at,
-                };
-                out.push(CustomProperty { name: format!("{label} X"), value: number(d, (at.x - base.x) * sx), choices: Vec::new(), editable: true });
-                out.push(CustomProperty { name: format!("{label} Y"), value: number(d, (at.y - base.y) * sy), choices: Vec::new(), editable: true });
-            }
-            ParameterKind::Visibility { label, states, .. } => {
-                let value = cur.property(p.node, "VisibilityState").unwrap_or_default();
-                out.push(CustomProperty { name: label.clone(), value, choices: states.iter().map(|s| s.name.clone()).collect(), editable: true });
-            }
-            ParameterKind::Lookup { label, .. } => {
-                let (value, choices) = cur.lookup(p.node);
-                let editable = lookup_sets_what_changes(&m, p.node);
-                out.push(CustomProperty { name: label.clone(), value, choices, editable });
-            }
-            _ => {}
+        let points = |b: &Vec3, e: &Vec3| match r.values.get(&p.node) {
+            Some(Value::Points { base, end }) => (*base, *end),
+            _ => (*b, *e),
+        };
+        for (name, prop) in properties(p) {
+            let set = |values: &super::ValueSet, show: &dyn Fn(f64) -> String| {
+                if values.is_list() { values.list.iter().map(|x| show(*x)).collect() } else { Vec::new() }
+            };
+            let (value, choices): (String, Vec<String>) = match (&p.kind, prop) {
+                (ParameterKind::Linear { base: b, end: e, values, .. } | ParameterKind::Polar { base: b, end: e, values, .. }, Prop::Distance) => {
+                    let (b, e) = points(b, e);
+                    (number(d, (e - b).len() * sx), set(values, &|x| number(d, x * sx)))
+                }
+                (ParameterKind::Polar { base: b, end: e, angles: values, .. } | ParameterKind::Rotation { base: b, end: e, values, .. }, _) => {
+                    let (b, e) = points(b, e);
+                    (degrees(d, angle(e - b) - zero_angle(&p.kind)), set(values, &|x| degrees(d, x)))
+                }
+                (ParameterKind::Xy { base: b, end: e, x_values, y_values, .. }, prop) => {
+                    let (b, e) = points(b, e);
+                    match prop {
+                        Prop::X => (number(d, (e.x - b.x).abs() * sx), set(x_values, &|x| number(d, x * sx))),
+                        _ => (number(d, (e.y - b.y).abs() * sy), set(y_values, &|x| number(d, x * sy))),
+                    }
+                }
+                (ParameterKind::Flip { states: [no, yes], .. }, _) => {
+                    let flipped = matches!(r.values.get(&p.node), Some(Value::Flip { flipped: true, .. }));
+                    (if flipped { yes.clone() } else { no.clone() }, vec![no.clone(), yes.clone()])
+                }
+                (ParameterKind::Point { at, .. }, prop) => {
+                    let at = match r.values.get(&p.node) {
+                        Some(Value::Point { at }) => *at,
+                        _ => *at,
+                    };
+                    (if prop == Prop::X { number(d, (at.x - base.x) * sx) } else { number(d, (at.y - base.y) * sy) }, Vec::new())
+                }
+                (ParameterKind::Visibility { states, .. }, _) => {
+                    (cur.property(p.node, "VisibilityState").unwrap_or_default(), states.iter().map(|s| s.name.clone()).collect())
+                }
+                (ParameterKind::Lookup { .. }, _) => cur.lookup(p.node),
+                _ => continue,
+            };
+            let editable = if prop == Prop::Lookup { lookup_sets_what_changes(&m, p.node) } else { !blocked(&m, p.node) };
+            out.push(CustomProperty { name, value, choices, editable });
         }
     }
     Some((r.definition, out))
 }
 
 /// Whether every lookup table that sets lookup parameter `node` sets only what
-/// [`super::set_property`] can apply with it: visibility states and distances.
+/// [`super::set_property`] can apply with it: visibility states, distances and positions.
 fn lookup_sets_what_changes(m: &DynamicBlock, node: i32) -> bool {
     let mut any = false;
     for a in &m.actions {
@@ -272,10 +351,10 @@ fn lookup_sets_what_changes(m: &DynamicBlock, node: i32) -> bool {
             continue;
         }
         any = true;
-        if !columns
-            .iter()
-            .all(|c| matches!(c.property.to_ascii_lowercase().as_str(), "lookupstring" | "visibilitystate" | "updateddistance" | "distance"))
-        {
+        if !columns.iter().all(|c| {
+            let known = ["lookupstring", "visibilitystate", "updateddistance", "distance", "updatedx", "updatedy"];
+            known.iter().any(|k| c.property.eq_ignore_ascii_case(k)) && (c.lookup || !blocked(m, c.node))
+        }) {
             return false;
         }
     }
