@@ -373,8 +373,8 @@ pub fn paint_volumetric(p: &Painter, rect: Rect, icon: Icon, dim: bool) -> bool 
     vol::paint(p, rect, glyph, &roles)
 }
 
-/// Paint `icon` into the square `rect`: in `ink`, with the accented parts of a CAD icon in
-/// `accent`. False when NDL has no such icon (nothing is painted).
+/// Paint `icon` into the square `rect`: a CAD icon in `ink` with its accented parts in `accent`, an
+/// interface one as the suite's coloured drawing (all `ink` when `accent` is the same colour). False when NDL has no such icon (nothing is painted).
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, ink: Color32, accent: Color32) -> bool {
     let (_, kind) = name(icon);
     paint_kind(p, rect, icon, kind, ink, accent)
@@ -387,11 +387,13 @@ pub fn paint_kind(p: &Painter, rect: Rect, icon: Icon, kind: Kind, ink: Color32,
     let Some(def) = ndl::get(name) else {
         return false;
     };
-    let style = match kind {
-        Kind::Interface => Style::bold(ink),
-        Kind::Cad => Style { ink, accent: Some(accent), bold: false, stroke: Some(cad_stroke(rect.width())) },
-    };
-    ndl::paint(p, rect, def, style)
+    match kind {
+        Kind::Interface => ndl::suite::paint_color_tool(p, rect, def, ink, accent),
+        Kind::Cad => {
+            let style = Style { ink, accent: Some(accent), bold: false, stroke: Some(cad_stroke(rect.width())) };
+            ndl::paint(p, rect, def, style)
+        }
+    }
 }
 
 /// The stroke of a CAD tool icon `size` points wide: fine at every size (1–1.4 pt). NDL's regular
