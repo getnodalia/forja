@@ -1,16 +1,16 @@
 # Parity checklist
 
-> **Generated:** 2026-12-22 by `cargo xtask parity`. Do not edit by hand.
+> **Generated:** 2026-12-23 by `cargo xtask parity`. Do not edit by hand.
 
 Menu-breadth parity: a reference menu item counts as covered when a Forja command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.
 
-**Menu breadth: 309 / 491 items (63%)** · 545 registered commands.
+**Menu breadth: 310 / 491 items (63%)** · 572 registered commands.
 
 | Menu | Items | Covered | % |
 |---|---|---|---|
 | File | 22 | 13 | 59% |
 | Edit | 13 | 12 | 92% |
-| View | 75 | 37 | 49% |
+| View | 75 | 38 | 51% |
 | Insert | 11 | 7 | 64% |
 | Format | 27 | 27 | 100% |
 | Tools | 85 | 68 | 80% |
@@ -32,7 +32,6 @@ Menu-breadth parity: a reference menu item counts as covered when a Forja comman
 - File > Markup Import...
 - File > Share...
 - Edit > Undo Group of commands
-- View > Pan > Point
 - View > Orbit > Constrained Orbit
 - View > Orbit > Free Orbit
 - View > Camera > Adjust Distance

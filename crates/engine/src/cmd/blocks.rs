@@ -20,6 +20,8 @@ use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, St
 mod attdef;
 mod attedit;
 mod attredef;
+mod author;
+mod author_prompts;
 mod burst;
 mod description;
 mod dyngrip;
@@ -102,6 +104,7 @@ pub fn specs() -> Vec<CommandSpec> {
     .chain(refedit::specs())
     .chain(xclip::specs())
     .chain(bedit::specs())
+    .chain(author::specs())
     .collect()
 }
 

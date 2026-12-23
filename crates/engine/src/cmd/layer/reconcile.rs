@@ -2,7 +2,7 @@
 //! every layer added since (by hand, by a paste, an insert or a script) is unreconciled until
 //! somebody accepts it. The baseline travels in the drawing.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 use forja_doc::Drawing;
 use serde_json::{Value, json};
@@ -26,6 +26,15 @@ impl Known {
     pub(super) fn is_new(&self, layer: &str) -> bool {
         self.0.as_ref().is_some_and(|k| !k.contains(&layer.to_ascii_lowercase()))
     }
+}
+
+/// The names of the layers added since the baseline and not accepted yet.
+pub fn unreconciled_layers(d: &Drawing) -> HashSet<String> {
+    let known = Known::of(d);
+    if known.0.is_none() {
+        return HashSet::new();
+    }
+    d.layers.iter().filter(|l| known.is_new(&l.name)).map(|l| l.name.clone()).collect()
 }
 
 fn save(d: &mut Drawing, known: &BTreeSet<String>) {

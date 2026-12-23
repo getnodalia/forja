@@ -120,6 +120,8 @@ fn run_list(s: &mut Session, _p: &Value) -> Result<Value> {
 }
 
 /// Lower-case names of layers that have objects on them (model, layouts and block definitions).
+pub use reconcile::unreconciled_layers;
+
 pub fn used_layers(d: &forja_doc::Drawing) -> std::collections::HashSet<String> {
     let mut set = std::collections::HashSet::new();
     let ents = d.model.iter().chain(d.layouts.iter().flat_map(|l| l.entities.iter())).chain(d.blocks.values().flat_map(|b| b.entities.iter()));

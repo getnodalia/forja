@@ -504,7 +504,7 @@ fn handles_json(hs: &[Handle]) -> Value {
 }
 
 /// Viewports picked at a "Select viewports" prompt.
-fn pick_viewports(s: &mut Session, i: &Input, picked: &mut Vec<Handle>) {
+pub(super) fn pick_viewports(s: &mut Session, i: &Input, picked: &mut Vec<Handle>) {
     let found: Vec<Handle> = match i {
         Input::Pick(hs) => s.doc().map(|d| viewports_in(d, &s.space(), hs)).unwrap_or_default(),
         Input::Point(p) => any_viewport_at(s, *p).into_iter().collect(),
