@@ -114,7 +114,7 @@ forja-cli run --sample --script 'CIRCLE 22,3 1\n' --save out.dxf --export out.pn
 
 The desktop app has an assistant too, the button in the title bar: with your own AI provider and key
 it draws, dimensions, lays out and checks a drawing in front of you, and each step can be undone. Your
-own agents can work in the same window through `forja --mcp`, once you allow it in Preferences ▸
+own agents can work in the same window through `forja --mcp`, once you allow it in Options ▸
 Assistant.
 
 The desktop app also takes a JSON control channel (`--control PORT`). See [docs/cli.md](docs/cli.md),
