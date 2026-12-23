@@ -69,34 +69,37 @@ impl Opening {
     fn label(&self) -> Option<String> {
         let first = self.jobs.first()?;
         let name = first.path.file_name().unwrap_or(first.path.as_os_str()).to_string_lossy();
-        let secs = first.started.elapsed().as_secs_f32();
+        let secs = first.started.elapsed().as_secs();
         let more = self.jobs.len() - 1;
-        Some(if more == 0 { format!("Opening {name}... {secs:.0} s") } else { format!("Opening {name} and {more} more... {secs:.0} s") })
+        let card = crate::tf!("Opening {name}...", name = name);
+        Some(if more == 0 { format!("{card} {secs} s") } else { format!("{card} (+{more}) {secs} s") })
     }
 
     /// Paint the card in the middle of the window and keep frames coming while files load.
     pub fn show(&self, ctx: &egui::Context) {
         let Some(label) = self.label() else { return };
-        let t = Tokens::get();
-        egui::Area::new(egui::Id::unique("cc_opening"))
-            .order(egui::Order::Foreground)
-            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
-            .interactable(false)
-            .show(ctx, |ui| {
-                egui::Frame::NONE
-                    .fill(t.panel)
-                    .stroke(egui::Stroke::new(1.0, t.accent))
-                    .corner_radius(6.0)
-                    .inner_margin(egui::Margin::symmetric(18, 12))
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.add(egui::Spinner::new().color(t.accent));
-                            ui.label(egui::RichText::new(label).color(t.text));
-                        });
-                    });
-            });
-        ctx.request_repaint_after(Duration::from_millis(50));
+        card(ctx, "cc_opening", egui::Align2::CENTER_CENTER, egui::Vec2::ZERO, label);
     }
+}
+
+/// A card with a spinner over the window, for work on another thread; it takes no clicks. Frames
+/// keep coming while it shows.
+pub(crate) fn card(ctx: &egui::Context, id: &str, anchor: egui::Align2, offset: egui::Vec2, label: String) {
+    let t = Tokens::get();
+    egui::Area::new(egui::Id::unique(id)).order(egui::Order::Foreground).anchor(anchor, offset).interactable(false).show(ctx, |ui| {
+        egui::Frame::NONE
+            .fill(t.panel)
+            .stroke(egui::Stroke::new(1.0, t.accent))
+            .corner_radius(6.0)
+            .inner_margin(egui::Margin::symmetric(18, 12))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(egui::Spinner::new().color(t.accent));
+                    ui.label(egui::RichText::new(label).color(t.text));
+                });
+            });
+    });
+    ctx.request_repaint_after(Duration::from_millis(50));
 }
 
 #[cfg(test)]
@@ -138,6 +141,6 @@ mod tests {
         o.start(Path::new("/nonexistent/dir/a.dxf"));
         o.start(Path::new("/nonexistent/dir/b.dxf"));
         let l = o.label().unwrap_or_default();
-        assert!(l.starts_with("Opening a.dxf and 1 more"), "{l}");
+        assert!(l.starts_with("Opening a.dxf... (+1)"), "{l}");
     }
 }

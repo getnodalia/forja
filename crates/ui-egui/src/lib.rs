@@ -74,6 +74,7 @@ pub mod plotstyles;
 pub mod quick;
 pub mod quick_view;
 pub mod save_loss;
+pub mod saving;
 pub mod shortcut_menus;
 pub mod theme;
 #[cfg(not(target_arch = "wasm32"))]
@@ -968,6 +969,7 @@ impl CadApp {
         self.drain_control(ctx);
         self.finish_pick(ctx);
         self.finish_opening();
+        self.finish_saving();
         // Finishing an open switches to the new drawing.
         capture::note_identity(self, ctx);
         capture::drain(self, ctx);
@@ -1000,7 +1002,7 @@ impl CadApp {
         if !self.synthetic.is_empty() || self.synthetic_injected {
             request_paint_while_hidden(ctx);
         }
-        if self.session.lisp_busy() || self.opening.busy() {
+        if self.session.lisp_busy() || self.opening.busy() || self.saving() {
             request_paint_while_hidden(ctx);
         }
         capture::request_hidden_paint(self, ctx);
@@ -1226,6 +1228,7 @@ impl CadApp {
             }
         });
         self.opening.show(ui.ctx());
+        saving::show(self, ui.ctx());
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::show(self, ui.ctx());
         dialogs::show(self, ui.ctx());
