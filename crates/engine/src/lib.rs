@@ -85,6 +85,13 @@ pub struct Session {
     /// Monotonic count of changes to the open drawings and the active one. A screenshot queued
     /// across a switch is rejected even when a later switch returns to the same drawing.
     pub doc_epoch: u64,
+    /// On while the interface runs a save the person asked for: a drawing that takes long to write
+    /// is then written on a worker thread ([`cmd::file::save_job`]).
+    pub save_in_background: bool,
+    /// Drawings being written on worker threads.
+    pub(crate) saves: Vec<cmd::file::save_job::Running>,
+    /// The writes that ended since the interface last asked.
+    pub(crate) saves_ended: Vec<cmd::file::save_job::Ended>,
     pub settings: Settings,
     pub running: Option<Running>,
     /// How many commands were started, nested transparent ones left out.
@@ -183,6 +190,9 @@ impl Session {
             docs: Vec::new(),
             active: 0,
             doc_epoch: 0,
+            save_in_background: false,
+            saves: Vec::new(),
+            saves_ended: Vec::new(),
             settings: Settings::default(),
             running: None,
             commands_started: 0,

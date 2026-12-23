@@ -1866,6 +1866,8 @@
 	Pastes the copied objects as one block reference.	Pega los objetos copiados como una sola referencia a bloque.
 	Pastes the copied cells as a table you can edit.	Pega las celdas copiadas como una tabla editable.
 	Pastes the copied text as multiline text.	Pega el texto copiado como texto de líneas múltiples.
+	Opening {name}...	Abriendo {name}...
+	Saving {name}...	Guardando {name}...
 	A new state starts:	Un estado nuevo empieza:
 	Action	Acción
 	Actions	Acciones

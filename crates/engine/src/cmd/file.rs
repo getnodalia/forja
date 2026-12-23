@@ -3,6 +3,7 @@
 //! no file system, saved files reach the user through the host's [`crate::cmd::file::set_deliver`].
 
 mod pgp;
+pub mod save_job;
 mod template;
 
 use std::sync::OnceLock;
@@ -175,15 +176,13 @@ fn is_dxf(path: &str) -> bool {
     Format::from_path(path) == Some(Format::Dxf)
 }
 
-/// The drawing written to `path` with `opts`: through [`IoHooks::write`] when no option is set,
-/// else through the [`write_as`] hook.
-fn write_bytes(s: &Session, cmd: &str, path: &str, opts: &SaveAs) -> Result<Vec<u8>> {
+/// The drawing `d` written for `path` with `opts`: through [`IoHooks::write`] when no option is
+/// set, else through the [`write_as`] hook. Needs no session, so a worker thread can do it.
+fn write_bytes(d: &Drawing, cmd: &str, path: &str, opts: &SaveAs) -> Result<Vec<u8>> {
     let hooks = io().ok_or_else(|| bad(cmd, "file formats are not available in this build"))?;
     if opts.binary && !is_dxf(path) {
         return Err(bad(cmd, "binary applies to DXF files only"));
     }
-    // A drawing file is the drawing outside the Block Editor; an image is what is shown.
-    let d: &forja_doc::Drawing = if is_drawing_file(path) { s.state()?.drawing() } else { s.doc()? };
     let copy = (opts.portable_fonts && is_drawing_file(path)).then(|| Drawing { portable_fonts: true, ..d.clone() });
     let d = copy.as_ref().unwrap_or(d);
     let r = if opts.version.is_none() && !opts.binary {
@@ -446,32 +445,6 @@ fn run_closeall(s: &mut Session, _p: &Value) -> Result<Value> {
     ok()
 }
 
-pub(crate) fn save_to(s: &mut Session, path: &str) -> Result<usize> {
-    let opts = SaveAs { binary: s.state()?.binary_dxf && is_dxf(path), ..SaveAs::default() };
-    save_as(s, "save", path, &opts)
-}
-
-/// Save to `path` with `opts`. A drawing file then keeps the version and binary choice: the
-/// version goes into the drawing's `$ACADVER`, so later saves (QSAVE) write it again.
-fn save_as(s: &mut Session, cmd: &str, path: &str, opts: &SaveAs) -> Result<usize> {
-    if s.doc()?.refedit.is_some() {
-        return Err(bad(cmd, "A block reference is being edited in place: finish with REFCLOSE (Save or Discard) before saving."));
-    }
-    let bytes = write_bytes(s, cmd, path, opts)?;
-    let n = commit_save(s, path, &bytes, store)?;
-    if is_drawing_file(path) {
-        let st = s.state_mut()?;
-        st.binary_dxf = opts.binary;
-        if let Some(v) = opts.version
-            && st.drawing().header.get("ACADVER").and_then(forja_doc::HVal::as_str) != Some(v.code())
-        {
-            std::sync::Arc::make_mut(st.drawing_arc_mut()).header.set_str("ACADVER", v.code());
-            st.saved = st.drawing().clone();
-        }
-    }
-    Ok(n)
-}
-
 /// Put saved bytes where the user gets them: natively the file at `path`; on the web, which has
 /// no file system, a browser download named after `path` via [`deliver`].
 ///
@@ -722,57 +695,6 @@ fn backup(path: &std::path::Path) -> std::io::Result<()> {
     })
 }
 
-/// Store the bytes, then mark the drawing saved under `path`. If storing fails the drawing keeps
-/// its unsaved changes, file name and title. On the web a started download counts as saved: the
-/// browser owns the file from there (we can't see whether the user keeps it), and the name stays so
-/// a later QSAVE downloads the drawing again under it. An image or PDF export (SVG, PNG, PDF) only
-/// stores the file: the drawing keeps its name, title and unsaved changes, so closing still asks.
-fn commit_save(s: &mut Session, path: &str, bytes: &[u8], store: impl FnOnce(&str, &[u8]) -> Result<()>) -> Result<usize> {
-    s.state()?;
-    store(path, bytes)?;
-    if !is_drawing_file(path) {
-        return Ok(bytes.len());
-    }
-    let st = s.state_mut()?;
-    st.saved = st.drawing().clone();
-    st.path = Some(path.to_string());
-    st.title = file_name(path);
-    // A BEgin group still open when the drawing is saved ends there.
-    st.end_undo_group();
-    Ok(bytes.len())
-}
-
-/// The save result; on the web it also names the file the browser downloaded.
-fn saved(path: &str, bytes: usize) -> Value {
-    let mut r = json!({ "path": path, "bytes": bytes });
-    if cfg!(target_arch = "wasm32") {
-        r["download"] = json!(file_name(path));
-    }
-    r
-}
-
-fn run_save(s: &mut Session, p: &Value) -> Result<Value> {
-    let path = match str_param(p, "path") {
-        Some(p) => p.to_string(),
-        None => s.state()?.path.clone().ok_or_else(|| bad("qsave", "drawing has no file name yet; use saveas {path}"))?,
-    };
-    let n = save_to(s, &path)?;
-    Ok(saved(&path, n))
-}
-
-fn run_saveas(s: &mut Session, p: &Value) -> Result<Value> {
-    let path = str_param(p, "path").ok_or_else(|| bad("saveas", "`path` is required"))?.to_string();
-    let opts = save_options("saveas", p)?;
-    let n = save_as(s, "saveas", &path, &opts)?;
-    let mut r = saved(&path, n);
-    if is_drawing_file(&path) {
-        r["version"] = json!(opts.version.unwrap_or_else(|| drawing_version(s, &path)).year());
-        r["binary"] = json!(opts.binary);
-        r["portableFonts"] = json!(opts.portable_fonts);
-    }
-    Ok(r)
-}
-
 /// The version a drawing is saved in at `path` when none is asked for: its `$ACADVER` (2018 by
 /// default), and for DWG at least 2004 (the io layer's rule: R2000 DWG has no true colours).
 fn drawing_version(s: &Session, path: &str) -> Version {
@@ -805,12 +727,16 @@ fn run_bytes(s: &mut Session, p: &Value) -> Result<Value> {
     let opts = save_options("document.bytes", p)?;
     let version = opts.version.unwrap_or_else(|| drawing_version(s, &format!("drawing.{fmt}")));
     let lost = not_saved_as(s.doc()?, version);
-    let bytes = write_bytes(s, "document.bytes", &format!("drawing.{fmt}"), &opts)?;
+    let path = format!("drawing.{fmt}");
+    // A drawing file is the drawing outside the Block Editor; an image is what is shown.
+    let d = if is_drawing_file(&path) { s.state()?.drawing() } else { &s.state()?.doc };
+    let bytes = write_bytes(d, "document.bytes", &path, &opts)?;
     let mut r = json!({ "data": base64_encode(&bytes), "bytes": bytes.len() });
-    if drops_unknown(format!("drawing.{fmt}")) {
+    if drops_unknown(&path) {
         report_not_saved(s, &mut r, &lost);
-    } else if version >= Version::R2013 && is_dxf_file(format!("drawing.{fmt}")) {
-        report_sat_text_dropped(s, &mut r);
+    } else if version >= Version::R2013 && is_dxf_file(&path) {
+        let lost = s.state().map(|st| forja_doc::foreign::sat_text_dropped(st.drawing())).unwrap_or_default();
+        report_sat_text_dropped(s, &mut r, &lost);
     }
     Ok(r)
 }
@@ -904,7 +830,9 @@ pub fn loss_on_save(s: &Session, path: &str) -> std::collections::BTreeMap<Strin
 pub(super) fn report_loss(s: &mut Session, r: &mut Value, path: &str) {
     if is_dxf_file(path) {
         if drawing_version(s, path) >= Version::R2013 {
-            report_sat_text_dropped(s, r);
+            // The drawing a file holds: the host while the Block Editor is open.
+            let lost = s.state().map(|st| forja_doc::foreign::sat_text_dropped(st.drawing())).unwrap_or_default();
+            report_sat_text_dropped(s, r, &lost);
         }
     } else {
         let lost = loss_on_save(s, path);
@@ -930,9 +858,7 @@ fn is_dxf_file(path: impl AsRef<std::path::Path>) -> bool {
 
 /// Say on the command line which solid modeler entities a DXF of 2013 or later left out because
 /// they hold SAT-text ACIS data, which such files keep in a data store instead (#2334).
-fn report_sat_text_dropped(s: &mut Session, r: &mut Value) {
-    // The drawing a file holds: the host while the Block Editor is open.
-    let lost = s.state().map(|st| forja_doc::foreign::sat_text_dropped(st.drawing())).unwrap_or_default();
+fn report_sat_text_dropped(s: &mut Session, r: &mut Value, lost: &std::collections::BTreeMap<String, usize>) {
     if lost.is_empty() {
         return;
     }
@@ -977,34 +903,12 @@ pub(super) fn report_not_saved(s: &mut Session, r: &mut Value, lost: &std::colle
     }
 }
 
-/// Save, then report the entities the file couldn't keep (nothing is dropped silently).
-fn save_reporting(s: &mut Session, p: &Value, run: fn(&mut Session, &Value) -> Result<Value>, asked: Option<Version>) -> Result<Value> {
-    // What the file will hold depends on the version it is saved as (the data store from 2013).
-    // QSAVE takes no `version` and keeps the drawing's own; SAVEAS writes the one asked for.
-    let path = str_param(p, "path").map(str::to_string).or_else(|| s.state().ok().and_then(|st| st.path.clone())).unwrap_or_default();
-    let version = asked.unwrap_or_else(|| drawing_version(s, &path));
-    let lost = s.doc().map(|d| not_saved_as(d, version)).unwrap_or_default();
-    let folder = new_folder(&path);
-    let mut r = run(s, p)?;
-    report_new_folder(s, &mut r, folder);
-    if r.get("path").and_then(Value::as_str).is_some_and(drops_unknown) {
-        report_not_saved(s, &mut r, &lost);
-    } else if version >= Version::R2013 && r.get("path").and_then(Value::as_str).is_some_and(is_dxf_file) {
-        report_sat_text_dropped(s, &mut r);
-    }
-    if r.get("path").and_then(Value::as_str).is_some_and(is_drawing_file) {
-        report_fonts(s, &mut r);
-    }
-    Ok(r)
-}
-
 /// Name the text styles whose font in the saved file AutoCAD on Windows doesn't have: in the
 /// result, and at the command line when the list changed since the last save. Styles from an xref
 /// (`XREF|name`) aren't saved: AutoCAD takes them from the xref.
-fn report_fonts(s: &mut Session, r: &mut Value) {
+fn report_fonts(s: &mut Session, r: &mut Value, uid: u64, d: &Drawing) {
     use forja_fonts::windows::{missing_on_windows, windows_font, written_font};
     let portable = r.get("portableFonts").and_then(Value::as_bool).unwrap_or(false);
-    let Ok(d) = s.state().map(|st| st.drawing()) else { return };
     let fonts: Vec<(String, String)> = d
         .text_styles
         .iter()
@@ -1012,7 +916,7 @@ fn report_fonts(s: &mut Session, r: &mut Value) {
         .map(|t| (t.name.clone(), t.font.clone()))
         .collect();
     let list = fonts.iter().map(|(style, font)| format!("{style} ({font})")).collect::<Vec<_>>().join(", ");
-    let changed = s.state_mut().map(|st| std::mem::replace(&mut st.fonts_noted, list.clone()) != list).unwrap_or(true);
+    let changed = s.docs.iter_mut().find(|st| st.uid == uid).is_none_or(|st| std::mem::replace(&mut st.fonts_noted, list.clone()) != list);
     if fonts.is_empty() {
         return;
     }
@@ -1030,12 +934,11 @@ fn report_fonts(s: &mut Session, r: &mut Value) {
 }
 
 fn run_qsave_reporting(s: &mut Session, p: &Value) -> Result<Value> {
-    save_reporting(s, p, run_save, None)
+    save_job::run(s, save_job::Asked::qsave(s, p)?)
 }
 
 fn run_saveas_reporting(s: &mut Session, p: &Value) -> Result<Value> {
-    let asked = save_options("saveas", p)?.version;
-    save_reporting(s, p, run_saveas, asked)
+    save_job::run(s, save_job::Asked::saveas(p)?)
 }
 
 /// Encode bytes with the standard padded Base64 alphabet.
@@ -1172,40 +1075,5 @@ mod tests {
         s.execute("document.switch", &json!({"index": 1})).unwrap();
         s.execute("close", &json!({"index": 2})).unwrap();
         assert_eq!(active_title(&s), "Drawing2");
-    }
-}
-
-#[cfg(test)]
-mod pr193_tests {
-    use super::*;
-    use crate::Session;
-
-    #[test]
-    fn failed_store_keeps_unsaved_changes_and_delivered_save_clears_them() {
-        let mut s = Session::new();
-        s.cmdline("circle 4,4 1").unwrap();
-        let st = s.state().unwrap();
-        let title = st.title.clone();
-        assert!(st.is_dirty() && st.path.is_none());
-
-        // The file route is unavailable or fails (the web without a download): no success, still dirty.
-        let failed = commit_save(&mut s, "a/Owned.dxf", b"0\nEOF\n", |_, _| Err(bad("save", "no download")));
-        assert!(failed.is_err());
-        let st = s.state().unwrap();
-        assert!(st.is_dirty(), "a save that delivered nothing must keep the unsaved state");
-        assert_eq!((st.path.as_deref(), st.title.as_str()), (None, title.as_str()));
-
-        // The file route took the bytes (written, or a download started): saved under that name.
-        let mut got = None;
-        let n = commit_save(&mut s, "a/Owned.dxf", b"0\nEOF\n", |p, b| {
-            got = Some((p.to_string(), b.len()));
-            Ok(())
-        })
-        .unwrap();
-        assert_eq!((n, got), (6, Some(("a/Owned.dxf".to_string(), 6))));
-        let st = s.state().unwrap();
-        assert!(!st.is_dirty());
-        assert_eq!((st.path.as_deref(), st.title.as_str()), (Some("a/Owned.dxf"), "Owned.dxf"));
-        assert_eq!(saved("a/Owned.dxf", n)["bytes"], 6);
     }
 }
