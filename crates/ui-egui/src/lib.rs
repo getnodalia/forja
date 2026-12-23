@@ -19,6 +19,7 @@ pub mod aliasdlg;
 pub mod animation;
 pub mod autosave;
 pub mod bedit;
+pub mod block_authoring;
 pub mod canvas;
 pub mod capture;
 pub mod chrome;
@@ -399,6 +400,10 @@ pub struct CadApp {
     pub hatch_dlg: Option<hatchdlg::HatchDlgState>,
     /// The Edit Block Definition dialog ([`bedit`]).
     pub bedit: bedit::State,
+    /// The Visibility States and Lookup Table dialogs ([`block_authoring`]).
+    pub block_authoring: block_authoring::State,
+    /// The ribbon tab to go back to when the Block Editor closes, while it is open.
+    pub ribbon_before: Option<usize>,
     /// A file dialog shown with [`Services::start_pick`]: its answer, and what to do with it.
     pending_pick: Option<PendingPick>,
     /// The startup update check and its prompt (desktop; [`updates_ui`]).
@@ -464,6 +469,8 @@ impl CadApp {
             alias_dlg: None,
             hatch_dlg: None,
             bedit: bedit::State::default(),
+            block_authoring: block_authoring::State::default(),
+            ribbon_before: None,
             #[cfg(not(target_arch = "wasm32"))]
             updates_rt: updates_ui::Runtime::default(),
             pending_pick: None,

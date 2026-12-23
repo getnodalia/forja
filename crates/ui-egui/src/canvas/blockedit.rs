@@ -8,6 +8,7 @@ use serde_json::json;
 
 use super::Xf;
 use crate::CadApp;
+use crate::ndl_widgets::NdlUi as _;
 use crate::theme::Tokens;
 
 fn id() -> egui::Id {
@@ -39,7 +40,10 @@ pub(super) fn paint(app: &mut CadApp, ctx: &egui::Context, p: &egui::Painter, xf
         p.line_segment([o - vec2(12.0, 0.0), o + vec2(12.0, 0.0)], st);
         p.line_segment([o - vec2(0.0, 12.0), o + vec2(0.0, 12.0)], st);
     }
-    let mut action: Option<(&str, bool)> = None;
+    super::blockelements::paint(app, p, xf);
+    let elements = super::blockelements::elements(app).unwrap_or_default();
+    let dim = app.session.doc().is_ok_and(|d| d.header.i64("BVMODE", 0) == 1);
+    let mut action: Option<Act> = None;
     egui::Area::new(id()).order(egui::Order::Foreground).pivot(egui::Align2::CENTER_TOP).fixed_pos(rect.center_top() + vec2(0.0, 8.0)).show(
         ctx,
         |ui| {
@@ -51,27 +55,56 @@ pub(super) fn paint(app: &mut CadApp, ctx: &egui::Context, p: &egui::Painter, xf
                         ui.label(RichText::new("●").color(t.warn)).on_hover_text(crate::tl!("Unsaved changes"));
                     }
                     ui.separator();
+                    if let Some(state) = &elements.state {
+                        states(ui, state, &elements.states, dim, &mut action);
+                        ui.separator();
+                    }
                     if ui.add_enabled(unsaved, egui::Button::new(crate::tl!("Save Block"))).clicked() {
-                        action = Some(("bsave", false));
+                        action = Some(Act::Run("bsave", json!({})));
                     }
                     // The drawing itself has no block to save under another name.
                     let current = name == forja_engine::blockedit::CURRENT_DRAWING;
                     if ui.add_enabled(!current, egui::Button::new(crate::tl!("Save Block As"))).clicked() {
-                        action = Some(("bsaveas", true));
+                        action = Some(Act::Start("bsaveas"));
                     }
                     if ui.button(crate::tl!("Close Block Editor")).clicked() {
-                        action = Some(("bclose", true));
+                        action = Some(Act::Start("bclose"));
                     }
                 });
             });
         },
     );
     match action {
-        // Prompting commands start like a menu item; BSAVE needs no answer.
-        Some((id, true)) => app.start(id),
-        Some((id, false)) => {
-            let _ = app.run(id, json!({}));
+        // Prompting commands start like a menu item.
+        Some(Act::Start(id)) => app.start(id),
+        Some(Act::Run(id, params)) => {
+            if let Err(e) = app.run(id, params) {
+                app.session.echo(e);
+            }
         }
         None => {}
+    }
+}
+
+/// What a control on the bar asks for.
+enum Act {
+    Start(&'static str),
+    Run(&'static str, serde_json::Value),
+}
+
+/// The visibility state shown, to change it, and whether what it hides is seen dimmed.
+fn states(ui: &mut egui::Ui, current: &str, all: &[String], dim: bool, action: &mut Option<Act>) {
+    let label = ui.label(crate::tl!("Visibility state:"));
+    let combo = crate::ndl_widgets::combo("block-editor-state").selected_text(current).show_ui(ui, |ui| {
+        for s in all {
+            if ui.selectable_label(s == current, s).clicked() && s != current {
+                *action = Some(Act::Run("bvstate", json!({ "action": "set", "name": s })));
+            }
+        }
+    });
+    combo.response.labelled_by(label.id);
+    let mut on = dim;
+    if ui.check(&mut on, crate::tl!("Show Hidden Dimmed")).clicked() {
+        *action = Some(Act::Run("setvar", json!({ "name": "BVMODE", "value": i32::from(on) })));
     }
 }

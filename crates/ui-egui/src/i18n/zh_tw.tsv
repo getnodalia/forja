@@ -1709,3 +1709,135 @@
 	Pastes the copied objects as one block reference.	將複製的物件貼上為一個圖塊參考。
 	Pastes the copied cells as a table you can edit.	將複製的儲存格貼上為可編輯的表格。
 	Pastes the copied text as multiline text.	將複製的文字貼上為多行文字。
+	A new state starts:	新狀態的起始內容:
+	Action	動作
+	Actions	動作
+	Add Property	加入性質
+	Add Row	加入列
+	Add the properties the lookup sets, then a row for each choice.	先加入查詢要設定的性質，再為每個選項加入一列。
+	Angle Label	角度標示
+	Angle Offset	角度偏移
+	Angles	角度
+	As the current state	與目前狀態相同
+	Authoring Palette	編寫選項板
+	Block Action	圖塊動作
+	Block Authoring	圖塊編寫
+	Block Authoring Palette	圖塊編寫選項板
+	Block Parameter	圖塊參數
+	Chain Actions	鏈結動作
+	Change Parameter or Action	變更參數或動作
+	Close Block Authoring Palette	關閉圖塊編寫選項板
+	Column Offset	欄偏移
+	Delete Parameter or Action	刪除參數或動作
+	Distance Multiplier	距離乘數
+	Distances	距離
+	Dynamic Block	動態圖塊
+	Flip	翻轉
+	Flipped State	翻轉狀態
+	Horizontal Distances	水平距離
+	Horizontal Label	水平標示
+	In This Block	此圖塊中
+	Increment	增量
+	Insertion Cycling Order	插入循環順序
+	Label	標示
+	List Parameters and Actions	列示參數和動作
+	Lookup	查詢
+	Lookup Table	查詢表格
+	Lookup Table...	查詢表格...
+	Lookup parameter:	查詢參數:
+	Make Invisible	設為不可見
+	Make Visible	設為可見
+	Manage	管理
+	Maximum	最大值
+	Minimum	最小值
+	Name:	名稱:
+	Navigate	導覽
+	New State	新狀態
+	No action follows this parameter yet.	尚無動作與此參數關聯。
+	Not Flipped State	未翻轉狀態
+	Number of Grips	掣點數目
+	Objects	物件
+	Open a block in the Block Editor to add parameters and actions to it.	在圖塊編輯器中開啟圖塊，即可為其加入參數和動作。
+	Output	輸出
+	Panels	面板
+	Parameter	參數
+	Parameter Grips	參數掣點
+	Parameters	參數
+	Polar	極座標
+	Remove Row	移除列
+	Remove {name}	移除 {name}
+	Rename	更名
+	Row Offset	列偏移
+	Show Hidden Dimmed	淡化顯示隱藏物件
+	Show Properties	顯示性質
+	The action works on the objects selected in the drawing.	動作作用於圖面中選取的物件。
+	The block has no lookup parameter. Add one first.	此圖塊沒有查詢參數。請先加入一個。
+	The block has no visibility parameter. Add one first.	此圖塊沒有可見性參數。請先加入一個。
+	This block has no parameters yet. Add one, then the action that follows it.	此圖塊尚無參數。先加入一個參數，再加入與其關聯的動作。
+	Use Selected Objects	使用選取的物件
+	Values	值
+	Vertical Distances	垂直距離
+	Vertical Label	垂直標示
+	Visibility	可見性
+	Visibility States	可見性狀態
+	Visibility States...	可見性狀態...
+	Visibility state:	可見性狀態:
+	When no row matches:	沒有相符的列時:
+	With every object hidden	隱藏所有物件
+	With every object visible	顯示所有物件
+	XY	XY
+	{label} X	{label} X
+	{label} Y	{label} Y
+	{name} (current)	{name} (目前)
+	{name}, row {n}	{name}，第 {n} 列
+	Unreconciled new layer (click to reconcile)	未協調的新圖層（按一下以協調）
+	Unreconciled New Layers	未協調的新圖層
+	Reconcile Layer	協調圖層
+	Set Up Sheet	設定圖紙
+	Enable paper space?	是否啟用圖紙空間？
+	Enter units type	輸入單位類型
+	Enter the scale factor	輸入比例係數
+	Enter the paper width	輸入圖紙寬度
+	Enter the paper height	輸入圖紙高度
+	Enter option	輸入選項
+	Enter layout number to load	輸入要載入的配置編號
+	Specify first corner of bounding area for viewports	指定視埠邊界區域的第一個角點
+	Enter number of viewports in X direction	輸入 X 方向的視埠數
+	Enter number of viewports in Y direction	輸入 Y 方向的視埠數
+	Specify distance between viewports in X direction	指定 X 方向的視埠間距
+	Specify distance between viewports in Y direction	指定 Y 方向的視埠間距
+	Select the viewports to delete	選取要刪除的視埠
+	Select the viewports to scale	選取要調整比例的視埠
+	Enter the number of paper space units	輸入圖紙空間單位數
+	Enter the number of model space units	輸入模型空間單位數
+	Specify basepoint in the viewport with the view to be rotated	在要旋轉視圖的視埠中指定基準點
+	Specify basepoint	指定基準點
+	Specify point in viewport to be panned	在要平移的視埠中指定點
+	Specify distance from basepoint	指定與基準點的距離
+	Specify angle from basepoint	指定與基準點的角度
+	Enter title block option	輸入標題欄選項
+	Specify new origin point for this sheet	指定此圖紙的新原點
+	Enter name of title block to load	輸入要載入的標題欄名稱
+	Specify base point of reflection line	指定反射線的基準點
+	Specify endpoint of reflection line	指定反射線的端點
+	Specify parameter location	指定參數位置
+	Specify label location	指定標示位置
+	Specify base angle	指定基準角度
+	Specify default rotation angle	指定預設旋轉角度
+	Specify radius of parameter	指定參數半徑
+	Specify endpoint	指定端點
+	Enter parameter type	輸入參數類型
+	Enter action type	輸入動作類型
+	Enter number of grips	輸入掣點數
+	Enter number of grip objects for parameter	輸入參數的掣點數
+	Select parameter	選取參數
+	Select parameter to delete	選取要刪除的參數
+	Specify parameter point to associate with action	指定要與動作關聯的參數點
+	Specify first corner of stretch frame	指定拉伸框架的第一個角點
+	Specify first point of stretch frame	指定拉伸框架的第一個點
+	Enter name for new visibility state	輸入新可見性狀態的名稱
+	Enter a new state option	輸入新狀態選項
+	Enter visibility state to set current	輸入要設為目前的可見性狀態
+	Enter visibility state to delete	輸入要刪除的可見性狀態
+	Evaluate associated actions when parameter is edited by another action?	當參數由另一動作編輯時是否評估關聯的動作？
+	Display property in Properties palette?	是否在「性質」選項板中顯示性質？
