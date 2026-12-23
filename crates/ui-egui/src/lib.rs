@@ -1166,9 +1166,6 @@ impl CadApp {
         control::begin_frame(ui.ctx());
         let full = ui.max_rect();
         let resize = self.ndl_window_chrome && ndl_window_chrome::can_resize(ui.ctx());
-        if resize {
-            ndl_window_chrome::reserve_resize_bands(ui, theme::Tokens::get().chrome);
-        }
         self.draw_content(ui);
         if resize {
             ndl_window_chrome::resize_edges(ui, full);
@@ -1178,10 +1175,12 @@ impl CadApp {
 
     fn draw_content(&mut self, ui: &mut egui::Ui) {
         let t = theme::Tokens::get();
-        chrome::title_and_toolbar(self, ui);
-        if self.ui.in_window_menu && !self.global_menu {
+        chrome::title(self, ui);
+        // Like the ribbon under it, the menu bar acts on a drawing, so Home does without it.
+        if self.ui.in_window_menu && !self.global_menu && !chrome::on_home(self) {
             menus::menu_bar(self, ui);
         }
+        chrome::toolbar(self, ui);
         let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
         // Home has no layouts, coordinates or drafting toggles to show, only messages.
         if has_doc && self.ui.show_status_bar {
@@ -1199,8 +1198,8 @@ impl CadApp {
         // gap on every side, so the islands stand clear of the file tabs above them too.
         let gap = nodalia_theme::component::WINDOW_GAP as i8;
         let frame = egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::same(gap));
-        // Home's islands keep the gap above them; the view adds it on the other sides.
-        let home = egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin { top: gap, ..egui::Margin::ZERO });
+        // Home's islands start right under the title bar; the view adds the gap on the other sides.
+        let home = egui::Frame::NONE.fill(t.chrome);
         egui::CentralPanel::default().frame(if has_doc { frame } else { home }).show(ui, |ui| {
             if has_doc {
                 docking::show(self, ui);

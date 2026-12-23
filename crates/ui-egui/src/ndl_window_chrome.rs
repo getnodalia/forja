@@ -1,4 +1,4 @@
-//! The undecorated root viewport on Linux and Windows. Drawing and CAD input stay inside the resize bands.
+//! The undecorated root viewport on Linux and Windows. The bands that resize it lie in the gap around the islands.
 
 use egui::{CursorIcon, PointerButton, Rect, ResizeDirection, Sense, Ui, ViewportCommand, pos2};
 use nodalia_theme::titlebar::{Placement, Side};
@@ -57,7 +57,7 @@ pub(crate) fn controls(ui: &mut Ui, row: Rect, side: Side) {
 }
 
 /// Width the controls take at the right edge of the title bar, margin included.
-pub(crate) const CONTROLS_WIDTH: f32 = if CAPTION { nodalia_caption::WIDTH } else { window_controls::WIDTH + 2.0 * space::SM };
+pub(crate) const CONTROLS_WIDTH: f32 = if CAPTION { nodalia_caption::WIDTH } else { window_controls::WIDTH + space::SM };
 
 fn viewport_command(action: window_controls::Action) -> ViewportCommand {
     use window_controls::Action;
@@ -74,19 +74,9 @@ pub(crate) fn can_resize(ctx: &egui::Context) -> bool {
     ctx.input(|i| !i.viewport().maximized.unwrap_or(false) && !i.viewport().fullscreen.unwrap_or(false))
 }
 
-/// Leave the edges out of the app's layout while keeping the root UI scope and panel IDs.
-pub(crate) fn reserve_resize_bands(ui: &mut Ui, fill: egui::Color32) {
-    let frame = egui::Frame::NONE.fill(fill);
-    for panel in [
-        egui::Panel::top("ndl_resize_top"),
-        egui::Panel::bottom("ndl_resize_bottom"),
-        egui::Panel::left("ndl_resize_left"),
-        egui::Panel::right("ndl_resize_right"),
-    ] {
-        panel.exact_size(f32::from(RESIZE_INSET)).resizable(false).show_separator_line(false).frame(frame).show(ui, |_| {});
-    }
-}
-
+/// The bands along the window's edges that resize it. They lie over the empty gap around the islands
+/// (narrower than it), so the drawing never loses input to them and the layout reaches the edges as
+/// in the rest of the Engineering suite. Draw them last.
 pub(crate) fn resize_edges(ui: &Ui, full: Rect) {
     for (index, (direction, cursor, rect)) in resize_bands(full).into_iter().enumerate() {
         if !rect.is_positive() {
@@ -132,6 +122,8 @@ mod tests {
     fn linux_and_windows_draw_their_own_frame() {
         assert_eq!(POSSIBLE, !cfg!(target_os = "macos"));
         assert_eq!(CAPTION, cfg!(windows));
+        // The bands fit in the gap around the islands, so they never cover the drawing.
+        assert!(f32::from(RESIZE_INSET) <= nodalia_theme::engineering::layout::GAP);
     }
 
     #[test]
@@ -151,11 +143,8 @@ mod tests {
         }
         let mut output = ctx.run_ui(input, |ui| {
             let resize = can_resize(ctx);
-            if resize {
-                reserve_resize_bands(ui, egui::Color32::GRAY);
-            }
             let available = ui.available_rect_before_wrap();
-            assert_eq!(available, rect.shrink(if resize { f32::from(RESIZE_INSET) } else { 0.0 }));
+            assert_eq!(available, rect);
             let row = available.with_max_y(available.top() + nodalia_theme::engineering::layout::TITLE_BAR);
             nodalia_window::title_bar::empty_area(ui, row.with_max_x(row.right() - CONTROLS_WIDTH));
             controls(ui, row, Side::Right);
