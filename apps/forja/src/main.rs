@@ -439,6 +439,8 @@ fn main() -> eframe::Result {
         "Forja",
         options,
         Box::new(move |cc| {
+            // Number fields and sliders follow the system's decimal mark.
+            cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
             // Light work only: the window must be on screen at once. What needs time is `prepare`,
             // which runs behind the banner, and `build`, which follows it on this thread.
             let ctx = cc.egui_ctx.clone();

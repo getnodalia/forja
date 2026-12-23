@@ -18,6 +18,9 @@
 - **Preparar lámina.** `MVSETUP` coloca ventanas, las escala, alinea y gira sus vistas, y pone el cajetín.
 - **Capas nuevas sin conciliar.** Llevan una marca en la paleta y en el administrador de capas.
 - **Banner de carga.** Puedes fijar cuánto se queda como mínimo, y si Forja no llega a abrirse dos veces seguidas ofrece hacerlo con los ajustes de fábrica.
+- **Bloques dinámicos.** El editor de bloques crea parámetros, acciones, pinzamientos, estados de visibilidad y tablas de consulta (BPARAMETER, BACTION, BVSTATE, BLOOKUPTABLE y las demás), y las referencias responden al girar, reflejar, escalar y repetir.
+- **MVSETUP.** Crea ventanas en filas y columnas, les da escala, las alinea y coloca un cajetín.
+- **Capas nuevas marcadas.** Las capas sin revisar llevan una marca en la paleta y en el administrador; un clic las acepta.
 
 ### Notas
 
@@ -42,6 +45,9 @@
 - **Set Up Sheet.** `MVSETUP` places viewports, scales them, aligns and turns their views, and adds the title block.
 - **New layers not reconciled yet** carry a mark in the palette and the layer manager.
 - **Loading banner.** You can set how long it stays at least, and if Forja fails to open twice in a row it offers to start with the default settings.
+- **Dynamic blocks.** The Block Editor creates parameters, actions, grips, visibility states and lookup tables (BPARAMETER, BACTION, BVSTATE, BLOOKUPTABLE and the rest), and references now rotate, flip, scale and array.
+- **MVSETUP.** Creates viewports in rows and columns, scales them, lines them up and places a title block.
+- **New layers marked.** Layers not yet reviewed carry a mark in the palette and the manager; a click accepts them.
 
 ### Notes
 
