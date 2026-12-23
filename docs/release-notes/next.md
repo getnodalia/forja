@@ -1,6 +1,4 @@
-Forja 0.22.0 estrena los iconos propios de Nodalia y un icono de aplicación nuevo.
-
-*Forja 0.22.0 brings Nodalia's own icons and a new app icon.*
+# Pendiente para la próxima versión · Pending for the next release
 
 ## Español
 
@@ -21,18 +19,3 @@ Forja 0.22.0 estrena los iconos propios de Nodalia y un icono de aplicación nue
 - **Sharp in light and dark.** Edges are fitted to the pixels of the screen, and a disabled command is drawn in a single tone.
 - **The drawing tools stay as they are.** They keep their detailed icons, where colour says what each part does.
 - **A new app icon.** Gustave Eiffel is still the face of Forja, now drawn by Nodalia, between the lattices of his tower. The Engineering apps share the graphite ground and one luminous shape in their colour, so they are recognised together at a glance.
-
-## Descargas · Downloads
-
-| Sistema · System | Archivo · File |
-|---|---|
-| macOS (Apple Silicon e Intel) | `forja-0.22.0-macos-universal.dmg` |
-| macOS · línea de comandos / CLI | `forja-cli-0.22.0-macos-universal.zip` |
-| Windows x64 | `forja-0.22.0-windows-x64.msi` · `forja-0.22.0-windows-x64-portable.zip` |
-| Linux x86_64 · AppImage | `forja-0.22.0-linux-x86_64.AppImage` |
-| Debian, Ubuntu | `forja-0.22.0-linux-x86_64.deb` |
-| Fedora, openSUSE | `forja-0.22.0-linux-x86_64.rpm` |
-| Linux x86_64 · tar.gz | `forja-0.22.0-linux-x86_64.tar.gz` |
-
-- **AppImage:** `chmod +x forja-0.22.0-linux-x86_64.AppImage` y ábrela · *then run it*.
-- Sumas SHA-256 en `SHA256SUMS` y `SHA256SUMS-windows`.
