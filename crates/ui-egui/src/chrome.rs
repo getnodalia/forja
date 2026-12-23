@@ -30,36 +30,45 @@ const MAC_LIGHTS_LEFT: f32 = 10.0;
 /// lights plus the same gap the lights keep from the top of the window.
 const MAC_CONTENT_LEFT: f32 = nodalia_theme::titlebar::MAC_LIGHTS;
 
-/// The engineering suite's title bar (`nodalia_theme::engineering::title_bar`) and, under it, the
-/// Tool Bar. The title bar holds what Torno and Vortia hold in the same places: Home (the Start
-/// page), the File menu, save/undo/redo, the drawing tabs, the command search (Forja's command
-/// line), the menu with Preferences, Keyboard Shortcuts and About, and the window controls.
-pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
+/// Whether Home (the Start page) is what the window shows.
+pub(crate) fn on_home(app: &CadApp) -> bool {
+    app.session.docs.is_empty() || app.ui.start_tab
+}
+
+/// The engineering suite's title bar (`nodalia_theme::engineering::title_bar`). It holds what Torno
+/// and Vortia hold in the same places: Home (the Start page), the File menu, save/undo/redo, the
+/// drawing tabs, the command search (Forja's command line), the menu with Preferences, Keyboard
+/// Shortcuts and About, and the window controls.
+pub fn title(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = Tokens::get();
-    let title_h = nodalia_theme::engineering::layout::TITLE_BAR;
-    // The Start page has no drawing to act on, so it carries no tool bar.
-    let on_start = app.session.docs.is_empty() || app.ui.start_tab;
-    let tb_h = if app.ui.show_toolbar && !on_start { ribbon::ISLAND_HEIGHT + 4.0 } else { 0.0 };
-    egui::Panel::top("cc_title_toolbar").exact_size(title_h + tb_h).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
-        let r = ui.max_rect();
-        let title_row = Rect::from_min_size(r.min, vec2(r.width(), title_h));
-        title_bar(app, ui, title_row);
-        if tb_h > 0.0 {
-            let row = Rect::from_min_size(pos2(r.left() + 8.0, r.top() + title_h), vec2(r.width() - 16.0, ribbon::ISLAND_HEIGHT));
-            let mut picked = None;
-            // The ribbon sits in an island like the panels under it (Circuito and Torno do the same).
-            let look = nodalia_theme::engineering::Look::new(crate::theme::ndl_palette());
-            ui.scope_builder(egui::UiBuilder::new().max_rect(row).id_salt("forja_ribbon_island"), |ui| {
-                nodalia_theme::engineering::island(&look).show(ui, |ui| {
-                    let inner = vec2(row.width() - ribbon::ISLAND_PAD.0, ribbon::HEIGHT);
-                    ui.set_min_size(inner);
-                    ui.set_max_size(inner);
-                    picked = ribbon::show(app, ui);
-                });
+    let height = nodalia_theme::engineering::layout::TITLE_BAR;
+    egui::Panel::top("cc_title").exact_size(height).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
+        let row = ui.max_rect();
+        title_bar(app, ui, row);
+    });
+}
+
+/// The Tool Bar: the ribbon, in an island like the panels under it (Circuito and Torno do the
+/// same). Home has no drawing to act on, so it carries none.
+pub fn toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
+    if !app.ui.show_toolbar || on_home(app) {
+        return;
+    }
+    let t = Tokens::get();
+    egui::Panel::top("cc_toolbar").exact_size(ribbon::ISLAND_HEIGHT).frame(egui::Frame::NONE.fill(t.chrome)).show(ui, |ui| {
+        let row = ui.max_rect().shrink2(vec2(nodalia_theme::engineering::layout::GAP, 0.0));
+        let mut picked = None;
+        let look = nodalia_theme::engineering::Look::new(crate::theme::ndl_palette());
+        ui.scope_builder(egui::UiBuilder::new().max_rect(row).id_salt("forja_ribbon_island"), |ui| {
+            nodalia_theme::engineering::island(&look).show(ui, |ui| {
+                let inner = vec2(row.width() - ribbon::ISLAND_PAD.0, ribbon::HEIGHT);
+                ui.set_min_size(inner);
+                ui.set_max_size(inner);
+                picked = ribbon::show(app, ui);
             });
-            if let Some(command) = picked {
-                app.start(command);
-            }
+        });
+        if let Some(command) = picked {
+            app.start(command);
         }
     });
 }
@@ -72,9 +81,15 @@ fn app_menu_id() -> egui::Id {
     egui::Id::unique("forja_title_app_menu")
 }
 
-/// The menu (hamburger) entries, in NDL's order: Preferences, Keyboard Shortcuts, About.
-pub(crate) const APP_MENU: &[(&str, &str)] =
-    &[("options", "Preferences"), ("ui.shortcuts", "Keyboard Shortcuts..."), ("ui.dialog.about", "About Forja")];
+/// The menu (hamburger) entries, in NDL's order: Preferences, Keyboard Shortcuts, updates and About,
+/// each with its icon.
+pub(crate) const APP_MENU: &[(&str, &str, &str)] = &[
+    ("options", "Preferences", "settings"),
+    ("ui.shortcuts", "Keyboard Shortcuts...", "keyboard"),
+    #[cfg(not(target_arch = "wasm32"))]
+    ("ui.updates.check", "Check for Updates…", "refresh"),
+    ("ui.dialog.about", "About Forja", "info"),
+];
 
 fn title_bar(app: &mut CadApp, ui: &mut egui::Ui, row: Rect) {
     use nodalia_theme::engineering::{self as eng, Document, TitleAction, TitleBar, TitleLabels};
@@ -111,7 +126,8 @@ fn title_bar(app: &mut CadApp, ui: &mut egui::Ui, row: Rect) {
             search: crate::tl!("Type a command"),
             menu: crate::tl!("Menu"),
         },
-        quick_access: &[TitleAction::Save, TitleAction::Undo, TitleAction::Redo],
+        // Home has no drawing to save or undo.
+        quick_access: if on_home(app) { &[] } else { &[TitleAction::Save, TitleAction::Undo, TitleAction::Redo] },
         controls_width,
         leading_width,
     };
@@ -187,9 +203,9 @@ fn title_menus(app: &mut CadApp, ui: &mut egui::Ui) {
     });
     popup(app_menu_id()).show(|ui| {
         ui.set_min_width(nodalia_theme::engineering::menu::metric::MIN_WIDTH);
-        for (id, label) in APP_MENU {
+        for (id, label, icon) in APP_MENU {
             let label_text = crate::i18n::t(label);
-            let response = nodalia_theme::engineering::menu::item(ui, &look, &nodalia_theme::engineering::menu::Item::new(label_text));
+            let response = nodalia_theme::engineering::menu::item(ui, &look, &nodalia_theme::engineering::menu::Item::new(label_text).icon(icon));
             crate::control::record_widget(ui, &response, label, "button", None);
             if response.clicked() {
                 clicked = Some((*id).to_string());
@@ -533,8 +549,8 @@ pub fn start_page(app: &mut CadApp, ui: &mut egui::Ui) {
     let has_docs = !app.session.docs.is_empty();
     let nav = Nav {
         back: if has_docs { crate::tl!("Back to drawing") } else { "" },
-        top: vec![Entry::item("home", crate::tl!("Home"), "home"), Entry::item("open", crate::tl!("Open"), "folder")],
-        bottom: vec![Entry::item("options", crate::tl!("Preferences"), "settings")],
+        top: vec![Entry::item("home", crate::tl!("Home"), "home")],
+        bottom: vec![Entry::item("open", crate::tl!("Open..."), "folder"), Entry::item("options", crate::tl!("Preferences"), "settings")],
         selected: Some("home"),
     };
     let cards = [
