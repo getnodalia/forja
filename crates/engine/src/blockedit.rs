@@ -16,8 +16,10 @@
 
 use std::sync::Arc;
 
-use forja_doc::{Drawing, EntityKind, EntityStore};
-use forja_geom::{Mat3, Vec2};
+use forja_doc::dynblock::author::BlockGrip;
+use forja_doc::dynblock::{self, Action, ActionKind, Parameter, ParameterKind, author};
+use forja_doc::{Drawing, EntityKind, EntityStore, Handle};
+use forja_geom::{Mat3, Vec2, Vec3};
 
 use crate::{DocState, EngineError, Result, Snapshot};
 
@@ -26,6 +28,60 @@ const UNDO_LABEL: &str = "Block Editor";
 
 /// The name the Block Editor gives the drawing itself (BEDIT `<Current Drawing>`).
 pub const CURRENT_DRAWING: &str = "<Current Drawing>";
+
+/// A parameter as the Block Editor shows it.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ElementParameter {
+    #[serde(flatten)]
+    pub parameter: Parameter,
+    /// Where its label is.
+    pub label_at: Option<Vec3>,
+}
+
+/// What makes a block dynamic, as the Block Editor shows it
+/// ([`DocState::block_author_elements`]).
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BlockElements {
+    pub parameters: Vec<ElementParameter>,
+    pub actions: Vec<Action>,
+    pub grips: Vec<BlockGrip>,
+    /// The visibility state shown and every state's name, when the block has any.
+    pub state: Option<String>,
+    pub states: Vec<String>,
+}
+
+impl BlockElements {
+    /// Every place an element is drawn at: a zoom to the extents shows them all.
+    pub fn points(&self) -> Vec<Vec2> {
+        let mut points: Vec<Vec2> = Vec::new();
+        for p in &self.parameters {
+            match &p.parameter.kind {
+                ParameterKind::Linear { base, end, .. }
+                | ParameterKind::Polar { base, end, .. }
+                | ParameterKind::Xy { base, end, .. }
+                | ParameterKind::Rotation { base, end, .. }
+                | ParameterKind::Alignment { base, end }
+                | ParameterKind::Flip { base, end, .. } => points.extend([base.xy(), end.xy()]),
+                ParameterKind::Point { at, .. }
+                | ParameterKind::Visibility { at, .. }
+                | ParameterKind::Lookup { at, .. }
+                | ParameterKind::BasePoint { at } => points.push(at.xy()),
+                ParameterKind::Other { .. } => {}
+            }
+            points.extend(p.label_at.map(|at| at.xy()));
+        }
+        points.extend(self.grips.iter().map(|g| g.at.xy()));
+        for a in &self.actions {
+            points.push(a.at.xy());
+            if let ActionKind::Stretch { frame, .. } = &a.kind {
+                points.extend(frame);
+            }
+        }
+        points
+    }
+}
 
 /// Whether block `name` (or `*Model_Space`, a drawing's own) carries dynamic block data from
 /// another program: parameters and actions in the `ACAD_ENHANCEDBLOCK` dictionary of its
@@ -102,11 +158,56 @@ fn refers_to(d: &Drawing, store: &EntityStore, name: &str) -> bool {
     false
 }
 
+/// The header variable of the editor's drawing with the visibility state shown in it (undone with
+/// the drawing; the drawing saved doesn't have it).
+const STATE: &str = "FORJA_BVSTATE";
+
+/// The element tag a saved dynamic block's object has, which pairs it with its copies.
+const ETAG: &str = "AcDbBlockRepETag";
+
+/// `e` as the block has it but for what saving the block gives it: `was`'s element tag, and
+/// whether its first visibility state shows it.
+fn with_tag(e: &mut forja_doc::Entity, was: &forja_doc::Entity) {
+    let has = |e: &forja_doc::Entity| e.common.xdata.iter().any(|t| t.code == 1001 && t.value.eq_ignore_ascii_case(ETAG));
+    if has(e) || !has(was) {
+        return;
+    }
+    let mut inside = false;
+    for t in &was.common.xdata {
+        if t.code == 1001 {
+            inside = t.value.eq_ignore_ascii_case(ETAG);
+        }
+        if inside {
+            e.common.xdata.push(t.clone());
+        }
+    }
+}
+
+/// Show every object of the editor's drawing `d` that visibility states of block `name` control:
+/// which of them are seen is the current state's to say.
+fn show_controlled(d: &mut Drawing, name: &str) {
+    let hidden: Vec<Handle> = author::first_state(d, name).into_keys().filter(|h| d.model.get(*h).is_some_and(|e| !e.common.visible)).collect();
+    for h in hidden {
+        d.model.modify(h, |e| e.common.visible = true);
+    }
+}
+
 impl BlockEdit {
+    /// The block's base point, which is the origin of the editor: add it to a point of the
+    /// editor for the block's own coordinates.
+    pub fn base(&self) -> Vec2 {
+        self.base
+    }
+
+    /// The block whose parameters and actions the editor edits (`*Model_Space`: the drawing's own).
+    pub fn definition(&self) -> &str {
+        if self.current { "*Model_Space" } else { &self.name }
+    }
+
     /// The editor's objects in block coordinates, ready to be the block's: unchanged objects are
     /// the block's own, the others are moved back from the editor's origin to the base point.
     fn block_objects(&self, editor: &Drawing) -> EntityStore {
-        if self.base == Vec2::ZERO {
+        if self.base == Vec2::ZERO && editor.model.same_as(&self.original) {
             return editor.model.clone();
         }
         let (to_editor, back) = (Mat3::translate(-self.base), Mat3::translate(self.base));
@@ -114,17 +215,25 @@ impl BlockEdit {
         for e in editor.model.iter() {
             let unchanged = self.original.get(e.handle).filter(|o| {
                 let mut shown = (***o).clone();
-                shown.kind.transform(&to_editor);
-                shown == **e
+                if self.base != Vec2::ZERO {
+                    shown.kind.transform(&to_editor);
+                }
+                shown.common.visible = e.common.visible;
+                let mut e = (**e).clone();
+                with_tag(&mut e, o);
+                shown == e
             });
-            match unchanged {
-                Some(o) => out.push((**o).clone()),
-                None => {
-                    let mut e = (**e).clone();
-                    e.kind.transform(&back);
-                    out.push(e);
+            let mut kept = unchanged.map_or_else(|| (**e).clone(), |o| (**o).clone());
+            kept.common.visible = e.common.visible;
+            if unchanged.is_none() {
+                if self.base != Vec2::ZERO {
+                    kept.kind.transform(&back);
+                }
+                if let Some(o) = self.original.get(e.handle) {
+                    with_tag(&mut kept, o);
                 }
             }
+            out.push(kept);
         }
         out
     }
@@ -137,13 +246,25 @@ impl BlockEdit {
             if !name.eq_ignore_ascii_case(CURRENT_DRAWING) {
                 return Err(EngineError::Other("The current drawing can't be saved as a block from the Block Editor; use WBLOCK or BLOCK.".into()));
             }
-            return Ok(editor.clone());
+            let mut d = editor.clone();
+            let name = self.definition();
+            author::prune(&mut d, name);
+            for (h, visible) in author::first_state(&d, name) {
+                if d.model.get(h).is_some_and(|e| e.common.visible != visible) {
+                    d.model.modify(h, |e| e.common.visible = visible);
+                }
+            }
+            d.hidden_objects = self.host.doc.hidden_objects.clone();
+            d.header.vars.remove(STATE);
+            return Ok(d);
         }
         if refers_to(editor, &editor.model, name) {
             return Err(EngineError::Other(format!("Block \"{name}\" can't contain a reference to itself.")));
         }
         let host = &self.host.doc;
         let mut d = editor.clone();
+        d.bump_handseed(Handle(host.handseed.saturating_sub(1)));
+        d.header.vars.remove(STATE);
         // When saving a copy, the source keeps its last saved definition. The editor's own
         // table entry can still be the one from before BSAVE; the copy gets the edited data.
         if !name.eq_ignore_ascii_case(&self.name) {
@@ -171,9 +292,23 @@ impl BlockEdit {
         b.base.x = self.base.x;
         b.base.y = self.base.y;
         b.entities = entities;
-        d.blocks.insert(key, Arc::new(b));
+        d.blocks.insert(key.clone(), Arc::new(b));
+        if !name.eq_ignore_ascii_case(&self.name) {
+            copy_as(&mut d, host, &self.name, &key)?;
+        }
+        author::carry_references(&mut d, host);
+        author::finish(&mut d, &key);
+        author::refresh(&mut d, &key);
         Ok(d)
     }
+}
+
+/// Block `name` gets the parameters and actions `d` has for block `was`, which gets back those the
+/// drawing `saved` has.
+fn copy_as(d: &mut Drawing, saved: &Drawing, was: &str, name: &str) -> Result<()> {
+    author::copy_dynamic(d, was, name).map_err(EngineError::Other)?;
+    author::restore_dynamic(d, saved, was);
+    Ok(())
 }
 
 /// Keep the source block's saved objects and metadata when the edited objects are saved as a copy.
@@ -231,6 +366,9 @@ impl DocState {
         if name.trim().eq_ignore_ascii_case(CURRENT_DRAWING) {
             let host = Box::new(self.clone());
             let editor = self.doc.clone();
+            if dynblock::dynamic_block(&editor, "*Model_Space").is_some() {
+                show_controlled(Arc::make_mut(&mut self.doc), "*Model_Space");
+            }
             self.enter_block_editor(BlockEdit {
                 name: CURRENT_DRAWING.into(),
                 host,
@@ -257,6 +395,7 @@ impl DocState {
         d.groups.clear();
         d.constraints.clear();
         d.hidden_objects.clear();
+        show_controlled(&mut d, &block.name);
         let host = Box::new(self.clone());
         let editor = Arc::new(d);
         self.doc = editor.clone();
@@ -279,7 +418,155 @@ impl DocState {
         self.views.clear();
         self.view_history.clear();
         self.block_edit = Some(be);
+        self.follow_block_state(None);
+        // What opening it shows and hides isn't a change of the block.
+        if let Some(be) = &mut self.block_edit {
+            be.saved = self.doc.clone();
+        }
         self.revision += 1;
+    }
+
+    /// The parameters and actions of the block the Block Editor is open on (block coordinates).
+    pub fn block_elements(&self) -> Option<dynblock::DynamicBlock> {
+        dynblock::dynamic_block(&self.doc, self.block_edit.as_ref()?.definition())
+    }
+
+    /// Everything BPARAMETER and BACTION made in the Block Editor, in its coordinates and with
+    /// angles in degrees; `None` with it closed.
+    pub fn block_author_elements(&self) -> Option<BlockElements> {
+        let be = self.block_edit.as_ref()?;
+        let (name, back) = (be.definition(), -be.base().to3(0.0));
+        let m = self.block_elements().unwrap_or_default();
+        let parameter = |p: Parameter| {
+            let mut kind = author::moved(&p.kind, back);
+            if let ParameterKind::Rotation { values, .. } | ParameterKind::Polar { angles: values, .. } = &mut kind {
+                let limits = [&mut values.minimum, &mut values.maximum, &mut values.increment];
+                limits.into_iter().chain(values.list.iter_mut()).for_each(|a| *a = a.to_degrees());
+            }
+            let label_at = author::label_at(&self.doc, name, p.node).map(|at| at + back);
+            ElementParameter { parameter: Parameter { kind, ..p }, label_at }
+        };
+        let action = |a: Action| {
+            let mut kind = author::moved_action(&a.kind, back);
+            if let ActionKind::Move { angle_offset, .. } | ActionKind::Stretch { angle_offset, .. } = &mut kind {
+                *angle_offset = angle_offset.to_degrees();
+            }
+            Action { kind, at: a.at + back, ..a }
+        };
+        let mut grips = author::block_grips(&self.doc, name);
+        grips.iter_mut().for_each(|g| g.at = g.at + back);
+        let (state, states) = self.block_states().unzip();
+        Some(BlockElements {
+            parameters: m.parameters.into_iter().map(parameter).collect(),
+            actions: m.actions.into_iter().map(action).collect(),
+            grips,
+            state,
+            states: states.into_iter().flatten().map(|v| v.name).collect(),
+        })
+    }
+
+    /// Change the parameters and actions of the block the Block Editor is open on: `change` gets
+    /// the editor's drawing with the block as it would be saved, and the block's name.
+    pub fn author<T>(&mut self, change: impl FnOnce(&mut Drawing, &str) -> std::result::Result<T, String>) -> Result<T> {
+        let be = self.block_edit.as_ref().ok_or_else(|| EngineError::Other("The Block Editor is not open.".into()))?;
+        let name = be.definition().to_string();
+        let mut d = (*self.doc).clone();
+        let mut had = None;
+        if !be.current {
+            let key = d.blocks.keys().find(|k| k.eq_ignore_ascii_case(&name)).cloned().unwrap_or_else(|| name.clone());
+            let block = d.blocks.get(&key).cloned();
+            let mut b = block.as_ref().map_or_else(|| forja_doc::Block::new(&name), |b| (**b).clone());
+            b.entities = be.block_objects(&self.doc);
+            d.blocks.insert(key.clone(), Arc::new(b));
+            had = Some((key, block));
+        }
+        let out = change(&mut d, &name).map_err(EngineError::Other)?;
+        // The definition in the editor's tables stays as it was: saving writes it.
+        match had {
+            Some((key, Some(b))) => {
+                d.blocks.insert(key, b);
+            }
+            Some((key, None)) => {
+                d.blocks.remove(&key);
+            }
+            None => {}
+        }
+        self.doc = Arc::new(d);
+        Ok(out)
+    }
+
+    /// The visibility states of the block in the Block Editor and the one shown, if it has any.
+    pub fn block_states(&self) -> Option<(String, Vec<dynblock::VisibilityState>)> {
+        let states = self.block_elements()?.parameters.into_iter().find_map(|p| match p.kind {
+            ParameterKind::Visibility { states, .. } => Some(states),
+            _ => None,
+        })?;
+        let name = self.doc.header.str(STATE, "");
+        let current = states.iter().find(|s| s.name.eq_ignore_ascii_case(&name)).or_else(|| states.first())?.name.clone();
+        Some((current, states))
+    }
+
+    /// Show visibility state `name` in the Block Editor.
+    pub(crate) fn show_block_state(&mut self, name: &str) {
+        Arc::make_mut(&mut self.doc).header.set_str(STATE, name);
+        self.follow_block_state(None);
+    }
+
+    /// After a command in the Block Editor (`before`: the drawing it started from): what it drew
+    /// belongs to the visibility state shown, what it erased leaves the block's actions and
+    /// states, and only what the state shows is seen (all of it with BVMODE 1).
+    pub(crate) fn follow_block_state(&mut self, before: Option<&Arc<Drawing>>) {
+        let Some(name) = self.block_edit.as_ref().map(|b| b.definition().to_string()) else { return };
+        if !has_dynamic_data(&self.doc, &name) {
+            return;
+        }
+        if let Some(b) = before {
+            if Arc::ptr_eq(b, &self.doc) {
+                return;
+            }
+            let state = self.block_states().map(|s| s.0);
+            let new: Vec<Handle> = match &state {
+                Some(_) => self.doc.model.iter().map(|e| e.handle).filter(|h| b.model.get(*h).is_none()).collect(),
+                None => Vec::new(),
+            };
+            let erased = b.model.iter().any(|e| self.doc.model.get(e.handle).is_none());
+            if erased || !new.is_empty() {
+                // A list that can't be read stays as it is.
+                let _ = self.author(|d, n| {
+                    author::prune(d, n);
+                    author::appear(d, n, state.as_deref().unwrap_or_default(), &new)
+                });
+            }
+        }
+        let mut hidden = self.doc.hidden_objects.clone();
+        let controlled = author::first_state(&self.doc, &name);
+        hidden.retain(|h| !controlled.contains_key(h));
+        if let Some((current, states)) = self.block_states().filter(|_| self.doc.header.i64("BVMODE", 0) == 0) {
+            let shown = states.iter().find(|s| s.name == current).map(|s| &s.visible[..]).unwrap_or_default();
+            let shown: std::collections::HashSet<Handle> = shown.iter().copied().collect();
+            hidden.extend(controlled.keys().filter(|h| !shown.contains(h) && self.doc.model.get(**h).is_some()));
+        }
+        if hidden != self.doc.hidden_objects {
+            Arc::make_mut(&mut self.doc).hidden_objects = hidden;
+        }
+    }
+
+    /// Show what the current visibility state hides, while BVSHOW asks which of it to show.
+    pub(crate) fn show_every_state(&mut self) {
+        let Some(name) = self.block_edit.as_ref().map(|b| b.definition().to_string()) else { return };
+        let controlled = author::first_state(&self.doc, &name);
+        Arc::make_mut(&mut self.doc).hidden_objects.retain(|h| !controlled.contains_key(h));
+    }
+
+    /// The objects of the Block Editor the visibility state shown hides, seen dimmed (BVMODE 1).
+    pub fn dimmed_objects(&self) -> Vec<Handle> {
+        if self.block_edit.is_none() || self.doc.header.i64("BVMODE", 0) == 0 {
+            return Vec::new();
+        }
+        let Some((current, states)) = self.block_states() else { return Vec::new() };
+        let shown = states.iter().find(|s| s.name == current).map(|s| &s.visible[..]).unwrap_or_default();
+        let name = self.block_edit.as_ref().map(|b| b.definition().to_string()).unwrap_or_default();
+        author::first_state(&self.doc, &name).into_keys().filter(|h| !shown.contains(h)).collect()
     }
 
     /// Save the Block Editor's objects into the block (BSAVE), or into a new block `as_name`
@@ -302,10 +589,21 @@ impl DocState {
                 restore_saved_definition(editor, &d, &was);
                 editor.blocks.retain(|k, _| !k.eq_ignore_ascii_case(&name));
                 editor.blocks.insert(name.clone(), b.clone());
+                editor.bump_handseed(Handle(d.handseed.saturating_sub(1)));
+                copy_as(editor, &d, &was, &name)
             };
-            reconcile(&mut self.doc);
+            // Steps whose parameters can't be copied would come back without them.
+            let mut current = self.doc.clone();
+            reconcile(&mut current)?;
+            self.doc = current;
             for step in self.undo.iter_mut().chain(self.redo.iter_mut()) {
-                reconcile(&mut step.doc);
+                reconcile(&mut step.doc)?;
+            }
+        }
+        // Handles the save gave out aren't free in the editor either, now or after an undo.
+        for doc in std::iter::once(&mut self.doc).chain(self.undo.iter_mut().chain(self.redo.iter_mut()).map(|s| &mut s.doc)) {
+            if doc.handseed < d.handseed {
+                Arc::make_mut(doc).handseed = d.handseed;
             }
         }
         let editor = self.doc.clone();

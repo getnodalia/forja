@@ -1,5 +1,6 @@
 mod animation_effects;
 mod assistant;
+mod block_authoring_ui;
 mod block_description_palette;
 mod chrome_geometry;
 mod clipboard_between_drawings;
@@ -44,6 +45,7 @@ mod text_double_click;
 mod toolsets_gear;
 mod toolsets_parametric;
 mod ucs_surface;
+mod unreconciled_layers;
 mod viewport_double_click_selection;
 mod workspace_focus;
 mod zoomed_far_in;

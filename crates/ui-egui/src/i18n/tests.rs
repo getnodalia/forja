@@ -98,6 +98,7 @@ fn missing_marked_ui_literals(language: &str) -> BTreeSet<String> {
     let catalog = catalog(language).unwrap();
     let modules = [
         "xrefs",
+        "block_authoring",
         "blocks_palette",
         "canvas",
         "chrome",
@@ -852,6 +853,8 @@ fn dialog_names() -> Vec<String> {
         "qselect",
         crate::filterdlg::DIALOG,
         crate::pastedlg::DIALOG,
+        crate::block_authoring::states::DIALOG,
+        crate::block_authoring::lookup::DIALOG,
         "parameters",
         "dsettings",
         "units",

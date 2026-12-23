@@ -23,6 +23,7 @@
 //! | `systemCursor` | keep the system cursor visible over the drawing area |
 //! | `startOnHome` | open on the Start page (default) instead of a new drawing; read at the next start |
 //! | `loadingBanner` | show the loading banner while Forja opens (default); kept in the settings folder, read at the next start |
+//! | `loadingBannerStay` | the seconds the banner stays at least: `0` (default, until Forja is ready), `1`, `2`, `3` or `5` |
 //! | `historyLines` | command-line history lines, 0–12 |
 //! | `modelBackground`, `paperBackground` | `"#rrggbb"`, or `null` for the default |
 //! | `selectionColor` | the colour selected objects are highlighted in: `"#rrggbb"`, or `null` for the theme's |
@@ -265,6 +266,7 @@ struct UiChanges {
     history_lines: Option<usize>,
     start_on_home: Option<bool>,
     loading_banner: Option<bool>,
+    banner_stay: Option<u64>,
     model_background: Option<Option<Color32>>,
     paper_background: Option<Option<Color32>>,
     selection_color: Option<Option<Color32>>,
@@ -311,6 +313,10 @@ fn parse_ui(key: &str, v: &Value, c: &mut UiChanges) -> Result<bool, String> {
         "systemCursor" => c.system_cursor = Some(v.as_bool().ok_or("systemCursor must be true or false")?),
         "startOnHome" => c.start_on_home = Some(v.as_bool().ok_or("startOnHome must be true or false")?),
         "loadingBanner" => c.loading_banner = Some(v.as_bool().ok_or("loadingBanner must be true or false")?),
+        "loadingBannerStay" => {
+            let seconds = v.as_u64().filter(|s| nodalia_splash::preference::STAYS.contains(s));
+            c.banner_stay = Some(seconds.ok_or("loadingBannerStay must be 0, 1, 2, 3 or 5 seconds")?);
+        }
         "historyLines" => {
             let n = v.as_u64().filter(|n| *n <= crate::cmdline::MAX_LINES as u64).ok_or("historyLines must be a whole number from 0 to 12")?;
             c.history_lines = Some(n as usize);
@@ -386,6 +392,7 @@ fn ui_json(app: &CadApp) -> Map<String, Value> {
     m.insert("historyLines".into(), json!(app.ui.history_lines));
     m.insert("startOnHome".into(), json!(app.ui.start_on_home));
     m.insert("loadingBanner".into(), json!(nodalia_splash::preference::enabled(forja_engine::settings_dir::current().as_deref())));
+    m.insert("loadingBannerStay".into(), json!(nodalia_splash::preference::stay(forja_engine::settings_dir::current().as_deref())));
     m.insert("modelBackground".into(), color_json(o.model_background));
     m.insert("paperBackground".into(), color_json(o.paper_background));
     m.insert("selectionColor".into(), color_json(o.selection_color));
@@ -460,6 +467,10 @@ fn run_json(app: &mut CadApp, params: &Value) -> Result<Value, String> {
     if let Some(b) = ui.loading_banner {
         let dir = forja_engine::settings_dir::current().ok_or("loadingBanner: Forja has no settings folder to keep the choice in")?;
         nodalia_splash::preference::set_enabled(&dir, b).map_err(|e| format!("loadingBanner: {e}"))?;
+    }
+    if let Some(seconds) = ui.banner_stay {
+        let dir = forja_engine::settings_dir::current().ok_or("loadingBannerStay: Forja has no settings folder to keep the choice in")?;
+        nodalia_splash::preference::set_stay(&dir, seconds).map_err(|e| format!("loadingBannerStay: {e}"))?;
     }
     if let Some(c) = ui.model_background {
         app.options.model_background = c;

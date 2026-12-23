@@ -120,7 +120,14 @@ fn forja_opens_on_the_start_page_unless_preferences_ask_for_a_drawing() {
     let mut c = app();
     c.load_prefs(r#"{"theme":"light"}"#);
     assert!(c.ui.start_on_home);
-    for bad in [json!({"startOnHome": "no"}), json!({"startOnHome": 0}), json!({"loadingBanner": "off"}), json!({"loadingBanner": null})] {
+    for bad in [
+        json!({"startOnHome": "no"}),
+        json!({"startOnHome": 0}),
+        json!({"loadingBanner": "off"}),
+        json!({"loadingBanner": null}),
+        json!({"loadingBannerStay": 4}),
+        json!({"loadingBannerStay": -1}),
+    ] {
         assert!(a.run("options", bad.clone()).is_err(), "{bad}");
     }
     assert!(!a.ui.start_on_home, "a refused value changes nothing");

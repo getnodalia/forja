@@ -1811,5 +1811,137 @@ menu	View	视图
 	Pastes the copied objects as one block reference.	将复制的对象粘贴为一个块参照。
 	Pastes the copied cells as a table you can edit.	将复制的单元格粘贴为可编辑的表格。
 	Pastes the copied text as multiline text.	将复制的文字粘贴为多行文字。
+	A new state starts:	新状态的起始内容:
+	Action	动作
+	Actions	动作
+	Add Property	添加特性
+	Add Row	添加行
+	Add the properties the lookup sets, then a row for each choice.	先添加查寻要设置的特性，再为每个选项添加一行。
+	Angle Label	角度标签
+	Angle Offset	角度偏移
+	Angles	角度
+	As the current state	与当前状态相同
+	Authoring Palette	编写选项板
+	Block Action	块动作
+	Block Authoring	块编写
+	Block Authoring Palette	块编写选项板
+	Block Parameter	块参数
+	Chain Actions	链动作
+	Change Parameter or Action	更改参数或动作
+	Close Block Authoring Palette	关闭块编写选项板
+	Column Offset	列偏移
+	Delete Parameter or Action	删除参数或动作
+	Distance Multiplier	距离乘数
+	Distances	距离
+	Dynamic Block	动态块
+	Flip	翻转
+	Flipped State	翻转状态
+	Horizontal Distances	水平距离
+	Horizontal Label	水平标签
+	In This Block	此块中
+	Increment	增量
+	Insertion Cycling Order	插入循环次序
+	Label	标签
+	List Parameters and Actions	列出参数和动作
+	Lookup	查寻
+	Lookup Table	查寻表
+	Lookup Table...	查寻表...
+	Lookup parameter:	查寻参数:
+	Make Invisible	使不可见
+	Make Visible	使可见
+	Manage	管理
+	Maximum	最大值
+	Minimum	最小值
+	Name:	名称:
+	Navigate	导航
+	New State	新建状态
+	No action follows this parameter yet.	还没有动作与此参数关联。
+	Not Flipped State	未翻转状态
+	Number of Grips	夹点数
+	Objects	对象
+	Open a block in the Block Editor to add parameters and actions to it.	在块编辑器中打开一个块，即可为其添加参数和动作。
+	Output	输出
+	Panels	面板
+	Parameter	参数
+	Parameter Grips	参数夹点
+	Parameters	参数
+	Polar	极轴
+	Remove Row	删除行
+	Remove {name}	删除 {name}
+	Rename	重命名
+	Row Offset	行偏移
+	Show Hidden Dimmed	淡显隐藏对象
+	Show Properties	显示特性
+	The action works on the objects selected in the drawing.	动作作用于图形中选定的对象。
+	The block has no lookup parameter. Add one first.	此块没有查寻参数。请先添加一个。
+	The block has no visibility parameter. Add one first.	此块没有可见性参数。请先添加一个。
+	This block has no parameters yet. Add one, then the action that follows it.	此块还没有参数。先添加一个参数，再添加与其关联的动作。
+	Use Selected Objects	使用选定对象
+	Values	值
+	Vertical Distances	垂直距离
+	Vertical Label	垂直标签
+	Visibility	可见性
+	Visibility States	可见性状态
+	Visibility States...	可见性状态...
+	Visibility state:	可见性状态:
+	When no row matches:	没有匹配行时:
+	With every object hidden	隐藏所有对象
+	With every object visible	显示所有对象
+	XY	XY
+	{label} X	{label} X
+	{label} Y	{label} Y
+	{name} (current)	{name} (当前)
+	{name}, row {n}	{name}，第 {n} 行
+	Unreconciled new layer (click to reconcile)	未协调的新图层（单击以协调）
+	Unreconciled New Layers	未协调的新图层
+	Reconcile Layer	协调图层
+	Set Up Sheet	设置图纸
+	Enable paper space?	是否启用图纸空间？
+	Enter units type	输入单位类型
+	Enter the scale factor	输入比例因子
+	Enter the paper width	输入图纸宽度
+	Enter the paper height	输入图纸高度
+	Enter option	输入选项
+	Enter layout number to load	输入要加载的布局编号
+	Specify first corner of bounding area for viewports	指定视口边界区域的第一个角点
+	Enter number of viewports in X direction	输入 X 方向的视口数
+	Enter number of viewports in Y direction	输入 Y 方向的视口数
+	Specify distance between viewports in X direction	指定 X 方向的视口间距
+	Specify distance between viewports in Y direction	指定 Y 方向的视口间距
+	Select the viewports to delete	选择要删除的视口
+	Select the viewports to scale	选择要缩放的视口
+	Enter the number of paper space units	输入图纸空间单位数
+	Enter the number of model space units	输入模型空间单位数
+	Specify basepoint in the viewport with the view to be rotated	在要旋转视图的视口中指定基点
+	Specify basepoint	指定基点
+	Specify point in viewport to be panned	在要平移的视口中指定点
+	Specify distance from basepoint	指定与基点的距离
+	Specify angle from basepoint	指定与基点的角度
+	Enter title block option	输入标题栏选项
+	Specify new origin point for this sheet	指定此图纸的新原点
+	Enter name of title block to load	输入要加载的标题栏名称
+	Specify base point of reflection line	指定投影线的基点
+	Specify endpoint of reflection line	指定投影线的端点
+	Specify parameter location	指定参数位置
+	Specify label location	指定标签位置
+	Specify base angle	指定基准角度
+	Specify default rotation angle	指定默认旋转角度
+	Specify radius of parameter	指定参数半径
+	Specify endpoint	指定端点
+	Enter parameter type	输入参数类型
+	Enter action type	输入动作类型
+	Enter number of grips	输入夹点数
+	Enter number of grip objects for parameter	输入参数的夹点数
+	Select parameter	选择参数
+	Select parameter to delete	选择要删除的参数
+	Specify parameter point to associate with action	指定要与动作关联的参数点
+	Specify first corner of stretch frame	指定拉伸框架的第一个角点
+	Specify first point of stretch frame	指定拉伸框架的第一个点
+	Enter name for new visibility state	输入新可见性状态的名称
+	Enter a new state option	输入新状态选项
+	Enter visibility state to set current	输入要置为当前的可见性状态
+	Enter visibility state to delete	输入要删除的可见性状态
+	Evaluate associated actions when parameter is edited by another action?	当参数由另一动作编辑时是否评估关联的动作？
+	Display property in Properties palette?	是否在“特性”选项板中显示特性？
 	Assistant	助手
 	Check Drawing	检查图形

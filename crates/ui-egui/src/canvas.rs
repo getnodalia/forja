@@ -197,6 +197,8 @@ pub struct CanvasState {
     /// and is placing: a quick right-click at its insertion point cancels it
     /// ([`right_click_cancels_placing`]).
     pub palette_insert: Option<u64>,
+    /// The Block Editor's parameters, actions and grips, and which one is picked.
+    pub block: blockelements::Cache,
     /// Tab was pressed over a snap marker: show the next candidate ([`SnapCycle`]).
     pub snap_tab: bool,
     pub snap_cycle: Option<SnapCycle>,
@@ -951,6 +953,8 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
             if let Err(e) = result {
                 app.session.echo(e.to_string());
             }
+        } else if let Some(n) = blockelements::hit(app, hover_pos) {
+            app.canvas.block.selected = Some(n);
         } else if let Some(g) = crate::dyngrips::at(app, &xf, hover_pos) {
             crate::dyngrips::click(app, g);
         } else if let Some(g) = grip_at(app, &xf, hover_pos) {
@@ -973,6 +977,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         && rect.contains(origin)
         && grip_at(app, &xf, Some(origin)).is_none()
         && crate::dyngrips::at(app, &xf, Some(origin)).is_none()
+        && blockelements::hit(app, Some(origin)).is_none()
     {
         app.canvas.lasso = Some(vec![xf.to_world(origin)]);
     }
@@ -1242,6 +1247,8 @@ pub(crate) mod tests;
 
 /// The Block Editor's tint, base point and bar.
 mod blockedit;
+/// The parameters, actions and grips of the block in the Block Editor.
+pub(crate) mod blockelements;
 /// The COMPARE overlay.
 mod compare;
 

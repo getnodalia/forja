@@ -12,6 +12,9 @@ use crate::CadApp;
 use crate::icons::{self, Icon};
 use crate::theme::Tokens;
 
+/// The filter that lists the layers added since the baseline.
+const NEW_LAYERS: u8 = 2;
+
 /// Dialog-local UI state (kept in egui memory between frames).
 #[derive(Clone, Debug, Default)]
 struct LpmState {
@@ -228,6 +231,10 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let d = &dst.doc;
     let cur = d.header.str("CLAYER", "0");
     let used = used_layers(d);
+    let unreconciled = forja_engine::cmd::unreconciled_layers(d);
+    if st.filter == NEW_LAYERS && unreconciled.is_empty() {
+        st.filter = 0;
+    }
     let vp: Option<(Handle, forja_doc::Viewport)> = dst.active_viewport();
     let linetypes: Vec<forja_doc::Linetype> = d.linetypes.clone();
     let library: Vec<String> = forja_doc::library::standard_linetypes().into_iter().map(|l| l.name).filter(|n| d.linetype(n).is_none()).collect();
@@ -241,7 +248,11 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let q = st.search.to_lowercase();
     let shown: Vec<Layer> = layers
         .into_iter()
-        .filter(|l| st.filter == 0 || used.contains(&l.name.to_ascii_lowercase()))
+        .filter(|l| match st.filter {
+            0 => true,
+            NEW_LAYERS => unreconciled.contains(&l.name),
+            _ => used.contains(&l.name.to_ascii_lowercase()),
+        })
         .filter(|l| q.is_empty() || crate_wild(&q, &l.name.to_lowercase()))
         .collect();
     let title = match &vp {
@@ -279,9 +290,9 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 }
                 ui.separator();
                 // Layer states.
-                ui.label(crate::tl!("Layer State"));
+                let state_label = ui.label(crate::tl!("Layer State"));
                 let label = st.state_sel.clone().unwrap_or_else(|| crate::tl!("Unsaved Layer State").into());
-                crate::ndl_widgets::combo("lpm_states").selected_text(label).width(170.0).show_ui(ui, |ui| {
+                let combo = crate::ndl_widgets::combo("lpm_states").selected_text(label).width(170.0).show_ui(ui, |ui| {
                     for s in &states {
                         if ui.selectable_label(st.state_sel.as_deref() == Some(s), s).clicked() {
                             st.state_sel = Some(s.clone());
@@ -291,6 +302,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                         ui.label(RichText::new(crate::tl!("No saved layer states")).color(t.text_dim));
                     }
                 });
+                combo.response.labelled_by(state_label.id);
                 let has = st.state_sel.is_some();
                 if ui.add_enabled(has, egui::Button::new(crate::tl!("Restore"))).clicked()
                     && let Some(s) = &st.state_sel
@@ -343,7 +355,10 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                 ui.allocate_ui_with_layout(vec2(150.0, avail), egui::Layout::top_down(egui::Align::Min), |ui| {
                     ui.set_min_width(150.0);
                     ui.label(RichText::new(crate::tl!("Filters")).small().color(t.text_dim));
-                    for (i, l) in ["All", "All Used Layers"].iter().enumerate() {
+                    for (i, l) in ["All", "All Used Layers", "Unreconciled New Layers"].iter().enumerate() {
+                        if i == usize::from(NEW_LAYERS) && unreconciled.is_empty() {
+                            continue;
+                        }
                         ui.horizontal(|ui| {
                             ui.add_space(if i == 0 { 0.0 } else { 14.0 });
                             if ui.selectable_label(st.filter == i as u8, crate::i18n::t(l)).clicked() {
@@ -393,6 +408,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                                             layer: l,
                                             current: &cur,
                                             used: &used,
+                                            unreconciled: &unreconciled,
                                             viewport: vp.as_ref(),
                                             linetypes: &linetypes,
                                             library: &library,
@@ -427,11 +443,25 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     }
 }
 
+/// The mark of a layer added since the layer baseline; `true` when it is clicked, to accept it.
+pub(crate) fn unreconciled_mark(ui: &mut egui::Ui) -> bool {
+    let tip = crate::tl!("Unreconciled new layer (click to reconcile)");
+    let (r, resp) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::click());
+    let t = Tokens::get();
+    if resp.hovered() || resp.has_focus() {
+        ui.painter().rect_filled(r, crate::theme::ROW_RADIUS, t.control_hover);
+    }
+    crate::canvas::blockelements::warning(ui.painter(), r.center(), t.warn);
+    icons::describe_control(ui, &resp, "Unreconciled new layer (click to reconcile)", None, false);
+    resp.on_hover_text(tip).clicked()
+}
+
 /// One Layer Properties Manager row.
 struct LayerRow<'a> {
     layer: &'a Layer,
     current: &'a str,
     used: &'a std::collections::HashSet<String>,
+    unreconciled: &'a std::collections::HashSet<String>,
     viewport: Option<&'a (Handle, forja_doc::Viewport)>,
     linetypes: &'a [forja_doc::Linetype],
     library: &'a [String],
@@ -440,9 +470,9 @@ struct LayerRow<'a> {
 }
 
 fn row(ui: &mut egui::Ui, args: LayerRow<'_>) {
-    let LayerRow { layer: l, current: cur, used, viewport: vp, linetypes, library, state: st, actions } = args;
+    let LayerRow { layer: l, current: cur, used, unreconciled, viewport: vp, linetypes, library, state: st, actions } = args;
     let t = Tokens::get();
-    let name = layer_identity(ui, l, cur, used, st, actions);
+    let name = layer_identity(ui, l, cur, (used, unreconciled.contains(&l.name)), st, actions);
     // On / Freeze / Lock / Plot.
     if icons::button(ui, if l.on { Icon::Bulb } else { Icon::BulbOff }, 20.0, "On/Off", false).clicked() {
         actions.push(("layer.set", json!({ "name": name, "on": !l.on })));
@@ -572,7 +602,7 @@ fn row(ui: &mut egui::Ui, args: LayerRow<'_>) {
     // Transparency (commits when the drag or edit ends).
     let tid = egui::Id::unique(("lpm_tr", &name));
     let mut tr = ui.data_mut(|d| d.get_temp::<u8>(tid)).unwrap_or(l.transparency);
-    let r = ui.add(egui::DragValue::new(&mut tr).range(0..=90).speed(0.5));
+    let r = ui.add(egui::DragValue::new(&mut tr).range(0..=90).speed(0.5)).accessible_name(crate::tl!("Transparency"));
     if r.dragged() || r.has_focus() {
         ui.data_mut(|d| d.insert_temp(tid, tr));
     }
@@ -641,7 +671,7 @@ fn layer_identity(
     ui: &mut egui::Ui,
     l: &Layer,
     cur: &str,
-    used: &std::collections::HashSet<String>,
+    (used, unreconciled): (&std::collections::HashSet<String>, bool),
     st: &mut LpmState,
     actions: &mut Vec<(&'static str, Value)>,
 ) -> String {
@@ -692,7 +722,15 @@ fn layer_identity(
             }
         }
         _ => {
-            let (nr, r) = ui.allocate_exact_size(vec2(150.0, 20.0), Sense::click());
+            let (nr, r) = ui
+                .horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 4.0;
+                    if unreconciled && unreconciled_mark(ui) {
+                        actions.push(("layer.reconcile", json!({ "names": [&name] })));
+                    }
+                    ui.allocate_exact_size(vec2(if unreconciled { 128.0 } else { 150.0 }, 20.0), Sense::click())
+                })
+                .inner;
             if selected {
                 ui.painter().rect_filled(nr, 2.0, t.accent.gamma_multiply(0.45));
             } else if r.hovered() {
@@ -708,6 +746,10 @@ fn layer_identity(
             r.context_menu(|ui| {
                 if ui.button(crate::tl!("Set Current")).clicked() {
                     actions.push(("layer.current", json!({ "name": name })));
+                    ui.close();
+                }
+                if unreconciled && ui.button(crate::tl!("Reconcile Layer")).clicked() {
+                    actions.push(("layer.reconcile", json!({ "names": [&name] })));
                     ui.close();
                 }
                 if ui.button(crate::tl!("Rename Layer")).clicked() {

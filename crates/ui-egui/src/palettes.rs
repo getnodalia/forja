@@ -409,6 +409,8 @@ pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
     let cur = d.header.str("CLAYER", "0");
     let states: Vec<String> = d.layer_states.iter().map(|st| st.name.clone()).collect();
     let layers: Vec<(String, bool, bool, bool, Color)> = d.layers.iter().map(|l| (l.name.clone(), l.on, l.frozen, l.locked, l.color)).collect();
+    let unreconciled = forja_engine::cmd::unreconciled_layers(d);
+    let mut accepted: Option<String> = None;
     let cur_info = layers.iter().find(|l| l.0.eq_ignore_ascii_case(&cur)).cloned();
     let mut set_current = None;
     let mut toggle: Option<(String, &str, bool)> = None;
@@ -448,6 +450,9 @@ pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
                     swatch(ui.painter(), sr, *color);
                     if ui.selectable_label(name.eq_ignore_ascii_case(&cur), name).clicked() {
                         set_current = Some(name.clone());
+                    }
+                    if unreconciled.contains(name) && crate::layers::unreconciled_mark(ui) {
+                        accepted = Some(name.clone());
                     }
                 });
             }
@@ -492,11 +497,17 @@ pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
                     set_current = Some(name.clone());
                 }
                 crate::shortcut_menus::attach(app, &r, |app| crate::shortcut_menus::layer_entries(app, name));
+                if unreconciled.contains(name) && crate::layers::unreconciled_mark(ui) {
+                    accepted = Some(name.clone());
+                }
             });
         }
     }
     if let Some(n) = set_current {
         let _ = app.run("layer.current", json!({ "name": n }));
+    }
+    if let Some(n) = accepted {
+        let _ = app.run("layer.reconcile", json!({ "names": [n] }));
     }
     if let Some((n, k, v)) = toggle {
         let _ = app.run("layer.set", json!({ "name": n, k: v }));
@@ -568,7 +579,7 @@ fn layer_states(app: &mut CadApp, ui: &mut egui::Ui, states: &[String]) {
 }
 
 /// Properties row: a right-aligned translated label in a 106-point layout box that exposes a Label node to accessibility and names the control added by `add`.
-fn prop_row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
+pub(crate) fn prop_row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
     let t = Tokens::get();
     ui.horizontal(|ui| {
         let mut job = egui::text::LayoutJob::simple(crate::i18n::t(label).to_string(), crate::theme::body(), t.text_dim, 106.0);
@@ -581,7 +592,7 @@ fn prop_row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
     });
 }
 
-fn value_box(ui: &mut egui::Ui, text: &str, combo: bool, enabled: bool) -> egui::Response {
+pub(crate) fn value_box(ui: &mut egui::Ui, text: &str, combo: bool, enabled: bool) -> egui::Response {
     let t = Tokens::get();
     let w = ui.available_width() - 10.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 20.0), Sense::click());
@@ -602,7 +613,7 @@ fn value_box(ui: &mut egui::Ui, text: &str, combo: bool, enabled: bool) -> egui:
 }
 
 /// An editable numeric/text field that commits on Enter or focus loss.
-fn edit_field(ui: &mut egui::Ui, id: egui::Id, value: String) -> Option<String> {
+pub(crate) fn edit_field(ui: &mut egui::Ui, id: egui::Id, value: String) -> Option<String> {
     let mut buf = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| value.clone());
     let w = ui.available_width() - 10.0;
     let te = id.with("te");
@@ -640,7 +651,7 @@ fn report_bad(app: &mut CadApp, bad: Option<String>) {
 }
 
 /// A drop-down of `items` showing `current`; returns the item clicked.
-fn pick_menu(ui: &mut egui::Ui, current: &str, items: impl IntoIterator<Item = String>) -> Option<String> {
+pub(crate) fn pick_menu(ui: &mut egui::Ui, current: &str, items: impl IntoIterator<Item = String>) -> Option<String> {
     // Names are the drawing's own; only the keywords every drawing starts with are translated.
     let shown = |s: &str| crate::i18n::keyword(s).to_string();
     let mut out = None;

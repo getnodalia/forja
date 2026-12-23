@@ -330,6 +330,16 @@ impl Page<'_> {
                 if cx.switch(ui, crate::tl!("Show the loading banner while Forja opens"), next, &mut banner) {
                     self.set("loadingBanner", banner);
                 }
+                if banner {
+                    let texts = nodalia_splash::texts(self.app.language());
+                    let stay = nodalia_splash::preference::stay(forja_engine::settings_dir::current().as_deref());
+                    let names = nodalia_splash::preference::STAYS.map(|s| texts.stay_option(s));
+                    let names: Vec<&str> = names.iter().map(String::as_str).collect();
+                    let picked = cx.choice(ui, texts.stay, next, &names, position(&nodalia_splash::preference::STAYS, &stay));
+                    if let Some(seconds) = picked.and_then(|i| nodalia_splash::preference::STAYS.get(i)) {
+                        self.set("loadingBannerStay", *seconds);
+                    }
+                }
             }
         });
     }

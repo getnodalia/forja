@@ -1,7 +1,8 @@
 //! The grips of a dynamic block reference, as AutoCAD shows them on a selected reference: an
-//! arrow at each end of a distance (linear parameter), a square at a position (point parameter)
-//! and a down-pointing triangle for a list (visibility states, lookup values). Dragging an arrow
-//! or square is [`super::drag_grip`]; a list grip offers its property's choices.
+//! arrow at each end of a distance (linear parameter), a square at a position, a polar distance or
+//! the corners of a horizontal and vertical one, a circle on an angle, an arrow across a flip's
+//! reflection line and a down-pointing triangle for a list (visibility states, lookup values). Dragging one
+//! is [`super::drag_grip`]; a list grip offers its property's choices.
 //!
 //! With a visibility parameter, a state lists the grips shown in it; the others are hidden.
 
@@ -24,6 +25,10 @@ pub enum GripPart {
     Base,
     /// A distance's end point.
     End,
+    /// The corner of a horizontal and vertical distance at its base point's x and end point's y.
+    BaseXEndY,
+    /// The corner at its end point's x and base point's y.
+    EndXBaseY,
     /// A one-point parameter's point (a position, a visibility or lookup grip).
     At,
 }
@@ -33,6 +38,8 @@ impl GripPart {
         match self {
             GripPart::Base => "base",
             GripPart::End => "end",
+            GripPart::BaseXEndY => "baseXEndY",
+            GripPart::EndXBaseY => "endXBaseY",
             GripPart::At => "at",
         }
     }
@@ -40,6 +47,8 @@ impl GripPart {
         match s.trim().to_ascii_lowercase().as_str() {
             "base" => Some(GripPart::Base),
             "end" => Some(GripPart::End),
+            "basexendy" => Some(GripPart::BaseXEndY),
+            "endxbasey" => Some(GripPart::EndXBaseY),
             "at" => Some(GripPart::At),
             _ => None,
         }
@@ -54,6 +63,10 @@ pub enum GripShape {
     Linear,
     /// A square: drag it to move the position.
     Point,
+    /// A circle: drag it around the base point to turn.
+    Rotation,
+    /// An arrow across the reflection line: click it to flip.
+    Flip,
     /// A down-pointing triangle: click it for the property's choices.
     List,
 }
@@ -147,15 +160,17 @@ pub fn grips(d: &Drawing, insert: Handle) -> Vec<DynGrip> {
     };
     let choices: HashMap<String, Vec<String>> =
         custom_properties(d, insert).map(|(_, ps)| ps.into_iter().map(|p| (p.name.to_ascii_uppercase(), p.choices)).collect()).unwrap_or_default();
+    // A two-point parameter's points on this reference.
+    let points = |node: i32, base: Vec3, end: Vec3| match r.values.get(&node) {
+        Some(Value::Points { base, end }) => (*base, *end),
+        _ => (base, end),
+    };
     let mut out = Vec::new();
     for p in &m.parameters {
         let grip = |i: usize| p.grips.get(i).copied().unwrap_or(0);
         match &p.kind {
             ParameterKind::Linear { base, end, label, from_midpoint, .. } => {
-                let (b, e) = match r.values.get(&p.node) {
-                    Some(Value::Points { base, end }) => (*base, *end),
-                    _ => (*base, *end),
-                };
+                let (b, e) = points(p.node, *base, *end);
                 let u = e - b;
                 let u = if u.len() > 1e-12 { u * (1.0 / u.len()) } else { Vec3::new(1.0, 0.0, 0.0) };
                 // An end no action follows has no grip (dragging it would change nothing); a
@@ -201,6 +216,61 @@ pub fn grips(d: &Drawing, insert: Handle) -> Vec<DynGrip> {
                         dir: Vec2::ZERO,
                         property: label.clone(),
                         choices: list.clone(),
+                    });
+                }
+            }
+            ParameterKind::Polar { base, end, label, .. } | ParameterKind::Rotation { base, end, label, .. } => {
+                let (b, e) = points(p.node, *base, *end);
+                let turn = matches!(p.kind, ParameterKind::Rotation { .. });
+                let shape = if turn { GripShape::Rotation } else { GripShape::Point };
+                for (i, part, at) in [(0, GripPart::Base, b), (1, GripPart::End, e)] {
+                    if shown(p.node, grip(i)) && !(turn && part == GripPart::Base) {
+                        out.push(DynGrip { node: p.node, part, shape, at: world(at), dir: Vec2::ZERO, property: label.clone(), choices: Vec::new() });
+                    }
+                }
+            }
+            ParameterKind::Xy { base, end, x_label, .. } => {
+                let (b, e) = points(p.node, *base, *end);
+                let corners = [
+                    (GripPart::Base, b),
+                    (GripPart::End, e),
+                    (GripPart::BaseXEndY, Vec3::new(b.x, e.y, b.z)),
+                    (GripPart::EndXBaseY, Vec3::new(e.x, b.y, b.z)),
+                ];
+                for (i, (part, at)) in corners.into_iter().enumerate() {
+                    if shown(p.node, grip(i)) {
+                        let shape = GripShape::Point;
+                        out.push(DynGrip {
+                            node: p.node,
+                            part,
+                            shape,
+                            at: world(at),
+                            dir: Vec2::ZERO,
+                            property: x_label.clone(),
+                            choices: Vec::new(),
+                        });
+                    }
+                }
+            }
+            ParameterKind::Flip { base, end, label, states, .. } => {
+                let (b, e, flipped) = match r.values.get(&p.node) {
+                    Some(Value::Flip { base, end, flipped }) => (*base, *end, *flipped),
+                    _ => (*base, *end, false),
+                };
+                if shown(p.node, grip(0)) {
+                    // Across the line, toward the side the objects go to when it is clicked.
+                    let u = e - b;
+                    let across = Vec3::new(u.y, -u.x, 0.0) * if flipped { 1.0 } else { -1.0 };
+                    let dir = toward(b, across);
+                    let choices = states.to_vec();
+                    out.push(DynGrip {
+                        node: p.node,
+                        part: GripPart::At,
+                        shape: GripShape::Flip,
+                        at: world(b),
+                        dir,
+                        property: label.clone(),
+                        choices,
                     });
                 }
             }

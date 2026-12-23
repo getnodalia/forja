@@ -41,7 +41,7 @@ zbus = { version = "=5.19.0", default-features = false, features = ["async-io", 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Documents opened from Finder, Explorer or the file manager while Forja runs, or that start it.
 nodalia-open = { workspace = true }
-nodalia-splash = { workspace = true }
+nodalia-splash = { workspace = true, features = ["boot"] }
 # `forja --mcp`: the pipe between a person's agent and the open window.
 nodalia-assistant = { workspace = true }
 image = { workspace = true }
