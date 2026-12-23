@@ -101,7 +101,7 @@ impl Cad<'_> {
             }
             made.push(handles);
         }
-        self.to_layer(&was)?;
+        self.switch_layer(&was)?;
         let named: Map<String, Value> = names.into_iter().map(|(k, v)| (k, json!(v))).collect();
         let total: usize = made.iter().map(Vec::len).sum();
         let mut out = json!({"drawn": items.len(), "objects": total, "named": named});
@@ -126,7 +126,7 @@ impl Cad<'_> {
         let params = resolve(&Value::Object(params), names, 0)?;
         let layer = args::text(item, "layer")?.or(default);
         if let Some(l) = layer {
-            self.to_layer(l)?;
+            self.switch_layer(l)?;
         }
         let seed = self.session.doc().map_err(|e| e.to_string())?.handseed;
         // Building elements choose their own layer unless told.
@@ -172,7 +172,7 @@ impl Cad<'_> {
     }
 
     /// Makes `name` the current layer, saying which there are when it is not one.
-    pub(crate) fn to_layer(&mut self, name: &str) -> Result<(), String> {
+    pub(crate) fn switch_layer(&mut self, name: &str) -> Result<(), String> {
         let d = self.session.doc().map_err(|e| e.to_string())?;
         if d.header.str("CLAYER", "0").eq_ignore_ascii_case(name) {
             return Ok(());

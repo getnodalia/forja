@@ -23,6 +23,7 @@ About 57,000 lines of Rust in 12 library crates, 3 apps and `xtask` (counted 202
 | L3 | `nodalia-dwg` | shared | DWG through the shared byte bridge: `acadrust` (MPL-2.0, unmodified) converts DWG ⇄ DXF bytes; the app keeps process isolation and maps DXF into its document model. Native only |
 | L4 | `engine` | 25,090 | `Session`, the command registry (`cmd/*`), command-line parser and prompt machines, object snaps and polar/ortho (`snap.rs`), selection (`select.rs`), grips (`grips.rs`), associativity (`assoc.rs`), system variables, units, undo, R-tree spatial index (`spatial.rs`) |
 | L5 | `ui-egui` | 9,849 | The swappable egui front end: GPU canvas (`gpu.rs`, wgpu), menus and shortcuts (`menus.rs`), command line, palettes, Layer Properties Manager and other dialogs, ViewCube, icons drawn in code, themes, the interface string catalog (`i18n/`, English, Ukrainian and German), JSON control channel (`control.rs`) |
+| L4 | `agent` | 1,558 | What an AI agent works with (`Cad`): whole-drawing tools over the command registry, the drafting guide, pictures and checks. Desktop and CLI only |
 | L5 | `mcp` | 559 | MCP server (JSON-RPC 2.0 over stdio) on a headless session or bridged to a running app |
 | app | `forja` | 1,102 | Desktop app (eframe/wgpu; DirectX 12 by default on Windows) |
 | app | `forja-cli` | 823 | `info`, `convert`, `run` (scripts), `commands`, `sample`, `mcp` |
@@ -71,6 +72,11 @@ name. Detail and gaps: [file-format-parity.md](file-format-parity.md).
 
 ## Agent control
 
+- **One set of tools, two doors:** `forja-agent` implements the `Host` of the shared
+  `nodalia-assistant`. The chat in the window (`ui-egui/src/assistant.rs`) and MCP clients call the
+  same tools, each call one undo step.
+- **Into the open window:** `forja --mcp` is a stdio MCP server that passes messages to the running
+  app over loopback, only while the person allows agents in Preferences.
 - **Control channel:** `forja --control PORT` accepts JSON lines (`cmdline.input`,
   `engine.execute`, `ui.screenshot`, `ui.render` …); see [control-protocol.md](control-protocol.md).
 - **MCP:** `forja-cli mcp` (headless) or `--connect HOST:PORT` (drive the running app); see

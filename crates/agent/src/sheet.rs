@@ -128,7 +128,7 @@ impl Cad<'_> {
         let first = scales.first().copied().unwrap_or("").to_string();
         let shown = if scales.iter().all(|s| *s == first) { first } else { scales.join(", ") };
         self.title_block(input, &frame, &shown, &paper, unit)?;
-        self.to_layer(&was)?;
+        self.switch_layer(&was)?;
         let back = match &from {
             forja_doc::Space::Model => "Model".to_string(),
             forja_doc::Space::Paper(p) => p.clone(),
@@ -216,13 +216,13 @@ impl Cad<'_> {
         let half = Vec2::new((size.x * mm / n + 6.0).min(place.area.width()), (size.y * mm / n + 6.0).min(place.area.height())) / 2.0;
         let c = place.area.center();
         let (p1, p2) = ((c - half) * unit, (c + half) * unit);
-        self.to_layer(VIEW_LAYER)?;
+        self.switch_layer(VIEW_LAYER)?;
         let made = self.exec("mview", &json!({"layout": sheet, "p1": [p1.x, p1.y], "p2": [p2.x, p2.y]}))?;
         let handle = made.pointer("/viewports/0").and_then(Value::as_str).ok_or("the view could not be made")?.to_string();
         let mid = v.window.center();
         self.exec("viewport.set", &json!({"handle": handle, "scale": mm / n * unit, "center": [mid.x, mid.y], "locked": true}))?;
         if place.caption {
-            self.to_layer(FRAME_LAYER)?;
+            self.switch_layer(FRAME_LAYER)?;
             let at = Vec2::new(c.x, c.y - half.y - 5.5);
             let text = format!("{}   {}", v.title, args::scale_name(n));
             self.paper_text(at, &text, 3.5, "MC", unit)?;
@@ -250,7 +250,7 @@ impl Cad<'_> {
         let b = input.get("title_block").filter(|v| v.is_object()).unwrap_or(&empty);
         let get = |k: &str| args::text(b, k).map(|t| t.unwrap_or("").trim().to_string());
         let words = if args::text(input, "language")?.is_some_and(|l| l.to_ascii_lowercase().starts_with("es")) { &SPANISH } else { &ENGLISH };
-        self.to_layer(FRAME_LAYER)?;
+        self.switch_layer(FRAME_LAYER)?;
         self.paper_rect(frame, 0.7, unit)?;
         let o = Vec2::new(frame.max.x - BLOCK_WIDTH, frame.min.y);
         let at = |x: f64, y: f64| o + Vec2::new(x, y);
