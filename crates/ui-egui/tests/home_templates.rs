@@ -10,7 +10,8 @@ use forja_ui_egui::{CadApp, Services};
 fn home() -> Harness<'static, CadApp> {
     let mut app = CadApp::new(Session::empty(), Services::default());
     app.ui.start_tab = true;
-    Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_ui_state(
+    // Each preview that a thread finishes asks for a frame, whenever that is.
+    Harness::builder().with_size(egui::vec2(1400.0, 900.0)).with_max_steps(60).build_ui_state(
         |ui, app: &mut CadApp| {
             app.logic(ui.ctx());
             app.ui(ui);
