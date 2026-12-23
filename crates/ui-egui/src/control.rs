@@ -219,6 +219,14 @@ const METHODS: &[(&str, &str, &str)] = &[
     ("engine.execute", "{command, params}", "Run any command with JSON parameters. Never opens a dialog."),
     ("engine.commands", "", "Every command: id, label, menu path, shortcut, aliases, params doc, enabled."),
     ("drawing.inspect", "{entities?, limit?}", "Drawing summary and entities with handles and geometry."),
+    #[cfg(not(target_arch = "wasm32"))]
+    (
+        "agent.tools",
+        "",
+        "The tools the assistant works with: name, description, input schema, whether they only read, and whether they answer with pictures.",
+    ),
+    #[cfg(not(target_arch = "wasm32"))]
+    ("agent.call", "{tool, input?}", "Run one of them on the drawing in front, as one undo step; replies value and images (mediaType, base64 data)."),
     ("ui.inspect", "", "UI state, canvas rect, view, cursor and snap, performance, keyboard focus."),
     ("ui.elements", "{label?, role?, focused?}", "Observed visible controls with their egui id, rectangle, state and focus."),
     ("ui.menu.list", "", "The menu tree."),
@@ -567,6 +575,10 @@ pub fn handle(app: &mut CadApp, ctx: &egui::Context, req: &ControlRequest) -> Ou
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             ok(Value::Null)
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        "agent.tools" => ok(app.with_agent(|host| forja_agent::tools_json(host))),
+        #[cfg(not(target_arch = "wasm32"))]
+        "agent.call" => wrap(app.with_agent(|host| forja_agent::call_json(host, p))),
         "control.methods" => ok(methods_json()),
         "ping" => ok(json!("pong")),
         other => err(format!("unknown method `{other}`; `control.methods` lists them (docs/control-protocol.md)")),

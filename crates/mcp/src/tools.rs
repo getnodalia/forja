@@ -4,6 +4,14 @@ use serde_json::{Value, json};
 
 use crate::backend::Backend;
 
+/// The assistant's tools (`forja-agent`) that have no counterpart here: `list_commands` and
+/// `new_drawing` already exist under those names.
+fn agent_tools() -> Vec<Value> {
+    let all = forja_agent::all_tools_json();
+    let own = |t: &&Value| !matches!(t["name"].as_str(), Some("list_commands" | "new_drawing"));
+    all.as_array().into_iter().flatten().filter(own).cloned().collect()
+}
+
 /// The `tools/list` payload: one definition (name, description, input schema) per MCP tool,
 /// including the UI-only tools when `has_ui` says a window is available.
 pub fn tool_definitions(has_ui: bool) -> Value {
@@ -43,6 +51,9 @@ pub fn tool_definitions(has_ui: bool) -> Value {
         tools.push(json!({"name": "ui_inspect", "description": "UI state: panels, canvas rect, view, cursor and snap, performance.", "inputSchema": {"type": "object", "properties": {}}}));
         tools.push(json!({"name": "ui_click", "description": "Click in the drawing area at world coordinates (or screen with space:\"screen\"). Right button = Enter.", "inputSchema": {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "space": {"type": "string"}, "button": {"type": "string"}}, "required": ["x", "y"]}}));
     }
+    tools.extend(agent_tools().into_iter().map(|t| {
+        json!({"name": t["name"], "description": t["description"], "inputSchema": t["inputSchema"], "annotations": {"readOnlyHint": t["readOnly"]}})
+    }));
     json!({ "tools": tools })
 }
 
@@ -111,6 +122,18 @@ fn command_matches(c: &Value, f: &str) -> bool {
         || c["aliases"].as_array().is_some_and(|a| a.iter().filter_map(Value::as_str).any(has))
 }
 
+/// What one of the assistant's tools answered: its pictures first, then its value as text.
+fn agent_result(r: Result<Value, String>) -> Value {
+    let v = match r {
+        Ok(v) => v,
+        Err(e) => return err_text(&e),
+    };
+    let mut content: Vec<Value> =
+        v["images"].as_array().into_iter().flatten().map(|i| json!({"type": "image", "data": i["data"], "mimeType": i["mediaType"]})).collect();
+    content.push(json!({"type": "text", "text": v["value"].to_string()}));
+    json!({ "content": content })
+}
+
 /// Run a tool. `Err` is a protocol error (unknown tool, or arguments that don't fit its input
 /// schema), answered with JSON-RPC invalid params; a failing tool is an `isError` result.
 pub fn call_tool(b: &mut dyn Backend, name: &str, args: &Value) -> Result<Value, String> {
@@ -148,7 +171,7 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, args: &Value) -> Result<Value,
                 Err(e) => err_text(&e),
             });
         }
-        other => return Err(format!("unknown tool `{other}`")),
+        agent => return Ok(agent_result(b.call("agent.call", json!({"tool": agent, "input": a})))),
     };
     Ok(match r {
         Ok(v) => text(&v),

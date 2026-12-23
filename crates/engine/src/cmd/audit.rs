@@ -16,6 +16,10 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["File", "Drawing Utilities", "Audit"])
             .params("{fix?: bool} → {errors, fixed, issues: [{kind, location, handle?, message, fix}], message}")
             .interactive(|_| Ok(Box::new(Audit))),
+        CommandSpec::new("review.drawing", "Check Drawing", run_review)
+            .menu(&["File", "Drawing Utilities", "Check Drawing"])
+            .params("{} → {findings: [{kind, message, handles?}], checked, partial, message}")
+            .noundo(),
         CommandSpec::new("recover", "Recover...", run_recover)
             .menu(&["File", "Drawing Utilities", "Recover..."])
             .params("{path, copy?: bool (an unsaved copy without a file name), title?} | {data: base64, name} → {index, uid, errors, fixed, issues, message}")
@@ -28,6 +32,12 @@ pub fn specs() -> Vec<CommandSpec> {
             .enabled(always)
             .noundo(),
     ]
+}
+
+/// Check Drawing: what a careful drafter would send back ([`crate::review`]).
+fn run_review(s: &mut Session, _: &Value) -> Result<Value> {
+    let review = crate::review::check(&s.state()?.doc);
+    Ok(json!({"findings": review.findings, "checked": review.checked, "partial": review.partial, "message": review.message()}))
 }
 
 /// Drawing Recovery: list the autosave files that apps which stopped left in SAVEFILEPATH, open

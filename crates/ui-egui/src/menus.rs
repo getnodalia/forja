@@ -99,6 +99,8 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.animations", "Animation Effects", &[], None),
     ("ui.toggle.toolbar", "Tool Bar", &["Window", "Tool Bar"], None),
     ("ui.toggle.filetabs", "File Tab", &["Window", "File Tab"], None),
+    #[cfg(not(target_arch = "wasm32"))]
+    ("ui.assistant", "Assistant", &["Window", "Assistant"], None),
     ("ui.toggle.statusbar", "Status Bar", &["Window", "Status Bar"], None),
     ("ui.toggle.cmdline", "Command Line", &["Window", "Command Line"], Some("Cmd+9")),
     ("ui.toggle.viewcube", "ViewCube", &["View", "ViewCube", "On"], None),
@@ -177,6 +179,10 @@ fn route_ui_subsystems(app: &mut CadApp, id: &str, params: &Value) -> Option<Res
     }
     if let Some(r) = crate::managers::route(app, id, params) {
         return Some(r);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if id == "ui.assistant" {
+        return Some(crate::assistant::command(app, params));
     }
     if id == "ui.shortcuts" {
         return Some(crate::keys::command(app, params));

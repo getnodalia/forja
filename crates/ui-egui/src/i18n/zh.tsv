@@ -1943,3 +1943,5 @@ menu	View	视图
 	Enter visibility state to delete	输入要删除的可见性状态
 	Evaluate associated actions when parameter is edited by another action?	当参数由另一动作编辑时是否评估关联的动作？
 	Display property in Properties palette?	是否在“特性”选项板中显示特性？
+	Assistant	助手
+	Check Drawing	检查图形

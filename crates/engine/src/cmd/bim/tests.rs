@@ -65,16 +65,35 @@ fn an_opening_is_deducted_from_the_wall_and_drawn() {
     let before = f(&s.execute("qto", &json!({})).unwrap()["rows"][0], "volume");
     let o = s.execute("opening", &json!({ "wall": w["handle"], "type": "door", "offset": 1.0, "width": 0.9, "height": 2.1 })).unwrap();
     assert_eq!(o["openings"], 1);
-    assert_eq!(count_on(&s, "A-DOOR"), 1);
+    assert_eq!(count_on(&s, "A-DOOR"), 3, "the footprint, the leaf and its swing");
     let after = f(&s.execute("qto", &json!({})).unwrap()["rows"][0], "volume");
     assert!(close(before - after, 0.9 * 2.1 * 0.25, 1e-9), "{before} {after}");
     // A window further along, then a void: three layers' worth of footprints.
     s.execute("opening", &json!({ "wall": w["handle"], "type": "window", "offset": 3.0, "width": 1.2, "height": 1.2, "sill": 0.9 })).unwrap();
-    assert_eq!(count_on(&s, "A-GLAZ"), 1);
+    assert_eq!(count_on(&s, "A-GLAZ"), 2, "the footprint and the glass");
     // Overlapping the door is refused and changes nothing.
     let bad = s.execute("opening", &json!({ "wall": w["handle"], "type": "door", "offset": 1.5, "width": 0.9, "height": 2.1 }));
     assert!(bad.is_err());
-    assert_eq!(count_on(&s, "A-DOOR"), 1);
+    assert_eq!(count_on(&s, "A-DOOR"), 3, "the footprint, the leaf and its swing");
+}
+
+#[test]
+fn a_ring_of_walls_is_one_wall_with_its_doors() {
+    let mut s = metres();
+    let pl = s.execute("pline", &json!({ "vertices": [[0, 0], [9, 0], [9, 7], [0, 7]], "closed": true })).unwrap();
+    let w = s.execute("wall", &json!({ "handle": pl["handle"], "thickness": 0.3, "height": 2.7 })).unwrap();
+    assert!(close(f(&w, "length"), 32.0, 1e-9) && close(f(&w, "volume"), 32.0 * 0.3 * 2.7, 1e-9), "{w}");
+    // On the last side, which leads back to the start.
+    let o = s.execute("opening", &json!({ "wall": w["handle"], "at": [0, 3.5], "layer": "DOORS", "hinge": "end", "swing": "right" })).unwrap();
+    assert_eq!(o["symbol"].as_array().unwrap().len(), 2);
+    assert_eq!((count_on(&s, "DOORS"), count_on(&s, "A-DOOR")), (3, 0));
+    assert!(s.execute("opening", &json!({ "wall": w["handle"], "at": [5, 0], "swing": "up" })).unwrap_err().to_string().contains("left or right"));
+    let plain = s.execute("opening", &json!({ "wall": w["handle"], "at": [5, 0], "symbol": false })).unwrap();
+    assert_eq!(plain["symbol"], json!([]));
+    // IFC has a profile for it: the outside with the room as a hole.
+    let out = s.execute("ifcout", &json!({})).unwrap();
+    let text = String::from_utf8(super::super::file::base64_decode(out["data"].as_str().unwrap()).unwrap()).unwrap();
+    assert!(text.contains("IFCARBITRARYPROFILEDEFWITHVOIDS"));
 }
 
 #[test]
@@ -340,13 +359,13 @@ fn clicking_draws_the_same_elements_the_commands_do() {
     s.cmdline("opening").unwrap();
     s.cmdline("3,0.1").unwrap();
     s.cmdline("").unwrap();
-    assert_eq!(count_on(&s, "A-DOOR"), 1);
+    assert_eq!(count_on(&s, "A-DOOR"), 3, "the footprint, the leaf and its swing");
     // Pointing where there is no wall is an error and draws nothing.
     s.cmdline("opening").unwrap();
     // The session reports the error on the command line and the command goes on.
     s.cmdline("30,30").ok();
     s.cmdline("").ok();
-    assert_eq!(count_on(&s, "A-DOOR"), 1);
+    assert_eq!(count_on(&s, "A-DOOR"), 3, "the footprint, the leaf and its swing");
 }
 
 #[test]

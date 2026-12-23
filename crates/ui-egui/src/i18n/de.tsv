@@ -1605,6 +1605,8 @@
 	No saved states yet.	Noch keine gespeicherten Zustände.
 	Restore these layer settings	Diese Layer-Einstellungen wiederherstellen
 	Save the layers as…	Layer speichern als…
+	Assistant	Assistent
+	Check Drawing	Zeichnung prüfen
 	The colours, the size and the movement of the whole window.	Farben, Größe und Bewegung des ganzen Fensters.
 	The language and the limits that suit you.	Die Sprache und die Grenzen, die zu Ihnen passen.
 	What the wheel and the right button do over the drawing.	Was das Rad und die rechte Taste über der Zeichnung tun.
@@ -1702,3 +1704,7 @@
 	Major grid line every	Hauptrasterlinie alle
 	Start-up	Beim Start
 	Takes effect the next time Forja starts	Gilt ab dem nächsten Start von Forja
+	AI provider, model and API key	KI-Anbieter, Modell und API-Schlüssel
+	Your own agents over MCP	Eigene Agenten über MCP
+	The assistant is not available here.	Der Assistent ist hier nicht verfügbar.
+	Who answers in the chat, and whether your own agents may draw here.	Wer im Chat antwortet und ob deine eigenen Agenten hier zeichnen dürfen.
