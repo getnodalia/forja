@@ -12,6 +12,7 @@ default-run = "forja"
 workspace = true
 
 [dependencies]
+nodalia-region.workspace = true
 forja-engine = { workspace = true }
 forja-ui-egui = { workspace = true }
 forja-io = { workspace = true }
