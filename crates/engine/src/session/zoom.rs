@@ -18,7 +18,11 @@ impl Session {
 
     pub fn zoom_extents(&mut self) -> Result<()> {
         let space = self.space();
-        let ext = self.doc()?.extents(&space);
+        let mut ext = self.doc()?.extents(&space);
+        // The Block Editor shows a dynamic block's parameters and actions too.
+        if let Some(elements) = self.state()?.block_author_elements() {
+            elements.points().into_iter().for_each(|p| ext.add(p));
+        }
         let (w, h) = self.viewport_px;
         let ext = if ext.is_empty() { self.zoom_limits()? } else { ext };
         let st = self.state_mut()?;

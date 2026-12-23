@@ -24,6 +24,7 @@ mod dwg_layout_owner;
 mod dwg_roundtrip_losses;
 mod dwt_template;
 mod dxf_versions;
+mod dynblock_author;
 mod dynblock_read;
 mod entity_props_roundtrip;
 mod followups_626;

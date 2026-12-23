@@ -16,6 +16,10 @@ type Tool = (Icon, &'static str, &'static str);
 /// Ribbon tab names, in order. Each is a key into the Spanish catalog too.
 pub const TABS: &[&str] = &["Home", "Insert", "Parametric", "View", "Output", "Modeling"];
 
+/// The tab the ribbon adds, and goes to, while the Block Editor is open: the one after [`TABS`].
+pub const BLOCK_EDITOR: &str = "Block Editor";
+const BLOCK: usize = TABS.len();
+
 /// Height of the ribbon body under the tab row: tools, the group caption and padding.
 pub const BODY_H: f32 = layout::TOOL.y + 26.0;
 
@@ -55,6 +59,15 @@ const PRINT: &[Tool] = &[
     (Icon::Publish, "publish", "Batch Publish"),
 ];
 
+/// The Block Editor tab, after AutoCAD's: save, what makes the block dynamic, and close.
+const BLOCK_SAVE: &[Tool] = &[(Icon::Save, "bsave", "Save Block")];
+const BLOCK_SAVE_SMALL: &[Tool] = &[(Icon::SaveAs, "bsaveas", "Save Block As"), (Icon::BlockEdit, "bedit", "Block Editor")];
+const BLOCK_VISIBILITY: &[Tool] = &[(Icon::LayerProps, "bvstate", "Visibility States")];
+const BLOCK_VISIBILITY_SMALL: &[Tool] = &[(Icon::Bulb, "bvshow", "Make Visible"), (Icon::BulbOff, "bvhide", "Make Invisible")];
+const BLOCK_MANAGE: &[Tool] = &[(Icon::Blocks, "bauthorpalette", "Authoring Palette")];
+const BLOCK_MANAGE_SMALL: &[Tool] = &[(Icon::Table, "blookuptable", "Lookup Table"), (Icon::Parameters, "bgripset", "Parameter Grips")];
+const BLOCK_CLOSE: &[Tool] = &[(Icon::Close, "bclose", "Close Block Editor")];
+
 /// A group: its caption, its large tools and its small ones.
 type Group = (&'static str, &'static [Tool], &'static [Tool]);
 
@@ -83,6 +96,14 @@ fn groups(tab: usize) -> Vec<Group> {
         2 => draft(&["Parametric", "Leader"]),
         3 => vec![("Navigate", NAVIGATE, &[]), ("Inquiry", INQUIRY, &[]), ("Panels", PANELS, &[])],
         4 => vec![("Print", PRINT, &[]), ("Export", FILE, &[])],
+        BLOCK => vec![
+            ("Block", BLOCK_SAVE, BLOCK_SAVE_SMALL),
+            ("Parameters", crate::block_authoring::PARAMETERS, &[]),
+            ("Actions", crate::block_authoring::ACTIONS, &[]),
+            ("Visibility", BLOCK_VISIBILITY, BLOCK_VISIBILITY_SMALL),
+            ("Manage", BLOCK_MANAGE, BLOCK_MANAGE_SMALL),
+            ("Close", BLOCK_CLOSE, &[]),
+        ],
         _ => modeling_groups(),
     }
 }
@@ -134,11 +155,28 @@ fn variants(ui: &mut egui::Ui, look: &eng::Look, lead: &Tool, family: &Family, c
     }
 }
 
+/// Go to the Block Editor's tab when it opens and back to the one before when it closes. Returns
+/// whether it is open.
+fn follow_block_editor(app: &mut CadApp) -> bool {
+    let editing = app.session.state().is_ok_and(|st| st.block_editor().is_some());
+    if editing && app.ribbon_before.is_none() {
+        app.ribbon_before = Some(app.ui.ribbon_tab.min(BLOCK - 1));
+        app.ui.ribbon_tab = BLOCK;
+    } else if !editing {
+        let before = app.ribbon_before.take().unwrap_or_default();
+        if app.ui.ribbon_tab >= BLOCK {
+            app.ui.ribbon_tab = before;
+        }
+    }
+    editing
+}
+
 /// Draw the ribbon into `ui`. Returns the command the person picked, if any.
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
     let look = eng::Look::new(crate::theme::ndl_palette()).with_drafting();
-    let names: Vec<&str> = TABS.iter().map(|n| crate::i18n::t(n)).collect();
-    let selected = app.ui.ribbon_tab.min(TABS.len() - 1);
+    let editing = follow_block_editor(app);
+    let names: Vec<&str> = TABS.iter().chain(editing.then_some(&BLOCK_EDITOR)).map(|n| crate::i18n::t(n)).collect();
+    let selected = app.ui.ribbon_tab.min(names.len() - 1);
     if let Some(i) = eng::ribbon_tabs(ui, &look, &names, Some(selected), |_| {}) {
         app.ui.ribbon_tab = i;
     }
@@ -152,7 +190,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
         |ui| {
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
-                for (name, large, small) in groups(shown.ui.ribbon_tab.min(TABS.len() - 1)) {
+                for (name, large, small) in groups(shown.ui.ribbon_tab.min(names.len() - 1)) {
                     // A tool hidden in the Tool Sets palette is hidden here too.
                     let large: Vec<&Tool> = large.iter().filter(|t| !hidden.iter().any(|h| h == t.1)).collect();
                     let small: Vec<&Tool> = small.iter().filter(|t| !hidden.iter().any(|h| h == t.1)).collect();

@@ -1,7 +1,8 @@
 //! Dynamic block grips on the canvas, as AutoCAD shows them on a selected dynamic block
 //! reference: an arrow at a distance's end (drag it to change the distance), a square at a
 //! position (drag it to move it) and a down-pointing triangle for a list (click it for the
-//! visibility states or lookup values). Dragging runs the engine's dynamic grip edit
+//! visibility states or lookup values), a circle to turn (drag it) and an arrow across a reflection
+//! line (click it to flip). Dragging runs the engine's dynamic grip edit
 //! ([`forja_engine::Session::start_dyn_grip`]); a list choice runs `blocks.reference.set`.
 
 use std::sync::Arc;
@@ -47,24 +48,53 @@ pub(crate) fn of_selection(app: &mut CadApp) -> Arc<Vec<(Handle, DynGrip)>> {
 
 /// The screen outline of grip `g` (size `gs`, half the side of a square grip).
 fn outline(xf: &Xf, g: &DynGrip, gs: f32) -> Vec<Pos2> {
-    let c = xf.to_screen(g.at);
-    match g.shape {
+    // Which way an arrow points on screen.
+    let ahead = xf.to_screen(g.at + g.dir) - xf.to_screen(g.at);
+    shape_outline(g.shape, xf.to_screen(g.at), ahead, gs)
+}
+
+/// The outline of a grip of `shape` at `c`, an arrow pointing `ahead` (the Block Editor draws the
+/// block's own grips with it too).
+pub(crate) fn shape_outline(shape: GripShape, c: Pos2, ahead: egui::Vec2, gs: f32) -> Vec<Pos2> {
+    let u = if ahead.length() > 1e-6 { ahead / ahead.length() } else { vec2(1.0, 0.0) };
+    let n = vec2(-u.y, u.x);
+    match shape {
         GripShape::Linear => {
-            // The arrow points the way the distance grows, on screen.
-            let ahead = xf.to_screen(g.at + g.dir) - c;
-            let u = if ahead.length() > 1e-6 { ahead / ahead.length() } else { vec2(1.0, 0.0) };
-            let n = vec2(-u.y, u.x);
             let (len, half) = (gs * 1.6, gs * 1.1);
             vec![c - u * (len * 0.5) + n * half, c + u * (len * 0.8), c - u * (len * 0.5) - n * half]
         }
         GripShape::Point => {
             vec![c + vec2(-gs, -gs), c + vec2(gs, -gs), c + vec2(gs, gs), c + vec2(-gs, gs)]
         }
+        GripShape::Rotation => {
+            const SIDES: u8 = 20;
+            (0..SIDES).map(|i| c + egui::Vec2::angled(std::f32::consts::TAU * f32::from(i) / f32::from(SIDES)) * gs * 1.1).collect()
+        }
+        // An arrow with a shaft, so it isn't taken for a distance's.
+        GripShape::Flip => {
+            let (back, neck, tip) = (u * (gs * 1.3), u * (gs * 0.1), u * (gs * 1.4));
+            let (shaft, head) = (n * (gs * 0.45), n * (gs * 1.1));
+            vec![c - back + shaft, c + neck + shaft, c + neck + head, c + tip, c + neck - head, c + neck - shaft, c - back - shaft]
+        }
         GripShape::List => {
             let w = gs * 1.3;
             vec![c + vec2(-w, -w * 0.6), c + vec2(w, -w * 0.6), c + vec2(0.0, w * 0.9)]
         }
     }
+}
+
+/// Paint a grip's outline: the flip arrow isn't convex, so its shaft and head are filled apart.
+pub(crate) fn paint_shape(painter: &Painter, shape: GripShape, pts: Vec<Pos2>, fill: Color32) {
+    let line = Stroke::new(1.0, Color32::from_rgb(0x10, 0x30, 0x80));
+    if shape == GripShape::Flip
+        && let [a, b, c, d, e, f, g] = pts[..]
+    {
+        painter.add(Shape::convex_polygon(vec![a, b, f, g], fill, Stroke::NONE));
+        painter.add(Shape::convex_polygon(vec![c, d, e], fill, Stroke::NONE));
+        painter.add(Shape::closed_line(pts, line));
+        return;
+    }
+    painter.add(Shape::convex_polygon(pts, fill, line));
 }
 
 /// Whether `p` is on grip `g` (its box, a little larger, as for other grips).
@@ -93,7 +123,7 @@ pub(crate) fn draw(app: &mut CadApp, painter: &Painter, xf: &Xf, rect: Rect, hov
         } else {
             t.grip_dyn
         };
-        painter.add(Shape::convex_polygon(pts, fill, Stroke::new(1.0, Color32::from_rgb(0x10, 0x30, 0x80))));
+        paint_shape(painter, g.shape, pts, fill);
     }
 }
 
@@ -104,11 +134,18 @@ pub(crate) fn at(app: &mut CadApp, xf: &Xf, hover: Option<Pos2>) -> Option<(Hand
     of_selection(app).iter().find(|(_, g)| hit(xf, g, gs, p)).cloned()
 }
 
-/// A click on dynamic grip `g` of reference `h`: drag it, or open its list.
+/// A click on dynamic grip `g` of reference `h`: drag it, flip it, or open its list.
 pub(crate) fn click(app: &mut CadApp, (h, g): (Handle, DynGrip)) {
     if g.shape == GripShape::List {
         app.canvas.dyn_menu = Some((h, g));
         app.canvas.dyn_menu_fresh = true;
+        return;
+    }
+    if g.shape == GripShape::Flip {
+        let params = json!({ "handle": h.hex(), "node": g.node, "part": g.part, "to": [g.at.x, g.at.y] });
+        if let Err(e) = app.run("blocks.reference.grip", params) {
+            app.session.echo(e);
+        }
         return;
     }
     app.canvas.hot_grips.clear();
@@ -161,7 +198,7 @@ mod tests {
     use forja_engine::doc::{Handle, Space};
     use serde_json::json;
 
-    use super::of_selection;
+    use super::{GripShape, click, of_selection};
     use crate::{CadApp, Services};
 
     /// DXF text from lines of `code value`.
@@ -251,6 +288,41 @@ mod tests {
         enter_and_select(&mut app, &b, h);
         assert_eq!(app.session.state().unwrap().revision, revision);
         assert_eq!(of_selection(&mut app).len(), 2, "the empty result cached in the other viewport was reused where the reference is drawn");
+    }
+
+    /// A click on a flip's arrow flips the reference (and flips it back); a circle is dragged.
+    #[test]
+    fn a_click_flips_and_a_circle_turns() {
+        let mut s = Session::empty();
+        s.execute("new", &json!({})).unwrap();
+        let l = s.execute("line", &json!({ "points": [[0, 0], [10, 4]] })).unwrap()["handles"][0].clone();
+        s.execute("block", &json!({ "name": "Leaf", "base": [0, 0], "handles": [l], "keep": "delete" })).unwrap();
+        s.execute("bedit", &json!({ "name": "Leaf" })).unwrap();
+        let line = s.doc().unwrap().model.handles()[0].hex();
+        let flip = s.execute("bparameter.flip", &json!({ "base": [0, 0], "end": [10, 0] })).unwrap()["node"].clone();
+        s.execute("baction.flip", &json!({ "parameter": flip, "handles": [line] })).unwrap();
+        let turn = s.execute("bparameter.rotation", &json!({ "base": [0, 0], "radius": 12 })).unwrap()["node"].clone();
+        s.execute("baction.rotate", &json!({ "parameter": turn, "handles": [line] })).unwrap();
+        s.execute("bclose", &json!({ "save": true })).unwrap();
+        let r = s.execute("insert", &json!({ "name": "Leaf", "at": [100, 0] })).unwrap();
+        let h = Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap();
+        let mut app = CadApp::new(s, Services::default());
+        app.session.set_selection(vec![h]);
+        let top = |app: &CadApp| {
+            let d = app.session.doc().unwrap();
+            d.entity(h).map(|e| forja_engine::doc::extent_bounds(d, e).max.y).unwrap()
+        };
+        assert!((top(&app) - 4.0).abs() < 1e-9, "{}", top(&app));
+        let grip = |app: &mut CadApp, shape: GripShape| of_selection(app).iter().find(|(_, g)| g.shape == shape).cloned().expect("the grip");
+        for want in [0.0, 4.0] {
+            let g = grip(&mut app, GripShape::Flip);
+            click(&mut app, g);
+            assert!((top(&app) - want).abs() < 1e-9, "{}: {:?}", top(&app), app.session.log);
+            assert!(app.session.running.is_none(), "a flip asks for nothing");
+        }
+        let g = grip(&mut app, GripShape::Rotation);
+        click(&mut app, g);
+        assert!(app.session.running.is_some(), "a rotation is dragged");
     }
 
     /// A hidden reference restored to the selection (Undo, or another selection source) shows

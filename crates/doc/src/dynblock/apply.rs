@@ -8,31 +8,38 @@
 //! `AcDbBlockRepresentation` data holds its values (created when it had none) and its history
 //! says what was done to it (AutoCAD replays the history when the dynamic block is redefined).
 //!
-//! What can change so far: a visibility state, a lookup value, a distance and a position, with
-//! the stretch and move actions they drive and the lookups that follow. The other parameters'
-//! actions come later.
+//! Every value but an alignment and a base point can change; [`super::eval`] says what the actions
+//! that follow do. A parameter that an action Forja can't evaluate follows (a polar stretch)
+//! keeps its value.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use forja_geom::{Mat3, Vec2, Vec3};
+use forja_geom::{Mat3, TAU, Vec2, Vec3};
 
-use super::{ActionKind, DynamicBlock, ParameterKind, Value, dynamic_block, reference};
+use super::eval::{ROOM, angle, applied, blocked, evaluate, supported, turned};
+use super::graph::tag;
+use super::reference::{Prop, properties, zero_angle};
+use super::{ActionKind, DynamicBlock, ParameterKind, Val, Value, dynamic_block, reference};
 use crate::foreign::{ForeignExtra, ForeignObject};
 use crate::{Block, Drawing, Entity, EntityKind, Handle, RawTag};
 
 /// Xdata application naming a copied object's object in the dynamic block (its element tag).
 const ETAG: &str = "AcDbBlockRepETag";
+/// Xdata application marking the copies an array action made.
+const ARRAYED: &str = "AcDbBlockArrayActionTag";
 /// Xdata application naming an anonymous block's dynamic block.
 const BTAG: &str = "AcDbBlockRepBTag";
-
-fn tag(code: i32, value: impl Into<String>) -> RawTag {
-    RawTag { code, value: value.into() }
-}
 
 /// The element tag (`AcDbBlockRepETag` 1071) in `x`, if it has one.
 fn etag_in(x: &[RawTag]) -> Option<i64> {
     let at = x.iter().position(|t| t.code == 1001 && t.value.eq_ignore_ascii_case(ETAG))?;
     x.iter().skip(at + 1).take_while(|t| t.code != 1001).find(|t| t.code == 1071).and_then(|t| t.value.trim().parse().ok())
+}
+
+/// The object the element tag in `x` was given to.
+fn etag_handle(x: &[RawTag]) -> Option<Handle> {
+    let at = x.iter().position(|t| t.code == 1001 && t.value.eq_ignore_ascii_case(ETAG))?;
+    x.iter().skip(at + 1).take_while(|t| t.code != 1001).find(|t| t.code == 1005).and_then(|t| Handle::parse_hex(&t.value))
 }
 
 /// The element tag of object `e`: its own xdata (where the importer keeps it), else any kept in the
@@ -47,7 +54,7 @@ fn by_tag(d: &Drawing, b: &Block) -> Vec<(i64, Handle)> {
 }
 
 /// The file handle of block `name`'s BLOCK_RECORD, as the kept data refers to it.
-fn record_handle(d: &Drawing, name: &str) -> Option<Handle> {
+pub(super) fn record_handle(d: &Drawing, name: &str) -> Option<Handle> {
     let key = name.to_ascii_uppercase();
     d.foreign.targets.iter().find(|(_, (k, n))| k == "BLOCK_RECORD" && *n == key).map(|(h, _)| *h)
 }
@@ -91,17 +98,6 @@ fn dictionary_entries(o: &ForeignObject) -> Vec<(String, Handle)> {
     out
 }
 
-/// A parameter's value as a change sets it (block coordinates).
-#[derive(Clone, Debug, PartialEq)]
-enum Val {
-    /// A visibility state or lookup value.
-    Text(String),
-    /// A point parameter's position.
-    Point(Vec3),
-    /// A two-point parameter's base and end points.
-    Points(Vec3, Vec3),
-}
-
 /// A parameter's current value on the reference: the value it was given, else the block's own.
 fn current(m: &DynamicBlock, values: &BTreeMap<i32, Value>, node: i32) -> Option<Val> {
     let p = m.parameters.iter().find(|p| p.node == node)?;
@@ -110,19 +106,27 @@ fn current(m: &DynamicBlock, values: &BTreeMap<i32, Value>, node: i32) -> Option
         (_, Some(Value::Text { value })) => Val::Text(value.clone()),
         (_, Some(Value::Point { at })) => Val::Point(*at),
         (_, Some(Value::Points { base, end })) => Val::Points(*base, *end),
+        (_, Some(Value::Flip { base, end, flipped })) => Val::Flip(*base, *end, *flipped),
         (ParameterKind::Visibility { states, .. }, None) => Val::Text(states.first().map(|s| s.name.clone()).unwrap_or_default()),
         (ParameterKind::Point { at, .. }, None) => Val::Point(*at),
         (
             ParameterKind::Linear { base, end, .. }
-            | ParameterKind::Polar { base, end }
-            | ParameterKind::Xy { base, end }
-            | ParameterKind::Rotation { base, end }
-            | ParameterKind::Alignment { base, end }
-            | ParameterKind::Flip { base, end },
+            | ParameterKind::Polar { base, end, .. }
+            | ParameterKind::Xy { base, end, .. }
+            | ParameterKind::Rotation { base, end, .. }
+            | ParameterKind::Alignment { base, end },
             None,
         ) => Val::Points(*base, *end),
+        (ParameterKind::Flip { base, end, .. }, None) => Val::Flip(*base, *end, false),
+        // A lookup's value is worked out from its tables; until one is chosen it has none.
+        (ParameterKind::Lookup { .. }, None) => Val::Text(String::new()),
         _ => return None,
     })
+}
+
+/// Every parameter's value, given `values`.
+pub(super) fn all(m: &DynamicBlock, values: &BTreeMap<i32, Value>) -> BTreeMap<i32, Val> {
+    m.parameters.iter().filter_map(|p| Some((p.node, current(m, values, p.node)?))).collect()
 }
 
 /// `v` as a value set allows it: the nearest listed value, a multiple of the increment from the
@@ -145,6 +149,12 @@ fn allowed(set: &super::ValueSet, v: f64) -> f64 {
     v
 }
 
+/// Angle `v` (radians) as a value set allows it, in the turn that starts at its minimum.
+fn allowed_angle(set: &super::ValueSet, v: f64) -> f64 {
+    let from = if set.has_minimum() { set.minimum } else { 0.0 };
+    allowed(set, from + (v - from).rem_euclid(TAU))
+}
+
 /// A linear parameter's points for distance `dist`: the end point moves along the parameter, or
 /// both points move apart from the midpoint.
 fn linear_points(base: Vec3, end: Vec3, dist: f64, from_midpoint: bool) -> (Vec3, Vec3) {
@@ -163,6 +173,8 @@ fn linear_points(base: Vec3, end: Vec3, dist: f64, from_midpoint: bool) -> (Vec3
 #[derive(Default)]
 struct Plan {
     set: BTreeMap<i32, Val>,
+    /// The block's base point, from which lookup tables measure positions.
+    base: Vec3,
 }
 
 impl Plan {
@@ -183,6 +195,12 @@ impl Plan {
                 let Some(Val::Points(b, e)) = self.set.get(&node).cloned().or_else(|| current(m, values, node)) else { return Ok(()) };
                 let (b2, e2) = linear_points(b, e, dist, *from_midpoint);
                 self.set.insert(node, Val::Points(b2, e2));
+            }
+            (ParameterKind::Point { .. }, axis @ ("updatedx" | "updatedy")) => {
+                let v = number(cell)?;
+                let Some(Val::Point(p)) = self.set.get(&node).cloned().or_else(|| current(m, values, node)) else { return Ok(()) };
+                let p = if axis == "updatedx" { Vec3::new(self.base.x + v, p.y, p.z) } else { Vec3::new(p.x, self.base.y + v, p.z) };
+                self.set.insert(node, Val::Point(p));
             }
             (_, other) => return Err(format!("A lookup table sets {other}, which Forja can't change yet.")),
         }
@@ -217,6 +235,8 @@ impl Plan {
             match (v, prop.to_ascii_lowercase().as_str()) {
                 (Val::Text(t), "visibilitystate" | "lookupstring") => Some(t),
                 (Val::Points(b, e), "updateddistance" | "distance") => Some(format!("{}", (e - b).len())),
+                (Val::Point(p), "updatedx") => Some(format!("{}", p.x - plan.base.x)),
+                (Val::Point(p), "updatedy") => Some(format!("{}", p.y - plan.base.y)),
                 _ => None,
             }
         };
@@ -264,52 +284,89 @@ pub fn set_property(d: &mut Drawing, insert: Handle, name: &str, value: &str) ->
     let (sx, sy) = (ins.scale.x.abs().max(1e-12), ins.scale.y.abs().max(1e-12));
     let block_base = d.block(&r.definition).map(|b| b.base).unwrap_or_default();
     let want = name.trim();
-    // A point parameter's position is two properties, "Position1 X" and "Position1 Y".
-    let (label, axis) = match want.rsplit_once(' ') {
-        Some((l, a)) if a.eq_ignore_ascii_case("X") || a.eq_ignore_ascii_case("Y") => (l, Some(a.eq_ignore_ascii_case("X"))),
-        _ => (want, None),
-    };
-    let p = m
+    let (p, prop) = m
         .parameters
         .iter()
-        .find(|p| {
-            p.show_properties && p.kind.label().is_some_and(|l| l.eq_ignore_ascii_case(want) || (axis.is_some() && l.eq_ignore_ascii_case(label)))
-        })
+        .filter(|p| p.show_properties)
+        .find_map(|p| properties(p).into_iter().find(|(n, _)| n.eq_ignore_ascii_case(want)).map(|(_, prop)| (p, prop)))
         .ok_or_else(|| format!("The reference has no property \"{name}\"."))?;
-    let mut plan = Plan::default();
-    match (&p.kind, axis) {
-        (ParameterKind::Visibility { states, label, .. }, _) => {
+    if prop != Prop::Lookup && blocked(&m, p.node) {
+        return Err(format!("Forja can't change {name} yet: an action that follows it isn't supported."));
+    }
+    let mut plan = Plan { base: block_base, ..Default::default() };
+    // A length typed for the property, in block units along `scale`.
+    let length = |set: &super::ValueSet, scale: f64| -> Result<f64, String> {
+        let typed = number(value)? / scale;
+        let v = if typed > 0.0 { allowed(set, typed) } else { typed };
+        if v > 0.0 { Ok(v) } else { Err(format!("{name} must be more than 0.")) }
+    };
+    let now = current(&m, &r.values, p.node);
+    let points = || match now {
+        Some(Val::Points(b, e)) => Ok((b, e)),
+        _ => Err(format!("{name} has no points.")),
+    };
+    match &p.kind {
+        ParameterKind::Visibility { states, label, .. } => {
             let s = states.iter().find(|s| s.name.eq_ignore_ascii_case(value.trim())).ok_or_else(|| {
                 format!("\"{value}\" is not a state of {label}: {}.", states.iter().map(|s| s.name.as_str()).collect::<Vec<_>>().join(", "))
             })?;
             plan.set.insert(p.node, Val::Text(s.name.clone()));
             plan.chain(&m, &r.values, p.node, "VisibilityState")?;
         }
-        (ParameterKind::Lookup { label, .. }, _) => {
+        ParameterKind::Lookup { label, .. } => {
             plan.set.insert(p.node, Val::Text(value.trim().to_string()));
             if !plan.lookup(&m, &r.values, p.node, value, None)? {
                 return Err(format!("\"{value}\" is not a value of {label}."));
             }
         }
-        (ParameterKind::Linear { values, from_midpoint, .. }, None) => {
-            let typed = number(value)? / sx;
-            if typed <= 0.0 {
-                return Err(format!("{name} must be more than 0."));
-            }
-            let dist = allowed(values, typed);
-            if dist <= 0.0 {
-                return Err(format!("{name} must be more than 0."));
-            }
-            let Some(Val::Points(b, e)) = current(&m, &r.values, p.node) else { return Err(format!("{name} has no points.")) };
+        ParameterKind::Linear { values, from_midpoint, .. } => {
+            let dist = length(values, sx)?;
+            let (b, e) = points()?;
             let (b2, e2) = linear_points(b, e, dist, *from_midpoint);
             plan.set.insert(p.node, Val::Points(b2, e2));
             plan.chain(&m, &r.values, p.node, "UpdatedDistance")?;
         }
-        (ParameterKind::Point { .. }, Some(is_x)) => {
-            let Some(Val::Point(at)) = current(&m, &r.values, p.node) else { return Err(format!("{name} has no position.")) };
+        ParameterKind::Polar { values, .. } if prop == Prop::Distance => {
+            let dist = length(values, sx)?;
+            let (b, e) = points()?;
+            plan.set.insert(p.node, Val::Points(b, linear_points(b, e, dist, false).1));
+            plan.chain(&m, &r.values, p.node, "UpdatedDistance")?;
+        }
+        ParameterKind::Polar { angles: values, .. } | ParameterKind::Rotation { values, .. } => {
+            let (b, e) = points()?;
+            let a = allowed_angle(values, number(value)?.to_radians()) + zero_angle(&p.kind);
+            plan.set.insert(p.node, Val::Points(b, b + turned(Vec3::new((e - b).len(), 0.0, 0.0), a)));
+        }
+        ParameterKind::Xy { x_values, y_values, .. } => {
+            let (b, e) = points()?;
+            let far = |d: f64, v: f64| if d < 0.0 { -v } else { v };
+            let e = if prop == Prop::X {
+                Vec3::new(b.x + far(e.x - b.x, length(x_values, sx)?), e.y, e.z)
+            } else {
+                Vec3::new(e.x, b.y + far(e.y - b.y, length(y_values, sy)?), e.z)
+            };
+            plan.set.insert(p.node, Val::Points(b, e));
+        }
+        ParameterKind::Flip { states: [no, yes], label, .. } => {
+            let want = value.trim();
+            let flipped = match (want.eq_ignore_ascii_case(no), want.eq_ignore_ascii_case(yes)) {
+                (true, _) => false,
+                (_, true) => true,
+                _ => return Err(format!("\"{value}\" is not a state of {label}: {no}, {yes}.")),
+            };
+            let Some(Val::Flip(b, e, _)) = now else { return Err(format!("{name} has no reflection line.")) };
+            plan.set.insert(p.node, Val::Flip(b, e, flipped));
+        }
+        ParameterKind::Point { .. } => {
+            let Some(Val::Point(at)) = now else { return Err(format!("{name} has no position.")) };
             let v = number(value)?;
-            let at = if is_x { Vec3::new(block_base.x + v / sx, at.y, at.z) } else { Vec3::new(at.x, block_base.y + v / sy, at.z) };
+            let (at, changed) = if prop == Prop::X {
+                (Vec3::new(block_base.x + v / sx, at.y, at.z), "UpdatedX")
+            } else {
+                (Vec3::new(at.x, block_base.y + v / sy, at.z), "UpdatedY")
+            };
             plan.set.insert(p.node, Val::Point(at));
+            plan.chain(&m, &r.values, p.node, changed)?;
         }
         _ => return Err(format!("Forja can't change {name} yet.")),
     }
@@ -319,8 +376,9 @@ pub fn set_property(d: &mut Drawing, insert: Handle, name: &str, value: &str) ->
 /// Drag grip `part` of parameter `node` of dynamic block reference `insert` to `to` (drawing
 /// coordinates), as AutoCAD's dynamic grips do: a distance's end grip (or base grip) changes the
 /// distance by the drag along the parameter, snapped to its value set (both ends move when the
-/// distance is measured from its midpoint); a position grip moves the position. The actions and
-/// lookups follow as for [`set_property`].
+/// distance is measured from its midpoint); a position grip moves the position, a rotation grip
+/// turns to the point, and a flip grip changes to the other state wherever it is let go. The
+/// actions and lookups follow as for [`set_property`].
 pub fn drag_grip(d: &mut Drawing, insert: Handle, node: i32, part: super::GripPart, to: Vec2) -> Result<(), String> {
     use super::GripPart;
     if !to.is_finite() {
@@ -332,7 +390,10 @@ pub fn drag_grip(d: &mut Drawing, insert: Handle, node: i32, part: super::GripPa
     let base = d.block(&r.definition).map(|b| b.base.xy()).unwrap_or_default();
     let q = ins.transform(base).inverse().ok_or("The reference has a zero scale.")?.apply(to);
     let p = m.parameters.iter().find(|p| p.node == node).ok_or("The reference has no such parameter.")?;
-    let mut plan = Plan::default();
+    if blocked(&m, node) {
+        return Err("Forja can't change that parameter yet: an action that follows it isn't supported.".into());
+    }
+    let mut plan = Plan { base: d.block(&r.definition).map(|b| b.base).unwrap_or_default(), ..Default::default() };
     match (&p.kind, part) {
         (ParameterKind::Linear { values, from_midpoint, label, .. }, GripPart::Base | GripPart::End) => {
             let Some(Val::Points(b, e)) = current(&m, &r.values, node) else { return Err(format!("{label} has no points.")) };
@@ -364,103 +425,175 @@ pub fn drag_grip(d: &mut Drawing, insert: Handle, node: i32, part: super::GripPa
         (ParameterKind::Point { label, .. }, GripPart::At) => {
             let Some(Val::Point(at)) = current(&m, &r.values, node) else { return Err(format!("{label} has no position.")) };
             plan.set.insert(node, Val::Point(Vec3::new(q.x, q.y, at.z)));
+            plan.chain(&m, &r.values, node, "UpdatedX")?;
+        }
+        (ParameterKind::Flip { .. }, GripPart::At) => {
+            let Some(Val::Flip(b, e, was)) = current(&m, &r.values, node) else { return Err("The flip has no reflection line.".into()) };
+            plan.set.insert(node, Val::Flip(b, e, !was));
+        }
+        (
+            ParameterKind::Rotation { .. } | ParameterKind::Polar { .. } | ParameterKind::Xy { .. },
+            GripPart::Base | GripPart::End | GripPart::BaseXEndY | GripPart::EndXBaseY,
+        ) => {
+            let Some(Val::Points(b, e)) = current(&m, &r.values, node) else { return Err("The parameter has no points.".into()) };
+            let (b2, e2) = dragged(&p.kind, part, (b, e), Vec3::new(q.x, q.y, b.z))?;
+            plan.set.insert(node, Val::Points(b2, e2));
+            if matches!(p.kind, ParameterKind::Polar { .. }) {
+                plan.chain(&m, &r.values, node, "UpdatedDistance")?;
+            }
         }
         _ => return Err("That grip can't be dragged.".into()),
     }
     apply(d, insert, &r.definition, &r.values, &plan.set, node)
 }
 
-/// The change of each parameter value an action can follow, by parameter graph id and the
-/// connection's name ("EndXDelta", "XDelta"…), from `old` and `new` values.
-fn delta(old: &Val, new: &Val, connection: &str) -> f64 {
-    let c = connection.to_ascii_lowercase();
-    let pick = |v: Vec3| if c.contains('x') { v.x } else { v.y };
-    match (old, new) {
-        (Val::Point(a), Val::Point(b)) => pick(*b - *a),
-        (Val::Points(ab, ae), Val::Points(bb, be)) => {
-            if c.starts_with("base") || c.starts_with("updatedbase") {
-                pick(*bb - *ab)
+/// The points of an angle, a distance and angle, or a horizontal and vertical distance after its
+/// grip `part` is dragged to `q`, within its value sets.
+fn dragged(kind: &ParameterKind, part: super::GripPart, (b, e): (Vec3, Vec3), q: Vec3) -> Result<(Vec3, Vec3), String> {
+    use super::GripPart::{Base, BaseXEndY, End, EndXBaseY};
+    let on_point = || "The grip can't be dropped on the parameter's other point.".to_string();
+    match kind {
+        ParameterKind::Rotation { values, .. } if part == End => {
+            if (q - b).len() < 1e-12 {
+                return Err(on_point());
+            }
+            let zero = zero_angle(kind);
+            let a = allowed_angle(values, angle(q - b) - zero) + zero;
+            Ok((b, b + turned(Vec3::new((e - b).len(), 0.0, 0.0), a)))
+        }
+        ParameterKind::Polar { values, angles, .. } if matches!(part, Base | End) => {
+            // From the point that stays to the one that moves.
+            let (from, way) = if part == End { (b, q - b) } else { (e, e - q) };
+            let dist = allowed(values, way.len());
+            if way.len() < 1e-12 || dist <= 0.0 {
+                return Err(on_point());
+            }
+            let v = turned(Vec3::new(dist, 0.0, 0.0), allowed_angle(angles, angle(way)));
+            Ok(if part == End { (from, from + v) } else { (from - v, from) })
+        }
+        ParameterKind::Xy { x_values, y_values, .. } => {
+            // Each coordinate moves on its own, away from the point that stays.
+            let axis = |set: &super::ValueSet, stays: f64, to: f64| {
+                let v = allowed(set, (to - stays).abs());
+                if to < stays { stays - v } else { stays + v }
+            };
+            let (base_x, base_y) = (matches!(part, Base | BaseXEndY), matches!(part, Base | EndXBaseY));
+            let (mut b2, mut e2) = (b, e);
+            if base_x {
+                b2.x = axis(x_values, e.x, q.x)
             } else {
-                pick(*be - *ae)
+                e2.x = axis(x_values, b.x, q.x)
             }
+            if base_y {
+                b2.y = axis(y_values, e.y, q.y)
+            } else {
+                e2.y = axis(y_values, b.y, q.y)
+            }
+            Ok((b2, e2))
         }
-        _ => 0.0,
+        _ => Err("That grip can't be dragged.".into()),
     }
 }
 
-/// Move entity `e` by `v`: the listed vertices of a line or polyline, else the whole object.
-fn move_entity(e: &mut Entity, vertices: Option<&[i32]>, v: Vec2) {
-    match (&mut e.kind, vertices) {
-        (EntityKind::LwPolyline(pl), Some(idx)) => {
-            for i in idx {
-                if let Some(p) = usize::try_from(*i).ok().and_then(|i| pl.vertices.get_mut(i)) {
-                    p.p += v;
-                }
+/// An object copied within block `name` has the tag of the one it was copied from: it loses it.
+fn drop_copied_tags(d: &mut Drawing, name: &str) {
+    let Some(b) = d.block(name).cloned() else { return };
+    let mut seen: HashMap<i64, Handle> = HashMap::new();
+    let mut copied: Vec<Handle> = Vec::new();
+    for e in b.entities.iter() {
+        let Some(t) = etag_in(&e.common.xdata) else { continue };
+        // The original is the one the tag names, else the first.
+        let names = |h: Handle| b.entities.get(h).is_some_and(|e| etag_handle(&e.common.xdata) == Some(h));
+        match seen.get(&t).copied() {
+            Some(first) if names(e.handle) && !names(first) => {
+                copied.push(first);
+                seen.insert(t, e.handle);
+            }
+            Some(_) => copied.push(e.handle),
+            None => {
+                seen.insert(t, e.handle);
             }
         }
-        (EntityKind::Line(l), Some(idx)) => {
-            for i in idx {
-                match i {
-                    0 => l.a = l.a + v.to3(0.0),
-                    1 => l.b = l.b + v.to3(0.0),
-                    _ => {}
-                }
-            }
-        }
-        _ => e.kind.transform(&Mat3::translate(v)),
     }
-}
-
-/// Most points of a stretch frame whose objects' points are tested against it one by one. A frame
-/// is two corners or a short polygon; testing every point of every object against every edge of a
-/// longer one would grow with their product, so the action's own vertex lists are used instead.
-const MAX_FRAME_POINTS: usize = 1000;
-
-/// The indices of `points` inside stretch frame `frame`, or `None` when none is: an object the
-/// action selects that lies outside its frame moves whole.
-fn inside(frame: &[Vec2], points: impl Iterator<Item = Vec2>) -> Option<Vec<i32>> {
-    let idx: Vec<i32> = points.enumerate().filter(|(_, p)| in_frame(frame, *p)).filter_map(|(i, _)| i32::try_from(i).ok()).collect();
-    (!idx.is_empty()).then_some(idx)
-}
-
-/// The distance from `p` to the segment `a`-`b`, however short (`Line::dist` takes one shorter than
-/// `EPS` for its first point). It is measured from `a`, so a short segment far from the origin keeps
-/// the digits rounding there would drop.
-fn segment_dist(a: Vec2, b: Vec2, p: Vec2) -> f64 {
-    let d = b - a;
-    let w = p - a;
-    let l2 = d.len2();
-    let t = if l2 > 0.0 { (w.dot(d) / l2).clamp(0.0, 1.0) } else { 0.0 };
-    (w - d * t).len()
-}
-
-/// Whether point `p` lies inside a stretch frame (two corners, or a polygon). A point on its edge is
-/// inside, for a polygon as for two corners: within a billionth of the edge's length of it.
-fn in_frame(frame: &[Vec2], p: Vec2) -> bool {
-    match frame {
-        [a, b] => p.x >= a.x.min(b.x) && p.x <= a.x.max(b.x) && p.y >= a.y.min(b.y) && p.y <= a.y.max(b.y),
-        f if f.len() >= 3 => {
-            let mut inside = false;
-            let mut j = f.len() - 1;
-            for i in 0..f.len() {
-                let (Some(pi), Some(pj)) = (f.get(i), f.get(j)) else { break };
-                if segment_dist(*pj, *pi, p) <= 1e-9 * pi.dist(*pj) {
-                    return true;
-                }
-                if (pi.y > p.y) != (pj.y > p.y) && p.x < (pj.x - pi.x) * (p.y - pi.y) / (pj.y - pi.y) + pi.x {
-                    inside = !inside;
-                }
-                j = i;
-            }
-            inside
-        }
-        _ => true,
+    if copied.is_empty() {
+        return;
     }
+    let mut b = (*b).clone();
+    for h in copied {
+        b.entities.modify(h, |e| {
+            let x = &mut e.common.xdata;
+            if let Some(at) = x.iter().position(|t| t.code == 1001 && t.value.eq_ignore_ascii_case(ETAG)) {
+                let end = x.iter().skip(at + 1).position(|t| t.code == 1001).map_or(x.len(), |n| at + 1 + n);
+                x.drain(at..end);
+            }
+        });
+    }
+    let key = d.blocks.keys().find(|k| k.eq_ignore_ascii_case(name)).cloned().unwrap_or_else(|| name.to_string());
+    d.blocks.insert(key, std::sync::Arc::new(b));
 }
 
-/// Give `insert` a new anonymous block with the plan's values applied (visibility states, and
-/// the stretch and move actions of the changed parameters, with the parameters in their selections
-/// carried along), and record the new values on it.
+/// Give every object of block `name` that has none its element tag, so a reference's copies can be
+/// paired with them (AutoCAD writes them when it first makes a copy): the next number free.
+pub(super) fn tag_elements(d: &mut Drawing, name: &str) -> i64 {
+    drop_copied_tags(d, name);
+    let Some(b) = d.block(name).cloned() else { return 0 };
+    let mut used: HashSet<i64> = b.entities.iter().filter_map(|e| etag(d, e)).collect();
+    let after = |used: &HashSet<i64>| used.iter().max().map_or(0, |m| m.saturating_add(1));
+    if b.entities.iter().all(|e| etag(d, e).is_some()) {
+        return after(&used);
+    }
+    let bare: Vec<Handle> = b.entities.iter().filter(|e| etag(d, e).is_none()).map(|e| e.handle).collect();
+    let mut b = (*b).clone();
+    let mut next = 0i64;
+    for h in bare {
+        while !used.insert(next) {
+            next += 1;
+        }
+        b.entities.modify(h, |e| {
+            e.common.xdata.extend([tag(1001, ETAG), tag(1070, "1"), tag(1071, next.to_string()), tag(1005, h.hex())]);
+        });
+    }
+    let key = d.blocks.keys().find(|k| k.eq_ignore_ascii_case(name)).cloned().unwrap_or_else(|| name.to_string());
+    d.blocks.insert(key, std::sync::Arc::new(b));
+    after(&used)
+}
+
+/// How the text of attribute definition `is` differs from `was` (block coordinates): the
+/// reference's attribute of that tag follows it.
+fn text_change(was: &crate::Text, is: &crate::Text) -> Option<Mat3> {
+    let (from, to) = (was.insert.xy(), is.insert.xy());
+    let grown = if was.height > 1e-12 { is.height / was.height } else { 1.0 };
+    let turn = is.rotation - was.rotation;
+    let m = Mat3::translate(to).then_before(Mat3::rotate(turn)).then_before(Mat3::scale(grown, grown)).then_before(Mat3::translate(-from));
+    ((to - from).len() > 1e-12 || turn.abs() > 1e-12 || (grown - 1.0).abs() > 1e-12).then_some(m)
+}
+
+/// The text of every attribute definition of `b`, by upper-case tag.
+fn attribute_texts(b: &Block) -> HashMap<String, crate::Text> {
+    let text = |e: &Entity| match &e.kind {
+        EntityKind::AttDef(a) => Some((a.tag.to_ascii_uppercase(), a.text.clone())),
+        _ => None,
+    };
+    b.entities.iter().filter_map(|e| text(e)).collect()
+}
+
+/// The visibility the states of `m` in `values` give the objects of the dynamic block.
+pub(super) fn shown(m: &DynamicBlock, values: &BTreeMap<i32, Val>) -> HashMap<Handle, bool> {
+    let mut out = HashMap::new();
+    for p in &m.parameters {
+        let (ParameterKind::Visibility { controlled, states, .. }, Some(Val::Text(state))) = (&p.kind, values.get(&p.node)) else { continue };
+        let visible: HashSet<Handle> =
+            states.iter().find(|s| s.name.eq_ignore_ascii_case(state)).map(|s| s.visible.iter().copied().collect()).unwrap_or_default();
+        for h in controlled {
+            out.insert(*h, visible.contains(h));
+        }
+    }
+    out
+}
+
+/// Give `insert` a new anonymous block with the plan's values applied (what the actions of the
+/// changed parameters do to the block's objects and to the parameters they carry, and the
+/// visibility states), and record the new values on it.
 fn apply(
     d: &mut Drawing,
     insert: Handle,
@@ -472,151 +605,72 @@ fn apply(
     let m = dynamic_block(d, definition).ok_or("Not a dynamic block reference.")?;
     let EntityKind::Insert(ins) = &d.entity(insert).ok_or("No such object.")?.kind else { return Err("Not a block reference.".into()) };
     let ins = ins.clone();
+    tag_elements(d, definition);
     let def = d.block(definition).cloned().ok_or("The dynamic block is missing.")?;
-    let src = d.block(&ins.block).cloned().ok_or("The reference's block is missing.")?;
-    // The dynamic block's objects and the reference's copies of them, by element tag.
-    let def_tags: HashMap<Handle, i64> = by_tag(d, &def).into_iter().map(|(t, h)| (h, t)).collect();
-    let src_by_tag: HashMap<i64, Handle> = by_tag(d, &src).into_iter().collect();
-    let copy_of = |dh: &Handle| def_tags.get(dh).and_then(|t| src_by_tag.get(t)).copied();
-    // New values, starting from the change; actions add the parameters they carry along.
-    let mut new: BTreeMap<i32, Val> = set.clone();
-    let mut moves: HashMap<Handle, Vec<(Option<Vec<i32>>, Vec2)>> = HashMap::new();
-    let param_of: HashMap<Handle, i32> = m.parameters.iter().map(|p| (p.handle, p.node)).collect();
-    for a in &m.actions {
-        let changed: Vec<&(i32, String)> = a.connections.iter().filter(|(n, _)| set.contains_key(n)).collect();
-        if changed.is_empty() {
-            continue;
-        }
-        let (mult, angle, frame, vertices): (f64, f64, &[Vec2], &[(Handle, Vec<i32>)]) = match &a.kind {
-            ActionKind::Stretch { frame, vertices, multiplier, angle_offset } => (*multiplier, *angle_offset, frame, vertices),
-            ActionKind::Move { multiplier, angle_offset } => (*multiplier, *angle_offset, &[], &[]),
-            _ => continue,
-        };
-        // The two connections give the change in x and y.
-        let comp = |i: usize| {
-            a.connections.get(i).map_or(0.0, |(n, conn)| match (set.get(n), current(&m, values, *n)) {
-                (Some(nv), Some(ov)) => delta(&ov, nv, conn),
-                _ => 0.0,
-            })
-        };
-        // A zero multiplier would move nothing. AutoCAD 2024 moves such an action by the
-        // parameter's change and leaves its angle offset out (measured on a stretch action written
-        // with multiplier 0, angle offset 1 and group 280 = 1).
-        let (mult, angle) = if mult == 0.0 { (1.0, 0.0) } else { (mult, angle) };
-        let v = Vec2::new(comp(0), comp(1)).rotate(angle) * mult;
-        if !(v.x.is_finite() && v.y.is_finite()) || (v.x == 0.0 && v.y == 0.0) {
-            continue;
-        }
-        // Index this action's vertex lists by handle once, and skip handles already handled in
-        // this action's selection, so a selection that repeats a handle does not re-scan the
-        // vertex list and re-clone its index vector per occurrence (CWE-400).
-        let vtx_by_handle: HashMap<Handle, &Vec<i32>> = vertices.iter().rev().map(|(vh, i)| (*vh, i)).collect();
-        // Whether the frame (two corners or a polygon) is tested point by point.
-        let framed = (2..=MAX_FRAME_POINTS).contains(&frame.len());
-        let mut handled: HashSet<Handle> = HashSet::new();
-        for h in &a.selection {
-            if !handled.insert(*h) {
-                continue;
-            }
-            if let Some(node) = param_of.get(h) {
-                // A parameter in the selection is carried along: its points in the frame. Which
-                // points are in it is decided where the dynamic block has them (AutoCAD evaluates
-                // the actions from the block itself, so a point another action has moved out of
-                // the frame still follows).
-                if set.contains_key(node) {
-                    continue;
-                }
-                let Some(cur) = new.get(node).cloned().or_else(|| current(&m, values, *node)) else { continue };
-                let home = current(&m, &BTreeMap::new(), *node);
-                let shift = |p: Vec3, at: Option<Vec3>| {
-                    if frame.is_empty() || in_frame(frame, at.unwrap_or(p).xy()) { p + v.to3(0.0) } else { p }
-                };
-                let moved = match (cur, home) {
-                    (Val::Point(p), Some(Val::Point(h))) => Val::Point(shift(p, Some(h))),
-                    (Val::Point(p), _) => Val::Point(shift(p, None)),
-                    (Val::Points(b, e), Some(Val::Points(hb, he))) => Val::Points(shift(b, Some(hb)), shift(e, Some(he))),
-                    (Val::Points(b, e), _) => Val::Points(shift(b, None), shift(e, None)),
-                    (t, _) => t,
-                };
-                new.insert(*node, moved);
-                continue;
-            }
-            let Some(c) = copy_of(h) else { continue };
-            // The points of a line or polyline that move are those inside the frame where the
-            // dynamic block has them, all of them when none is, as AutoCAD 2024 moves them. It
-            // doesn't go by the vertex lists the action stores, which a block from another program
-            // can get wrong. A polyline's vertices are in its own plane: in the block's when its
-            // extrusion is exactly along z (a mirrored one is read flipped into it). Any tilt, however
-            // small, moves them by as much as the elevation times the tilt, so a tilted one keeps the
-            // stored list.
-            let idx = match def.entities.get(*h).map(|e| (&e.kind, e.common.extrusion)) {
-                Some((EntityKind::Line(l), _)) if framed => inside(frame, [l.a.xy(), l.b.xy()].into_iter()),
-                Some((EntityKind::LwPolyline(pl), n)) if framed && n.x == 0.0 && n.y == 0.0 => inside(frame, pl.vertices.iter().map(|v| v.p)),
-                _ => vtx_by_handle.get(h).map(|i| (*i).clone()),
-            };
-            moves.entry(c).or_default().push((idx, v));
-        }
-    }
-    // Visibility states.
-    let mut shown: HashMap<Handle, bool> = HashMap::new();
-    for (node, v) in &new {
-        let (Some(ParameterKind::Visibility { controlled, states, .. }), Val::Text(state)) =
-            (m.parameters.iter().find(|p| p.node == *node).map(|p| &p.kind), v)
-        else {
-            continue;
-        };
-        let visible: HashSet<Handle> =
-            states.iter().find(|s| s.name.eq_ignore_ascii_case(state)).map(|s| s.visible.iter().copied().collect()).unwrap_or_default();
-        for h in controlled {
-            shown.insert(*h, visible.contains(h));
-        }
-    }
-    let shown_copy: HashMap<Handle, bool> = shown.iter().filter_map(|(dh, v)| copy_of(dh).map(|c| (c, *v))).collect();
+    let old_block = d.block(&ins.block).cloned().ok_or("The reference's block is missing.")?;
+    let (home, recorded) = (all(&m, &BTreeMap::new()), all(&m, values));
+    // The result is worked out from the dynamic block itself. Where the reference already shows
+    // what an action Forja can't evaluate did, the change is made to what it shows instead.
+    let keep = m.actions.iter().any(|a| !supported(&a.kind) && a.connections.iter().any(|(n, _)| recorded.get(n) != home.get(n)));
+    let outcome = evaluate(&m, &def, &home, &recorded, set, keep);
+    let src = if keep { old_block.clone() } else { def.clone() };
+    // The dynamic block's object each object of `src` is a copy of.
+    let source: HashMap<Handle, Handle> = if keep {
+        let def_by_tag: HashMap<i64, Handle> = by_tag(d, &def).into_iter().collect();
+        by_tag(d, &src).into_iter().filter_map(|(t, h)| def_by_tag.get(&t).map(|dh| (h, *dh))).collect()
+    } else {
+        def.entities.iter().map(|e| (e.handle, e.handle)).collect()
+    };
+    let shown = shown(&m, &outcome.values);
     // The new anonymous block.
     let name = d.anonymous_block_name("*U");
     // AutoCAD's anonymous copies have no units of their own.
     let mut b =
         Block { name: name.clone(), anonymous: true, xref_path: None, array: None, units: 0, entities: crate::EntityStore::new(), ..(*src).clone() };
-    let mut copies: HashMap<Handle, Handle> = HashMap::new();
+    // Each object's copies: one, or as many as the array actions make.
+    let mut made: Vec<(Handle, usize, Entity)> = Vec::new();
+    let mut copies: HashMap<(Handle, usize), Handle> = HashMap::new();
+    let mut room = ROOM;
     for e in src.entities.iter() {
-        copies.insert(e.handle, d.new_handle());
-    }
-    // How far each attribute definition moves (block coordinates): the reference's attribute of
-    // that tag moves with it, as AutoCAD moves it.
-    let attrib_moves: HashMap<String, Vec2> = src
-        .entities
-        .iter()
-        .filter_map(|e| match &e.kind {
-            EntityKind::AttDef(ad) => {
-                let v = moves.get(&e.handle).into_iter().flatten().fold(Vec2::ZERO, |acc, (_, v)| acc + *v);
-                (v != Vec2::ZERO).then(|| (ad.tag.to_ascii_uppercase(), v))
-            }
-            _ => None,
-        })
-        .collect();
-    for e in src.entities.iter() {
-        let Some(nh) = copies.get(&e.handle).copied() else { continue };
+        let from = source.get(&e.handle);
+        let ops = from.and_then(|h| outcome.ops.get(h)).map(Vec::as_slice).unwrap_or_default();
         let mut c: Entity = (**e).clone();
+        if let Some(v) = from.and_then(|h| shown.get(h)) {
+            c.common.visible = *v;
+        }
+        let all = applied(c, ops, room);
+        room = room.saturating_sub(all.len() - 1);
+        for (i, c) in all.into_iter().enumerate() {
+            copies.insert((e.handle, i), d.new_handle());
+            made.push((e.handle, i, c));
+        }
+    }
+    for (was, i, mut c) in made {
+        let copy = |h: &Handle| copies.get(&(*h, i)).or_else(|| copies.get(&(*h, 0))).copied();
+        let Some(nh) = copy(&was) else { continue };
         c.handle = nh;
         // The copy's own xdata names the copy, not its original (as the kept data below does).
         for t in &mut c.common.xdata {
-            if t.code == 1005 && Handle::parse_hex(&t.value) == Some(e.handle) {
+            if t.code == 1005 && Handle::parse_hex(&t.value) == Some(was) {
                 t.value = nh.hex();
             }
         }
-        if let Some(v) = shown_copy.get(&e.handle) {
-            c.common.visible = *v;
-        }
-        for (idx, v) in moves.get(&e.handle).into_iter().flatten() {
-            move_entity(&mut c, idx.as_deref(), *v);
+        if i > 0 {
+            c.common.xdata.extend([tag(1001, ARRAYED), tag(1070, "1")]);
         }
         if let EntityKind::Hatch(h) = &mut c.kind {
             for l in &mut h.loops {
-                l.sources = l.sources.iter().map(|s| copies.get(s).copied().unwrap_or(*s)).collect();
+                l.sources = l.sources.iter().map(|s| copy(s).unwrap_or(*s)).collect();
             }
         }
         b.entities.push(c);
     }
+    let copies: HashMap<Handle, Handle> = copies.into_iter().filter(|((_, i), _)| *i == 0).map(|((h, _), nh)| (h, nh)).collect();
+    // How the definition of each attribute changed: the reference's attribute of that tag moves
+    // with it, as AutoCAD moves it.
+    let was = attribute_texts(&old_block);
+    let attributes: HashMap<String, Mat3> =
+        attribute_texts(&b).into_iter().filter_map(|(k, is)| Some((k.clone(), text_change(was.get(&k)?, &is)?))).collect();
     refill_hatches(&mut b);
     let def_record = Some(record_handle(d, definition).unwrap_or_else(|| {
         let h = d.new_handle();
@@ -645,18 +699,16 @@ fn apply(
         let xdata = vec![tag(1001, BTAG), tag(1070, "1"), tag(1005, rec.hex())];
         f.records.insert(("BLOCK_RECORD".into(), name.to_ascii_uppercase()), ForeignExtra { xdata, ..Default::default() });
     }
-    // The block-to-drawing transform's linear part turns a block-coordinate move into the move of
-    // the reference's attribute.
+    // A change in block coordinates, as the reference places it.
     let to_world = ins.transform(src.base.xy());
-    let origin = to_world.apply(Vec2::ZERO);
+    let from_world = to_world.inverse().unwrap_or(Mat3::IDENTITY);
     d.modify_entity(insert, |e| {
         if let EntityKind::Insert(i) = &mut e.kind {
             i.block = name.clone();
             for a in &mut i.attribs {
-                if let Some(v) = attrib_moves.get(&a.tag.to_ascii_uppercase()) {
-                    let w = to_world.apply(*v) - origin;
+                if let Some(m) = attributes.get(&a.tag.to_ascii_uppercase()) {
                     let mut k = EntityKind::Text(a.text.clone());
-                    k.transform(&Mat3::translate(w));
+                    k.transform(&to_world.then_before(*m).then_before(from_world));
                     if let EntityKind::Text(t) = k {
                         a.text = t;
                     }
@@ -666,9 +718,101 @@ fn apply(
     })
     .map_err(|e| e.to_string())?;
     let was = current(&m, values, direct);
+    // The values that changed, and those set (also to what they were).
+    let new: BTreeMap<i32, Val> = outcome.values.into_iter().filter(|(n, v)| set.contains_key(n) || recorded.get(n) != Some(v)).collect();
     record_values(d, insert, def_record, &m, &new, (direct, was.as_ref()));
     drop_if_unused(d, &old);
     Ok(())
+}
+
+/// Work out what `insert` shows again from dynamic block `definition` as it is now, with the
+/// `values` it was given and `state` in place of a visibility state the block no longer has.
+pub(super) fn again(
+    d: &mut Drawing,
+    insert: Handle,
+    definition: &str,
+    values: &BTreeMap<i32, Value>,
+    state: Option<(i32, String)>,
+) -> Result<(), String> {
+    let shows = |d: &Drawing| match d.entity(insert).map(|e| &e.kind) {
+        Some(EntityKind::Insert(i)) => Some(i.block.clone()),
+        _ => None,
+    };
+    let was = shows(d);
+    apply(d, insert, definition, values, &state.into_iter().map(|(n, s)| (n, Val::Text(s))).collect(), 0)?;
+    // The block it showed is gone (unless another reference shows it): the new one takes its name.
+    if let (Some(was), Some(now)) = (was, shows(d))
+        && was.starts_with('*')
+        && d.block(&was).is_none()
+        && let Some(b) = d.blocks.remove(&now)
+    {
+        let b = Block { name: was.clone(), ..(*b).clone() };
+        d.blocks.insert(was.clone(), std::sync::Arc::new(b));
+        let key = |n: &str| ("BLOCK_RECORD".to_string(), n.to_ascii_uppercase());
+        let f = std::sync::Arc::make_mut(&mut d.foreign);
+        if let Some(x) = f.records.remove(&key(&now)) {
+            f.records.insert(key(&was), x);
+        }
+        d.modify_entity(insert, |e| {
+            if let EntityKind::Insert(i) = &mut e.kind {
+                i.block = was;
+            }
+        })
+        .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// The objects `root` and what it owns, directly or through what it owns.
+pub(super) fn owned(d: &Drawing, root: Handle) -> HashSet<Handle> {
+    let objects = super::ObjectIndex::new(d);
+    let mut out = HashSet::new();
+    let mut todo = vec![root];
+    while let Some(h) = todo.pop() {
+        if let Some(o) = objects.0.get(&h).filter(|_| out.insert(h)) {
+            todo.extend(o.tags.iter().filter(|t| t.code == 360).filter_map(|t| Handle::parse_hex(&t.value)));
+        }
+    }
+    out
+}
+
+/// The dictionary of `insert`'s values as a dynamic block reference (`AcDbBlockRepresentation`).
+pub(super) fn representation(d: &Drawing, insert: Handle) -> Option<Handle> {
+    let xdict = d.foreign.entities.get(&insert)?.xdict?;
+    entry(d, xdict, "AcDbBlockRepresentation")
+}
+
+/// `insert` shows anonymous block `shows`, made from block `definition`, which has no parameters
+/// any more: it shows the block itself, with nothing kept of the values it had.
+pub(super) fn undynamic(d: &mut Drawing, insert: Handle, shows: &str, definition: &str) {
+    let Some(rec) = record_handle(d, definition) else { return };
+    let made_from = |x: &ForeignExtra| {
+        let at = x.xdata.iter().position(|t| t.code == 1001 && t.value.eq_ignore_ascii_case(BTAG))?;
+        x.xdata.iter().skip(at + 1).take_while(|t| t.code != 1001).find(|t| t.code == 1005).and_then(|t| Handle::parse_hex(&t.value))
+    };
+    if d.foreign.records.get(&("BLOCK_RECORD".to_string(), shows.to_ascii_uppercase())).and_then(made_from) != Some(rec) {
+        return;
+    }
+    let Some(name) = d.block(definition).map(|b| b.name.clone()) else { return };
+    let changed = d.modify_entity(insert, |e| {
+        if let EntityKind::Insert(i) = &mut e.kind {
+            i.block = name;
+        }
+    });
+    if changed.is_err() {
+        return;
+    }
+    if let (Some(rep), Some(xdict)) = (representation(d, insert), d.foreign.entities.get(&insert).and_then(|x| x.xdict)) {
+        let gone = owned(d, rep);
+        let f = std::sync::Arc::make_mut(&mut d.foreign);
+        f.objects.retain(|o| !gone.contains(&o.handle));
+        if let Some(x) = f.objects.iter_mut().find(|o| o.handle == xdict)
+            && let Some(at) = x.tags.iter().position(|t| t.code == 3 && t.value.eq_ignore_ascii_case("AcDbBlockRepresentation"))
+        {
+            x.tags.drain(at..(at + 2).min(x.tags.len()));
+        }
+    }
+    drop_if_unused(d, shows);
 }
 
 /// Associative hatches of block `b` whose loop is one closed polyline of the block take its
@@ -702,6 +846,82 @@ fn refill_hatches(b: &mut Block) {
             }
         });
     }
+}
+
+/// The value records AutoCAD keeps for a reference to `m`, with the block's own values: one per
+/// parameter and per action that has a value of its own. Each starts with the two numbers AutoCAD
+/// writes for its type (read from its own drawings), then the value.
+fn own_records(m: &DynamicBlock) -> HashMap<String, Vec<RawTag>> {
+    let record = |[a, b]: [i32; 2]| {
+        let mut t = vec![tag(100, "AcDbXrecord"), tag(280, "1"), tag(1071, a.to_string()), tag(1071, b.to_string())];
+        t.extend([tag(70, "25"), tag(70, "104")]);
+        t
+    };
+    let point = |t: &mut Vec<RawTag>, p: Vec3| t.extend([tag(10, p.x.to_string()), tag(20, p.y.to_string()), tag(30, p.z.to_string())]);
+    let normal = Vec3::new(0.0, 0.0, -1.0);
+    let mut out = HashMap::new();
+    for p in &m.parameters {
+        let t = match &p.kind {
+            ParameterKind::Linear { base, end, .. } => {
+                let mut t = record([18_597_260, 25_303_744]);
+                [*base, *end, normal].into_iter().for_each(|p| point(&mut t, p));
+                t
+            }
+            ParameterKind::Xy { base, end, .. } => {
+                let mut t = record([2_550_941, 3_467_982]);
+                [*base, *end, normal].into_iter().for_each(|p| point(&mut t, p));
+                t
+            }
+            ParameterKind::Rotation { base, end, zero, .. } => {
+                let mut t = record([50_242_585, 68_333_042]);
+                [*base, *end, normal, *zero].into_iter().for_each(|p| point(&mut t, p));
+                t
+            }
+            ParameterKind::Flip { base, end, .. } => {
+                let mut t = record([6_887_019, 9_372_877]);
+                [*base, *end, normal].into_iter().for_each(|p| point(&mut t, p));
+                t.push(tag(70, "0"));
+                t
+            }
+            ParameterKind::Point { at, .. } => {
+                let mut t = record([11_324_608, 15_407_465]);
+                point(&mut t, *at);
+                t
+            }
+            ParameterKind::Visibility { at, states, .. } => {
+                let mut t = record([135_625_452, 184_556_386]);
+                point(&mut t, *at);
+                t.push(tag(1, states.first().map(|s| s.name.clone()).unwrap_or_default()));
+                t
+            }
+            ParameterKind::Lookup { at, .. } => {
+                let mut t = record([18_605_567, 25_317_787]);
+                point(&mut t, *at);
+                t.push(tag(1, ""));
+                t
+            }
+            // No drawing says what AutoCAD writes for these; they get a record when they change.
+            ParameterKind::Polar { .. } | ParameterKind::Alignment { .. } | ParameterKind::BasePoint { .. } | ParameterKind::Other { .. } => {
+                continue;
+            }
+        };
+        out.insert(p.node.to_string(), t);
+    }
+    for a in &m.actions {
+        let t = match &a.kind {
+            ActionKind::Stretch { .. } => [record([6_895_636, 9_291_323]), vec![tag(40, "0.0")]].concat(),
+            ActionKind::Move { .. } => [record([1_553_528, 2_094_574]), vec![tag(40, "0.0")]].concat(),
+            ActionKind::Flip => [record([575_085, 763_560]), vec![tag(70, "0"), tag(70, "0")]].concat(),
+            ActionKind::Scale { .. } | ActionKind::Rotate { .. } => {
+                let mut t = record(if matches!(a.kind, ActionKind::Rotate { .. }) { [4_195_796, 5_656_503] } else { [2_551_693, 3_435_815] });
+                point(&mut t, Vec3::ZERO);
+                t
+            }
+            _ => continue,
+        };
+        out.insert(a.node.to_string(), t);
+    }
+    out
 }
 
 /// The value records of the references to the dynamic block whose record is `def_record` (from
@@ -769,8 +989,8 @@ fn own(mut tags: Vec<RawTag>, h: Handle, owner: Handle) -> Vec<RawTag> {
 /// Record values `set` (by parameter graph id) in `insert`'s representation data, and the direct
 /// change (of parameter `direct`, from value `old`) in its history, creating them when the reference has none. A
 /// new reference's data gets a record for everything other references of the dynamic block have
-/// (AutoCAD keeps one for each parameter and stretch action), with its own values; with no other
-/// reference to copy, a changed value gets a minimal record.
+/// (AutoCAD keeps one for each parameter and most actions), with its own values; with no other
+/// reference to copy, it gets the records AutoCAD would write ([`own_records`]).
 fn record_values(
     d: &mut Drawing,
     insert: Handle,
@@ -783,7 +1003,10 @@ fn record_values(
     let rep = xdict.and_then(|x| entry(d, x, "AcDbBlockRepresentation"));
     let cache = rep.and_then(|r| entry(d, r, "AppDataCache"));
     let data = cache.and_then(|c| entry(d, c, "ACAD_ENHANCEDBLOCKDATA"));
-    let templates = def_record.map(|r| templates(d, r)).unwrap_or_default();
+    let mut templates = def_record.map(|r| templates(d, r)).unwrap_or_default();
+    if templates.is_empty() {
+        templates = own_records(m);
+    }
     let param = |node: i32| m.parameters.iter().find(|p| p.node == node).map(|p| &p.kind);
     let at = |node: i32| match param(node) {
         Some(
@@ -891,6 +1114,19 @@ fn record_values(
             }
         }
     }
+    // A flip action keeps its parameter's state too.
+    for a in m.actions.iter().filter(|a| matches!(a.kind, ActionKind::Flip)) {
+        let Some(Val::Flip(_, _, f)) = a.connections.iter().find_map(|(n, _)| set.get(n)) else { continue };
+        let key = a.node.to_string();
+        let made = add.iter().find(|(k, _)| *k == key).map(|(_, h)| *h);
+        let kept = existing.get(&key).copied();
+        if let Some(h) = made.or(kept) {
+            let f_ = std::sync::Arc::make_mut(&mut d.foreign);
+            if let Some(x) = objects.iter_mut().chain(f_.objects.iter_mut()).find(|o| o.handle == h) {
+                write_flip(&mut x.tags, *f);
+            }
+        }
+    }
     // The history: AutoCAD replays it over the dynamic block (when the block is redefined), so
     // it must say what was done to this reference.
     let history = entry(d, cache, "ACAD_ENHANCEDBLOCKHISTORY").filter(|h| d.foreign.objects.iter().any(|o| o.handle == *h));
@@ -967,6 +1203,15 @@ fn write_history(tags: &mut Vec<RawTag>, p: &super::Parameter, old: Option<&Val>
             c.push((p.node, vec![tag(1071, p.node.to_string()), tag(300, label.clone()), tag(40, (*e - *b).len().to_string())]));
             c
         }
+        // The points moved as their grips would move them.
+        (ParameterKind::Polar { base, end, .. } | ParameterKind::Xy { base, end, .. }, Val::Points(b, e)) => {
+            let (wb, we) = match old {
+                Some(Val::Points(b, e)) => (*b, *e),
+                _ => (*base, *end),
+            };
+            grips(&[(wb, *b, *base), (we, *e, *end)])
+        }
+        // AutoCAD writes nothing here for an angle or a flip: their records say it all.
         (ParameterKind::Point { at, .. }, Val::Point(q)) => grips(&[(was.unwrap_or(*at), *q, *at)]),
         _ => return,
     };
@@ -987,6 +1232,17 @@ fn write_history(tags: &mut Vec<RawTag>, p: &super::Parameter, old: Option<&Val>
     tags.extend(entries.into_iter().flatten());
 }
 
+/// Write a flip's state into its record: the last group 70 after the record's version groups.
+fn write_flip(tags: &mut Vec<RawTag>, flipped: bool) {
+    let state = if flipped { "1" } else { "0" };
+    let after = tags.iter().rposition(|t| t.code == 10 || t.code == 30).unwrap_or(0);
+    let versions = if after == 0 { 2 } else { 0 };
+    match tags.iter_mut().skip(after).filter(|t| t.code == 70).skip(versions).last() {
+        Some(t) => t.value = state.into(),
+        None => tags.push(tag(70, state)),
+    }
+}
+
 /// Write value `v` into a value record's groups: its text (group 1), or its points in order over
 /// the record's points (10/20/30), adding them when it has fewer.
 fn write_value(tags: &mut Vec<RawTag>, v: &Val) {
@@ -1000,6 +1256,11 @@ fn write_value(tags: &mut Vec<RawTag>, v: &Val) {
         }
         Val::Point(p) => vec![*p],
         Val::Points(b, e) => vec![*b, *e],
+        Val::Flip(b, e, f) => {
+            write_value(tags, &Val::Points(*b, *e));
+            write_flip(tags, *f);
+            return;
+        }
     };
     for (i, p) in points.iter().enumerate() {
         // The i-th point's groups, else new ones before any text.

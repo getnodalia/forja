@@ -20,7 +20,11 @@ use crate::foreign::ForeignObject;
 use crate::{Drawing, Handle, RawTag};
 
 mod apply;
+pub mod author;
+mod eval;
+mod graph;
 mod grips;
+mod objects;
 mod reference;
 pub use apply::{drag_grip, set_property};
 pub use grips::{DynGrip, GripPart, GripShape, grips};
@@ -66,9 +70,11 @@ pub struct Parameter {
     pub element: String,
     /// The parameter's properties appear in a reference's Properties palette.
     pub show_properties: bool,
+    /// Its actions also follow what other parameters' actions do to it (Chain Actions).
+    pub chain: bool,
     pub kind: ParameterKind,
-    /// Graph ids of its grips: a two-point parameter's base and end grips (0 for none), a
-    /// one-point parameter's grip. A reference's history records grip drags by these.
+    /// Graph ids of its grips: a two-point parameter's base and end grips and its two other corners
+    /// (0 for none), a one-point parameter's grip. A reference's history records grip drags by these.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub grips: Vec<i32>,
 }
@@ -88,15 +94,16 @@ pub enum ParameterKind {
         from_midpoint: bool,
     },
     /// A distance and an angle from a base point.
-    Polar { base: Vec3, end: Vec3 },
+    Polar { base: Vec3, end: Vec3, label: String, description: String, values: ValueSet, angle_label: String, angles: ValueSet },
     /// Horizontal and vertical distances from a base point.
-    Xy { base: Vec3, end: Vec3 },
-    /// An angle about a base point.
-    Rotation { base: Vec3, end: Vec3 },
+    Xy { base: Vec3, end: Vec3, x_label: String, y_label: String, x_values: ValueSet, y_values: ValueSet },
+    /// An angle about a base point, measured from the direction of `zero` (angles in radians).
+    Rotation { base: Vec3, end: Vec3, zero: Vec3, label: String, description: String, values: ValueSet },
     /// Aligns the reference with nearby geometry.
     Alignment { base: Vec3, end: Vec3 },
-    /// Mirrors the objects about a reflection line.
-    Flip { base: Vec3, end: Vec3 },
+    /// Mirrors the objects about a reflection line: the names of its two states, not flipped and
+    /// flipped.
+    Flip { base: Vec3, end: Vec3, label: String, description: String, states: [String; 2] },
     /// A position (Position1).
     Point { at: Vec3, label: String, description: String },
     /// Named sets of visible objects.
@@ -121,12 +128,28 @@ impl ParameterKind {
     pub fn label(&self) -> Option<&str> {
         match self {
             ParameterKind::Linear { label, .. }
+            | ParameterKind::Polar { label, .. }
+            | ParameterKind::Rotation { label, .. }
+            | ParameterKind::Flip { label, .. }
             | ParameterKind::Point { label, .. }
             | ParameterKind::Visibility { label, .. }
             | ParameterKind::Lookup { label, .. } => Some(label),
             _ => None,
         }
     }
+}
+
+/// A parameter's value (block coordinates).
+#[derive(Clone, Debug, PartialEq)]
+enum Val {
+    /// A visibility state or lookup value.
+    Text(String),
+    /// A point parameter's position.
+    Point(Vec3),
+    /// A two-point parameter's base and end points.
+    Points(Vec3, Vec3),
+    /// A flip's reflection line, and whether it is flipped.
+    Flip(Vec3, Vec3, bool),
 }
 
 /// One visibility state: its name and the objects shown in it (the parameter's other controlled
@@ -214,10 +237,21 @@ pub enum ActionKind {
         multiplier: f64,
         angle_offset: f64,
     },
-    Scale,
-    Rotate,
+    /// Scales the objects about the parameter's base point (or one of its own).
+    Scale {
+        own_base: bool,
+    },
+    /// Turns the objects about the parameter's base point (or one of its own).
+    Rotate {
+        own_base: bool,
+    },
+    /// Mirrors the objects about the parameter's reflection line.
     Flip,
-    Array,
+    /// Repeats the objects while they fit in the parameter's distance.
+    Array {
+        row_offset: f64,
+        column_offset: f64,
+    },
     PolarStretch,
     /// An action type not modelled yet.
     Other {
@@ -391,8 +425,9 @@ pub fn dynamic_block_in(d: &Drawing, objects: &ObjectIndex<'_>, name: &str) -> O
         let kind = o.kind.to_ascii_uppercase();
         if kind.ends_with("PARAMETER") {
             let show_properties = Cursor::new(section(&secs, "AcDbBlockParameter")).int(280) != 0;
+            let chain = Cursor::new(section(&secs, "AcDbBlockParameter")).int(281) != 0;
             let grips = grip_ids(&secs);
-            out.parameters.push(Parameter { node, handle: o.handle, element, show_properties, kind: parameter(&kind, &secs), grips });
+            out.parameters.push(Parameter { node, handle: o.handle, element, show_properties, chain, kind: parameter(&kind, &secs), grips });
         } else if kind.ends_with("ACTION") {
             out.actions.push(action(o.handle, node, element, &kind, &secs));
         } else {
@@ -406,15 +441,20 @@ pub fn dynamic_block_in(d: &Drawing, objects: &ObjectIndex<'_>, name: &str) -> O
 }
 
 /// A parameter's grip ids: after a two-point parameter's points, the grip count (170) and the
-/// base and end grips (91); after a one-point parameter's point, its grip (93).
+/// grips (91): base, end and the other two corners; after a one-point parameter's point, its grip (93).
 fn grip_ids(secs: &[(&str, &[RawTag])]) -> Vec<i32> {
     let two = section(secs, "AcDbBlock2PtParameter");
     if !two.is_empty() {
         let mut c = Cursor::new(two);
         c.point(1010);
         c.point(1011);
-        let n = c.count(170).min(2);
-        return (0..n).map(|_| c.int(91)).collect();
+        let n = c.count(170).min(4);
+        let mut ids: Vec<i32> = (0..n).map(|_| c.int(91)).collect();
+        // Only a horizontal and vertical distance has grips at its other two corners.
+        if ids.iter().skip(2).all(|g| *g == 0) {
+            ids.truncate(2);
+        }
+        return ids;
     }
     let mut c = Cursor::new(section(secs, "AcDbBlock1PtParameter"));
     c.point(1010);
@@ -446,15 +486,39 @@ fn parameter(kind: &str, secs: &[(&str, &[RawTag])]) -> ParameterKind {
             ParameterKind::Lookup { at: one(), label: c.string(303), description: c.string(304) }
         }
         "BLOCKBASEPOINTPARAMETER" => ParameterKind::BasePoint { at: one() },
-        "BLOCKPOLARPARAMETER" | "BLOCKXYPARAMETER" | "BLOCKROTATIONPARAMETER" | "BLOCKALIGNMENTPARAMETER" | "BLOCKFLIPPARAMETER" => {
+        "BLOCKPOLARPARAMETER" => {
             let (base, end) = two();
-            match kind {
-                "BLOCKPOLARPARAMETER" => ParameterKind::Polar { base, end },
-                "BLOCKXYPARAMETER" => ParameterKind::Xy { base, end },
-                "BLOCKROTATIONPARAMETER" => ParameterKind::Rotation { base, end },
-                "BLOCKALIGNMENTPARAMETER" => ParameterKind::Alignment { base, end },
-                _ => ParameterKind::Flip { base, end },
-            }
+            let mut c = Cursor::new(section(secs, "AcDbBlockPolarParameter"));
+            let (label, description) = (c.string(305), c.string(306));
+            let angle_label = c.string(307);
+            let values = limits(&mut c, 309, 96, [141, 142, 143], 175);
+            let angles = limits(&mut c, 410, 97, [145, 146, 147], 176);
+            ParameterKind::Polar { base, end, label, description, values, angle_label, angles }
+        }
+        "BLOCKXYPARAMETER" => {
+            let (base, end) = two();
+            let mut c = Cursor::new(section(secs, "AcDbBlockXYParameter"));
+            let (y_label, x_label) = (c.string(305), c.string(306));
+            let y_values = limits(&mut c, 309, 97, [146, 147, 148], 176);
+            let x_values = limits(&mut c, 410, 96, [142, 143, 144], 175);
+            ParameterKind::Xy { base, end, x_label, y_label, x_values, y_values }
+        }
+        "BLOCKROTATIONPARAMETER" => {
+            let (base, end) = two();
+            let mut c = Cursor::new(section(secs, "AcDbBlockRotationParameter"));
+            let (label, description) = (c.string(305), c.string(306));
+            let zero = c.point(1011);
+            ParameterKind::Rotation { base, end, zero, label, description, values: value_set(&mut c) }
+        }
+        "BLOCKALIGNMENTPARAMETER" => {
+            let (base, end) = two();
+            ParameterKind::Alignment { base, end }
+        }
+        "BLOCKFLIPPARAMETER" => {
+            let (base, end) = two();
+            let mut c = Cursor::new(section(secs, "AcDbBlockFlipParameter"));
+            let (label, description) = (c.string(305), c.string(306));
+            ParameterKind::Flip { base, end, label, description, states: [c.string(307), c.string(308)] }
         }
         other => ParameterKind::Other { dxf_type: other.to_string() },
     }
@@ -463,11 +527,19 @@ fn parameter(kind: &str, secs: &[(&str, &[RawTag])]) -> ParameterKind {
 /// A value set after a parameter's name and description: description (307), flags (96),
 /// minimum, maximum and increment (141–143), then the listed values (175 count, 144 each).
 fn value_set(c: &mut Cursor) -> ValueSet {
-    c.next(307);
-    let flags = c.int(96);
-    let (minimum, maximum, increment) = (c.real(141), c.real(142), c.real(143));
-    let n = c.count(175);
-    let list = (0..n).filter_map(|_| c.next(144).and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| v.is_finite())).collect();
+    limits(c, 307, 96, [141, 142, 143], 175)
+}
+
+/// A value set whose description, flags, limits and list count have these codes. Its listed values
+/// are the groups right after the count (their code differs between parameter types).
+fn limits(c: &mut Cursor, description: i32, flags: i32, [min, max, step]: [i32; 3], count: i32) -> ValueSet {
+    c.next(description);
+    let flags = c.int(flags);
+    let (minimum, maximum, increment) = (c.real(min), c.real(max), c.real(step));
+    let n = c.count(count);
+    let list = c.tags.get(c.at..).unwrap_or_default().iter().take(n).take_while(|t| (140..150).contains(&t.code));
+    let list: Vec<f64> = list.filter_map(|t| t.value.trim().parse::<f64>().ok()).filter(|v| v.is_finite()).collect();
+    c.at += list.len();
     ValueSet { flags, minimum, maximum, increment, list }
 }
 
@@ -507,22 +579,57 @@ fn action(handle: Handle, node: i32, name: String, kind: &str, secs: &[(&str, &[
             let (multiplier, angle_offset) = (c.real(140), c.real(141));
             (two_connections(tags), ActionKind::Move { multiplier, angle_offset })
         }
-        "BLOCKSCALEACTION" => (Vec::new(), ActionKind::Scale),
-        "BLOCKROTATEACTION" => (Vec::new(), ActionKind::Rotate),
-        "BLOCKFLIPACTION" => (Vec::new(), ActionKind::Flip),
-        "BLOCKARRAYACTION" => (Vec::new(), ActionKind::Array),
-        "BLOCKPOLARSTRETCHACTION" => (Vec::new(), ActionKind::PolarStretch),
+        "BLOCKSCALEACTION" => {
+            let own = named_connections(section(secs, "AcDbBlockScaleAction"), &[(94, 303), (95, 304), (96, 305)]);
+            (based_connections(secs, own), ActionKind::Scale { own_base: own_base(secs) })
+        }
+        "BLOCKROTATEACTION" => {
+            let own = named_connections(section(secs, "AcDbBlockRotationAction"), &[(94, 303)]);
+            (based_connections(secs, own), ActionKind::Rotate { own_base: own_base(secs) })
+        }
+        "BLOCKFLIPACTION" => (named_connections(section(secs, "AcDbBlockFlipAction"), &FOUR), ActionKind::Flip),
+        "BLOCKARRAYACTION" => {
+            let tags = section(secs, "AcDbBlockArrayAction");
+            let mut c = Cursor::new(tags);
+            let (row_offset, column_offset) = (c.real(140), c.real(141));
+            (named_connections(tags, &FOUR), ActionKind::Array { row_offset, column_offset })
+        }
+        "BLOCKPOLARSTRETCHACTION" => {
+            let codes = [(92, 301), (93, 302), (94, 303), (95, 304), (96, 305), (97, 306)];
+            (named_connections(section(secs, "AcDbBlockPolarStretchAction"), &codes), ActionKind::PolarStretch)
+        }
         other => (Vec::new(), ActionKind::Other { dxf_type: other.to_string() }),
     };
     Action { node, handle, name, at, selection, connections, kind }
 }
 
+/// Four connections: parameter ids 92–95 and the values they read (301–304).
+const FOUR: [(i32, i32); 4] = [(92, 301), (93, 302), (94, 303), (95, 304)];
+
+/// Connections by the codes of their parameter id and value name, each read on its own (see
+/// [`two_connections`]).
+fn named_connections(tags: &[RawTag], codes: &[(i32, i32)]) -> Vec<(i32, String)> {
+    let first = |code: i32| Cursor::new(tags).next(code).unwrap_or_default().to_string();
+    codes.iter().map(|(id, name)| (first(*id).trim().parse().unwrap_or(0), first(*name))).collect()
+}
+
+/// The connections of an action with a base point: the base's two, then its own.
+fn based_connections(secs: &[(&str, &[RawTag])], own: Vec<(i32, String)>) -> Vec<(i32, String)> {
+    let mut out = two_connections(section(secs, "AcDbBlockActionWithBasePt"));
+    out.extend(own);
+    out
+}
+
+/// Whether an action turns or scales about a base point of its own rather than its parameter's
+/// (280 = 0).
+fn own_base(secs: &[(&str, &[RawTag])]) -> bool {
+    Cursor::new(section(secs, "AcDbBlockActionWithBasePt")).next(280).is_some_and(|v| v.trim() == "0")
+}
+
 /// Two connections: parameter ids (92, 93) and the values they read (301, 302). Writers order
 /// these groups differently (92 93 301 302, or 92 301 93 302), so each is read on its own.
 fn two_connections(tags: &[RawTag]) -> Vec<(i32, String)> {
-    let first = |code: i32| Cursor::new(tags).next(code).unwrap_or_default().to_string();
-    let int = |code: i32| first(code).trim().parse().unwrap_or(0);
-    vec![(int(92), first(301)), (int(93), first(302))]
+    named_connections(tags, &[(92, 301), (93, 302)])
 }
 
 /// A stretch action: its two connections, the frame (72 count, 1011/1021 points), the objects

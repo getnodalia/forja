@@ -1866,3 +1866,132 @@
 	Pastes the copied objects as one block reference.	Pega los objetos copiados como una sola referencia a bloque.
 	Pastes the copied cells as a table you can edit.	Pega las celdas copiadas como una tabla editable.
 	Pastes the copied text as multiline text.	Pega el texto copiado como texto de líneas múltiples.
+	A new state starts:	Un estado nuevo empieza:
+	Action	Acción
+	Actions	Acciones
+	Add Property	Añadir propiedad
+	Add Row	Añadir fila
+	Add the properties the lookup sets, then a row for each choice.	Añade las propiedades que fija la consulta y, después, una fila por cada opción.
+	Angle Label	Etiqueta del ángulo
+	Angle Offset	Desfase del ángulo
+	Angles	Ángulos
+	As the current state	Como el estado actual
+	Authoring Palette	Paleta de creación
+	Block Action	Acción de bloque
+	Block Authoring	Creación de bloques
+	Block Authoring Palette	Paleta de creación de bloques
+	Block Parameter	Parámetro de bloque
+	Chain Actions	Encadenar acciones
+	Change Parameter or Action	Cambiar parámetro o acción
+	Close Block Authoring Palette	Cerrar la paleta de creación de bloques
+	Column Offset	Distancia entre columnas
+	Delete Parameter or Action	Eliminar parámetro o acción
+	Distance Multiplier	Multiplicador de distancia
+	Distances	Distancias
+	Dynamic Block	Bloque dinámico
+	Flip	Voltear
+	Flipped State	Estado volteado
+	Horizontal Distances	Distancias horizontales
+	Horizontal Label	Etiqueta horizontal
+	In This Block	En este bloque
+	Increment	Incremento
+	Insertion Cycling Order	Orden de los puntos de inserción
+	Label	Etiqueta
+	List Parameters and Actions	Listar parámetros y acciones
+	Lookup	Consulta
+	Lookup Table	Tabla de consulta
+	Lookup Table...	Tabla de consulta...
+	Lookup parameter:	Parámetro de consulta:
+	Make Invisible	Hacer invisible
+	Make Visible	Hacer visible
+	Manage	Administrar
+	Maximum	Máximo
+	Minimum	Mínimo
+	Name:	Nombre:
+	New State	Estado nuevo
+	No action follows this parameter yet.	Ninguna acción sigue todavía a este parámetro.
+	Not Flipped State	Estado sin voltear
+	Number of Grips	Número de pinzamientos
+	Objects	Objetos
+	Open a block in the Block Editor to add parameters and actions to it.	Abre un bloque en el editor de bloques para añadirle parámetros y acciones.
+	Parameter	Parámetro
+	Parameter Grips	Pinzamientos del parámetro
+	Parameters	Parámetros
+	Polar	Polar
+	Remove Row	Quitar fila
+	Remove {name}	Quitar {name}
+	Rename	Cambiar nombre
+	Row Offset	Distancia entre filas
+	Show Hidden Dimmed	Mostrar lo oculto atenuado
+	Show Properties	Mostrar propiedades
+	The action works on the objects selected in the drawing.	La acción actúa sobre los objetos seleccionados en el dibujo.
+	The block has no lookup parameter. Add one first.	El bloque no tiene ningún parámetro de consulta. Añade uno primero.
+	The block has no visibility parameter. Add one first.	El bloque no tiene ningún parámetro de visibilidad. Añade uno primero.
+	This block has no parameters yet. Add one, then the action that follows it.	Este bloque todavía no tiene parámetros. Añade uno y, después, la acción que lo sigue.
+	Use Selected Objects	Usar los objetos seleccionados
+	Values	Valores
+	Vertical Distances	Distancias verticales
+	Vertical Label	Etiqueta vertical
+	Visibility	Visibilidad
+	Visibility States	Estados de visibilidad
+	Visibility States...	Estados de visibilidad...
+	Visibility state:	Estado de visibilidad:
+	When no row matches:	Cuando ninguna fila coincide:
+	With every object hidden	Con todos los objetos ocultos
+	With every object visible	Con todos los objetos visibles
+	XY	XY
+	{label} X	{label} X
+	{label} Y	{label} Y
+	{name} (current)	{name} (actual)
+	{name}, row {n}	{name}, fila {n}
+	Unreconciled new layer (click to reconcile)	Capa nueva sin conciliar (haz clic para conciliarla)
+	Unreconciled New Layers	Capas nuevas sin conciliar
+	Reconcile Layer	Conciliar capa
+	Set Up Sheet	Preparar lámina
+	Enable paper space?	¿Activar el espacio papel?
+	Enter units type	Introduce el tipo de unidades
+	Enter the scale factor	Introduce el factor de escala
+	Enter the paper width	Introduce el ancho del papel
+	Enter the paper height	Introduce el alto del papel
+	Enter option	Introduce una opción
+	Enter layout number to load	Introduce el número de la disposición
+	Specify first corner of bounding area for viewports	Indica la primera esquina del área de las ventanas
+	Enter number of viewports in X direction	Introduce el número de ventanas en X
+	Enter number of viewports in Y direction	Introduce el número de ventanas en Y
+	Specify distance between viewports in X direction	Indica la distancia entre ventanas en X
+	Specify distance between viewports in Y direction	Indica la distancia entre ventanas en Y
+	Select the viewports to delete	Selecciona las ventanas que se borran
+	Select the viewports to scale	Selecciona las ventanas que se escalan
+	Enter the number of paper space units	Introduce el número de unidades del papel
+	Enter the number of model space units	Introduce el número de unidades del modelo
+	Specify basepoint in the viewport with the view to be rotated	Indica el punto base en la ventana cuya vista se gira
+	Specify basepoint	Indica el punto base
+	Specify point in viewport to be panned	Indica un punto en la ventana que se desplaza
+	Specify distance from basepoint	Indica la distancia desde el punto base
+	Specify angle from basepoint	Indica el ángulo desde el punto base
+	Enter title block option	Introduce una opción del cajetín
+	Specify new origin point for this sheet	Indica el nuevo punto de origen de la lámina
+	Enter name of title block to load	Introduce el nombre del cajetín
+	Specify base point of reflection line	Indica el punto base de la línea de reflexión
+	Specify endpoint of reflection line	Indica el punto final de la línea de reflexión
+	Specify parameter location	Indica la posición del parámetro
+	Specify label location	Indica la posición de la etiqueta
+	Specify base angle	Indica el ángulo base
+	Specify default rotation angle	Indica el ángulo de giro predeterminado
+	Specify radius of parameter	Indica el radio del parámetro
+	Specify endpoint	Indica el punto final
+	Enter parameter type	Introduce el tipo de parámetro
+	Enter action type	Introduce el tipo de acción
+	Enter number of grips	Introduce el número de pinzamientos
+	Enter number of grip objects for parameter	Introduce el número de pinzamientos del parámetro
+	Select parameter	Selecciona un parámetro
+	Select parameter to delete	Selecciona el parámetro que se borra
+	Specify parameter point to associate with action	Indica el punto del parámetro que se asocia a la acción
+	Specify first corner of stretch frame	Indica la primera esquina del marco de estiramiento
+	Specify first point of stretch frame	Indica el primer punto del marco de estiramiento
+	Enter name for new visibility state	Introduce el nombre del nuevo estado de visibilidad
+	Enter a new state option	Introduce una opción para el estado nuevo
+	Enter visibility state to set current	Introduce el estado de visibilidad que pasa a ser el actual
+	Enter visibility state to delete	Introduce el estado de visibilidad que se borra
+	Evaluate associated actions when parameter is edited by another action?	¿Evaluar las acciones asociadas cuando otra acción cambia el parámetro?
+	Display property in Properties palette?	¿Mostrar la propiedad en la paleta Propiedades?
