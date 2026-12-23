@@ -1,6 +1,6 @@
 # Command inventory: AutoCAD 2D commands against Forja
 
-> **Version:** 12 · **Date:** 2026-12-22 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
+> **Version:** 13 · **Date:** 2026-12-22 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
 
 An honest, command-level comparison. It complements the menu-breadth list in
 [parity-checklist.md](parity-checklist.md) (generated, 309 of 491 menu items, most of the rest are
@@ -24,7 +24,7 @@ An honest, command-level comparison. It complements the menu-breadth list in
 | Area | Present | Listed | Missing |
 |---|:-:|:-:|---|
 | Draw | 30 | 34 | `SKETCH`, `TRACE`, `-BOUNDARY`, `-MTEXT` |
-| Modify | 64 | 67 | `FILTER`, `PASTESPEC`, `COPYLINK` |
+| Modify | 67 | 67 | None by name (depth gaps in item 8 below) |
 | Annotation | 42 | 52 | `QLEADER`, `DIMREGEN`, `-DIMSTYLE`, `MARKUP`, `ANNOMONITOR` (`ANNOSCALE`, `SCALELIST`, `CANNOSCALE` live in the status bar and `SCALELISTEDIT`, not as commands) |
 | Layers | 22 | 22 | None by name (depth gaps in item 4 below) |
 | Blocks | 32 | 40 | Dynamic-block authoring (`BPARAMETER`, `BACTION`, `BGRIP`, `BVSTATE`, `BGRIPSET`, `BAUTHORPALETTE`, `BCYCLEORDER`), `BLOCKICON` |
@@ -33,7 +33,7 @@ An honest, command-level comparison. It complements the menu-breadth list in
 | Views and layouts | 29 | 32 | `VIEWRES`, `MVSETUP`, `PLOTTER` |
 | Parametric | 25 | 27 | `DCCONVERT`, `DCFORM` |
 | Insert and references | 15 | 29 | `PDFATTACH`, `PDFCLIP`, `PDFIMPORT`, `UNDERLAYLAYERS`, `DGNATTACH`, `DGNIMPORT`, `DWFATTACH`, `DWFCLIP`, `HYPERLINK`, `TABLELINK`, `INSERTOBJ`, `OLELINKS` |
-| **Total** | **325** | **376** | 51 missing (86 % present by name) |
+| **Total** | **328** | **376** | 48 missing (87 % present by name) |
 
 ## What matters for real 2D work, in order
 
@@ -49,7 +49,7 @@ engine command with its own tests and a place in the NDL ribbon.
 | 5 | **Underlays**: images are in (`IMAGECLIP` with rectangles, polygons, polylines and inverted boundaries, `IMAGEADJUST`, `IMAGEFRAME`, `IMAGEQUALITY`, `TRANSPARENCY`, and `CLIP` for images, references and viewports; the pixels are plotted to PDF and SVG). Still missing: PDF, DGN and DWF underlays, the `-IMAGE` options (detach, reload, unload, path) and the attach dialog | Survey and architect backgrounds; PDF needs a rasteriser |
 | 6 | **Layout tools**: `VPMAX` and `VPMIN` are in (typed, JSON, a status bar button and the viewport's right-click menu), `PUBLISH` plots several sheets at once, and `PLOTSTAMP` writes a line of text in a corner of each sheet (no log file, `.pss` files or pixel units). `-VIEW`, `-LAYOUT` (with layouts brought from another drawing or template), `-PAGESETUP`, `-PLOT`, `QVLAYOUT` and `QVLAYOUTCLOSE` are in too. Still missing: `MVSETUP`; `-PAGESETUP` and `-PLOT` do not ask for paper units, upside-down plotting or shaded plot; the `QVLAYOUT` strip has no plot or publish buttons; double-clicking a viewport's edge does not maximize it | Sheet production |
 | 7 | **Block attribute tools**: `ATTREDEF`, `ATTIPEDIT` and `BATTORDER` are in (`ATTIPEDIT` asks for the text at the command line, not in the drawing; `BATTORDER` has no dialog of its own, the Block Attribute Manager moves attributes up and down). Still missing: `BLOCKICON`; then dynamic-block authoring (large; its own cycle) | Title blocks and schedules made of attributed blocks |
-| 8 | **Modify leftovers**: `FILTER`, `PASTESPEC`, `COPYLINK` | |
+| 8 | **Selection filters and clipboard**: `FILTER` is in (a list of property conditions grouped with AND, OR, XOR and NOT, named filters, the conditions of a picked object, applied to the objects picked or to the whole drawing), and so are `PASTESPEC` (drawing objects, block, table, multiline text) and `COPYLINK`. Still missing: named filters are kept per user by Forja and AutoCAD's `filter.nfl` is not read or written; `PASTESPEC` has no picture, OLE object or linked formats; `COPYLINK` copies a picture of the view with no live link, because Forja has no OLE server | Selecting by several properties at once and bringing in tables and text from a spreadsheet or a report |
 | 9 | **Draw leftovers**: `SKETCH`, `TRACE`, `-BOUNDARY`, `-MTEXT`; Parametric: `DCCONVERT`, `DCFORM` | Rare |
 
 ## Revision history
@@ -68,3 +68,4 @@ engine command with its own tests and a place in the NDL ribbon.
 | 10 | 2026-12-22 | `VPMAX`, `VPMIN`, `ATTREDEF`, `ATTIPEDIT` and `BATTORDER` added, and `DDATTE` as another name of `ATTEDIT`. `BATCHPLOT` leaves the list: no Autodesk documentation for a command of that name was found; the documented one is `PUBLISH`, which Forja has. 318 of 377; with the old list it would read 318 of 378 |
 | 11 | 2026-12-22 | `PLOTSTAMP` and `-PLOTSTAMP` added: 319 of 377 (the list counts one name) |
 | 12 | 2026-12-22 | `-VIEW`, `-LAYOUT`, `-PAGESETUP`, `-PLOT`, `QVLAYOUT` and `QVLAYOUTCLOSE` added. `LAYOUTTEMPLATE` leaves the list: no Autodesk documentation for a command of that name was found; the documented form is the Template option of `LAYOUT`, which is in. 325 of 376; with the old list it would read 325 of 377 |
+| 13 | 2026-12-22 | `FILTER`, `PASTESPEC` and `COPYLINK` added: 328 of 376. `COPYLINK` counts by name only: the copy is a picture, not a link that updates |

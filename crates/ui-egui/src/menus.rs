@@ -107,6 +107,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
     ("ui.toggle.ucsicon", "UCS Icon", &["View", "UCS Icon", "On"], None),
     ("ucsicon", "UCS Icon Options", &[], None),
     ("qvlayout", "Quick View Layouts", &["View", "Quick View Layouts"], None),
+    ("copylink", "Copy Link", &["Edit", "Copy Link"], None),
     ("qvlayoutclose", "Close Quick View", &[], None),
     ("ui.theme.system", "Use System Setting", &["View", "Interface Theme", "Use System Setting"], None),
     ("ui.theme.light", "Light", &["View", "Interface Theme", "Light"], None),
@@ -337,6 +338,14 @@ fn run_ui_toggle_command(app: &mut CadApp, id: &str, params: &Value) -> Option<R
                 Err("open a drawing first".into())
             } else {
                 app.quick_view.open = true;
+                Ok(Value::Null)
+            }
+        }
+        "copylink" => {
+            if app.session.docs.is_empty() {
+                Err("open a drawing first".into())
+            } else {
+                app.copy_view = true;
                 Ok(Value::Null)
             }
         }
@@ -627,6 +636,14 @@ fn run_ui_command_inner(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
         // Typed or menu-invoked (no parameters) these open their dialogs; JSON calls run the command.
         "qselect" | "qs" if params.is_null() => {
             app.ui.dialog = Some("qselect".into());
+            Ok(Value::Null)
+        }
+        "filter" | "fi" if params.is_null() && app.session.state().is_ok() => {
+            app.ui.dialog = Some(crate::filterdlg::DIALOG.into());
+            Ok(Value::Null)
+        }
+        "pastespec" | "pa" if params.is_null() && app.session.state().is_ok() => {
+            app.ui.dialog = Some(crate::pastedlg::DIALOG.into());
             Ok(Value::Null)
         }
         "units" | "un" if params.is_null() => {

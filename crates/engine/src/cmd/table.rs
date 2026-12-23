@@ -111,6 +111,25 @@ pub fn make_table(
     t
 }
 
+/// The rows of tab-separated cells in `text`, as a spreadsheet writes them.
+pub(super) fn rows_of_cells(text: &str) -> Vec<Vec<String>> {
+    breaks::parse_csv(text, '\t')
+}
+
+/// A table of the tab-separated rows of `text`, as a spreadsheet puts its cells on the clipboard:
+/// data rows only, each column wide enough for its longest text.
+pub(super) fn from_cells(s: &Session, text: &str, at: Vec2) -> Table {
+    let cells = rows_of_cells(text);
+    let cols = cells.iter().map(Vec::len).max().unwrap_or(1);
+    let st = style_of(s);
+    let mut t = make_table(&st, at, cells.len(), cols, None, None, None, None, &cells);
+    for (c, w) in t.col_widths.iter_mut().enumerate() {
+        let longest = cells.iter().filter_map(|r| r.get(c)).map(|x| x.chars().count()).max().unwrap_or(0).clamp(3, 40);
+        *w = longest as f64 * st.text_height + 2.0 * st.margin;
+    }
+    t
+}
+
 fn run_table(s: &mut Session, p: &Value) -> Result<Value> {
     let at = point_req("table", p, "at")?;
     let cells: Vec<Vec<String>> = p

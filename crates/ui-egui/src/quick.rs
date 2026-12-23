@@ -41,11 +41,18 @@ impl Default for QsState {
     }
 }
 
-const OPERATORS: &[(&str, &str)] =
-    &[("=", "= Equals"), ("!=", "<> Not Equal"), (">", "> Greater than"), ("<", "< Less than"), ("*", "* Wildcard Match")];
+pub(crate) const OPERATORS: &[(&str, &str)] = &[
+    ("=", "= Equals"),
+    ("!=", "<> Not Equal"),
+    (">", "> Greater than"),
+    ("<", "< Less than"),
+    (">=", ">= Greater or equal"),
+    ("<=", "<= Less or equal"),
+    ("*", "* Wildcard Match"),
+];
 
 /// Friendly label for a property key (`centerX` → `Center X`).
-fn pretty(k: &str) -> String {
+pub(crate) fn pretty(k: &str) -> String {
     let mut out = String::new();
     for (i, c) in k.chars().enumerate() {
         if i == 0 {
@@ -58,6 +65,35 @@ fn pretty(k: &str) -> String {
         }
     }
     out
+}
+
+/// The value a condition on `property` compares with: typed, or picked from the values such a
+/// property usually has. `types` are the object types in the drawing.
+pub(crate) fn value_field(ui: &mut egui::Ui, app: &CadApp, property: &str, types: &[String], value: &mut String, label: egui::Id) {
+    let choices: Vec<String> = match property {
+        "color" => ["ByLayer", "ByBlock", "Red", "Yellow", "Green", "Cyan", "Blue", "Magenta", "White"].iter().map(ToString::to_string).collect(),
+        "layer" => app.session.doc().map(|d| d.layers.iter().map(|l| l.name.clone()).collect()).unwrap_or_default(),
+        "linetype" => app.session.doc().map(|d| d.linetypes.iter().map(|l| l.name.clone()).collect()).unwrap_or_default(),
+        "type" => types.to_vec(),
+        _ => Vec::new(),
+    };
+    ui.horizontal(|ui| {
+        let width = if choices.is_empty() { 220.0 } else { 190.0 };
+        ui.add(egui::TextEdit::singleline(value).frame(crate::theme::field()).desired_width(width)).labelled_by(label);
+        if !choices.is_empty() {
+            ui.menu_button("▼", |ui| {
+                egui::ScrollArea::vertical().max_height(240.0).show(ui, |ui| {
+                    for c in &choices {
+                        let shown = if ["color", "type"].contains(&property) { crate::i18n::t(c) } else { c.as_str() };
+                        if ui.button(shown).clicked() {
+                            value.clone_from(c);
+                            ui.close();
+                        }
+                    }
+                });
+            });
+        }
+    });
 }
 
 /// Quick Select window; caches `qselect.info` per drawing, apply-to choice and object type, then runs the selection with the chosen criteria.
@@ -86,8 +122,8 @@ pub fn qselect_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
         .default_width(380.0)
         .show(ctx, |ui| {
             egui::Grid::new("qs_grid").num_columns(2).spacing(vec2(10.0, 6.0)).show(ui, |ui| {
-                ui.label(crate::tl!("Apply to:"));
-                crate::ndl_widgets::combo("qs_apply")
+                let label = ui.label(crate::tl!("Apply to:"));
+                let r = crate::ndl_widgets::combo("qs_apply")
                     .width(220.0)
                     .selected_text(crate::i18n::t(if st.apply_selection { "Current selection" } else { "Entire drawing" }))
                     .show_ui(ui, |ui| {
@@ -96,8 +132,9 @@ pub fn qselect_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                             ui.selectable_value(&mut st.apply_selection, true, crate::tl!("Current selection"));
                         });
                     });
+                r.response.labelled_by(label.id);
                 ui.end_row();
-                ui.label(crate::tl!("Object type:"));
+                let label = ui.label(crate::tl!("Object type:"));
                 let types: Vec<(String, u64)> = st
                     .info
                     .get("types")
@@ -108,12 +145,13 @@ pub fn qselect_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                             .collect()
                     })
                     .unwrap_or_default();
-                crate::ndl_widgets::combo("qs_type").width(220.0).selected_text(crate::i18n::t(&st.ty)).show_ui(ui, |ui| {
+                let r = crate::ndl_widgets::combo("qs_type").width(220.0).selected_text(crate::i18n::t(&st.ty)).show_ui(ui, |ui| {
                     ui.selectable_value(&mut st.ty, "Multiple".to_string(), crate::tl!("Multiple"));
                     for (n, c) in &types {
                         ui.selectable_value(&mut st.ty, n.clone(), format!("{} ({c})", crate::i18n::t(n)));
                     }
                 });
+                r.response.labelled_by(label.id);
                 ui.end_row();
                 ui.label(crate::tl!("Properties:"));
                 let props: Vec<String> = st
@@ -135,47 +173,18 @@ pub fn qselect_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                     });
                 });
                 ui.end_row();
-                ui.label(crate::tl!("Operator:"));
+                let label = ui.label(crate::tl!("Operator:"));
                 let op_label = OPERATORS.iter().find(|o| o.0 == st.operator).map(|o| o.1).unwrap_or("= Equals");
-                crate::ndl_widgets::combo("qs_op").width(220.0).selected_text(crate::i18n::t(op_label)).show_ui(ui, |ui| {
+                let r = crate::ndl_widgets::combo("qs_op").width(220.0).selected_text(crate::i18n::t(op_label)).show_ui(ui, |ui| {
                     for (o, l) in OPERATORS {
                         ui.selectable_value(&mut st.operator, o.to_string(), crate::i18n::t(l));
                     }
                 });
+                r.response.labelled_by(label.id);
                 ui.end_row();
                 let value_label = ui.label(crate::tl!("Value:"));
-                let choices: Vec<String> = match st.property.as_str() {
-                    "color" => {
-                        ["ByLayer", "ByBlock", "Red", "Yellow", "Green", "Cyan", "Blue", "Magenta", "White"].iter().map(ToString::to_string).collect()
-                    }
-                    "layer" => app.session.doc().map(|d| d.layers.iter().map(|l| l.name.clone()).collect()).unwrap_or_default(),
-                    "linetype" => app.session.doc().map(|d| d.linetypes.iter().map(|l| l.name.clone()).collect()).unwrap_or_default(),
-                    "type" => types.iter().map(|(n, _)| n.clone()).collect(),
-                    _ => Vec::new(),
-                };
-                ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut st.value).frame(crate::theme::field()).desired_width(if choices.is_empty() {
-                        220.0
-                    } else {
-                        190.0
-                    }))
-                    .labelled_by(value_label.id);
-                    if !choices.is_empty() {
-                        ui.menu_button("▼", |ui| {
-                            egui::ScrollArea::vertical().max_height(240.0).show(ui, |ui| {
-                                for c in &choices {
-                                    if ui
-                                        .button(if ["color", "type"].contains(&st.property.as_str()) { crate::i18n::t(c) } else { c.as_str() })
-                                        .clicked()
-                                    {
-                                        st.value = c.clone();
-                                        ui.close();
-                                    }
-                                }
-                            });
-                        });
-                    }
-                });
+                let names: Vec<String> = types.iter().map(|(n, _)| n.clone()).collect();
+                value_field(ui, app, &st.property, &names, &mut st.value, value_label.id);
                 ui.end_row();
             });
             ui.separator();
@@ -205,8 +214,9 @@ pub fn qselect_dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
                             if !st.property.is_empty() && (!st.value.trim().is_empty() || st.operator == "*") {
                                 o.insert("property".into(), json!(st.property));
                                 o.insert("operator".into(), json!(st.operator));
-                                let v = st.value.trim();
-                                o.insert("value".into(), v.parse::<f64>().map(|f| json!(f)).unwrap_or_else(|_| json!(v)));
+                                // As typed: the comparison reads it as a number where the property is one,
+                                // and a layer called "0" stays a name.
+                                o.insert("value".into(), json!(st.value.trim()));
                             }
                         }
                         run = Some(p);

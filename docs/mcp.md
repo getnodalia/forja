@@ -3,12 +3,12 @@
 Forja speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio.
 
 The same tools serve two doors: Forja's own assistant (the button in the title bar, with the
-provider and key each person chooses in Preferences ▸ Assistant) and any MCP client.
+provider and key each person chooses in Options ▸ Assistant) and any MCP client.
 
 ## Start it
 
 To let an agent work in the window you have open, turn on **Let agents on this computer work in Nodalia apps** in
-Preferences ▸ Assistant and point the client at Forja itself (**Copy MCP setup** gives you this with
+Options ▸ Assistant and point the client at Forja itself (**Copy MCP setup** gives you this with
 the right path):
 
 ```json

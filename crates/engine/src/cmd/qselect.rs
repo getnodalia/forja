@@ -15,7 +15,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .menu(&["Edit", "Quick Select..."])
             .alias(&["qs"])
             .params(
-                "{type?: \"Line\"|\"Circle\"|..., property?, operator?: \"=\"|\"!=\"|\">\"|\"<\"|\"*\" (wildcard), value?, mode?: new|append|exclude, \
+                "{type?: \"Line\"|\"Circle\"|..., property?, operator?: \"=\"|\"!=\"|\">\"|\"<\"|\">=\"|\"<=\"|\"*\" (wildcard), value?, mode?: new|append|exclude, \
                  applyTo?: drawing|selection, layer?, color?} → selected handles",
             )
             .noundo(),
@@ -35,6 +35,8 @@ pub enum Op {
     Ne,
     Gt,
     Lt,
+    Ge,
+    Le,
     Wild,
 }
 
@@ -45,6 +47,8 @@ impl Op {
             "!=" | "<>" | "not equal" | "notequal" | "ne" => Op::Ne,
             ">" | "greater" | "greater than" | "gt" => Op::Gt,
             "<" | "less" | "less than" | "lt" => Op::Lt,
+            ">=" | "greater or equal" | "ge" => Op::Ge,
+            "<=" | "less or equal" | "le" => Op::Le,
             "*" | "wildcard" | "wildcard match" | "like" => Op::Wild,
             _ => return None,
         })
@@ -98,7 +102,7 @@ pub fn properties(d: &Drawing, e: &Entity) -> Vec<(String, Value)> {
     out
 }
 
-fn property(d: &Drawing, e: &Entity, name: &str) -> Option<Value> {
+pub(super) fn property(d: &Drawing, e: &Entity, name: &str) -> Option<Value> {
     let n = norm(name);
     if n == "objecttype" {
         return Some(Value::String(e.kind.type_name().into()));
@@ -200,6 +204,8 @@ pub fn compare(prop: &Value, op: Op, value: &Value) -> bool {
             Some((a, b)) => a < b,
             None => ptxt.to_lowercase() < vtxt.to_lowercase(),
         },
+        Op::Ge => same() || compare(prop, Op::Gt, value),
+        Op::Le => same() || compare(prop, Op::Lt, value),
         Op::Wild => wildcard(vtxt.trim(), &ptxt),
     }
 }
@@ -233,7 +239,7 @@ fn run_qselect(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "qselect";
     let ty = str_param(p, "type");
     let op = match str_param(p, "operator") {
-        Some(o) => Some(Op::parse(o).ok_or_else(|| bad(cmd, format!("unknown operator `{o}` (use =, !=, >, <, *)")))?),
+        Some(o) => Some(Op::parse(o).ok_or_else(|| bad(cmd, format!("unknown operator `{o}` (use =, !=, >, <, >=, <=, *)")))?),
         None => None,
     };
     let prop = str_param(p, "property").map(str::to_string);
@@ -322,7 +328,7 @@ fn run_info(s: &mut Session, p: &Value) -> Result<Value> {
         "count": cands.len(),
         "types": types.iter().map(|(n, c)| json!({ "type": n, "count": c })).collect::<Vec<_>>(),
         "properties": props,
-        "operators": ["=", "!=", ">", "<", "*"],
+        "operators": ["=", "!=", ">", "<", ">=", "<=", "*"],
     }))
 }
 

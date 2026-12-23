@@ -850,6 +850,8 @@ fn dialog_names() -> Vec<String> {
         "language",
         "layers",
         "qselect",
+        crate::filterdlg::DIALOG,
+        crate::pastedlg::DIALOG,
         "parameters",
         "dsettings",
         "units",
