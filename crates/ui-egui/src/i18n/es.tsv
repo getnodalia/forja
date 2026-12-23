@@ -1286,7 +1286,7 @@
 	Edit Text	Editar texto
 	The drawing changed. Close the window and open it again.	El dibujo cambió. Cierre la ventana y ábrala de nuevo.
 # Home, Options, hatch, block editor, aliases, shortcuts and save dialogs (added with the Nodalia interface).
-	A bracket with its layouts	Un soporte con sus presentaciones
+	A bracket with its layouts	Soporte con presentaciones
 	A shortcut you give wins over Forja's own. Changes apply at once and are kept for next time.	Un atajo que asignes tiene prioridad sobre el de Forja. Los cambios se aplican al momento y se conservan para la próxima vez.
 	Add: Pick points	Añadir: designar puntos
 	Add: Select objects	Añadir: seleccionar objetos
