@@ -1545,5 +1545,7 @@ menu	View	Προβολή
 	Bring every reference in line with these definitions	Ευθυγράμμιση όλων των αναφορών με αυτούς τους ορισμούς
 	This drawing has no named viewport configurations.	Αυτό το σχέδιο δεν έχει επώνυμες διαμορφώσεις θυρίδων προβολής.
 	Delete the saved configuration	Διαγραφή της αποθηκευμένης διαμόρφωσης
+	Assistant	Βοηθός
+	Check Drawing	Έλεγχος σχεδίου
 	Opening {name}...	Άνοιγμα του {name}...
 	Saving {name}...	Αποθήκευση του {name}...

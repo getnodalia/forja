@@ -24,11 +24,11 @@ limit of the model (see *Not yet*).
 
 | Command | Element | Parameters |
 |---|---|---|
-| `WALL` | Straight segments along a centre line, mitred at corners | `path` or a selected polyline, `thickness`, `height`, `base` |
+| `WALL` | Straight segments along a centre line, mitred at corners; a path that comes back to its start is one ring of walls | `path` or a selected polyline, `thickness`, `height`, `base` |
 | `SLAB` | Any simple outline | `boundary` or a selected polyline, `thickness`, `base` |
 | `COLUMN` | Rectangular (any rotation) or round | `at`, `width` + `depth` or `diameter`, `height` |
 | `BEAM` | A straight member, `width` by `depth`, `base` = its underside | `from`, `to` or a selected line |
-| `OPENING` | A door, window or void through a wall's full thickness | `wall`, `type`, `offset` or `at` a point, `width`, `height`, `sill` |
+| `OPENING` | A door, window or void through a wall's full thickness | `wall`, `type`, `offset` or `at` a point, `width`, `height`, `sill`, `layer`; a door draws its leaf and swing (`hinge: start\|end`, `swing: left\|right`) and a window its glass, unless `symbol: false` |
 
 All take `material`, `level`, `name` and `layer` (A-WALL, A-FLOR, S-COLS, S-BEAM; openings draw
 their footprint on A-DOOR, A-GLAZ, A-OPEN). From the menu or without parameters they ask for
@@ -109,10 +109,10 @@ hostile and truncated input.
 
 ## Not yet
 
-- Closed wall rings (draw one wall per side), arc walls, sloped or pitched elements: an element is a vertical extrusion.
+- Arc walls, sloped or pitched elements: an element is a vertical extrusion.
 - Stairs, roofs, curtain walls, families and parametric components, levels as objects, 3D views and sections generated from the model, schedules as drawing objects.
 - `IFCIN` reads non-extruded bodies as meshes (measured, not parametric); a product with no representation, and IFC roofs and other containers, are reported as not imported. A wall that is not a straight rectangle comes back as a polygon with no measured length.
 - `BUDGET` prices walls, slabs, columns and beams, not meshes. `BC3IN` ignores records other than `~V ~K ~C ~D ~T ~M` (measurements `~M` are read but not turned into quantities), and `BC3OUT` writes one chapter.
-- Door and window symbols: an opening draws its footprint only, and IFC doors and windows are written without their own geometry.
+- IFC doors and windows are written without their own geometry. A ring of walls is written with its courtyard as a profile with voids, which `IFCIN` reads as a polygon, not as a wall with its thickness.
 - A wall moved by stretching does not carry its opening footprints along (they are plain polylines).
 - One element holds 16 000 characters of definition (the DXF limit for extended data): a wall with hundreds of vertices and openings must be split.

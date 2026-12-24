@@ -17,8 +17,8 @@ resize() {
 }
 
 # The Linux hicolor icons are not made here: they sit on the Nodalix/Colloid app grid (224/256
-# tile, 16 px margin, 51.5 px radius, soft shadow), drawn by tools/nodalia-app-icon.py in
-# nodalix-icon-theme into hicolor/scalable/apps/dev.danielmiguelt.Forja.svg, and each PNG size is rendered from it.
+# tile, 16 px margin, 51.5 px radius, soft shadow), drawn by tools/app-icon in
+# nodalia-design into hicolor/scalable/apps/dev.danielmiguelt.Forja.svg, and each PNG size is rendered from it.
 resize "$SRC" 64 "$DIR/forja-64.png"
 resize "$SRC" 256 "$DIR/forja-256.png"
 

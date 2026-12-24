@@ -87,8 +87,74 @@ pub fn require_simple(what: &str, p: &[Vec2]) -> Result<()> {
     Ok(())
 }
 
-/// Counter-clockwise outline of a wall of `thickness` along `path`, corners mitred.
+/// Whether `path` ends where it starts: a ring of walls around a room or a building.
+pub fn is_ring(path: &[Vec2]) -> bool {
+    let (Some(a), Some(b)) = (path.first(), path.last()) else { return false };
+    path.len() >= 4 && a.near(*b, 1e-9 * a.x.abs().max(a.y.abs()).max(1.0))
+}
+
+/// The outer and the inner outline of a ring of walls, both counter-clockwise and mitred at every
+/// corner, starting at the corner where the path starts.
+pub fn ring_outlines(path: &[Vec2], thickness: f64) -> Result<(Vec<Vec2>, Vec<Vec2>)> {
+    let corners = path.get(..path.len().saturating_sub(1)).unwrap_or_default();
+    if corners.len() < 3 {
+        return Err(Error::Invalid("a ring of walls needs at least three corners".into()));
+    }
+    // Once more round, so the first corner is mitred with the walls on both its sides.
+    let mut round = vec![corners[corners.len() - 1]];
+    round.extend(corners.iter().copied());
+    round.push(corners[0]);
+    let (lefts, rights) = sides(&round, thickness)?;
+    let own = |v: Vec<Vec2>| v[1..=corners.len()].to_vec();
+    let (left, right) = (own(lefts), own(rights));
+    for side in [&left, &right] {
+        require_simple("the ring of walls", side)?;
+    }
+    let way = signed_area(corners);
+    // A face that runs against its wall has been pushed past the opposite one.
+    let edge = |v: &[Vec2], i: usize| v[(i + 1) % v.len()] - v[i];
+    let turned = |v: &[Vec2]| (0..corners.len()).any(|i| edge(v, i).dot(edge(corners, i)) <= 0.0);
+    if turned(&left) || turned(&right) {
+        return Err(Error::Geometry("the walls are thicker than the room they close".into()));
+    }
+    let turn = |mut v: Vec<Vec2>| {
+        if way < 0.0 {
+            // Backwards, keeping the corner it starts at.
+            v[1..].reverse();
+        }
+        v
+    };
+    Ok(if way > 0.0 { (turn(right), turn(left)) } else { (turn(left), turn(right)) })
+}
+
+/// A ring as one outline: around the outside, in along the first corner's mitre and back around
+/// the inside.
+fn keyhole(outer: Vec<Vec2>, inner: Vec<Vec2>) -> Vec<Vec2> {
+    let mut out = outer;
+    out.extend(out.first().copied());
+    let start = inner.first().copied();
+    out.extend(start);
+    out.extend(inner.into_iter().skip(1).rev());
+    out.extend(start);
+    out
+}
+
+/// Counter-clockwise outline of a wall of `thickness` along `path`, corners mitred. A path that
+/// ends where it starts is a ring: its outline goes round the outside and back round the inside.
 pub fn wall_outline(path: &[Vec2], thickness: f64) -> Result<Vec<Vec2>> {
+    if is_ring(path) {
+        let (outer, inner) = ring_outlines(path, thickness)?;
+        return Ok(keyhole(outer, inner));
+    }
+    let (lefts, rights) = sides(path, thickness)?;
+    let mut outline = rights;
+    outline.extend(lefts.into_iter().rev());
+    require_simple("the wall", &outline)?;
+    Ok(counter_clockwise(outline))
+}
+
+/// The points of both faces of a wall, left and right of the direction of `path`.
+fn sides(path: &[Vec2], thickness: f64) -> Result<(Vec<Vec2>, Vec<Vec2>)> {
     if path.len() < 2 {
         return Err(Error::Invalid("a wall needs at least two points".into()));
     }
@@ -128,10 +194,7 @@ pub fn wall_outline(path: &[Vec2], thickness: f64) -> Result<Vec<Vec2>> {
         lefts.push(*p + offset);
         rights.push(*p - offset);
     }
-    let mut outline = rights;
-    outline.extend(lefts.into_iter().rev());
-    require_simple("the wall", &outline)?;
-    Ok(counter_clockwise(outline))
+    Ok((lefts, rights))
 }
 
 /// Counter-clockwise rectangle of `width` by `depth` centred on `center`, turned by `rotation` radians.
@@ -176,6 +239,25 @@ pub fn project_along(path: &[Vec2], p: Vec2) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ring_of_walls_is_one_outline_with_the_area_of_its_walls() {
+        let v = Vec2::new;
+        for path in
+            [[v(0.0, 0.0), v(9.0, 0.0), v(9.0, 7.0), v(0.0, 7.0), v(0.0, 0.0)], [v(0.0, 0.0), v(0.0, 7.0), v(9.0, 7.0), v(9.0, 0.0), v(0.0, 0.0)]]
+        {
+            let (outer, inner) = ring_outlines(&path, 0.3).unwrap();
+            assert!((signed_area(&outer) - 9.3 * 7.3).abs() < 1e-9);
+            assert!((signed_area(&inner) - 8.7 * 6.7).abs() < 1e-9);
+            assert!(outer[0].near(v(-0.15, -0.15), 1e-12) && inner[0].near(v(0.15, 0.15), 1e-12));
+            let one = wall_outline(&path, 0.3).unwrap();
+            assert_eq!(one.len(), 10);
+            assert!((signed_area(&one) - 32.0 * 0.3).abs() < 1e-9);
+        }
+        // Thicker than the room, and a ring of two walls.
+        assert!(ring_outlines(&[v(0.0, 0.0), v(1.0, 0.0), v(1.0, 1.0), v(0.0, 1.0), v(0.0, 0.0)], 1.2).is_err());
+        assert!(wall_outline(&[v(0.0, 0.0), v(1.0, 0.0), v(0.0, 0.0)], 0.2).is_err());
+    }
 
     #[test]
     fn a_point_projects_onto_the_nearest_part_of_the_path() {

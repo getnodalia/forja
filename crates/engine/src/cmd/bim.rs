@@ -7,7 +7,7 @@
 //! Distances in parameters are in drawing units (`$INSUNITS`); defaults are metric sizes
 //! converted to them, and every report is in metres, square metres and cubic metres.
 
-use forja_bim::{Element, Form, Kind, Measure, Opening, OpeningKind, Price, Surcharges};
+use forja_bim::{Element, Form, Kind, Measure, Opening, OpeningKind, Price, Surcharges, Swing};
 use forja_doc::{EntityKind, Handle};
 use forja_geom::Vec2;
 use serde_json::{Value, json};
@@ -38,7 +38,7 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("wall", "Wall", run_wall)
             .menu(&["BIM", "Wall"])
-            .params("{path: [[x,y],...] | handle (or the selected polyline: straight segments only), thickness?: default 0.2 m, height?: default 2.8 m, base?: elevation (default 0), material?, level?, name?, layer?: default A-WALL} → {handle, length, volume, ...}: a wall along a centre line, mitred at corners")
+            .params("{path: [[x,y],...] | handle (or the selected polyline: straight segments only), thickness?: default 0.2 m, height?: default 2.8 m, base?: elevation (default 0), material?, level?, name?, layer?: default A-WALL} → {handle, length, volume, ...}: a wall along a centre line, mitred at corners; a path that ends where it starts (or a closed polyline) is a ring of walls around a room or a building")
             .interactive(|_| Ok(Box::new(Tool::new(Mode::Wall)))),
         CommandSpec::new("slab", "Slab", run_slab)
             .menu(&["BIM", "Slab"])
@@ -54,7 +54,7 @@ pub fn specs() -> Vec<CommandSpec> {
             .interactive(|_| Ok(Box::new(Tool::new(Mode::Beam)))),
         CommandSpec::new("opening", "Door, Window or Void", run_opening)
             .menu(&["BIM", "Opening"])
-            .params("{wall?: handle (default the selected wall), type?: \"door\"|\"window\"|\"void\" (default door), offset: distance along the wall to the opening's first edge | at: [x,y] a point beside the wall to centre it on, width?, height?: default door 0.9 x 2.1 m, window 1.2 x 1.2 m, void 1 x 1 m, sill?: default 0 (window 0.9 m), name?} → {handle, offset, openings}: cut through the wall's full thickness, deducted from its areas and volume; it must fit inside one straight segment and not overlap another opening")
+            .params("{wall?: handle (default the selected wall), type?: \"door\"|\"window\"|\"void\" (default door), offset: distance along the wall to the opening's first edge | at: [x,y] a point beside the wall to centre it on, width?, height?: default door 0.9 x 2.1 m, window 1.2 x 1.2 m, void 1 x 1 m, sill?: default 0 (window 0.9 m), name?, layer?: default A-DOOR, A-GLAZ or A-OPEN, hinge?: \"start\"|\"end\" (the door's edge that turns, along the wall; default start), swing?: \"left\"|\"right\" of the wall's direction (default left), symbol?: false to draw the footprint only} → {handle, symbol: [handles], offset, openings}: cut through the wall's full thickness, deducted from its areas and volume; it must fit inside one straight segment and not overlap another opening")
             .interactive(|_| Ok(Box::new(Tool::new(Mode::Opening)))),
         CommandSpec::new("qto", "Quantity Takeoff...", run_qto)
             .menu(&["BIM", "Quantity Takeoff..."])
@@ -143,6 +143,16 @@ fn handle_param(cmd: &str, p: &Value, key: &str) -> Result<Option<Handle>> {
     }
 }
 
+/// Whether parameter `key` is the second of its two words; the first is the default.
+fn one_of(cmd: &str, p: &Value, key: &str, words: [&str; 2]) -> Result<bool> {
+    match str_param(p, key) {
+        None => Ok(false),
+        Some(w) if w.eq_ignore_ascii_case(words[0]) => Ok(false),
+        Some(w) if w.eq_ignore_ascii_case(words[1]) => Ok(true),
+        Some(w) => Err(bad(cmd, format!("`{key}` `{w}`: use {} or {}", words[0], words[1]))),
+    }
+}
+
 /// What every element command shares.
 struct Attrs {
     material: String,
@@ -228,10 +238,9 @@ fn run_wall(s: &mut Session, p: &Value) -> Result<Value> {
         Some(path) => (path, 0.0),
         None => {
             let (pts, closed, z) = polyline_source("wall", s, p)?.ok_or_else(|| bad("wall", "give `path`, or select a polyline"))?;
-            if closed {
-                return Err(bad("wall", "a closed polyline is a ring of walls, which one wall cannot be: give it open, or draw one wall per side"));
-            }
-            (pts, z)
+            // A closed polyline is a ring of walls: the path comes back to where it starts.
+            let first = if closed { pts.first().copied() } else { None };
+            (pts.into_iter().chain(first).collect(), z)
         }
     };
     let thickness = opt_pos("wall", p, "thickness")?.unwrap_or_else(|| a.metric(DEFAULT_THICKNESS));
@@ -323,12 +332,16 @@ fn run_opening(s: &mut Session, p: &Value) -> Result<Value> {
         }
         _ => return Err(bad("opening", "give `offset` (distance along the wall) or `at` (a point to centre the opening on), not both")),
     };
+    let swing = Swing { far_hinge: one_of("opening", p, "hinge", ["start", "end"])?, right: one_of("opening", p, "swing", ["left", "right"])? };
+    let layer = str_param(p, "layer").map(|_| layer_param("opening", p, "layer", "")).transpose()?;
     let o = Opening { kind, name: opt_text("opening", p, "name")?, offset, width, height, sill };
     wall.openings.push(o.clone());
     wall.validate().map_err(|x| bad("opening", x.to_string()))?;
     codec::store(s, "opening", h, &wall)?;
-    let footprint = codec::draw_opening(s, &wall, &o)?;
-    Ok(json!({ "handle": footprint.hex(), "wall": h.hex(), "offset": offset, "openings": wall.openings.len() }))
+    let footprint = codec::draw_opening(s, &wall, &o, layer.as_deref())?;
+    let symbol = if bool_or(p, "symbol", true) { codec::draw_symbol(s, &wall, &o, swing, layer.as_deref())? } else { Vec::new() };
+    let symbol: Vec<String> = symbol.into_iter().map(|h| h.hex()).collect();
+    Ok(json!({ "handle": footprint.hex(), "symbol": symbol, "wall": h.hex(), "offset": offset, "openings": wall.openings.len() }))
 }
 
 // ---------- reports ----------

@@ -327,6 +327,17 @@ fn main() -> eframe::Result {
     if let Some(code) = forja_io::dwg_worker::serve_if_asked() {
         std::process::exit(code);
     }
+    // `forja --mcp`: an agent started this copy to reach the window that is open.
+    if nodalia_assistant::live::wanted() {
+        let code = nodalia_assistant::live::stdio("forja", "Forja").map_or_else(
+            |e| {
+                eprintln!("{e}");
+                1
+            },
+            |()| 0,
+        );
+        std::process::exit(code);
+    }
     forja_io::dwg_worker::use_own_worker();
     // First, so every start-up record is captured; see `logging`.
     let logger = logging::install();
@@ -428,6 +439,8 @@ fn main() -> eframe::Result {
         "Forja",
         options,
         Box::new(move |cc| {
+            // Number fields and sliders follow the system's decimal mark.
+            cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
             // Light work only: the window must be on screen at once. What needs time is `prepare`,
             // which runs behind the banner, and `build`, which follows it on this thread.
             let ctx = cc.egui_ctx.clone();
@@ -488,6 +501,7 @@ fn main() -> eframe::Result {
                 if let Some(dir) = &vars.config_dir {
                     app.enable_autosave(&dir.join("autosave"));
                     app.enable_update_check();
+                    app.enable_assistant();
                     // Startup LISP (acad.lsp, acaddoc.lsp) is read from `<settings>/support`; the
                     // folder is made so it is there to put them in.
                     let support = dir.join("support");

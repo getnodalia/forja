@@ -1997,3 +1997,9 @@
 	Enter visibility state to delete	Introduce el estado de visibilidad que se borra
 	Evaluate associated actions when parameter is edited by another action?	¿Evaluar las acciones asociadas cuando otra acción cambia el parámetro?
 	Display property in Properties palette?	¿Mostrar la propiedad en la paleta Propiedades?
+	Assistant	Asistente
+	Check Drawing	Revisar el dibujo
+	AI provider, model and API key	Proveedor de IA, modelo y clave de API
+	Your own agents over MCP	Tus propios agentes por MCP
+	The assistant is not available here.	El asistente no está disponible aquí.
+	Who answers in the chat, and whether your own agents may draw here.	Quién responde en el chat y si tus propios agentes pueden dibujar aquí.

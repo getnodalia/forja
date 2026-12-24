@@ -1843,3 +1843,5 @@
 	Enter visibility state to delete	輸入要刪除的可見性狀態
 	Evaluate associated actions when parameter is edited by another action?	當參數由另一動作編輯時是否評估關聯的動作？
 	Display property in Properties palette?	是否在「性質」選項板中顯示性質？
+	Assistant	助理
+	Check Drawing	檢查圖面

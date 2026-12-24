@@ -1,4 +1,5 @@
 mod animation_effects;
+mod assistant;
 mod block_authoring_ui;
 mod block_description_palette;
 mod chrome_geometry;

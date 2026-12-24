@@ -1605,6 +1605,8 @@
 	No saved states yet.	Aucun état enregistré pour le moment.
 	Restore these layer settings	Restaurer ces paramètres de calques
 	Save the layers as…	Enregistrer les calques sous…
+	Assistant	Assistant IA
+	Check Drawing	Contrôler le dessin
 	The colours, the size and the movement of the whole window.	Les couleurs, la taille et les mouvements de toute la fenêtre.
 	The language and the limits that suit you.	La langue et les limites qui vous conviennent.
 	What the wheel and the right button do over the drawing.	Ce que font la molette et le bouton droit sur le dessin.
@@ -1702,5 +1704,9 @@
 	Major grid line every	Ligne de grille principale toutes les
 	Start-up	Au démarrage
 	Takes effect the next time Forja starts	Prend effet au prochain démarrage de Forja
+	AI provider, model and API key	Fournisseur d’IA, modèle et clé API
+	Your own agents over MCP	Vos propres agents par MCP
+	The assistant is not available here.	L’assistant n’est pas disponible ici.
+	Who answers in the chat, and whether your own agents may draw here.	Qui répond dans la discussion, et si vos propres agents peuvent dessiner ici.
 	Opening {name}...	Ouverture de {name}...
 	Saving {name}...	Enregistrement de {name}...

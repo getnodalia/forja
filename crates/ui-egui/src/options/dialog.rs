@@ -22,11 +22,14 @@ use nodalia_theme::engineering::preferences::{self as prefs, Card, Cx};
 use nodalia_theme::{Accent, Mode};
 
 /// The pages: (id in the dialog name, label, icon).
-pub(super) const TABS: [(&str, &str, &str); 9] = [
+pub(super) const TABS: &[(&str, &str, &str)] = &[
     ("display", "Display", "appearance"),
     ("preferences", "User Preferences", "user"),
     ("mouse", "Mouse", "select"),
     ("profiles", "Profiles", "users"),
+    // The browser build has no assistant: no keychain and no sockets.
+    #[cfg(not(target_arch = "wasm32"))]
+    ("assistant", "Assistant", "sparkle"),
     ("canvas", "Drawing Area", "grid"),
     ("drafting", "Drafting", "osnap"),
     ("selection", "Selection", "select-objects"),
@@ -38,7 +41,7 @@ pub(super) const TABS: [(&str, &str, &str); 9] = [
 /// behaves, then what the drawing work needs.
 fn group(id: &str) -> &'static str {
     match id {
-        "display" | "preferences" | "mouse" | "profiles" => crate::tl!("Interface"),
+        "display" | "preferences" | "mouse" | "profiles" | "assistant" => crate::tl!("Interface"),
         _ => crate::tl!("Design"),
     }
 }
@@ -50,6 +53,7 @@ fn about(id: &str) -> &'static str {
         "preferences" => crate::tl!("The language and the limits that suit you."),
         "mouse" => crate::tl!("What the wheel and the right button do over the drawing."),
         "profiles" => crate::tl!("Your settings, kept for your account and ready to copy."),
+        "assistant" => crate::tl!("Who answers in the chat, and whether your own agents may draw here."),
         "canvas" => crate::tl!("The colours, the grid and the cursor of the drawing. The sample follows the settings."),
         "drafting" => crate::tl!("How points are found and marked while you draw."),
         "selection" => crate::tl!("How objects are picked and how the picked ones look."),
@@ -72,6 +76,8 @@ struct Page<'a> {
 /// Show the Options dialog (`name` is `"options"` or `"options:<page>"`).
 pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool) {
     let tab = name.strip_prefix("options:").and_then(|t| TABS.iter().find(|(id, ..)| *id == t)).map_or("display", |(id, ..)| *id);
+    #[cfg(not(target_arch = "wasm32"))]
+    let mut assistant = app.take_assistant();
     let mut page = Page { app, changes: Map::new(), toggles: Vec::new(), start: None };
     let mut next_tab = None;
     let mut close = false;
@@ -106,6 +112,8 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
                 "selection" => page.selection(ui, cx),
                 "effects" => page.effects(ui, cx),
                 "files" => page.files(ui, cx),
+                #[cfg(not(target_arch = "wasm32"))]
+                "assistant" => crate::assistant::preferences(assistant.as_mut(), ui, cx),
                 _ => page.display(ui, cx),
             });
         });
@@ -117,6 +125,8 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
         ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
     });
     let Page { changes, toggles, start, .. } = page;
+    #[cfg(not(target_arch = "wasm32"))]
+    app.put_assistant(assistant);
     if close || response.should_close() {
         *open = false;
     }

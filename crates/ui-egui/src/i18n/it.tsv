@@ -1613,6 +1613,8 @@ menu	Modify	Edita
 	No saved states yet.	Nessuno stato salvato.
 	Restore these layer settings	Ripristina queste impostazioni dei layer
 	Save the layers as…	Salva i layer come…
+	Assistant	Assistente
+	Check Drawing	Controlla disegno
 	The colours, the size and the movement of the whole window.	Colori, dimensioni e movimento di tutta la finestra.
 	The language and the limits that suit you.	La lingua e i limiti che preferisci.
 	What the wheel and the right button do over the drawing.	Cosa fanno la rotella e il tasto destro sul disegno.
@@ -1710,5 +1712,9 @@ menu	Modify	Edita
 	Major grid line every	Linea principale della griglia ogni
 	Start-up	All'avvio
 	Takes effect the next time Forja starts	Ha effetto al prossimo avvio di Forja
+	AI provider, model and API key	Fornitore di IA, modello e chiave API
+	Your own agents over MCP	I tuoi agenti tramite MCP
+	The assistant is not available here.	L’assistente non è disponibile qui.
+	Who answers in the chat, and whether your own agents may draw here.	Chi risponde nella chat e se i tuoi agenti possono disegnare qui.
 	Opening {name}...	Apertura di {name}...
 	Saving {name}...	Salvataggio di {name}...
