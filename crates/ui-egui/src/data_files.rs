@@ -41,7 +41,14 @@ pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value,
             Pick::Save(format!("{}.{ext}", stem.unwrap_or_else(|| "Drawing".into())))
         }
     };
-    app.pick_then(pick, move |app, path| app.run(&id, json!({ "path": path })))
+    app.pick_then(pick, move |app, path| {
+        // A large IFC takes seconds to read, so it is read off the window's thread.
+        #[cfg(not(target_arch = "wasm32"))]
+        if id == "ifcin" {
+            return app.import_ifc(path);
+        }
+        app.run(&id, json!({ "path": path }))
+    })
 }
 
 #[cfg(test)]

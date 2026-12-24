@@ -662,10 +662,46 @@ fn read_text(cmd: &str, p: &Value) -> Result<String> {
     })
 }
 
+/// An IFC file read ahead of IFCIN, away from the session (a large one takes seconds to read).
+/// IFCIN given the same path draws it instead of reading the file again.
+pub struct StagedIfc {
+    path: String,
+    metres: f64,
+    imported: Result<forja_bim::ifc::Imported>,
+}
+
+impl StagedIfc {
+    /// Read and decode `path` for a drawing of `metres` per unit ([`ifc_scale`]). A failure is
+    /// kept, and IFCIN reports it.
+    pub fn read(path: &str, metres: f64) -> StagedIfc {
+        let imported = parse_ifc(&json!({ "path": path }), metres);
+        StagedIfc { path: path.to_string(), metres, imported }
+    }
+}
+
+/// Metres per unit of the active drawing, which [`StagedIfc::read`] needs.
+pub fn ifc_scale(s: &Session) -> Result<f64> {
+    metres_per_unit(s)
+}
+
+/// Hand a file read ahead to the next IFCIN.
+pub fn stage_ifc(s: &mut Session, staged: StagedIfc) {
+    s.staged_ifc = Some(staged);
+}
+
+fn parse_ifc(p: &Value, metres: f64) -> Result<forja_bim::ifc::Imported> {
+    let text = read_text("ifcin", p)?;
+    forja_bim::ifc::read(&text, metres).map_err(|e| bad("ifcin", e.to_string()))
+}
+
 fn run_ifcin(s: &mut Session, p: &Value) -> Result<Value> {
     let k = metres_per_unit(s)?;
-    let text = read_text("ifcin", p)?;
-    let imported = forja_bim::ifc::read(&text, k).map_err(|e| bad("ifcin", e.to_string()))?;
+    // Taken whatever this call asks for: a file read ahead is good for one IFCIN only.
+    let staged = s.staged_ifc.take().filter(|f| str_param(p, "path") == Some(f.path.as_str()) && f.metres == k);
+    let imported = match staged {
+        Some(f) => f.imported,
+        None => parse_ifc(p, k),
+    }?;
     let mut handles = Vec::with_capacity(imported.elements.len());
     for e in &imported.elements {
         handles.push(codec::draw(s, "ifcin", e, None)?.hex());

@@ -56,6 +56,8 @@ pub mod gpu;
 pub mod grip_dyn;
 pub mod i18n;
 pub mod icons;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod importing;
 pub mod keys;
 pub mod layers;
 pub mod managers;
@@ -327,6 +329,9 @@ pub struct CadApp {
     pub status: Option<(String, f64)>,
     /// Drawings being read on worker threads ([`opening`]).
     pub opening: opening::Opening,
+    /// IFC files being read on worker threads ([`importing`]).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub importing: importing::Importing,
     /// The thumbnails Home shows for templates and recent drawings ([`home`]).
     pub home_thumbs: home::Thumbs,
     pub integrated_titlebar: bool,
@@ -436,6 +441,8 @@ impl CadApp {
             cmd: cmdline::CmdLine::default(),
             status: None,
             opening: opening::Opening::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            importing: importing::Importing::default(),
             home_thumbs: home::Thumbs::default(),
             integrated_titlebar: false,
             ndl_window_chrome: false,
@@ -866,6 +873,13 @@ impl CadApp {
         }
     }
 
+    fn importing_busy(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        return self.importing.busy();
+        #[cfg(target_arch = "wasm32")]
+        false
+    }
+
     /// Load a LISP file: its routine runs and may wait for the user (APPLOAD typed or from the
     /// menu runs this way too).
     fn load_lisp(&mut self, name: &str, text: &str) {
@@ -970,6 +984,8 @@ impl CadApp {
         self.finish_pick(ctx);
         self.finish_opening();
         self.finish_saving();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.finish_importing();
         // Finishing an open switches to the new drawing.
         capture::note_identity(self, ctx);
         capture::drain(self, ctx);
@@ -1002,7 +1018,7 @@ impl CadApp {
         if !self.synthetic.is_empty() || self.synthetic_injected {
             request_paint_while_hidden(ctx);
         }
-        if self.session.lisp_busy() || self.opening.busy() || self.saving() {
+        if self.session.lisp_busy() || self.opening.busy() || self.saving() || self.importing_busy() {
             request_paint_while_hidden(ctx);
         }
         capture::request_hidden_paint(self, ctx);
@@ -1228,6 +1244,8 @@ impl CadApp {
             }
         });
         self.opening.show(ui.ctx());
+        #[cfg(not(target_arch = "wasm32"))]
+        self.importing.show(ui.ctx());
         saving::show(self, ui.ctx());
         #[cfg(not(target_arch = "wasm32"))]
         updates_ui::show(self, ui.ctx());

@@ -6,6 +6,7 @@ mod annotate;
 mod array;
 mod audit;
 mod bim;
+pub use bim::{StagedIfc, ifc_scale, stage_ifc};
 pub(crate) mod blocks;
 mod civil;
 pub mod clipboard;
