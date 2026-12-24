@@ -109,7 +109,7 @@ fn title_bar(app: &mut CadApp, ui: &mut egui::Ui, row: Rect) {
     } else {
         0.0
     };
-    let app_icon = crate::about::icon(ui.ctx());
+    let app_icon = crate::about::icon(ui.ctx(), 24.0);
     let bar = TitleBar {
         app: "Forja",
         icon: app_icon.as_ref().map(egui::TextureHandle::id),
@@ -574,7 +574,7 @@ pub fn start_page(app: &mut CadApp, ui: &mut egui::Ui) {
         .zip(shots.iter().chain(std::iter::repeat(&None)))
         .map(|((name, folder, when), thumbnail)| RecentDocument { name, folder, when, icon: "line", thumbnail: *thumbnail })
         .collect();
-    let icon = crate::about::icon(ui.ctx());
+    let icon = crate::about::icon(ui.ctx(), 52.0);
     let version = crate::tf!("Version {version}", version = env!("CARGO_PKG_VERSION"));
     let (mut card, mut recent, mut template) = (None, None, None);
     let picked = office::file_view(ui, &home, &nav, |ui| {
