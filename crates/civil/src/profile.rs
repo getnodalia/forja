@@ -150,7 +150,7 @@ impl Profile {
                 let c = (*c)?;
                 let len = c.evc - c.bvc;
                 let change = (c.g2 - c.g1).abs() * 100.0;
-                let k = (change > 1e-12).then(|| len / change);
+                let k = (change > 1e-12).then_some(len / change);
                 Some(CurveInfo {
                     pvi: i,
                     bvc_station: c.bvc,
