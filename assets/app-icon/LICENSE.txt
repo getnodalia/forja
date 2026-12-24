@@ -1,12 +1,10 @@
 Forja app icon (every file in this directory).
 
-The icon is a drawing of Gustave Eiffel in flat tones, after the portrait below. It belongs to the Nodalia icon family: one historical figure per app.
+The icon is the face of Gustave Eiffel, an original drawing by Nodalia written in code in
+nodalia-design's packages/app-icon. No portrait or other picture is traced or copied. It belongs
+to the Nodalia icon family: one historical figure per app.
 
-Source portrait: "Gustave Eiffel 1888 Nadar2.jpg" by Nadar (1888), from Wikimedia Commons
-(https://commons.wikimedia.org/wiki/File:Gustave_Eiffel_1888_Nadar2.jpg). Status of the source:
-public domain.
-
-The derived icon is licensed like the rest of the project, under either of
+The drawing is licensed like the rest of the project, under either of
 
   * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
   * MIT license (https://opensource.org/licenses/MIT)
