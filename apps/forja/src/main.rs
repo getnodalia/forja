@@ -301,11 +301,6 @@ const WINDOW_KEY: &str = "window";
 /// Stencil bits of the window's render pass (see `NativeOptions::stencil_buffer`).
 const STENCIL_BITS: u8 = 8;
 
-#[cfg(target_os = "macos")]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/forja-macos-512.png");
-#[cfg(not(target_os = "macos"))]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/forja-256.png");
-
 /// The loading banner's background: a photograph of the Eiffel Tower (1890s),
 /// public domain; see `ATTRIBUTION.md`.
 const SPLASH_BACKDROP_JPG: &[u8] = include_bytes!("../../../assets/splash/forja.jpg");
@@ -313,8 +308,10 @@ const SPLASH_BACKDROP_JPG: &[u8] = include_bytes!("../../../assets/splash/forja.
 const WORKSPACE_FILE: &str = "workspace.json";
 const SPLASH_CREDIT: &str = "Eiffel Tower, 1890s";
 
-fn app_icon() -> Option<egui::IconData> {
-    eframe::icon_data::from_png_bytes(APP_ICON_PNG).map_err(|e| log::warn!("app icon: {e}")).ok()
+/// The app's icon, in the drawing the person chose in Preferences (La cara until they do). The
+/// macOS and Windows bundles carry the official one in `assets/app-icon`.
+fn app_icon(config_dir: Option<std::path::PathBuf>) -> nodalia_app_icon::Chooser {
+    nodalia_app_icon::Chooser::load(&nodalia_app_icon::apps::FORJA, config_dir)
 }
 
 fn version_string() -> String {
@@ -389,9 +386,8 @@ fn main() -> eframe::Result {
         wgpu_options: eframe::egui_wgpu::WgpuConfiguration::default().with_surface_config(surface),
         ..window_options(restores_window())
     };
-    if let Some(icon) = app_icon() {
-        options.viewport = options.viewport.with_icon(icon);
-    }
+    let icon = app_icon(vars.config_dir.clone());
+    options.viewport = options.viewport.with_icon(icon.window_icon());
     // Before eframe creates the wgpu instance: default Windows to DirectX 12 with FXC (see graphics.rs).
     #[cfg(target_os = "windows")]
     graphics::configure(&mut options, eframe::wgpu::Backends::from_env(), eframe::wgpu::Dx12Compiler::from_env());
@@ -441,6 +437,9 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             // Number fields and sliders follow the system's decimal mark.
             cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
+            if let Err(e) = icon.install(&cc.egui_ctx) {
+                log::warn!("the app icon was not shown in the system: {e}");
+            }
             // Light work only: the window must be on screen at once. What needs time is `prepare`,
             // which runs behind the banner, and `build`, which follows it on this thread.
             let ctx = cc.egui_ctx.clone();
@@ -611,8 +610,9 @@ fn loading_banner(ctx: &egui::Context, theme: egui::Theme, language: &'static st
     );
     let mut splash = nodalia_splash::Splash::new("Forja", forja_engine::build_version(), colors)
         .with_status(i18n::tr(language, "Starting"))
-        .with_home(config_dir, &[WORKSPACE_FILE], language);
-    if let Some(icon) = app_icon() {
+        .with_home(config_dir.clone(), &[WORKSPACE_FILE], language);
+    let icon = app_icon(config_dir).picture(256);
+    if icon.width > 0 {
         splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);
     }
     match image::load_from_memory_with_format(SPLASH_BACKDROP_JPG, image::ImageFormat::Jpeg) {

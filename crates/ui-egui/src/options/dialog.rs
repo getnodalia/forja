@@ -285,6 +285,19 @@ impl Page<'_> {
                 self.set("animations", a.as_str());
             }
         });
+        // The web build installs no icon to choose.
+        if nodalia_app_icon::installed(ui.ctx()) {
+            let language = self.app.language();
+            let title = nodalia_app_icon::texts(language).title;
+            cx.block(ui, title, |ui| {
+                let ink = nodalia_theme::for_egui::color(cx.look().palette.text_primary);
+                let font = nodalia_theme::engineering::panel_title();
+                ui.add_space(18.0);
+                ui.label(egui::RichText::new(title).font(font).color(ink));
+                ui.add_space(6.0);
+                nodalia_app_icon::preferences(ui, language);
+            });
+        }
         cx.section(ui, crate::tl!("Command Line"), |ui| {
             let mut lines = self.app.ui.history_lines;
             let words = (crate::tl!("Command line history"), crate::tl!("Lines of earlier commands above the one you type"));

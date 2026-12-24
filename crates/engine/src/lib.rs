@@ -93,6 +93,8 @@ pub struct Session {
     pub(crate) saves: Vec<cmd::file::save_job::Running>,
     /// The writes that ended since the interface last asked.
     pub(crate) saves_ended: Vec<cmd::file::save_job::Ended>,
+    /// An IFC file read ahead of IFCIN ([`cmd::StagedIfc`]).
+    pub(crate) staged_ifc: Option<cmd::StagedIfc>,
     pub settings: Settings,
     pub running: Option<Running>,
     /// How many commands were started, nested transparent ones left out.
@@ -194,6 +196,7 @@ impl Session {
             save_in_background: false,
             saves: Vec::new(),
             saves_ended: Vec::new(),
+            staged_ifc: None,
             settings: Settings::default(),
             running: None,
             commands_started: 0,

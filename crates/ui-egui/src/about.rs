@@ -12,7 +12,6 @@ use crate::ndl_window;
 const WEBSITE: &str = "https://getnodalia.com/forja";
 const GITHUB: &str = "https://github.com/getnodalia/forja";
 const ISSUES: &str = "https://github.com/getnodalia/forja/issues";
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/dev.danielmiguelt.Forja.png");
 
 pub fn show(ctx: &egui::Context, open: &mut bool) {
     let look = eng::about_look(&Look::new(crate::theme::ndl_palette()));
@@ -42,10 +41,9 @@ pub fn show(ctx: &egui::Context, open: &mut bool) {
                 links: &links,
                 footer: crate::tl!("Open source. No telemetry."),
             };
-            let icon = icon(ui.ctx());
             let page = ndl::page(ui, &look, &info, |ui, rect: Rect| {
-                if let Some(icon) = &icon {
-                    egui::Image::new(icon).fit_to_exact_size(rect.size()).paint_at(ui, rect);
+                if let Some(icon) = icon(ui.ctx(), rect.width()) {
+                    egui::Image::new(&icon).fit_to_exact_size(rect.size()).paint_at(ui, rect);
                 }
             });
             if let Some(i) = page.picked {
@@ -65,18 +63,7 @@ pub fn show(ctx: &egui::Context, open: &mut bool) {
     }
 }
 
-/// The app icon as a texture, decoded once.
-pub(crate) fn icon(ctx: &egui::Context) -> Option<TextureHandle> {
-    let id = egui::Id::unique("about_icon_texture");
-    if let Some(t) = ctx.data(|d| d.get_temp::<TextureHandle>(id)) {
-        return Some(t);
-    }
-    let rgba = image::load_from_memory(ICON_PNG).ok()?.to_rgba8();
-    let size = [rgba.width() as usize, rgba.height() as usize];
-    let image = egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
-    // Mipmaps: the title bar draws it at 24 points, far below its 128 pixels.
-    let options = egui::TextureOptions { mipmap_mode: Some(egui::TextureFilter::Linear), ..egui::TextureOptions::LINEAR };
-    let texture = ctx.load_texture("about_icon", image, options);
-    ctx.data_mut(|d| d.insert_temp(id, texture.clone()));
-    Some(texture)
+/// The app icon at `points`, drawn at that size so it stays sharp; made once per size.
+pub(crate) fn icon(ctx: &egui::Context, points: f32) -> Option<TextureHandle> {
+    nodalia_app_icon::texture(ctx, &nodalia_app_icon::apps::FORJA, nodalia_app_icon::Style::Face, points)
 }
