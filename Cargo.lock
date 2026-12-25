@@ -3296,8 +3296,8 @@ source = "git+https://github.com/getnodalia/foundation?rev=a6eb9c3d814ac584f0372
 
 [[package]]
 name = "nodalia-docpath"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=65a463571dd29bc67bee88b9c096b96888c2c3c3#65a463571dd29bc67bee88b9c096b96888c2c3c3"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-dwg"

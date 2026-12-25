@@ -42,7 +42,7 @@ nodalia-jsonrpc = { git = "https://github.com/getnodalia/foundation", rev = "86a
 # default-features = false: the geometry reader (`paths`) pulls in Pluma-class path crates and Forja does not use it.
 nodalia-svg = { git = "https://github.com/getnodalia/foundation", rev = "83c36c038523c3ddf232ccf8b87bac3ff0085f7b", default-features = false }
 # Which paths stored in a drawing (xrefs, data links) may be opened.
-nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "65a463571dd29bc67bee88b9c096b96888c2c3c3" }
+nodalia-docpath = { version = "1.0.0", git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
 nodalia-proof = { version = "=0.1.0", git = "https://github.com/getnodalia/foundation", rev = "cc4a0d8d7e54ccbc4de8858d813129011336eaad" }
 # PDF writing (krilla) for plots, and reading them back in tests. The root patches below pin
 # nodalia-pdf's patched backends to the same revision (Cargo ignores dependency-local patches).
