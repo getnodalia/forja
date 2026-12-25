@@ -1781,6 +1781,7 @@ dependencies = [
 name = "forja-dwg"
 version = "0.23.0"
 dependencies = [
+ "nodalia-codepage 1.0.0",
  "nodalia-dwg",
 ]
 
@@ -3290,6 +3291,11 @@ source = "git+https://github.com/getnodalia/foundation?rev=053092695bc2468a4eee4
 name = "nodalia-codepage"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=a6eb9c3d814ac584f03725b2a0b1dabf70655b2d#a6eb9c3d814ac584f03725b2a0b1dabf70655b2d"
+
+[[package]]
+name = "nodalia-codepage"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
 [[package]]
 name = "nodalia-docpath"

@@ -13,8 +13,10 @@ work in progress and **not wired into Forja yet**: the app still opens and saves
 - The entities **LINE, CIRCLE, ARC, POINT, ELLIPSE, RAY and XLINE**, with their layer handle, colour, linetype scale,
   invisibility and lineweight.
 - **Layers** (the layer table entries): name, frozen, off, locked, frozen in new viewports, plots,
-  line weight and colour. `Drawing::layer_of` resolves an entity's layer. Names are recovered exactly
-  for UTF-8 and Latin-1 text; the code page is not applied yet.
+  line weight and colour. `Drawing::layer_of` resolves an entity's layer. Text, layers, blocks and classes accept UTF-8 and
+  resolve Unicode escapes, including surrogate pairs. When a byte string is not UTF-8 and
+  the header index is 30, use nodalia-codepage for Windows-1252. Other indices keep the
+  Latin-1 fallback. A valid UTF-8 byte sequence is ambiguous in a single-byte file.
 - **TEXT** (insertion and alignment points, height, rotation, oblique angle, width factor, text,
   generation and alignment codes, style handle), **LWPOLYLINE** (vertices, bulges, widths, closed,
   constant width, elevation) and **INSERT** (position, scale, rotation, block handle).

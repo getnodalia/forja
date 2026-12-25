@@ -439,14 +439,6 @@ fn read_stream(bits: &mut Bits<'_>, h: &Header, p: &Prefix) -> Result<Stream> {
     Ok(Stream { owner, layer })
 }
 
-/// Text from a file, in UTF-8 when it is valid and Latin-1 otherwise.
-fn text_of(raw: Vec<u8>) -> String {
-    match String::from_utf8(raw) {
-        Ok(s) => s,
-        Err(e) => e.into_bytes().into_iter().map(char::from).collect(),
-    }
-}
-
 /// A handle from the entity-specific part of the stream, resolved against the entity.
 fn entity_handle(bits: &mut Bits<'_>, own: u64) -> Result<u64> {
     let (code, value) = bits.handle()?;
@@ -454,14 +446,19 @@ fn entity_handle(bits: &mut Bits<'_>, own: u64) -> Result<u64> {
 }
 
 /// Decode one object. Types this reader does not know are reported as [`Decoded::Skipped`].
-pub fn decode(data: &[u8], at: ObjectRef, _classes: &[Class]) -> Result<Decoded> {
+pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class]) -> Result<Decoded> {
+    decode_with_page(data, at, classes, 0)
+}
+
+/// Decode with the code page index from the enclosing R2000 container.
+pub fn decode_with_page(data: &[u8], at: ObjectRef, _classes: &[Class], page: u16) -> Result<Decoded> {
     let body = body(data, at)?;
     let (h, mut bits) = header(body, at.handle)?;
     if h.code == 51 {
-        return decode_layer(&h, bits).map(Decoded::Layer);
+        return decode_layer(&h, bits, page).map(Decoded::Layer);
     }
     if h.code == 49 {
-        return decode_block(&h, bits).map(Decoded::Block);
+        return decode_block(&h, bits, page).map(Decoded::Block);
     }
     if !matches!(h.code, 1 | 7 | 17 | 18 | 19 | 27 | 35 | 40 | 41 | 77) {
         return Ok(Decoded::Skipped(h.code));
@@ -496,7 +493,7 @@ pub fn decode(data: &[u8], at: ObjectRef, _classes: &[Class]) -> Result<Decoded>
             start_angle: fields.bd()?,
             end_angle: fields.bd()?,
         },
-        1 => Kind::Text(read_text(&mut fields)?),
+        1 => Kind::Text(read_text(&mut fields, page)?),
         7 => Kind::Insert(read_insert(&mut fields)?),
         // ODA DWG specification, sections 20.4.39, 20.4.42 and 20.4.43.
         // Ellipse extrusion is an explicit 3BD, not the compressed BE of a circle.
@@ -554,13 +551,13 @@ pub fn decode(data: &[u8], at: ObjectRef, _classes: &[Class]) -> Result<Decoded>
 
 /// Decode a LAYER object: the common object data, the name, then a packed flags short (bit 0
 /// frozen, 1 off, 2 frozen in new viewports, 3 locked, 4 plots, 5-9 line weight) and the colour.
-fn decode_layer(h: &Header, mut bits: Bits<'_>) -> Result<Layer> {
+fn decode_layer(h: &Header, mut bits: Bits<'_>, page: u16) -> Result<Layer> {
     skip_extended_data(&mut bits)?;
     let reactors = bits.bl()?;
     if reactors > MAX_LISTED {
         return Err(Error::TooLarge("reactor list"));
     }
-    let name = text_of(bits.text()?);
+    let name = crate::strings::decode(bits.text()?, page);
     bits.bit()?; // the "64" flag: set when something refers to the layer
     bits.bs()?; // external reference index
     bits.bit()?; // depends on an external reference
@@ -580,7 +577,7 @@ fn decode_layer(h: &Header, mut bits: Bits<'_>) -> Result<Layer> {
 }
 
 /// The data of a TEXT entity: flags say which fields are present, the rest take their defaults.
-fn read_text(f: &mut Bits<'_>) -> Result<Text> {
+fn read_text(f: &mut Bits<'_>, page: u16) -> Result<Text> {
     let flags = f.rc()?;
     let elevation = if flags & 0x01 == 0 { f.rd()? } else { 0.0 };
     let (ix, iy) = (f.rd()?, f.rd()?);
@@ -596,7 +593,7 @@ fn read_text(f: &mut Bits<'_>) -> Result<Text> {
     let rotation = if flags & 0x08 == 0 { f.rd()? } else { 0.0 };
     let height = f.rd()?;
     let width_factor = if flags & 0x10 == 0 { f.rd()? } else { 1.0 };
-    let value = text_of(f.text()?);
+    let value = crate::strings::decode(f.text()?, page);
     let generation = if flags & 0x20 == 0 { f.bs()? } else { 0 };
     let horizontal = if flags & 0x40 == 0 { f.bs()? } else { 0 };
     let vertical = if flags & 0x80 == 0 { f.bs()? } else { 0 };
@@ -685,13 +682,13 @@ const EMPTY_COMMON: Common =
     Common { handle: 0, layer: None, owner: None, paper_space: false, color: 256, ltype_scale: 1.0, invisible: false, lineweight: 0 };
 
 /// Decode a BLOCK_HEADER object: the common object data, then the name and a few flags.
-fn decode_block(h: &Header, mut bits: Bits<'_>) -> Result<Block> {
+fn decode_block(h: &Header, mut bits: Bits<'_>, page: u16) -> Result<Block> {
     skip_extended_data(&mut bits)?;
     let reactors = bits.bl()?;
     if reactors > MAX_LISTED {
         return Err(Error::TooLarge("reactor list"));
     }
-    let name = text_of(bits.text()?);
+    let name = crate::strings::decode(bits.text()?, page);
     bits.bit()?; // the "64" flag
     bits.bs()?; // external reference index
     bits.bit()?; // depends on an external reference

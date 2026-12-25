@@ -145,7 +145,7 @@ impl Container {
         let vars = find(SectionKind::Header).ok_or(Error::Invalid("no header variables section"))?;
         check_sized(data, vars, &VARS_START, &VARS_END, "header variables")?;
         let classes_loc = find(SectionKind::Classes).ok_or(Error::Invalid("no class section"))?;
-        let classes = read_classes(data, classes_loc)?;
+        let classes = read_classes(data, classes_loc, codepage)?;
         let map = find(SectionKind::ObjectMap).ok_or(Error::Invalid("no object map"))?;
         let objects = read_object_map(data, map)?;
         Ok(Container { codepage, sections, classes, objects })
@@ -173,11 +173,7 @@ fn check_sized<'a>(data: &'a [u8], loc: Locator, start: &[u8; 16], end: &[u8; 16
     Ok(body)
 }
 
-fn lossy(b: Vec<u8>) -> String {
-    String::from_utf8_lossy(&b).into_owned()
-}
-
-fn read_classes(data: &[u8], loc: Locator) -> Result<Vec<Class>> {
+fn read_classes(data: &[u8], loc: Locator, page: u16) -> Result<Vec<Class>> {
     let body = check_sized(data, loc, &CLASSES_START, &CLASSES_END, "class section")?;
     let mut bits = Bits::new(body);
     let mut classes = Vec::new();
@@ -185,9 +181,9 @@ fn read_classes(data: &[u8], loc: Locator) -> Result<Vec<Class>> {
     while bits.remaining() >= 16 && classes.len() < MAX_CLASSES {
         let number = bits.bs()?;
         let proxy_flags = bits.bs()?;
-        let application = lossy(bits.text()?);
-        let cpp_name = lossy(bits.text()?);
-        let dxf_name = lossy(bits.text()?);
+        let application = crate::strings::decode(bits.text()?, page);
+        let cpp_name = crate::strings::decode(bits.text()?, page);
+        let dxf_name = crate::strings::decode(bits.text()?, page);
         let _was_zombie = bits.bit()?;
         let item = bits.bs()?;
         classes.push(Class { number, proxy_flags, application, cpp_name, dxf_name, is_entity: item == 0x1F2 });

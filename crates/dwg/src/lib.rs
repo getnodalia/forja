@@ -12,6 +12,7 @@ pub mod crc;
 pub mod error;
 pub mod file;
 pub mod object;
+mod strings;
 
 pub use error::{Error, Result};
 
@@ -74,7 +75,7 @@ pub fn read(bytes: &[u8]) -> Result<Drawing> {
     let container = file::Container::parse(bytes)?;
     let mut drawing = Drawing { codepage: container.codepage, classes: container.classes.clone(), ..Drawing::default() };
     for at in &container.objects {
-        match object::decode(bytes, *at, &container.classes) {
+        match object::decode_with_page(bytes, *at, &container.classes, container.codepage) {
             Ok(Decoded::Entity(e)) => drawing.entities.push(e),
             Ok(Decoded::Layer(l)) => {
                 drawing.layers.insert(l.handle, l);
