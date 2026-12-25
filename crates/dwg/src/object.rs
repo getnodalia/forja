@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Objects of a 2000-format file: the common header, the type table and the objects decoded so
-//! far (LINE, CIRCLE, ARC, POINT, TEXT, LWPOLYLINE and INSERT entities, layers and block headers).
+//! far (lines, curves, points, text, inserts, layers and block headers).
 
 use crate::bits::Bits;
 use crate::crc::{SECTION_SEED, crc16};
@@ -175,6 +175,13 @@ pub enum Entity {
     Circle { common: Common, center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3] },
     /// A circular arc (angles in radians, counter-clockwise).
     Arc { common: Common, center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3], start_angle: f64, end_angle: f64 },
+    /// A complete or partial ellipse. Center and semi-major vector are in world
+    /// coordinates. The two parameters are eccentric anomalies in radians.
+    Ellipse { common: Common, center: [f64; 3], major_axis: [f64; 3], extrusion: [f64; 3], ratio: f64, start: f64, end: f64 },
+    /// A construction ray with an unbounded positive parameter.
+    Ray { common: Common, origin: [f64; 3], direction: [f64; 3] },
+    /// A construction line unbounded in both directions.
+    XLine { common: Common, origin: [f64; 3], direction: [f64; 3] },
     /// A point.
     Point { common: Common, position: [f64; 3], thickness: f64, extrusion: [f64; 3], x_axis_angle: f64 },
     /// A single line of text.
@@ -311,6 +318,7 @@ impl Entity {
     pub fn common(&self) -> &Common {
         match self {
             Entity::Line { common, .. } | Entity::Circle { common, .. } | Entity::Arc { common, .. } | Entity::Point { common, .. } => common,
+            Entity::Ellipse { common, .. } | Entity::Ray { common, .. } | Entity::XLine { common, .. } => common,
             Entity::Text(t) => &t.common,
             Entity::LwPolyline(p) => &p.common,
             Entity::Insert(i) => &i.common,
@@ -455,11 +463,13 @@ pub fn decode(data: &[u8], at: ObjectRef, _classes: &[Class]) -> Result<Decoded>
     if h.code == 49 {
         return decode_block(&h, bits).map(Decoded::Block);
     }
-    if !matches!(h.code, 1 | 7 | 17 | 18 | 19 | 27 | 77) {
+    if !matches!(h.code, 1 | 7 | 17 | 18 | 19 | 27 | 35 | 40 | 41 | 77) {
         return Ok(Decoded::Skipped(h.code));
     }
     let p = read_prefix(&mut bits)?;
-    let mut fields = bits.clone();
+    // The following handle stream is not a continuation of a short geometry payload.
+    let remaining = h.data_bits.checked_sub(bits.pos()).ok_or(Error::Invalid("entity data boundary"))?;
+    let mut fields = bits.limited(remaining);
     let entity = match h.code {
         19 => {
             let z_zero = fields.bit()?;
@@ -488,6 +498,21 @@ pub fn decode(data: &[u8], at: ObjectRef, _classes: &[Class]) -> Result<Decoded>
         },
         1 => Kind::Text(read_text(&mut fields)?),
         7 => Kind::Insert(read_insert(&mut fields)?),
+        // ODA DWG specification, sections 20.4.39, 20.4.42 and 20.4.43.
+        // Ellipse extrusion is an explicit 3BD, not the compressed BE of a circle.
+        35 => {
+            let center = coordinates(&mut fields)?;
+            let major_axis = direction(&mut fields)?;
+            let extrusion = direction(&mut fields)?;
+            let ratio = fields.bd()?;
+            let start = fields.bd()?;
+            let end = fields.bd()?;
+            if !(ratio > 0.0 && ratio <= 1.0 && start.is_finite() && end.is_finite()) {
+                return Err(Error::Invalid("ellipse parameters"));
+            }
+            Kind::Ellipse { center, major_axis, extrusion, ratio, start, end }
+        }
+        40 | 41 => Kind::Construction { origin: coordinates(&mut fields)?, direction: direction(&mut fields)? },
         77 => Kind::LwPolyline(read_lwpolyline(&mut fields)?),
         _ => Kind::Point { position: fields.bd3()?, thickness: fields.bt()?, extrusion: fields.be()?, x_axis_angle: fields.bd()? },
     };
@@ -518,6 +543,11 @@ pub fn decode(data: &[u8], at: ObjectRef, _classes: &[Class]) -> Result<Decoded>
         Kind::Arc { center, radius, thickness, extrusion, start_angle, end_angle } => {
             Entity::Arc { common, center, radius, thickness, extrusion, start_angle, end_angle }
         }
+        Kind::Ellipse { center, major_axis, extrusion, ratio, start, end } => {
+            Entity::Ellipse { common, center, major_axis, extrusion, ratio, start, end }
+        }
+        Kind::Construction { origin, direction } if h.code == 40 => Entity::Ray { common, origin, direction },
+        Kind::Construction { origin, direction } => Entity::XLine { common, origin, direction },
         Kind::Point { position, thickness, extrusion, x_axis_angle } => Entity::Point { common, position, thickness, extrusion, x_axis_angle },
     }))
 }
@@ -672,6 +702,8 @@ fn decode_block(h: &Header, mut bits: Bits<'_>) -> Result<Block> {
 }
 
 enum Kind {
+    Ellipse { center: [f64; 3], major_axis: [f64; 3], extrusion: [f64; 3], ratio: f64, start: f64, end: f64 },
+    Construction { origin: [f64; 3], direction: [f64; 3] },
     Text(Text),
     Insert(Insert),
     LwPolyline(LwPolyline),
@@ -679,4 +711,20 @@ enum Kind {
     Circle { center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3] },
     Arc { center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3], start_angle: f64, end_angle: f64 },
     Point { position: [f64; 3], thickness: f64, extrusion: [f64; 3], x_axis_angle: f64 },
+}
+
+fn coordinates(bits: &mut Bits<'_>) -> Result<[f64; 3]> {
+    let point = bits.bd3()?;
+    if !point.iter().all(|v| v.is_finite()) {
+        return Err(Error::Invalid("non-finite coordinate"));
+    }
+    Ok(point)
+}
+
+fn direction(bits: &mut Bits<'_>) -> Result<[f64; 3]> {
+    let vector = coordinates(bits)?;
+    if vector == [0.0; 3] {
+        return Err(Error::Invalid("zero direction vector"));
+    }
+    Ok(vector)
 }
