@@ -102,7 +102,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, l: &Layout) {
     p.rect_filled(l.face, 3.0, veil(face_col));
     p.rect_stroke(l.face, 3.0, Stroke::new(1.0, veil(Color32::from_rgb(0x6c, 0x70, 0x76))), egui::StrokeKind::Inside);
     p.text(c, egui::Align2::CENTER_CENTER, crate::tl!("TOP"), egui::FontId::proportional(9.0), Color32::from_rgb(0x50, 0x54, 0x5a));
-    paint_home(&p, l.home, part == Some(Part::Home));
+    paint_home(&p, l.home, part == Some(Part::Home), lc);
 
     let resp = match part {
         Some(part) => resp.on_hover_cursor(CursorIcon::PointingHand).on_hover_text(part.tip()),
@@ -141,13 +141,14 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, l: &Layout) {
     ucs_menu(app, egui::Popup::menu(&pill));
 }
 
-/// The house of the suite, dim until the pointer is on it.
-fn paint_home(p: &egui::Painter, r: Rect, hot: bool) {
+/// The house of the suite, in the colour of the compass letters until the pointer is on it: the
+/// drawing is dark in both themes.
+fn paint_home(p: &egui::Painter, r: Rect, hot: bool, letters: Color32) {
     let t = Tokens::get();
     if hot {
         p.rect_filled(r, 3.0, t.control_hover);
     }
-    let ink = if hot { t.text } else { t.text_dim };
+    let ink = if hot { t.text } else { letters };
     if let Some(home) = nodalia_theme::icons::get("home") {
         nodalia_theme::icons::suite::paint_tool(p, r, home, ink, if hot { t.accent } else { ink });
     }
@@ -297,6 +298,34 @@ mod tests {
         frame(app, ctx, vec![egui::Event::PointerButton { pos: at, button, pressed: true, modifiers: m }]);
         frame(app, ctx, vec![egui::Event::PointerButton { pos: at, button, pressed: false, modifiers: m }]);
         frame(app, ctx, Vec::new());
+    }
+
+    /// The house keeps the colour of the compass letters in both themes: with the light theme's
+    /// ink it all but vanished on the dark drawing.
+    #[test]
+    fn the_house_reads_on_the_drawing_in_both_themes() {
+        let letters = Color32::from_rgb(0xc8, 0xcc, 0xd2);
+        for theme in [egui::Theme::Light, egui::Theme::Dark] {
+            let ctx = egui::Context::default();
+            crate::theme::apply(&ctx, theme, false);
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                paint_home(ui.painter(), Rect::from_min_size(pos2(40.0, 40.0), vec2(16.0, 16.0)), false, letters);
+            });
+            out.textures_delta.clear();
+            let inks: Vec<Color32> = ctx
+                .tessellate(out.shapes, 1.0)
+                .into_iter()
+                .filter_map(|c| match c.primitive {
+                    egui::epaint::Primitive::Mesh(m) => Some(m.vertices),
+                    egui::epaint::Primitive::Callback(_) => None,
+                })
+                .flatten()
+                .map(|v| v.color)
+                .filter(|c| c.a() == 255)
+                .collect();
+            assert!(!inks.is_empty(), "{theme:?}: the house is drawn");
+            assert!(inks.iter().all(|c| *c == letters), "{theme:?}: {inks:?}");
+        }
     }
 
     /// A menu popup was shown in the last frame.
