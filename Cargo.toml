@@ -85,7 +85,7 @@ nodalia-window = { version = "0.1.0", git = "https://github.com/getnodalia/found
 egui = { version = "0.37", default-features = false, features = ["default_fonts", "monochrome_emoji_fonts"] }
 # The Nodalia Design Language: tokens and the egui style built from them.
 # Nodalia Design Language: tokens, icons and the engineering suite's shared parts and IBM Plex faces.
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", features = ["engineering"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "1c522c3b3e2ba539c4cb0862f4303141004a6c69", features = ["engineering"] }
 egui_kittest = "0.37"
 eframe = { version = "0.37", default-features = false }
 egui-wgpu = "0.37"
@@ -95,7 +95,7 @@ web-time = "1.1"
 # Files opened from the file manager: the command line, the macOS open-documents Apple event and
 # the hand-over to the app already running (apps/forja/src/open_files.rs).
 # The AI assistant and the MCP tools for other agents (native only).
-nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", default-features = false }
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "1c522c3b3e2ba539c4cb0862f4303141004a6c69", default-features = false }
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "ab812bf438e0b089d6bf0ef39e7925a4dc9f7b00", features = ["egui"] }

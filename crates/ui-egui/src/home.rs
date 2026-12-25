@@ -205,7 +205,7 @@ pub fn template_gallery(ui: &mut Ui, look: &Look, thumbs: &mut Thumbs) -> Option
                     if let Some(glyph) = nodalia_theme::icons::get(template.icon) {
                         let mark = egui::Rect::from_center_size(window.center(), vec2(32.0, 32.0));
                         painter.rect_stroke(window, 8.0, egui::Stroke::new(1.0, ndl_color(p.border_subtle)), egui::StrokeKind::Inside);
-                        nodalia_theme::icons::paint(painter, mark, glyph, nodalia_theme::icons::Style::regular(ndl_color(p.text_secondary)));
+                        nodalia_theme::icons::suite::paint_color_tool(painter, mark, glyph, ndl_color(p.text_secondary), ndl_color(p.accent_default));
                     }
                 }
             }

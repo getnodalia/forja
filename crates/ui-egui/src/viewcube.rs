@@ -141,20 +141,16 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, l: &Layout) {
     ucs_menu(app, egui::Popup::menu(&pill));
 }
 
-/// A small house, drawn in code.
+/// The house of the suite, dim until the pointer is on it.
 fn paint_home(p: &egui::Painter, r: Rect, hot: bool) {
     let t = Tokens::get();
     if hot {
         p.rect_filled(r, 3.0, t.control_hover);
     }
-    let st = Stroke::new(1.3, if hot { t.text } else { t.text_dim });
-    let c = r.center();
-    let roof = [c + vec2(-6.5, 0.5), c + vec2(0.0, -6.0), c + vec2(6.5, 0.5)];
-    p.line(roof.to_vec(), st);
-    p.line(vec![c + vec2(-4.5, -1.0), c + vec2(-4.5, 6.0), c + vec2(4.5, 6.0), c + vec2(4.5, -1.0)], st);
-    p.line_segment([c + vec2(-1.2, 6.0), c + vec2(-1.2, 2.5)], st);
-    p.line_segment([c + vec2(1.2, 6.0), c + vec2(1.2, 2.5)], st);
-    p.line_segment([c + vec2(-1.2, 2.5), c + vec2(1.2, 2.5)], st);
+    let ink = if hot { t.text } else { t.text_dim };
+    if let Some(home) = nodalia_theme::icons::get("home") {
+        nodalia_theme::icons::suite::paint_tool(p, r, home, ink, if hot { t.accent } else { ink });
+    }
 }
 
 /// Where the UCS icon is drawn: its origin, the screen directions of its X and Y arms and the arm
