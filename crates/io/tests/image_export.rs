@@ -218,7 +218,7 @@ fn numbers(s: &str) -> Vec<f64> {
 /// The pixels in an SVG's image.
 fn svg_pixels(svg: &str) -> image::RgbaImage {
     let data = attr(svg, "image", "href").unwrap();
-    let png = nodalia_mime::base64::STANDARD.decode(data.strip_prefix("data:image/png;base64,").unwrap()).unwrap();
+    let png = nodalia_base64::decode(data.strip_prefix("data:image/png;base64,").unwrap()).unwrap();
     image::load_from_memory(&png).unwrap().to_rgba8()
 }
 

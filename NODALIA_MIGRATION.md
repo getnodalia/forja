@@ -30,6 +30,9 @@ the interface uses Nodalia Design throughout.
 
 ## Reusable Nodalia components
 
+Foundation’s `nodalia-base64` writes embedded PNGs directly into SVG data URLs. File
+commands retain their existing handling of alternate alphabets and optional padding.
+
 getnodalia/foundation (vendored crates, fonts, reusable workflows); getnodalia/nodalia-design
 (theme, shared CAD icons, `nodalia-update`).
 

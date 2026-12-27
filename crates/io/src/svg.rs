@@ -136,7 +136,9 @@ pub fn export_list(list: &forja_render::DisplayList, window: Option<Bounds2>) ->
                 if !img.smooth {
                     tag = tag.attr("image-rendering", "pixelated");
                 }
-                tag.attr("href", format!("data:image/png;base64,{}", nodalia_mime::base64::STANDARD.encode(png))).empty();
+                let mut href = String::from("data:image/png;base64,");
+                nodalia_base64::append(&mut href, &png);
+                tag.attr("href", href).empty();
                 for _ in &placed.clips {
                     writer.close();
                 }
