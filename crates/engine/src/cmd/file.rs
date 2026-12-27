@@ -943,12 +943,12 @@ fn run_saveas_reporting(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Encode bytes with the standard padded Base64 alphabet.
 pub fn base64_encode(data: &[u8]) -> String {
-    nodalia_mime::base64::STANDARD.encode(data)
+    nodalia_base64::encode(data)
 }
 
 /// Decode the legacy file/control Base64 form, retaining its permissive alphabet and padding.
 pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
-    nodalia_mime::base64_compat::decode(s).ok()
+    nodalia_base64::decode_legacy_file(s)
 }
 
 #[cfg(test)]

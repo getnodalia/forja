@@ -22,7 +22,7 @@ nodalia-dxf = { git = "https://github.com/getnodalia/foundation", rev = "a6eb9c3
 nodalia-dwg = { git = "https://github.com/getnodalia/foundation", rev = "51428eb52069e23a9678479d72368325376c02c4" }
 nodalia-shx = { git = "https://github.com/getnodalia/foundation", rev = "e41e1c689c1e89fadeaa27b93e7fce31c24f6ecb" }
 nodalia-image-codecs = { git = "https://github.com/getnodalia/foundation", rev = "ffc5a918892d57fb42f18c4dd5c7d8928403f948" }
-nodalia-mime = { git = "https://github.com/getnodalia/foundation", rev = "053092695bc2468a4eee49662e9cb67cf06b74fa" }
+nodalia-base64 = { git = "https://github.com/getnodalia/foundation", rev = "fed312ce09c06d48a8b226c9344667d926d0697b", version = "=1.0.0" }
 forja-color = { path = "crates/color" }
 forja-civil = { path = "crates/civil" }
 forja-bim = { path = "crates/bim" }
