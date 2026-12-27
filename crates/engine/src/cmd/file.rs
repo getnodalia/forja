@@ -948,7 +948,7 @@ pub fn base64_encode(data: &[u8]) -> String {
 
 /// Decode the legacy file/control Base64 form, retaining its permissive alphabet and padding.
 pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
-    nodalia_base64::decode_compat(s)
+    nodalia_base64::decode_legacy_file(s)
 }
 
 #[cfg(test)]
