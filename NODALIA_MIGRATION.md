@@ -30,6 +30,11 @@ the interface uses Nodalia Design throughout.
 
 ## Reusable Nodalia components
 
+The shared UI now depends directly on Foundation 1.0 for translations and font builds.
+DXF text and SVG parsing use the same Foundation packages as the rest of the application.
+The [snapshot catalogue](https://github.com/getnodalia/foundation/blob/fe9cc98193667c786689be0b338d2c423c64c5fa/status/direct-libraries.json)
+records the source and dependency revisions. Keep the 0.x forwarding packages out of Cargo.lock when updating these libraries.
+
 Foundation’s `nodalia-base64` writes embedded PNGs directly into SVG data URLs. File
 commands retain their existing handling of alternate alphabets and optional padding.
 
