@@ -1921,6 +1921,7 @@ dependencies = [
  "log",
  "naga",
  "nodalia-app-icon",
+ "nodalia-arco",
  "nodalia-assistant",
  "nodalia-caption",
  "nodalia-image-codecs",
@@ -3260,6 +3261,11 @@ dependencies = [
  "png",
  "windows-sys 0.59.0",
 ]
+
+[[package]]
+name = "nodalia-arco"
+version = "1.250.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=fc16246ffac003508b4afcb09c177f171c8f169b#fc16246ffac003508b4afcb09c177f171c8f169b"
 
 [[package]]
 name = "nodalia-assistant"
