@@ -506,6 +506,7 @@ pub fn install_fonts(ctx: &egui::Context, language: &str) {
 pub fn install_banner_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
     nodalia_theme::engineering::add_fonts(&mut fonts);
+    nodalia_arco::install!(egui, fonts, TECHNICAL);
     ctx.set_fonts(fonts);
 }
 
@@ -604,6 +605,7 @@ pub fn font_definitions(language: &str) -> egui::FontDefinitions {
     // The engineering suite's faces (IBM Plex Sans and Mono) lead; everything above stays behind
     // them as fallbacks for the scripts Plex doesn't cover.
     nodalia_theme::engineering::add_fonts(&mut fonts);
+    nodalia_arco::install!(egui, fonts, TECHNICAL);
     fonts
 }
 
@@ -1254,10 +1256,12 @@ mod tests {
             ctx.fonts_mut(|view| {
                 let defs = view.definitions();
                 let regular = &defs.families[&egui::FontFamily::Proportional];
-                assert_eq!(regular.first().map(String::as_str), Some("ndl-plex-sans-400"), "{language}");
+                assert_eq!(regular[0], "Nodalia-UI-Regular");
+                assert_eq!(regular.get(1).map(String::as_str), Some("ndl-plex-sans-400"), "{language}");
                 assert!(regular.len() > 1, "{language}: fallbacks kept");
                 let mono = &defs.families[&egui::FontFamily::Monospace];
-                assert_eq!(mono.first().map(String::as_str), Some("ndl-plex-mono-400"), "{language}");
+                assert_eq!(mono[0], "Nodalia-UI-Mono");
+                assert_eq!(mono.get(1).map(String::as_str), Some("ndl-plex-mono-400"), "{language}");
                 let bold = egui::FontFamily::Name(nodalia_theme::engineering::SEMIBOLD.into());
                 assert!(view.has_glyph(&egui::FontId::new(12.0, bold), 'A'), "{language}: semibold family bound");
             });
