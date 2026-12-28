@@ -39,6 +39,7 @@ nodalia-splash = { workspace = true }
 nodalia-update = { workspace = true }
 # The assistant: Forja's agent tools and the suite's shared chat. A browser has no keychain or sockets.
 forja-agent = { workspace = true }
+nodalia-cloud-ui = { workspace = true }
 nodalia-assistant = { workspace = true, features = ["egui"] }
 
 [dev-dependencies]

@@ -95,6 +95,7 @@ web-time = "1.1"
 # Files opened from the file manager: the command line, the macOS open-documents Apple event and
 # the hand-over to the app already running (apps/forja/src/open_files.rs).
 # The AI assistant and the MCP tools for other agents (native only).
+nodalia-cloud-ui = { git = "https://github.com/getnodalia/nodalia-design", rev = "58ead60f95cd426ec04c8688108e6444889756f4" }
 nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "011120c7b1f10d776bd5383918013b0120861979", default-features = false }
 nodalia-caption = { git = "https://github.com/getnodalia/nodalia-design", rev = "e862fd8e6151bde3903a45d0f659fd0087652011" }
 nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
