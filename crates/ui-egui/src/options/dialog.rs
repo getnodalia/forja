@@ -727,6 +727,10 @@ impl Page<'_> {
             let words = (crate::tl!("Create backup copy with each save"), crate::tl!("The file before the last save, with the .bak extension"));
             self.flag(ui, cx, words, "ISAVEBAK", forja_engine::autosave::isavebak());
         });
+        #[cfg(not(target_arch = "wasm32"))]
+        cx.block(ui, "Nodalia Cloud", |ui| {
+            nodalia_cloud_ui::preferences(ui, "forja", self.app.language());
+        });
     }
 
     /// The folder of automatic saves, edited as text: it changes when the field loses focus.

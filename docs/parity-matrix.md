@@ -45,7 +45,7 @@ the parts that were actually verified, and the *Gaps* column says which those ar
 | Building services (MEP) | Revit MEP, CYPE MEP | 0 | none | Whole area |
 | 3D solids, Booleans, STEP | Revit, Tekla | 0 | none in Forja; Torno owns the B-rep kernel (`nodalia-brep`) | A STEP exchange crate on that kernel is the planned route |
 | AI assistant and agent control | Autodesk Assistant | 2 | The assistant in the window and MCP share the tools of `forja-agent` (see [mcp.md](mcp.md)): a dimensioned part, a flat plan and a sheet drawn from scripted calls in tests; the plan also drawn live in the open window through `forja --mcp` | Not run against a real model provider; only our own MCP client was tried; Linux only |
-| Interface coherence | n/a | 2 | NDL panels and menus, light and dark screenshots with each change | BIM tools have no properties panel of their own yet: they are driven by prompts and parameters |
+| Interface coherence | n/a | 2 | NDL panels and menus, light and dark screenshots with each change | BIM tools have no properties panel of their own yet: they are driven by prompts and parameters Optional desktop sign-in opens the account page on the selected server. File transfers use the browser or a synced folder. No live co-editing is added. |
 
 ## What a "Verified" row means here
 

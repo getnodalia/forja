@@ -580,6 +580,8 @@ pub fn start_page(app: &mut CadApp, ui: &mut egui::Ui) {
     let picked = office::file_view(ui, &home, &nav, |ui| {
         eng::home_header(ui, &look, icon.as_ref().map(egui::TextureHandle::id), "Forja", &version);
         office::section(ui, &home, crate::tl!("New"), |ui| card = eng::start_cards(ui, &look, &cards));
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::cloud::picker(app, ui);
         office::section(ui, &home, crate::tl!("Templates"), |ui| template = crate::home::template_gallery(ui, &look, &mut app.home_thumbs));
         office::section(ui, &home, crate::tl!("Recent"), |ui| {
             recent = eng::recent_documents(ui, &look, &recents, crate::tl!("There is nothing here yet. To get started, create or open a drawing."));
