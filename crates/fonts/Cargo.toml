@@ -9,6 +9,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+nodalia-codepage = { workspace = true }
 forja-geom = { workspace = true }
 nodalia-dxf = { workspace = true }
 nodalia-font-catalog = { workspace = true }

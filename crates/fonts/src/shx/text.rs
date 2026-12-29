@@ -74,6 +74,15 @@ fn double_byte(c: char, enc: &'static Encoding) -> Option<u16> {
     }
 }
 
+/// Map a Latin glyph without allocating an encoded string. Old SHX fonts
+/// reserve slots 127 through 129 for drafting symbols.
+fn latin_shape(c: char) -> Option<u16> {
+    match c {
+        '\0'..='~' | '\u{a0}'..='ÿ' => u16::try_from(u32::from(c)).ok(),
+        _ => (0x82..=0x9F).find(|&b| nodalia_codepage::cp1252(b) == c).map(u16::from),
+    }
+}
+
 /// The shape numbers that may draw `c` in `font`, best first.
 fn candidates(c: char, font: &ShxFont) -> [Option<u16>; 4] {
     let u = u32::from(c);
@@ -107,14 +116,7 @@ fn candidates(c: char, font: &ShxFont) -> [Option<u16>; 4] {
         let (win, dos) = font.hebrew_places();
         return [win.then(|| code(u - 0x05D0 + 0xE0)).flatten(), dos.then(|| code(u - 0x05D0 + 0x80)).flatten(), None, None];
     }
-    // A single-byte font: the Windows Latin-1 code of the character (not the old special
-    // codes 127–129).
-    let mut buf = [0u8; 4];
-    let (bytes, _, errors) = encoding_rs::WINDOWS_1252.encode(c.encode_utf8(&mut buf));
-    match (errors, bytes.as_ref()) {
-        (false, [b]) if !(127..=129).contains(b) => [Some(u16::from(*b)), None, None, None],
-        _ => [None, None, None, None],
-    }
+    [latin_shape(c), None, None, None]
 }
 
 /// The font and shape that draw `c`.
@@ -209,4 +211,26 @@ pub(crate) fn width(t: &ShxText, s: &str, height: f64, width_factor: f64) -> f64
         })
         .sum::<f64>()
         .max(0.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn latin_slots_match_windows_encoding_except_for_reserved_shapes() {
+        for byte in 0u8..=255 {
+            let c = nodalia_codepage::cp1252(byte);
+            let mut buf = [0; 4];
+            let (encoded, _, errors) = encoding_rs::WINDOWS_1252.encode(c.encode_utf8(&mut buf));
+            let expected = match (errors, encoded.as_ref()) {
+                (false, [b]) if !(127..=129).contains(b) => Some(u16::from(*b)),
+                _ => None,
+            };
+            assert_eq!(latin_shape(c), expected, "{c:?}");
+        }
+        assert_eq!(latin_shape('設'), None);
+        assert_eq!(latin_shape('€'), None);
+        assert_eq!(latin_shape('Œ'), Some(0x8C));
+    }
 }

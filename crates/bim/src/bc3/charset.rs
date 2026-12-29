@@ -3,58 +3,6 @@
 //! (Windows-1252). A file whose bytes are valid UTF-8 with accented letters is read as UTF-8
 //! whatever it declares, because that is what the exporters that ignore the standard write.
 
-const CP850: [char; 128] = [
-    'Ç', 'ü', 'é', 'â', 'ä', 'à', 'å', 'ç', 'ê', 'ë', 'è', 'ï', 'î', 'ì', 'Ä', 'Å', 'É', 'æ', 'Æ', 'ô', 'ö', 'ò', 'û', 'ù', 'ÿ', 'Ö', 'Ü', 'ø', '£',
-    'Ø', '×', 'ƒ', 'á', 'í', 'ó', 'ú', 'ñ', 'Ñ', 'ª', 'º', '¿', '®', '¬', '½', '¼', '¡', '«', '»', '░', '▒', '▓', '│', '┤', 'Á', 'Â', 'À', '©', '╣',
-    '║', '╗', '╝', '¢', '¥', '┐', '└', '┴', '┬', '├', '─', '┼', 'ã', 'Ã', '╚', '╔', '╩', '╦', '╠', '═', '╬', '¤', 'ð', 'Ð', 'Ê', 'Ë', 'È', 'ı', 'Í',
-    'Î', 'Ï', '┘', '┌', '█', '▄', '¦', 'Ì', '▀', 'Ó', 'ß', 'Ô', 'Ò', 'õ', 'Õ', 'µ', 'þ', 'Þ', 'Ú', 'Û', 'Ù', 'ý', 'Ý', '¯', '´', '\u{ad}', '±', '‗',
-    '¾', '¶', '§', '÷', '¸', '°', '¨', '·', '¹', '³', '²', '■', '\u{a0}',
-];
-
-const CP437: [char; 128] = [
-    'Ç', 'ü', 'é', 'â', 'ä', 'à', 'å', 'ç', 'ê', 'ë', 'è', 'ï', 'î', 'ì', 'Ä', 'Å', 'É', 'æ', 'Æ', 'ô', 'ö', 'ò', 'û', 'ù', 'ÿ', 'Ö', 'Ü', '¢', '£',
-    '¥', '₧', 'ƒ', 'á', 'í', 'ó', 'ú', 'ñ', 'Ñ', 'ª', 'º', '¿', '⌐', '¬', '½', '¼', '¡', '«', '»', '░', '▒', '▓', '│', '┤', '╡', '╢', '╖', '╕', '╣',
-    '║', '╗', '╝', '╜', '╛', '┐', '└', '┴', '┬', '├', '─', '┼', '╞', '╟', '╚', '╔', '╩', '╦', '╠', '═', '╬', '╧', '╨', '╤', '╥', '╙', '╘', '╒', '╓',
-    '╫', '╪', '┘', '┌', '█', '▄', '▌', '▐', '▀', 'α', 'ß', 'Γ', 'π', 'Σ', 'σ', 'µ', 'τ', 'Φ', 'Θ', 'Ω', 'δ', '∞', 'φ', 'ε', '∩', '≡', '±', '≥', '≤',
-    '⌠', '⌡', '÷', '≈', '°', '∙', '·', '√', 'ⁿ', '²', '■', '\u{a0}',
-];
-
-/// Windows-1252 from 0x80 to 0x9F (the rest of the set is Latin-1); `None` where it has no letter.
-const WIN1252_HIGH: [Option<char>; 32] = [
-    Some('€'),
-    None,
-    Some('‚'),
-    Some('ƒ'),
-    Some('„'),
-    Some('…'),
-    Some('†'),
-    Some('‡'),
-    Some('ˆ'),
-    Some('‰'),
-    Some('Š'),
-    Some('‹'),
-    Some('Œ'),
-    None,
-    Some('Ž'),
-    None,
-    None,
-    Some('‘'),
-    Some('’'),
-    Some('“'),
-    Some('”'),
-    Some('•'),
-    Some('–'),
-    Some('—'),
-    Some('˜'),
-    Some('™'),
-    Some('š'),
-    Some('›'),
-    Some('œ'),
-    None,
-    Some('ž'),
-    Some('Ÿ'),
-];
-
 /// A declared character set.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Charset {
@@ -81,31 +29,34 @@ impl Charset {
         }
     }
 
-    fn char_of(self, b: u8) -> char {
-        if b < 0x80 {
-            return char::from(b);
-        }
-        let i = usize::from(b - 0x80);
+    fn page(self) -> u16 {
         match self {
-            Charset::Cp850 => CP850.get(i).copied().unwrap_or('\u{fffd}'),
-            Charset::Cp437 => CP437.get(i).copied().unwrap_or('\u{fffd}'),
-            Charset::Ansi => {
-                if b < 0xA0 {
-                    WIN1252_HIGH.get(i).copied().flatten().unwrap_or('\u{fffd}')
-                } else {
-                    char::from(b)
-                }
-            }
+            Charset::Cp850 => 850,
+            Charset::Cp437 => 437,
+            Charset::Ansi => 1252,
         }
     }
 
+    fn char_of(self, b: u8) -> char {
+        // BC3 historically displays a replacement for the five unassigned ANSI
+        // bytes. Other consumers of the shared table use their C1 control codes.
+        if self == Charset::Ansi && matches!(b, 0x81 | 0x8D | 0x8F | 0x90 | 0x9D) {
+            return char::REPLACEMENT_CHARACTER;
+        }
+        nodalia_codepage::code_page_byte(self.page(), b)
+    }
+
     pub fn decode(self, bytes: &[u8]) -> String {
-        bytes.iter().map(|b| self.char_of(*b)).collect()
+        if self == Charset::Ansi {
+            bytes.iter().map(|&b| self.char_of(b)).collect()
+        } else {
+            nodalia_codepage::decode(self.page(), bytes)
+        }
     }
 
     /// The byte of `c`, or `None` when the set has no such letter.
     pub fn byte_of(self, c: char) -> Option<u8> {
-        if c.is_ascii() {
+        if c.is_ascii() || (self == Charset::Ansi && ('\u{a0}'..='ÿ').contains(&c)) {
             return u8::try_from(u32::from(c)).ok();
         }
         (0x80u8..=0xFF).find(|b| self.char_of(*b) == c)
@@ -133,6 +84,28 @@ pub fn declared(bytes: &[u8]) -> Charset {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn all_budget_bytes_keep_text_controls_and_ansi_holes() {
+        let bytes: Vec<u8> = (0..=255).collect();
+        for set in [Charset::Cp437, Charset::Cp850, Charset::Ansi] {
+            let text = set.decode(&bytes);
+            assert_eq!(text.chars().count(), 256);
+            for (&b, c) in bytes.iter().zip(text.chars()) {
+                if b.is_ascii() {
+                    assert_eq!(c, char::from(b));
+                }
+                if set == Charset::Ansi && [0x81, 0x8D, 0x8F, 0x90, 0x9D].contains(&b) {
+                    assert_eq!(c, char::REPLACEMENT_CHARACTER);
+                } else {
+                    assert_eq!(set.byte_of(c), Some(b), "{set:?} {b}");
+                }
+            }
+        }
+        assert_eq!(Charset::Cp437.decode(&[0x9B, 0xE0]), "¢α");
+        assert_eq!(Charset::Cp850.decode(&[0x9B, 0xE0]), "øÓ");
+        assert_eq!(Charset::Ansi.decode(&[0x80, 0x9F]), "€Ÿ");
+    }
 
     #[test]
     fn spanish_letters_round_trip_in_every_set() {
