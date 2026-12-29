@@ -25,6 +25,8 @@ pub mod block_authoring;
 pub mod canvas;
 pub mod capture;
 pub mod chrome;
+#[cfg(not(target_arch = "wasm32"))]
+mod cloud;
 pub mod clipboard;
 pub mod closing;
 pub mod cmdline;
