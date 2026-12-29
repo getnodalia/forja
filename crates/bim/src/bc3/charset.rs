@@ -11,6 +11,24 @@ pub enum Charset {
     Ansi,
 }
 
+// Invert just the Latin-1 range of Foundation's DOS tables at compile time.
+// Zero means absent. Walk backwards so the first byte wins if a glyph repeats.
+const fn latin_bytes(page: &[char; 128]) -> [u8; 128] {
+    let mut bytes = [0; 128];
+    let mut i = page.len();
+    while i > 0 {
+        i -= 1;
+        let scalar = page[i] as usize;
+        if scalar >= 128 && scalar < 256 {
+            bytes[scalar - 128] = (i + 128) as u8;
+        }
+    }
+    bytes
+}
+
+const LATIN_437: [u8; 128] = latin_bytes(&nodalia_codepage::dos::DOS437);
+const LATIN_850: [u8; 128] = latin_bytes(&nodalia_codepage::dos::DOS850);
+
 impl Charset {
     /// The set named in `~V`; an empty or unknown name is 850, as the standard says.
     pub fn parse(name: &str) -> Charset {
@@ -52,10 +70,26 @@ impl Charset {
 
     /// The byte of `c`, or `None` when the set has no such letter.
     pub fn byte_of(self, c: char) -> Option<u8> {
-        if c.is_ascii() || (self == Charset::Ansi && ('\u{a0}'..='ÿ').contains(&c)) {
-            return u8::try_from(u32::from(c)).ok();
+        if c.is_ascii() {
+            return Some(c as u8);
         }
-        (0x80u8..=0xFF).find(|b| self.char_of(*b) == c)
+        if let Ok(b) = u8::try_from(u32::from(c)) {
+            if self == Charset::Ansi && b >= 0xA0 {
+                return Some(b);
+            }
+            let table = match self {
+                Charset::Cp437 => &LATIN_437,
+                Charset::Cp850 => &LATIN_850,
+                Charset::Ansi => return None,
+            };
+            return table.get(usize::from(b - 128)).copied().filter(|&v| v != 0);
+        }
+        let page = match self {
+            Charset::Cp437 => &nodalia_codepage::dos::DOS437,
+            Charset::Cp850 => &nodalia_codepage::dos::DOS850,
+            Charset::Ansi => return (0x80..=0x9F).find(|b| self.char_of(*b) == c),
+        };
+        page.iter().position(|&glyph| glyph == c).map(|i| (128 + i) as u8)
     }
 }
 
@@ -101,6 +135,16 @@ mod tests {
         assert_eq!(Charset::Cp437.decode(&[0x9B, 0xE0]), "¢α");
         assert_eq!(Charset::Cp850.decode(&[0x9B, 0xE0]), "øÓ");
         assert_eq!(Charset::Ansi.decode(&[0x80, 0x9F]), "€Ÿ");
+    }
+
+    #[test]
+    fn latin_export_matches_the_first_displayed_byte_including_gaps() {
+        for set in [Charset::Cp437, Charset::Cp850, Charset::Ansi] {
+            for c in (0..=255u8).map(char::from).chain(['€', 'α', '█', '設', char::REPLACEMENT_CHARACTER]) {
+                let first = (0..=255u8).find(|&b| set.char_of(b) == c);
+                assert_eq!(set.byte_of(c), first, "{set:?} {c:?}");
+            }
+        }
     }
 
     #[test]
