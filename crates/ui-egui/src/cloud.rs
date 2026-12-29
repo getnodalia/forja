@@ -23,9 +23,7 @@ pub(crate) fn picker(app: &mut CadApp, ui: &mut egui::Ui) {
         Ok(())
     });
     if !opened && !app.session.docs.is_empty() {
-        nodalia_cloud_ui::copies::save_copy(ui, "forja", lang, "dxf", |_| {
-            drawing(&app.run("document.bytes", json!({"format": "dxf"}))?)
-        });
+        nodalia_cloud_ui::copies::save_copy(ui, "forja", lang, "dxf", |_| drawing(&app.run("document.bytes", json!({"format": "dxf"}))?));
     }
 }
 
