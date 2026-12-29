@@ -41,6 +41,9 @@ commands retain their existing handling of alternate alphabets and optional padd
 getnodalia/foundation (vendored crates, fonts, reusable workflows); getnodalia/nodalia-design
 (theme, shared CAD icons, `nodalia-update`).
 
+BC3 budget exports use the DOS 437 and 850 tables in `nodalia-codepage` for direct
+Latin-1 lookup. Unassigned ANSI bytes retain the existing BC3 replacement behavior.
+
 ## NDL work pending
 
 Check every panel and dialog against Foundation's `standards/ndl.md`: hamburger menu with About,
