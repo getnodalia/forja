@@ -47,11 +47,7 @@ impl Charset {
     }
 
     pub fn decode(self, bytes: &[u8]) -> String {
-        if self == Charset::Ansi {
-            bytes.iter().map(|&b| self.char_of(b)).collect()
-        } else {
-            nodalia_codepage::decode(self.page(), bytes)
-        }
+        if self == Charset::Ansi { bytes.iter().map(|&b| self.char_of(b)).collect() } else { nodalia_codepage::decode(self.page(), bytes) }
     }
 
     /// The byte of `c`, or `None` when the set has no such letter.
