@@ -83,9 +83,18 @@ type BlockDef = (String, Vec3, String, Vec<(Option<String>, bool, Entity)>, i64)
 type LayoutDef = (String, u32, String, PageSetup, Option<(Vec2, Vec2)>, bool);
 
 /// Import DXF sections while sharing one materialized-table-cell budget across blocks and entity sections.
-fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
-    let tags = crate::parse_dxf(bytes)?;
-    let secs = sections(&tags);
+fn read_budgeted(bytes: &[u8], table_cells_left: usize) -> Result<Drawing> {
+    read_groups(&crate::parse_dxf(bytes)?, None, table_cells_left)
+}
+
+/// Read a drawing from its DXF groups. `last_handle` is the highest handle its file uses, when
+/// the groups leave some out.
+pub(crate) fn read_tags(tags: &[Tag], last_handle: Handle) -> Result<Drawing> {
+    read_groups(tags, Some(last_handle), 4_000_000)
+}
+
+fn read_groups(tags: &[Tag], last_handle: Option<Handle>, mut table_cells_left: usize) -> Result<Drawing> {
+    let secs = sections(tags);
     if secs.is_empty() {
         return Err(IoError::Format("no sections found".into()));
     }
@@ -109,8 +118,11 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
             d.bump_handseed(h);
         }
     }
+    if let Some(h) = last_handle.filter(|_| !ours) {
+        d.bump_handseed(h);
+    }
     let mut skipped = std::collections::BTreeMap::new();
-    count_skipped(&mut skipped, "(no section)", outside_sections(&tags));
+    count_skipped(&mut skipped, "(no section)", outside_sections(tags));
     for s in &secs {
         match s.name.as_str() {
             "HEADER" => header(&s.tags, &mut d),

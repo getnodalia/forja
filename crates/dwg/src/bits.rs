@@ -49,6 +49,7 @@ impl Color {
             0xC1 => (0, None),
             0xC2 => (index, Some(v & 0xFF_FFFF)),
             0xC3 => ((v & 0xFF) as u16, None),
+            0xC8 => (257, None), // none
             _ => (index, None),
         };
         Color { index, rgb, names: None }
@@ -399,6 +400,34 @@ impl<'a> Bits<'a> {
         if !self.since(Version::R2004) {
             return Ok(Color { index, rgb: None, names: None });
         }
+        self.color_after(index)
+    }
+
+    /// A colour written as later versions do, which some objects have in every version (TC).
+    pub(crate) fn color_in_full(&mut self) -> Result<Color> {
+        let index = self.bs()?;
+        self.color_after(index)
+    }
+
+    /// A colour (CMC) as the long later versions have for it.
+    pub(crate) fn long_color(&mut self) -> Result<u32> {
+        if !self.since(Version::R2004) {
+            return Ok(match self.bs()? {
+                0 => 0xC100_0000,
+                256 => 0xC000_0000,
+                n => 0xC300_0000 | u32::from(n),
+            });
+        }
+        self.bs()?;
+        let v = self.bl()?;
+        if self.rc()? & 3 != 0 {
+            return Err(Error::Invalid("colour with a name"));
+        }
+        Ok(v)
+    }
+
+    /// What follows a colour's index: a long and its names.
+    fn color_after(&mut self, index: u16) -> Result<Color> {
         let mut color = Color::from_long(index, self.bl()?);
         let names = self.rc()?;
         if names & 3 != 0 {
@@ -450,6 +479,11 @@ impl<'a> Bits<'a> {
             return Err(Error::TooLarge(what));
         }
         Ok(n)
+    }
+
+    /// True when every text that is apart from the data was read.
+    pub(crate) fn no_more_texts(&self) -> bool {
+        self.strings.is_none_or(|s| s.pos >= s.end)
     }
 
     /// The same for a count of texts, wherever they are.

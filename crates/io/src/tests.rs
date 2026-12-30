@@ -7,7 +7,7 @@ use crate::*;
 #[path = "../tests/support/pdf_read.rs"]
 mod pdf_read;
 
-fn sample() -> Drawing {
+pub(crate) fn sample() -> Drawing {
     let mut d = Drawing::new_imperial();
     d.layers.push(Layer { name: "Walls".into(), color: Color::Index(1), ..Layer::default() });
     let c = |l: &str| Common { layer: l.into(), ..Common::default() };
@@ -1980,7 +1980,7 @@ fn intl_text(value: &str) -> Text {
     }
 }
 
-fn intl_sample() -> Drawing {
+pub(crate) fn intl_sample() -> Drawing {
     let mut d = Drawing::new_metric();
     let layer = format!("层 {INTL}");
     let block = format!("块 {INTL}");
@@ -2160,7 +2160,7 @@ fn hostile_extension_data_never_panics() {
 }
 
 /// Everything above in one drawing (also used for external validation).
-fn extension_sample() -> Drawing {
+pub(crate) fn extension_sample() -> Drawing {
     let mut d = sample();
     d.text_styles.push(TextStyle { name: "Romans".into(), font: "romans.shx".into(), backwards: true, annotative: true, ..TextStyle::default() });
     d.dim_styles.push(full_dim_style());
@@ -2188,7 +2188,7 @@ fn extension_sample() -> Drawing {
 }
 
 #[test]
-fn extension_sample_roundtrips_and_can_be_exported() {
+pub(crate) fn extension_sample_roundtrips_and_can_be_exported() {
     let d = extension_sample();
     let text = write_dxf(&d);
     if let Ok(path) = std::env::var("FORJA_DXF_OUT") {
@@ -2369,7 +2369,7 @@ fn arc_length_dimension_keeps_its_kind_and_centre_on_roundtrip() {
 
 /// Two gradient hatches (true colours, shifted, rotated; index colours, centered) and a plain
 /// solid hatch over the same square.
-fn gradient_sample() -> (Drawing, Vec<Option<Gradient>>) {
+pub(crate) fn gradient_sample() -> (Drawing, Vec<Option<Gradient>>) {
     let mut d = Drawing::new_metric();
     let square = vec![
         PolyVertex::new(Vec2::ZERO),

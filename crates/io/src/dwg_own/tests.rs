@@ -1,0 +1,343 @@
+//! The same file through both readers: the drawings that come out have to be equal, but for the
+//! differences [`alike`] names (each explained in the reader's README).
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Instant;
+
+use forja_doc::foreign::ForeignExtra;
+use forja_doc::*;
+use forja_geom::Vec3;
+
+use super::DwgReader;
+use crate::tests::{extension_sample, gradient_sample, intl_sample, sample};
+use crate::{SaveOptions, Version, read_bridge, read_dwg, write_with};
+
+const VERSIONS: [Version; 6] = [Version::R2000, Version::R2004, Version::R2007, Version::R2010, Version::R2013, Version::R2018];
+
+/// Header variables the bridge drops: the own reader has them.
+const DROPPED: &[&str] = &[
+    "CMATERIAL",
+    "CSHADOW",
+    "DIMALTMZF",
+    "DIMALTMZS",
+    "DIMARCSYM",
+    "DIMFXLON",
+    "DIMLTEX1",
+    "DIMLTEX2",
+    "DIMLTYPE",
+    "DIMMZF",
+    "DIMMZS",
+    "DIMTXSTY",
+    "DIMTXTDIRECTION",
+    "DRAGVS",
+    "FACETRES",
+    "FINGERPRINTGUID",
+    "HALOGAP",
+    "HYPERLINKBASE",
+    "INTERFEREOBJVS",
+    "INTERFEREVPVS",
+    "INTERSECTIONCOLOR",
+    "INTERSECTIONDISPLAY",
+    "ISOLINES",
+    "OBSCOLOR",
+    "OBSLTYPE",
+    "PELLIPSE",
+    "PUCSBASE",
+    "PUCSORGBACK",
+    "PUCSORGBOTTOM",
+    "PUCSORGFRONT",
+    "PUCSORGLEFT",
+    "PUCSORGRIGHT",
+    "PUCSORGTOP",
+    "PUCSORTHOREF",
+    "TDUSRTIMER",
+    "TEXTQLTY",
+    "TSTACKALIGN",
+    "TSTACKSIZE",
+    "UCSORGBACK",
+    "UCSORGBOTTOM",
+    "UCSORGFRONT",
+    "UCSORGLEFT",
+    "UCSORGRIGHT",
+    "UCSORGTOP",
+    "UCSORTHOREF",
+    "UNITMODE",
+    "VERSIONGUID",
+];
+
+/// Header variables the bridge makes up, or gives another value than the file has.
+const MADE_UP: &[&str] = &["ACADMAINTVER", "OSMODE", "TDUCREATE", "TDUUPDATE", "HANDSEED", "CMLSTYLE", "DIMBLK", "DIMASSOC"];
+
+/// Reactors out of a record's groups: the bridge gives an object the dictionary it is in as one.
+fn without_reactors(tags: &[RawTag]) -> Vec<RawTag> {
+    let mut inside = false;
+    let mut out = Vec::new();
+    for t in tags {
+        inside |= t.code == 102 && t.value == "{ACAD_REACTORS";
+        if !inside {
+            out.push(t.clone());
+        }
+        inside &= !(t.code == 102 && t.value == "}");
+    }
+    out
+}
+
+/// Both drawings without what is known to differ. Everything else is compared field by field.
+fn alike(mut own: Drawing, mut bridge: Drawing) -> (Drawing, Drawing) {
+    for name in DROPPED.iter().filter(|name| bridge.header.get(name).is_none()) {
+        own.header.vars.remove(*name);
+    }
+    for d in [&mut own, &mut bridge] {
+        for name in MADE_UP {
+            d.header.vars.remove(*name);
+        }
+        d.handseed = 0;
+        // Told in each reader's own words.
+        d.read_notes.clear();
+        for s in &mut d.dim_styles {
+            // DIMFXL is not in a 2000 file, for which the bridge gives 0.
+            s.fixed_ext_length = 0.0;
+        }
+        let foreign = Arc::make_mut(&mut d.foreign);
+        for o in &mut foreign.objects {
+            o.tags = without_reactors(&o.tags);
+        }
+        // The bridge drops the material of a layer.
+        foreign.records.retain(|(table, _), x| {
+            if table == "LAYER" {
+                x.props.retain(|t| t.code != 347);
+            }
+            *x != ForeignExtra::default()
+        });
+    }
+    (own, bridge)
+}
+
+/// Fail on the first field of the drawing that differs, showing where.
+fn assert_alike(what: &str, bytes: &[u8]) {
+    let (own, reader) = read_dwg(bytes).unwrap();
+    assert_eq!(reader, DwgReader::Own, "{what}");
+    let (bridge, _) = read_bridge(bytes).unwrap();
+    let (own, bridge) = alike(own, bridge);
+    if own != bridge {
+        let (a, b) = (format!("{own:#?}"), format!("{bridge:#?}"));
+        let at = a.lines().zip(b.lines()).position(|(a, b)| a != b).unwrap_or(0);
+        let part = |s: &str| s.lines().skip(at.saturating_sub(12)).take(24).collect::<Vec<_>>().join("\n");
+        panic!("{what} differs at line {at}\n--- own\n{}\n--- bridge\n{}", part(&a), part(&b));
+    }
+}
+
+fn dwg(d: &Drawing, version: Version) -> Vec<u8> {
+    write_with(d, "x.dwg", &SaveOptions { version: Some(version), ..SaveOptions::default() }).unwrap()
+}
+
+#[test]
+fn both_readers_give_the_same_drawing_in_every_version() {
+    let samples = [("sample", sample()), ("languages", intl_sample()), ("gradients", gradient_sample().0), ("empty", Drawing::new_metric())];
+    for version in VERSIONS {
+        for (name, d) in &samples {
+            assert_alike(&format!("{name}, {version:?}"), &dwg(d, version));
+        }
+    }
+}
+
+/// `n` dimensions, each with a block of its own.
+fn dimensions(n: usize) -> Drawing {
+    let mut d = sample();
+    let dim = d.model.iter().find_map(|e| if let EntityKind::Dimension(x) = &e.kind { Some(x.clone()) } else { None }).unwrap();
+    for i in 1..n {
+        let mut x = dim.clone();
+        x.p14 = Vec3::new(10.0 + i as f64, 0.0, 0.0);
+        d.add(&Space::Model, Common::default(), EntityKind::Dimension(x)).unwrap();
+    }
+    d
+}
+
+#[test]
+fn anonymous_blocks_have_names_of_their_own() {
+    for version in VERSIONS {
+        let bytes = dwg(&dimensions(4), version);
+        // The file calls them all the same.
+        let own = forja_dwg::read(&bytes).unwrap();
+        assert!(own.blocks.values().filter(|b| b.anonymous && b.name.eq_ignore_ascii_case("*D")).count() >= 4);
+        let names = super::names::Names::new(&own);
+        let all: BTreeSet<String> = own.blocks.keys().map(|h| names.block(Some(*h)).to_ascii_uppercase()).collect();
+        assert_eq!(all.len(), own.blocks.len(), "{all:?}");
+
+        let (d, reader) = read_dwg(&bytes).unwrap();
+        assert_eq!(reader, DwgReader::Own);
+        let used: BTreeSet<String> =
+            d.model.iter().filter_map(|e| if let EntityKind::Dimension(x) = &e.kind { x.block.clone() } else { None }).collect();
+        assert_eq!(used.len(), 4, "{used:?}");
+        assert!(used.iter().all(|name| d.block(name).is_some_and(|b| !b.entities.is_empty())));
+        assert_alike(&format!("dimensions, {version:?}"), &bytes);
+    }
+}
+
+/// Which reader opened it, and that it is the bridge's drawing when that one did.
+fn fell_back(bytes: &[u8]) -> String {
+    let (d, reader) = read_dwg(bytes).unwrap();
+    assert!(d == read_bridge(bytes).unwrap().0);
+    match reader {
+        DwgReader::Bridge(why) => why,
+        DwgReader::Own => panic!("read with the own reader"),
+    }
+}
+
+#[test]
+fn what_the_own_reader_leaves_out_sends_the_file_to_the_bridge() {
+    for version in VERSIONS {
+        // Associative dimensions and tables are not read yet.
+        let why = fell_back(&dwg(&extension_sample(), version));
+        assert!(why.starts_with("does not read ") && why.contains("ACAD_TABLE") && why.contains("DIMASSOC"), "{why}");
+    }
+}
+
+#[test]
+fn a_damaged_object_sends_the_file_to_the_bridge() {
+    let good = dwg(&sample(), Version::R2000);
+    // Every byte in turn, until one is in an object: its checksum no longer matches.
+    let bytes = (0..good.len())
+        .rev()
+        .step_by(97)
+        .map(|at| {
+            let mut bytes = good.clone();
+            bytes[at] ^= 0x10;
+            bytes
+        })
+        .find(|b| forja_dwg::read(b).is_ok_and(|d| !d.damaged.is_empty()) && read_bridge(b).is_ok())
+        .unwrap();
+    let why = fell_back(&bytes);
+    assert!(why.contains("damaged object"), "{why}");
+}
+
+#[test]
+fn a_version_the_own_reader_does_not_know_is_left_to_the_bridge() {
+    let mut bytes = dwg(&sample(), Version::R2000);
+    bytes[..6].copy_from_slice(b"AC1014");
+    let why = super::read(&bytes).unwrap_err();
+    assert!(why.contains("AC1014"), "{why}");
+    // What the person is told is what the bridge says of the file.
+    let told = |r: crate::Result<Drawing>| r.map(|_| ()).map_err(|e| e.to_string());
+    assert_eq!(told(read_dwg(&bytes).map(|r| r.0)), told(read_bridge(&bytes).map(|r| r.0)));
+}
+
+#[test]
+fn kinds_neither_reader_gives_are_told_and_do_not_matter() {
+    let mut d = forja_dwg::read(&dwg(&sample(), Version::R2010)).unwrap();
+    assert_eq!((super::why_not(&d), super::left_out(&d)), (None, None));
+    d.skipped.insert(71, 2); // VP_ENT_HDR, which saving writes anew
+    assert_eq!((super::why_not(&d), super::left_out(&d)), (None, None));
+    let class = |number: u16, name: &str| forja_dwg::file::Class { number, dxf_name: name.into(), ..d.classes[0].clone() };
+    d.classes.extend([class(900, "AEC_WALL_STYLE"), class(901, "ACMESCOPE")]);
+    d.skipped.insert(900, 3);
+    assert_eq!(super::why_not(&d), None);
+    let note = super::left_out(&d).unwrap();
+    assert!(note.contains("3 objects") && note.contains("AEC_WALL_STYLE × 3"), "{note}");
+    // One the bridge does give Forja.
+    d.skipped.insert(901, 1);
+    assert_eq!(super::why_not(&d).as_deref(), Some("does not read ACMESCOPE"));
+}
+
+#[test]
+fn a_colour_from_a_book_is_the_one_its_record_has() {
+    use forja_color::{Color, Rgb};
+    use forja_dwg::entity::Entity;
+    use forja_dwg::objects::{Object, ObjectData, XValue};
+    let mut file = forja_dwg::read(&dwg(&sample(), Version::R2010)).unwrap();
+    let line = file.entities.iter_mut().find_map(|e| if let Entity::Line { common, .. } = e { Some(common) } else { None }).unwrap();
+    (line.color, line.true_color, line.color_record) = (0, None, Some(0xF000));
+    let handle = Handle(line.handle);
+    let groups =
+        vec![(100, XValue::Text("AcDbColor".into())), (62, XValue::Int(0)), (420, XValue::Int(0xCC0605)), (430, XValue::Text("RAL$RAL 3020".into()))];
+    let data = ObjectData::Record(forja_dwg::records::Record { kind: "DBCOLOR", groups });
+    let any = file.objects.values().next().unwrap().clone();
+    file.objects.insert(0xF000, Object { handle: 0xF000, data, ..any });
+    let d = crate::read_own(&file).unwrap();
+    assert_eq!(d.entity(handle).unwrap().common.color, Color::True(Rgb(0xCC, 0x06, 0x05)));
+    assert!(crate::write_dxf(&d).contains("RAL$RAL 3020"));
+}
+
+#[test]
+fn a_caret_and_control_characters_in_a_text_stay() {
+    let mut d = Drawing::new_metric();
+    for contents in ["^C", "A ^ B", "\t \n ^", "\\S+0.1^-0.1; ^J"] {
+        let text = sample().model.iter().find_map(|e| if let EntityKind::MText(x) = &e.kind { Some(x.clone()) } else { None }).unwrap();
+        d.add(&Space::Model, Common::default(), EntityKind::MText(MText { contents: contents.into(), ..text })).unwrap();
+    }
+    for version in VERSIONS {
+        assert_alike(&format!("{version:?}"), &dwg(&d, version));
+    }
+}
+
+fn files(dir: &Path, out: &mut Vec<PathBuf>) {
+    for p in std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()) {
+        if p.is_dir() {
+            files(&p, out);
+        } else if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("dwg")) {
+            out.push(p);
+        }
+    }
+    out.sort();
+}
+
+/// Real drawings, in the folder `FORJA_DWG_FILES` names: which reader opens each, why, and how
+/// long each reader takes. Those the own reader opens are compared with the bridge's drawing.
+#[test]
+#[ignore = "needs a folder of drawings in FORJA_DWG_FILES"]
+fn real_files() {
+    let Some(dir) = std::env::var_os("FORJA_DWG_FILES") else { return };
+    let mut all = Vec::new();
+    files(Path::new(&dir), &mut all);
+    let mut reasons: BTreeMap<String, usize> = BTreeMap::new();
+    let (mut own_files, mut opened) = (0, 0);
+    for f in &all {
+        let bytes = std::fs::read(f).unwrap();
+        let time = |f: &dyn Fn() -> bool| {
+            let best = (0..3)
+                .map(|_| {
+                    let t = Instant::now();
+                    f();
+                    t.elapsed()
+                })
+                .min()
+                .unwrap();
+            best.as_secs_f64() * 1000.0
+        };
+        let Ok((d, reader)) = read_dwg(&bytes) else {
+            println!("{}: neither reader", f.display());
+            continue;
+        };
+        opened += 1;
+        let own = time(&|| forja_dwg::read(&bytes).is_ok_and(|d| crate::read_own(&d).is_ok()));
+        let bridge = time(&|| read_bridge(&bytes).is_ok());
+        println!("{}: {} bytes, {reader:?}, own {own:.1} ms, bridge {bridge:.1} ms", f.display(), bytes.len());
+        match reader {
+            DwgReader::Own => own_files += 1,
+            DwgReader::Bridge(why) => {
+                *reasons.entry(why).or_default() += 1;
+                continue;
+            }
+        }
+        let (mut a, mut b) = alike(d, read_bridge(&bytes).unwrap().0);
+        // In files where the current style is metric, the bridge gives the values of a metric
+        // style to one that has imperial ones.
+        for i in 0..a.dim_styles.len().min(b.dim_styles.len()) {
+            if a.dim_styles[i].name == "Standard" && a.dim_styles[i] != b.dim_styles[i] {
+                println!("    the dimension style Standard differs");
+                a.dim_styles.remove(i);
+                b.dim_styles.remove(i);
+                break;
+            }
+        }
+        if a != b {
+            println!("    differs");
+        }
+    }
+    println!("{own_files} of {opened} with the own reader");
+    for (why, n) in &reasons {
+        println!("{n}  {why}");
+    }
+}

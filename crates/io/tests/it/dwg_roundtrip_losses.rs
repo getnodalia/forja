@@ -98,9 +98,12 @@ fn dwg_keeps_paper_space_entities_in_their_layout() {
 fn dwg_keeps_table_styles() {
     let mut d = Drawing::new_metric();
     let sched = TableStyle { name: "Sched".into(), text_height: 2.5, margin: 1.0, title: false, header: true, ..TableStyle::default() };
-    d.table_styles.push(sched.clone());
+    let rows = TableStyle { name: "Rows".into(), title: true, header: false, ..sched.clone() };
+    d.table_styles.extend([sched.clone(), rows.clone()]);
     let back = through_dwg(&d);
-    assert_eq!(back.table_styles.iter().find(|s| s.name == "Sched"), Some(&sched));
+    for style in [&sched, &rows] {
+        assert_eq!(back.table_styles.iter().find(|s| s.name == style.name), Some(style));
+    }
 }
 
 /// DWG doesn't store viewport ids; readers number a layout's viewports in order, and id 1 is the

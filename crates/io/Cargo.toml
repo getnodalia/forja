@@ -12,6 +12,7 @@ workspace = true
 forja-geom = { workspace = true }
 forja-color = { workspace = true }
 forja-doc = { workspace = true }
+forja-dwg = { workspace = true }
 nodalia-dxf = { workspace = true }
 nodalia-dwg = { workspace = true }
 nodalia-svg = { workspace = true }

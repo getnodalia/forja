@@ -31,6 +31,7 @@ forja-doc = { path = "crates/doc" }
 forja-constraints = { path = "crates/constraints" }
 forja-fonts = { path = "crates/fonts" }
 forja-render = { path = "crates/render" }
+forja-dwg = { path = "crates/dwg" }
 forja-io = { path = "crates/io" }
 forja-engine = { path = "crates/engine" }
 forja-agent = { path = "crates/agent" }

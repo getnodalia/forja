@@ -5,6 +5,8 @@
 /// What a DXF file holds that Forja doesn't model, kept and written back (#528).
 mod dxf_raw;
 
+/// Opening a DWG with Nodalia's own reader.
+mod dwg_own;
 /// XCLIP boundaries as SPATIAL_FILTER objects.
 mod dxf_clip;
 mod dxf_ext;
@@ -33,6 +35,7 @@ use forja_doc::{Drawing, Space};
 use forja_geom::Bounds2;
 use std::path::{Path, PathBuf};
 
+pub use dwg_own::DwgReader;
 pub use dxf_read::entity_from_groups;
 pub use dxf_write::entity_groups;
 pub use forja_doc::Format;
@@ -110,9 +113,50 @@ fn ext(name: impl AsRef<Path>) -> String {
     name.as_ref().extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default()
 }
 
+/// [`read`] for a DWG, also saying which reader opened it: Nodalia's own when it reads all the
+/// bridge would, the bridge otherwise.
+pub fn read_dwg(bytes: &[u8]) -> Result<(Drawing, DwgReader)> {
+    open_dwg(bytes).map(|(d, reader, _)| (d, reader))
+}
+
+/// The DXF rendition of a DWG, as either reader gives it.
+enum Rendition {
+    Own(Box<forja_dwg::Drawing>),
+    Bridge(Vec<u8>),
+}
+
+fn open_dwg(bytes: &[u8]) -> Result<(Drawing, DwgReader, Rendition)> {
+    let why = match dwg_own::read(bytes) {
+        Ok(own) => match read_own(&own) {
+            Ok(d) => return Ok((d, DwgReader::Own, Rendition::Own(Box::new(own)))),
+            Err(e) => e.to_string(),
+        },
+        Err(why) => why,
+    };
+    read_bridge(bytes).map(|(d, dxf)| (d, DwgReader::Bridge(why), Rendition::Bridge(dxf)))
+}
+
+/// The drawing Nodalia's own DWG reader read.
+fn read_own(own: &forja_dwg::Drawing) -> Result<Drawing> {
+    let mut d = dxf_read::read_tags(&dwg_own::tags(own), forja_doc::Handle(own.last_handle))?;
+    d.read_notes.extend(dwg_own::left_out(own));
+    Ok(d)
+}
+
+/// Read a DWG through the DXF the bridge makes of it, and that DXF.
+fn read_bridge(bytes: &[u8]) -> Result<(Drawing, Vec<u8>)> {
+    let (dxf, notes) = nodalia_dwg::decode(bytes, nodalia_dwg::Limits::DEFAULT).map_err(dwg_error)?;
+    let mut d = dxf_read::read(&dxf).map_err(|e| IoError::Format(format!("{e} (in the DXF converted from this DWG)")))?;
+    d.read_notes = notes.into_iter().map(|note| forja_dwg_message(&note)).collect();
+    Ok((d, dxf))
+}
+
 /// Read a drawing; the format comes from the content (DXF ASCII/binary, DWG) or the name
 /// (SVG and gzip-compressed SVGZ).
 pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
+    if nodalia_dwg::is_dwg(bytes) {
+        return read_dwg(bytes).map(|(d, _)| d);
+    }
     read_source(bytes, name.as_ref()).map(|(d, _)| d)
 }
 
@@ -120,9 +164,11 @@ pub fn read(bytes: &[u8], name: impl AsRef<Path>) -> Result<Drawing> {
 /// which the round-trip harness counts.
 pub(crate) fn read_source(bytes: &[u8], name: &Path) -> Result<(Drawing, Option<Vec<u8>>)> {
     if nodalia_dwg::is_dwg(bytes) {
-        let (dxf, notes) = nodalia_dwg::decode(bytes, nodalia_dwg::Limits::DEFAULT).map_err(dwg_error)?;
-        let mut d = dxf_read::read(&dxf).map_err(|e| IoError::Format(format!("{e} (in the DXF converted from this DWG)")))?;
-        d.read_notes = notes.into_iter().map(|note| forja_dwg_message(&note)).collect();
+        let (d, _, rendition) = open_dwg(bytes)?;
+        let dxf = match rendition {
+            Rendition::Own(own) => nodalia_dxf::write_ascii_as(&dwg_own::tags(&own), true).into_bytes(),
+            Rendition::Bridge(dxf) => dxf,
+        };
         return Ok((d, Some(dxf)));
     }
     let d = match (Format::from_path(name), ext(name).as_str()) {

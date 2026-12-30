@@ -179,6 +179,11 @@ fn drawing(rng: &mut Rng) -> String {
     for _ in 0..24 {
         d.g(40, n(-9.0, 9.0));
     }
+    let brightness = n(-90.0, 90.0).round();
+    d.g(0, "VISUALSTYLE").g(5, 240).g(330, "C").g(100, "AcDbVisualStyle").g(2, "Dim").g(70, 11).g(71, 2).g(72, 2).g(73, 0).g(90, 0);
+    d.g(74, 1).g(91, 4).g(40, 0.6).g(41, 30).g(63, 7).g(64, 7).g(65, 257).g(75, 1).g(42, n(0.5, 9.0)).g(92, 8).g(66, 7).g(43, 1);
+    d.g(76, 1).g(77, 6).g(78, 2).g(67, 7).g(79, 5).g(170, 0).g(171, 0).g(290, 0).g(174, 0).g(175, 1).g(93, 1).g(44, brightness);
+    d.g(173, 0).g(45, 0).g(291, 1);
     d.g(0, "ENDSEC").g(0, "EOF");
     d.0
 }
@@ -203,7 +208,7 @@ fn groups(o: &Object) -> (&'static str, Groups) {
             "DICTIONARYVAR"
         }
         ObjectData::XRecord(values) => {
-            for (code, v) in values {
+            for (code, v) in &values.groups {
                 let code = i32::from(*code);
                 match v {
                     XValue::Text(s) => g.s(code, s),
@@ -223,6 +228,7 @@ fn groups(o: &Object) -> (&'static str, Groups) {
             g.0.retain(|x| x.0 != 280);
             "XRECORD"
         }
+        ObjectData::Placeholder => "ACDBPLACEHOLDER",
         ObjectData::Group(x) => {
             g.s(300, &x.description);
             g.b(70, x.unnamed);
@@ -329,6 +335,19 @@ fn groups(o: &Object) -> (&'static str, Groups) {
             g.b(290, x.unit);
             "SCALE"
         }
+        ObjectData::Record(x) => {
+            for (code, v) in &x.groups {
+                let code = i32::from(*code);
+                match v {
+                    XValue::Text(s) => g.s(code, s),
+                    XValue::Real(r) => g.n(code, *r),
+                    XValue::Int(n) => g.n(code, *n as f64),
+                    v => panic!("{code} {v:?}"),
+                }
+            }
+            x.kind
+        }
+        ObjectData::PlotSettings(..) => panic!("not in this drawing"),
     };
     (kind, g)
 }
@@ -353,7 +372,10 @@ fn every_object() {
                     let o = &d.objects[&handle_of(tags).unwrap()];
                     let (ours, g) = groups(o);
                     assert_eq!(ours, kind);
-                    if what == "source" && kind == "DICTIONARY" {
+                    // From 2010 on a visual style says more of each value than the source has, and
+                    // its true colours have the closest index in the bridge's DXF.
+                    let more = kind == "VISUALSTYLE" && common::version() > "AC1021";
+                    if more || (what == "source" && kind == "DICTIONARY") {
                         continue;
                     }
                     let tags: &[Tag] = tags;
@@ -367,7 +389,7 @@ fn every_object() {
             let ObjectData::Layout(plan) = &d.objects[&layouts.get("Plan").unwrap()].data else { panic!() };
             assert!(d.blocks[&plan.block.unwrap()].name.eq_ignore_ascii_case("*Paper_Space"));
             let ObjectData::XRecord(note) = &d.objects[&root.get("Año").unwrap()].data else { panic!() };
-            assert!(note.contains(&(280, XValue::Int(9))) && note.contains(&(330, XValue::Handle(0x100))));
+            assert!(note.groups.contains(&(280, XValue::Int(9))) && note.groups.contains(&(330, XValue::Handle(0x100))));
             let ObjectData::SortOrder(order) = &d.objects[&0x211].data else { panic!() };
             assert_eq!(order.entries, [(Some(0x100), 0x101), (Some(0x101), 0x100)]);
             assert_eq!(order.block, Some(0x1F));
@@ -385,7 +407,7 @@ fn damaged_tables_and_objects_with_good_checksums_never_panic() {
                 .values()
                 .map(|o| match &o.data {
                     ObjectData::Dictionary(x) => x.entries.len(),
-                    ObjectData::XRecord(x) => x.len(),
+                    ObjectData::XRecord(x) => x.groups.len(),
                     ObjectData::Group(x) => x.entities.len(),
                     ObjectData::SortOrder(x) => x.entries.len(),
                     ObjectData::MLineStyle(x) => x.lines.len(),

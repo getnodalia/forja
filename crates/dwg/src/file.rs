@@ -65,6 +65,10 @@ pub struct Class {
     pub cpp_name: String,
     /// The DXF record name.
     pub dxf_name: String,
+    /// How many objects of the class the file has (0 in files before 2004, which don't say).
+    pub instances: u32,
+    /// True when the program that wrote the file did not have the class's application.
+    pub missing: bool,
     /// True when the class is an entity (item class id 0x1F2), false for an object (0x1F3).
     pub is_entity: bool,
 }
@@ -95,6 +99,29 @@ pub struct Container {
     pub objects: Vec<ObjectRef>,
 }
 
+/// The document's properties. Those it does not have are empty.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Summary {
+    /// Title.
+    pub title: String,
+    /// Subject.
+    pub subject: String,
+    /// Author.
+    pub author: String,
+    /// Key words.
+    pub keywords: String,
+    /// Comments.
+    pub comments: String,
+    /// Who saved it last.
+    pub last_saved_by: String,
+    /// Revision number.
+    pub revision: String,
+    /// What the relative links in the drawing are relative to.
+    pub hyperlink_base: String,
+    /// Properties of the person's own: names and values.
+    pub custom: Vec<(String, String)>,
+}
+
 /// What a drawing's file holds, whichever version its container is of: everything
 /// [`crate::read_contents`] needs.
 #[derive(Clone, Debug)]
@@ -109,6 +136,8 @@ pub struct Contents<'a> {
     pub variables: Cow<'a, [u8]>,
     /// The measurement system ($MEASUREMENT: 0 imperial, 1 metric), when the file says it.
     pub measurement: Option<u16>,
+    /// What the document's properties say, from 2004 on.
+    pub summary: Summary,
     /// Every object in the drawing, in the order the map lists them.
     pub objects: Vec<ObjectRef>,
     /// What the objects' offsets are in.
@@ -144,6 +173,7 @@ impl<'a> Contents<'a> {
                 classes: c.classes,
                 variables: Cow::Borrowed(variables),
                 measurement: c.measurement,
+                summary: Summary::default(),
                 objects: c.objects,
                 data: Cow::Borrowed(data),
             });
@@ -161,8 +191,10 @@ impl<'a> Contents<'a> {
         let objects = read_object_map(&map, 0)?;
         // An object on a damaged page fails by itself: its checksum is not right.
         let objects_data = pages.section("AcDb:AcDbObjects", Damage::Zeros)?.ok_or(Error::Invalid("no objects section"))?;
-        let measurement = pages.section("AcDb:Template", Damage::Fail).ok().flatten().and_then(|s| template_measurement(&s).ok());
-        Ok(Contents { version, codepage, classes, variables: Cow::Owned(variables), measurement, objects, data: Cow::Owned(objects_data) })
+        let measurement = pages.section("AcDb:Template", Damage::Fail).ok().flatten().and_then(|s| template_measurement(&s, version).ok());
+        let summary =
+            pages.section("AcDb:SummaryInfo", Damage::Fail).ok().flatten().and_then(|s| read_summary(&s, version, codepage).ok()).unwrap_or_default();
+        Ok(Contents { version, codepage, classes, variables: Cow::Owned(variables), measurement, summary, objects, data: Cow::Owned(objects_data) })
     }
 }
 
@@ -262,11 +294,39 @@ fn check_sized<'a>(whole: &'a [u8], long_size: bool, start: &[u8; 16], end: &[u8
 /// The measurement system, after the template's description and its length in bytes
 /// (specification, chapter 22).
 fn read_measurement(data: &[u8], loc: Locator) -> Result<u16> {
-    template_measurement(slice(data, loc.offset, loc.size, "template section")?)
+    template_measurement(slice(data, loc.offset, loc.size, "template section")?, Version::R2000)
 }
 
-fn template_measurement(section: &[u8]) -> Result<u16> {
-    le_u16(section, 2 + usize::from(le_u16(section, 0)?))
+fn template_measurement(section: &[u8], version: Version) -> Result<u16> {
+    let size = if version >= Version::R2007 { 2 } else { 1 };
+    le_u16(section, 2 + usize::from(le_u16(section, 0)?) * size)
+}
+
+/// The document's properties (specification, 13): texts with their length, which counts the zero
+/// that ends them.
+fn read_summary(section: &[u8], version: Version, codepage: u16) -> Result<Summary> {
+    let mut bits = Bits::new(section).with_version(version);
+    let text = |bits: &mut Bits<'_>| {
+        let n = usize::from(bits.rs()?);
+        let text = if version >= Version::R2007 { bits.wide(n)? } else { crate::codepage::decode(&bits.bytes(n)?, codepage) };
+        Ok::<_, Error>(text.trim_end_matches('\0').to_string())
+    };
+    let mut s = Summary {
+        title: text(&mut bits)?,
+        subject: text(&mut bits)?,
+        author: text(&mut bits)?,
+        keywords: text(&mut bits)?,
+        comments: text(&mut bits)?,
+        last_saved_by: text(&mut bits)?,
+        revision: text(&mut bits)?,
+        hyperlink_base: text(&mut bits)?,
+        custom: Vec::new(),
+    };
+    bits.skip_bytes(24)?; // editing time, and when it was created and changed
+    for _ in 0..bits.rs()? {
+        s.custom.push((text(&mut bits)?, text(&mut bits)?));
+    }
+    Ok(s)
 }
 
 fn lossy(b: Vec<u8>) -> String {
@@ -295,17 +355,18 @@ fn read_classes(body: &[u8], version: Version) -> Result<Vec<Class>> {
         let application = text(&mut bits)?;
         let cpp_name = text(&mut bits)?;
         let dxf_name = text(&mut bits)?;
-        let _was_zombie = bits.bit()?;
+        let missing = bits.bit()?;
         let item = bits.bs()?;
+        let mut instances = 0;
         if version >= Version::R2004 {
-            // How many there are, the versions that made them and two unknown.
-            bits.bl()?;
+            instances = bits.bl()?;
+            // The versions that made them and two unknown.
             bits.bl()?;
             bits.bl()?;
             bits.bl()?;
             bits.bl()?;
         }
-        classes.push(Class { number, proxy_flags, application, cpp_name, dxf_name, is_entity: item == 0x1F2 });
+        classes.push(Class { number, proxy_flags, application, cpp_name, dxf_name, instances, missing, is_entity: item == 0x1F2 });
     }
     Ok(classes)
 }
@@ -364,5 +425,33 @@ mod tests {
         assert!(read(b"\x04\x00\x01\x00").is_err());
         assert!(read(b"\xFF\xFF\x01\x00").is_err());
         assert!(read(b"\x00").is_err());
+        // The description has two bytes a character from 2007 on.
+        let wide = b"\x02\x00a\x00b\x00\x01\x00";
+        assert_eq!(template_measurement(wide, Version::R2007), Ok(1));
+        assert_eq!(template_measurement(wide, Version::R2004), Ok(0x62));
+    }
+
+    #[test]
+    fn the_summary_has_the_properties_of_the_document() {
+        let words = ["Title", "", "Author", "", "Notes", "", "", "https://example.com", "Client", "Nodalia"];
+        for version in [Version::R2004, Version::R2013] {
+            let text = |s: &str| {
+                let n = u16::try_from(s.len() + 1).unwrap().to_le_bytes();
+                let zero = format!("{s}\0");
+                let wide: Vec<u8> = zero.encode_utf16().flat_map(u16::to_le_bytes).collect();
+                [&n[..], if version >= Version::R2007 { &wide } else { zero.as_bytes() }].concat()
+            };
+            let mut section: Vec<u8> = words[..8].iter().flat_map(|w| text(w)).collect();
+            section.extend([0; 24]);
+            section.extend([1, 0]);
+            section.extend(words[8..].iter().flat_map(|w| text(w)));
+            let s = read_summary(&section, version, 30).unwrap();
+            assert_eq!((s.title.as_str(), s.author.as_str(), s.comments.as_str()), ("Title", "Author", "Notes"));
+            assert_eq!(s.hyperlink_base, "https://example.com");
+            assert_eq!(s.custom, [("Client".to_string(), "Nodalia".to_string())]);
+            for end in 0..section.len() {
+                assert!(read_summary(&section[..end], version, 30).is_err(), "{end}");
+            }
+        }
     }
 }

@@ -1856,6 +1856,7 @@ dependencies = [
  "acadrust",
  "forja-color",
  "forja-doc",
+ "forja-dwg",
  "forja-fonts",
  "forja-geom",
  "forja-render",

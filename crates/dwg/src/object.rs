@@ -7,7 +7,7 @@ use crate::bits::Bits;
 use crate::crc::{SECTION_SEED, crc16};
 use crate::error::{Error, Result};
 use crate::file::{Class, ObjectRef};
-use crate::objects::Object;
+use crate::objects::{Object, Table};
 use crate::version::Version;
 use crate::xdata::{self, XData};
 
@@ -175,8 +175,8 @@ pub enum Decoded {
     Entity(Entity),
     /// A part of another entity: a polyline's vertex or an insert's attribute.
     Part(Part),
-    /// An object that only marks the start or end of something (BLOCK, ENDBLK, SEQEND).
-    Marker(u16),
+    /// An entity that only marks the start or end of something (BLOCK, ENDBLK, SEQEND).
+    Marker(u16, Box<Common>),
     /// A layer table entry.
     Layer(Layer),
     /// A block table entry.
@@ -197,6 +197,8 @@ pub enum Decoded {
     Ucs(Ucs),
     /// An object that is neither drawn nor in a table.
     Object(Object),
+    /// A symbol table: the order of its records.
+    Table(Table),
     /// An entity or object this reader does not decode yet (its type code).
     Skipped(u16),
 }
@@ -243,11 +245,9 @@ impl<'a> Handles<'a> {
         self.next().ok().flatten()
     }
 
-    fn skip(&mut self, n: u32) -> Result<()> {
-        for _ in 0..n {
-            self.bits.handle()?;
-        }
-        Ok(())
+    /// The next `n` handles that are not null.
+    fn some(&mut self, n: u32) -> Result<Vec<u64>> {
+        Ok(self.list(usize::try_from(n).unwrap_or(usize::MAX))?.into_iter().flatten().collect())
     }
 
     /// The next `n` handles. Each takes at least a byte, so a lying count fails first.
@@ -306,11 +306,11 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
     let ltype_scale = bits.bd()?;
     let ltype_flags = bits.bb()?;
     let plot_flags = bits.bb()?;
-    let mut material = false;
+    let (mut material, mut shadows) = (false, 0);
     let mut visual_styles = 0;
     if bits.since(Version::R2007) {
         material = bits.bb()? == 3;
-        bits.rc()?; // shadows
+        shadows = bits.rc()?;
     }
     if bits.since(Version::R2010) {
         for _ in 0..3 {
@@ -321,7 +321,7 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
     let lineweight = bits.rc()?;
 
     let owner = if entmode == 0 { handles.next()? } else { None };
-    handles.skip(reactors)?;
+    let reactors = handles.some(reactors)?;
     let dictionary = if has_dictionary { handles.next()? } else { None };
     // Later versions list a block's entities in the block, and [`crate::read`] fills these in.
     let (previous, next) = match (bits.since(Version::R2004), no_links) {
@@ -329,9 +329,7 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
         (false, true) => (handle.checked_sub(1), handle.checked_add(1)),
         (false, false) => (handles.next()?, handles.next()?),
     };
-    if color.record {
-        handles.skip(1)?;
-    }
+    let color_record = if color.record { handles.next()? } else { None };
     let layer = handles.next()?;
     let linetype = match ltype_flags {
         0 => EntityLinetype::ByLayer,
@@ -339,7 +337,14 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
         2 => EntityLinetype::Continuous,
         _ => handles.next()?.map_or(EntityLinetype::ByLayer, EntityLinetype::Record),
     };
-    handles.skip(u32::from(material) + u32::from(plot_flags == 3) + visual_styles)?;
+    let material = if material { handles.next()? } else { None };
+    let plot_style = match plot_flags {
+        0 => PlotStyle::ByLayer,
+        1 => PlotStyle::ByBlock,
+        2 => PlotStyle::Default,
+        _ => handles.next()?.map_or(PlotStyle::Default, PlotStyle::Record),
+    };
+    handles.some(visual_styles)?;
     Ok(Common {
         handle,
         layer,
@@ -347,11 +352,16 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
         paper_space: entmode == 1,
         color: color.index,
         true_color: color.rgb,
+        color_record,
         transparency: color.transparency,
         linetype,
         ltype_scale,
         invisible,
         lineweight,
+        plot_style,
+        material,
+        shadows,
+        reactors,
         previous,
         next,
         dictionary,
@@ -381,6 +391,19 @@ fn entity_color(bits: &mut Bits<'_>) -> Result<EntityColor> {
     Ok(EntityColor { index: v & 0x1FFF, rgb, transparency, record })
 }
 
+/// What ties a table record to the rest of the drawing.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Links {
+    /// Handle of the table it is in.
+    pub owner: Option<u64>,
+    /// Handles of the objects to tell when it changes.
+    pub reactors: Vec<u64>,
+    /// Handle of its extension dictionary.
+    pub dictionary: Option<u64>,
+    /// Its extended data.
+    pub xdata: Vec<XData>,
+}
+
 /// What every table record starts with.
 pub(crate) struct Record<'a> {
     /// The record's handle.
@@ -389,8 +412,8 @@ pub(crate) struct Record<'a> {
     pub(crate) name: String,
     /// Its extended data.
     pub(crate) xdata: Vec<XData>,
-    /// Handle of its extension dictionary.
-    pub(crate) dictionary: Option<u64>,
+    /// Handle of the table, the reactors and the extension dictionary.
+    pub(crate) links: Links,
     /// The record's own handles: after the table, the reactors, the extended dictionary and the
     /// external reference's block.
     pub(crate) handles: Handles<'a>,
@@ -413,14 +436,20 @@ fn read_record<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<Re
         bits.bit()?;
     }
     let mut handles = Handles::of(bits, body, h)?;
-    handles.skip(reactors.saturating_add(1))?;
+    let (owner, reactors) = (handles.next()?, handles.some(reactors)?);
     let dictionary = if has_dictionary { handles.next()? } else { None };
-    handles.skip(1)?;
-    Ok(Record { handle: h.handle, name, xdata, dictionary, handles })
+    handles.next()?;
+    let links = Links { owner, reactors, dictionary, xdata: xdata.clone() };
+    Ok(Record { handle: h.handle, name, xdata, links, handles })
 }
 
 /// Decode one object. Types this reader does not know are reported as [`Decoded::Skipped`].
 pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<Decoded> {
+    decode_linked(data, at, classes, format).map(|(decoded, _)| decoded)
+}
+
+/// [`decode`], with what ties the object to the rest when it is a table record.
+pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<(Decoded, Option<Links>)> {
     let (body, handle_bits) = body(data, at, format.version)?;
     let (h, mut bits) = header(body, handle_bits, at.handle, format)?;
     // Class numbers are given in order from 500.
@@ -435,33 +464,57 @@ pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> 
 }
 
 /// Decode an object from its data, with the reader after its header.
-fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<Decoded> {
+fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Decoded, Option<Links>)> {
     match h.code {
-        4..=6 => return Ok(Decoded::Marker(h.code)),
+        4..=6 => {
+            let (common, _) = read_common(bits, body, h)?;
+            return Ok((Decoded::Marker(h.code, Box::new(common)), None));
+        }
+        code if crate::objects::is_control(code) => {
+            let (reactors, has_dictionary) = {
+                xdata::read(bits)?;
+                (reactor_count(bits)?, has_dictionary(bits)?)
+            };
+            let mut handles = Handles::of(bits, body, h)?;
+            handles.next()?;
+            handles.some(reactors)?;
+            let dictionary = if has_dictionary { handles.next()? } else { None };
+            let entries = crate::objects::control(code, bits, &mut handles)?;
+            return Ok((Decoded::Table(Table { handle: h.handle, code, dictionary, entries }), None));
+        }
         49 | 51 | 53 | 57 | 61 | 63 | 65 | 67 | 69 => {
-            let r = read_record(bits, body, h)?;
-            return crate::table::read(h.code, r, bits);
+            let mut r = read_record(bits, body, h)?;
+            let links = std::mem::take(&mut r.links);
+            return Ok((crate::table::read(h.code, r, &links, bits)?, Some(links)));
         }
         _ => {}
     }
     if crate::entity::is_part(h.code) {
         let (common, mut handles) = read_common(bits, body, h)?;
-        return crate::entity::read_part(h.code, bits, common, &mut handles).map(Decoded::Part);
+        let part = crate::entity::read_part(h.code, bits, common, &mut handles)?;
+        return Ok((Decoded::Part(part), None));
     }
-    if crate::objects::is_read(kind) {
+    let record = crate::records::kind(kind);
+    if record.is_some() || crate::objects::is_read(kind) {
         let xdata = xdata::read(bits)?;
         let reactors = reactor_count(bits)?;
         let has_dictionary = has_dictionary(bits)?;
         let mut handles = Handles::of(bits, body, h)?;
         let owner = handles.next()?;
-        handles.skip(reactors)?;
+        let reactors = handles.some(reactors)?;
         let dictionary = if has_dictionary { handles.next()? } else { None };
-        let data = crate::objects::read(kind, bits, &mut handles)?;
-        return Ok(Decoded::Object(Object { handle: h.handle, owner, dictionary, xdata, data }));
+        let data = match record {
+            Some(kind) => match crate::records::read(kind, bits, &mut handles) {
+                Some(r) => crate::objects::ObjectData::Record(r),
+                None => return Ok((Decoded::Skipped(h.code), None)),
+            },
+            None => crate::objects::read(kind, bits, &mut handles)?,
+        };
+        return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), None));
     }
     if !crate::entity::is_read(kind) {
-        return Ok(Decoded::Skipped(h.code));
+        return Ok((Decoded::Skipped(h.code), None));
     }
     let (common, mut handles) = read_common(bits, body, h)?;
-    crate::entity::read(kind, bits, common, &mut handles).map(Decoded::Entity)
+    Ok((Decoded::Entity(crate::entity::read(kind, bits, common, &mut handles)?), None))
 }
