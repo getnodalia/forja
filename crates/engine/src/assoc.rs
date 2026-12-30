@@ -352,6 +352,21 @@ pub fn recompute(dm: &Dimension, prev: Option<&Dimension>, before: &Drawing, aft
     nd
 }
 
+fn reshaped(was: &Dimension, now: &Dimension) -> bool {
+    was.kind != now.kind || POINTS.iter().any(|name| def_point(was, name) != def_point(now, name))
+}
+
+/// Fill in what the DXF writer would compute from the geometry: the measurement (group 42) and,
+/// unless the user placed the text, its position (group 11), so queries show them at once (#2421).
+pub(crate) fn measure(d: &Drawing, dm: &mut Dimension) {
+    let style = d.dim_style(&dm.style).cloned().unwrap_or_default();
+    let g = forja_render::dimension_geometry(dm, &style, d.header.f64("DIMSCALE", 1.0));
+    dm.measurement = g.measurement;
+    if !dm.user_text_pos {
+        dm.text_mid = g.text_pos.to3(0.0);
+    }
+}
+
 /// After a change: update every associative dimension whose objects changed.
 /// Returns the number of dimensions updated.
 pub fn update(after: &mut Arc<Drawing>, before: &Drawing) -> usize {
@@ -362,9 +377,6 @@ pub fn update(after: &mut Arc<Drawing>, before: &Drawing) -> usize {
         for store in stores {
             for e in store.iter() {
                 let EntityKind::Dimension(dm) = &e.kind else { continue };
-                if dm.assoc.is_empty() {
-                    continue;
-                }
                 let prev = match before.entity(e.handle).map(|x| &x.kind) {
                     Some(EntityKind::Dimension(p)) => Some(p),
                     _ => None,
@@ -376,10 +388,16 @@ pub fn update(after: &mut Arc<Drawing>, before: &Drawing) -> usize {
                         || matches!(a.snap, AssocSnap::Intersection { other } if src_changed(before, d, other))
                         || prev.is_some_and(|p| !p.assoc.contains(a))
                 });
-                if !touched {
+                // The command changed its points (SCALE, STRETCH, a grip) and left the old
+                // measurement. UNDO brings back the two together, so it is left alone.
+                let reshaped = prev.is_some_and(|p| p.measurement == dm.measurement && reshaped(p, dm));
+                if !touched && !reshaped {
                     continue;
                 }
-                let nd = recompute(dm, prev, before, d);
+                let mut nd = if touched { recompute(dm, prev, before, d) } else { dm.clone() };
+                if reshaped || nd != *dm {
+                    measure(d, &mut nd);
+                }
                 if nd != *dm {
                     changes.push((e.handle, nd));
                 }

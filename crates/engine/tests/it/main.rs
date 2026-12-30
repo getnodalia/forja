@@ -30,6 +30,7 @@ mod compare_export;
 mod constraint_geometry;
 mod constraint_infer;
 mod copy_count;
+mod copy_keeps_links;
 mod copytolayer_xplode;
 mod count;
 mod dash_block;

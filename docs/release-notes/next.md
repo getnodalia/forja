@@ -7,6 +7,7 @@
 - La interfaz usa las tipografías propias de Nodalia: Nodalia Arco Técnica, y Nodalia Arco Mono para el código y los valores. El coreano, el árabe, el persa, el kurdo y el armenio se ven con letras del mismo dibujo.
 - Los DWG de 2000 a 2018 que el lector propio de Nodalia cubre por completo se abren con él; el resto se abre como antes. Guardar DWG no cambia.
 - `DIM` es ahora un acotado inteligente: elige el tipo de cota según lo que selecciones (línea, círculo, arco o dos puntos), se queda activo y ofrece Angular, línea base, continuar, ordenadas, alinear, distribuir, capa y deshacer. DIMCONTINUE y DIMBASELINE permiten elegir la cota de partida.
+- Al copiar objetos juntos se mantienen sus vínculos: el sombreado copiado con su contorno y la cota copiada con su objeto siguen a las copias, y copiar un grupo entero crea un grupo nuevo. Las cotas actualizan su medida al escalarlas o estirarlas.
 
 ## English
 
@@ -17,3 +18,4 @@
 - The interface uses Nodalia's own typefaces: Nodalia Arco Técnica, and Nodalia Arco Mono for code and values. Korean, Arabic, Persian, Kurdish and Armenian are drawn in the same style.
 - DWG files from 2000 to 2018 that Nodalia's own reader covers completely open with it; the rest open as before. Saving DWG is unchanged.
 - `DIM` is now smart dimensioning: it picks the kind of dimension from what you select (a line, circle, arc or two points), stays active and offers Angular, Baseline, Continue, Ordinate, Align, Distribute, Layer and Undo. DIMCONTINUE and DIMBASELINE let you select the dimension to start from.
+- Objects copied together stay linked: a hatch copied with its boundary and a dimension copied with its object follow the copies, and copying a whole group makes a new group. Dimensions update their measurement when scaled or stretched.
