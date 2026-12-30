@@ -153,7 +153,7 @@ impl Container {
         let classes = read_classes(data, classes_loc)?;
         let map = find(SectionKind::ObjectMap).ok_or(Error::Invalid("no object map"))?;
         let objects = read_object_map(data, map)?;
-        let measurement = find(SectionKind::Other(4)).and_then(|s| le_u16(data, s.offset.checked_add(2)?).ok());
+        let measurement = find(SectionKind::Other(4)).and_then(|s| read_measurement(data, s).ok());
         Ok(Container { codepage, sections, classes, variables, measurement, objects })
     }
 }
@@ -177,6 +177,13 @@ fn check_sized<'a>(data: &'a [u8], loc: Locator, start: &[u8; 16], end: &[u8; 16
         return Err(Error::Invalid(what));
     }
     Ok(body)
+}
+
+/// The measurement system, after the template's description and its length in bytes
+/// (specification, chapter 22).
+fn read_measurement(data: &[u8], loc: Locator) -> Result<u16> {
+    let section = slice(data, loc.offset, loc.size, "template section")?;
+    le_u16(section, 2 + usize::from(le_u16(section, 0)?))
 }
 
 fn lossy(b: Vec<u8>) -> String {
@@ -235,5 +242,25 @@ fn read_object_map(data: &[u8], loc: Locator) -> Result<Vec<ObjectRef>> {
             });
         }
         at = at.checked_add(size + 2).ok_or(Error::Invalid("object map"))?;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn measurement_comes_after_the_template_description() {
+        let read = |section: &[u8]| {
+            let data = [b"head", section, b"\x07\x00"].concat();
+            read_measurement(&data, Locator { kind: SectionKind::Other(4), offset: 4, size: section.len() })
+        };
+        assert_eq!(read(b"\x00\x00\x01\x00"), Ok(1));
+        assert_eq!(read(b"\x05\x00Plano\x01\x00"), Ok(1));
+        assert_eq!(read(b"\x02\x00ab\x00\x00"), Ok(0));
+        // A length past the end of the section, whatever comes after it.
+        assert!(read(b"\x04\x00\x01\x00").is_err());
+        assert!(read(b"\xFF\xFF\x01\x00").is_err());
+        assert!(read(b"\x00").is_err());
     }
 }

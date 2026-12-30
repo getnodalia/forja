@@ -105,8 +105,8 @@ pub struct MLineStyle {
     pub name: String,
     /// Description.
     pub description: String,
-    /// Flags (fill, mitres and caps) as the file stores them. The order of the bits is not the
-    /// one DXF has, and which is which has not been checked against a real file yet.
+    /// Flags as in DXF group 70: 1 filled, 2 mitres shown, 16, 32 and 64 the start's line, inner
+    /// arcs and round cap, 256, 512 and 1024 the end's.
     pub flags: u16,
     /// Colour index of the fill.
     pub fill_color: u16,
@@ -346,8 +346,15 @@ fn spatial_filter(f: &mut Bits<'_>) -> Result<SpatialFilter> {
     })
 }
 
+/// The flags of a multiline style in DXF's order: the file swaps the fill with the mitres, and
+/// the inner arcs with the round cap at each end (specification, 20.4.73).
+fn mline_style_flags(stored: u16) -> u16 {
+    const DXF: [(u16, u16); 8] = [(1, 2), (2, 1), (16, 16), (32, 64), (64, 32), (256, 256), (512, 1024), (1024, 512)];
+    DXF.iter().filter(|(bit, _)| stored & bit != 0).fold(0, |flags, (_, dxf)| flags | dxf)
+}
+
 fn mline_style(f: &mut Bits<'_>) -> Result<MLineStyle> {
-    let (name, description, flags) = (f.string()?, f.string()?, f.bs()?);
+    let (name, description, flags) = (f.string()?, f.string()?, mline_style_flags(f.bs()?));
     let (fill_color, angles) = (f.bs()?, f.bd2()?);
     let n = f.rc()?;
     let lines = f.list(usize::from(n), |f| Ok(MLineElement { offset: f.bd()?, color: f.bs()?, linetype: f.bs()? }))?;
@@ -444,4 +451,25 @@ fn xrecord(f: &mut Bits<'_>) -> Result<Vec<(u16, XValue)>> {
         out.push((code, value));
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn multiline_style_flags_are_in_the_order_of_dxf() {
+        for (stored, dxf) in
+            [(0u16, 0u16), (1, 2), (2, 1), (16, 16), (32, 64), (64, 32), (256, 256), (512, 1024), (1024, 512), (0x0232, 0x0451), (0xFFFF, 0x0773)]
+        {
+            // Name and description empty (BS 0: `10`), the flags as a whole short (`00`), the fill
+            // colour and both angles zero (`10`), and no lines.
+            let [low, high] = stored.to_le_bytes();
+            let bits = format!("101000{low:08b}{high:08b}10101000000000");
+            let bytes: Vec<u8> = bits.as_bytes().chunks(8).map(|c| c.iter().enumerate().fold(0, |b, (i, x)| b | ((x - b'0') << (7 - i)))).collect();
+            let style = mline_style(&mut Bits::new(&bytes)).unwrap();
+            assert_eq!(style.flags, dxf, "{stored:#x}");
+            assert!(style.name.is_empty() && style.lines.is_empty());
+        }
+    }
 }

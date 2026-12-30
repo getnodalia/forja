@@ -51,12 +51,32 @@ what the bridge reads from the same file.
   mutations with the checksums made right again so they reach the decoders.
 - `tests/entities.rs`, `tests/more_entities.rs` and the unit tests: the first entities, the bit codes, CRC.
 
-What these tests can't show, because the bridge does not write it or changes it on the way, and no
-file from another program has been read yet: the bits of multiline style flags, image resolution units,
-the angles of elliptic hatch edges (given as stored), and the thickness and extrusion of ATTRIBs. In two
-places this reader follows the specification where the bridge does not: a layout's insertion base and
-coordinate system origin, which the bridge has the other way round, and the elevation of an angular
-dimension's arc point, which the bridge leaves at zero. A drawing from another program has to settle them.
+The bridge does not write some values, or changes them on the way, so they were checked against the
+specification instead: the order of the multiline style flags, image resolution units (0 none, 2 cm,
+5 inches), the thickness and extrusion of ATTRIBs, a layout's insertion base and coordinate system origin
+(the bridge has them the other way round) and the elevation of an angular dimension's arc point (the
+bridge leaves it at zero).
+
+## Checked on files from other programs
+
+Eleven R2000 drawings published with permissively licensed projects (ACadSharp, GDAL, Apache Tika,
+Aspose.CAD's examples and ezdxf) were read by hand; none is kept here. All of them read with no
+damaged object, and the decoders stop where each object's data ends or before trailing fields they
+leave out on purpose. One has the same drawing saved by AutoCAD as DXF: its entities, header
+variables, layers, line types, text styles, layouts, image definition, multiline style, block clip,
+dictionaries and extension records have the same values as the DXF.
+
+They also settle places where the specification is wrong or contradicts itself:
+
+- STYLE: the shape file flag comes before the vertical one.
+- LTYPE: bit 2 of a dash's flags is a text and bit 4 a shape. AutoCAD also sets bit 8, dropped here.
+- XRECORD: a string's length is a short, as in the specification's own example.
+- Object map: the running handle and offset start again on every page.
+
+Still open: none of these drawings has an elliptic hatch edge, and the specification gives no unit for
+its angles (given as stored). The one with a DXF has no layout with an insertion base or origin other than
+zero, no ATTRIB with thickness, no angular dimension with an elevation and no multiline style with flags, so
+those rest on the specification alone.
 
 ## Clean room
 

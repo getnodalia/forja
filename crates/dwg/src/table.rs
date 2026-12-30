@@ -14,7 +14,8 @@ pub struct Block {
     /// The block header's handle: what an [`crate::object::Insert::block`] and an entity's owner
     /// refer to.
     pub handle: u64,
-    /// The block's name.
+    /// The block's name. AutoCAD stores anonymous blocks without their number, so many can be
+    /// called `*D` or `*U` here; the ones DXF has (`*D3`) are made up when the file is opened.
     pub name: String,
     /// True for blocks the program made itself (dimensions, hatch patterns).
     pub anonymous: bool,
@@ -91,7 +92,7 @@ pub struct Linetype {
 pub struct Dash {
     /// Length: positive for a dash, negative for a gap, 0 for a dot.
     pub length: f64,
-    /// Flags: 1 the rotation is absolute, 2 it has text, 4 it has a shape.
+    /// Flags as in DXF group 74: 1 the rotation is absolute, 2 it has text, 4 it has a shape.
     pub flags: u16,
     /// The shape's number.
     pub shape: u16,
@@ -348,7 +349,9 @@ fn read_linetype(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Linetype> {
             offset: f.rd2()?,
             scale: f.bd()?,
             rotation: f.bd()?,
-            flags: f.bs()?,
+            // AutoCAD also sets bit 8 on dashes with text; it is in neither the specification nor
+            // the DXF it writes.
+            flags: f.bs()? & 7,
             text: String::new(),
             style: None,
         })
