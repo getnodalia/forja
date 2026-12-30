@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The entities this reader decodes: their fields and how each is laid out in a 2000-format file.
+//! The entities this reader decodes: their fields and how each is laid out in a file of each version.
 
-use crate::bits::Bits;
+use crate::bits::{Bits, Color};
 use crate::error::{Error, Result};
 use crate::object::Handles;
+use crate::version::Version;
 use crate::xdata::XData;
 
 /// Entity properties common to every kind.
@@ -20,6 +21,11 @@ pub struct Common {
     pub paper_space: bool,
     /// Colour index (256 = by layer, 0 = by block).
     pub color: u16,
+    /// True colour (0xRRGGBB), which wins over the index.
+    pub true_color: Option<u32>,
+    /// Transparency as DXF group 440 has it: the top byte 0 by layer, 1 by block or 2 with the
+    /// opacity (0 to 255) in the lowest byte.
+    pub transparency: Option<u32>,
     /// Line type.
     pub linetype: EntityLinetype,
     /// Line type scale.
@@ -202,11 +208,13 @@ pub struct Insert {
     pub(crate) chain: Chain,
 }
 
-/// The first and last of the entities that belong to another one.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Chain {
-    pub(crate) first: Option<u64>,
-    pub(crate) last: Option<u64>,
+/// The entities that belong to another one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Chain {
+    /// The first and the last, which are linked (2000).
+    Links { first: Option<u64>, last: Option<u64> },
+    /// Each of them (2004 and later).
+    List(Vec<u64>),
 }
 
 /// The array of a MINSERT.
@@ -235,6 +243,10 @@ pub struct Attribute {
     pub field_length: u16,
     /// Flags: 1 invisible, 2 constant, 4 verify, 8 preset.
     pub flags: u8,
+    /// True when its place in the block is locked.
+    pub locked: bool,
+    /// The paragraph text it is drawn with, when it has several lines.
+    pub multiline: Option<Box<MText>>,
 }
 
 /// An MTEXT entity.
@@ -264,6 +276,46 @@ pub struct MText {
     pub spacing_factor: f64,
     /// Handle of the text style.
     pub style: Option<u64>,
+    /// Height of its box, when one was given.
+    pub rect_height: f64,
+    /// What is behind it.
+    pub background: Option<Background>,
+    /// Its columns.
+    pub columns: Option<Columns>,
+    /// True when its size follows the annotation scale.
+    pub annotative: bool,
+}
+
+/// What is behind a paragraph text.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Background {
+    /// Flags: 1 filled with the colour, 2 filled with the drawing's background, 16 a frame.
+    pub flags: u32,
+    /// How far it reaches past the text, in text heights.
+    pub scale: f64,
+    /// The colour.
+    pub color: Color,
+    /// Transparency, as an entity's.
+    pub transparency: u32,
+}
+
+/// The columns of a paragraph text.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Columns {
+    /// 1 static, 2 dynamic.
+    pub kind: u16,
+    /// How many there are.
+    pub count: u32,
+    /// Width of each.
+    pub width: f64,
+    /// Space between two.
+    pub gutter: f64,
+    /// True when their height follows the text.
+    pub auto_height: bool,
+    /// True when the text starts at the last one.
+    pub reversed: bool,
+    /// The height of each, when they were given.
+    pub heights: Vec<f64>,
 }
 
 /// An ELLIPSE entity.
@@ -315,6 +367,9 @@ pub struct Spline {
     pub fit: Vec<[f64; 3]>,
     /// Tangents at the first and last fit points.
     pub fit_tangents: Option<[[f64; 3]; 2]>,
+    /// How knots are spaced through the fit points: 0 by chord, 1 by its square root, 2 uniform, 15
+    /// custom (2013 and later).
+    pub knot_parametrization: u32,
 }
 
 /// A HELIX entity.
@@ -485,6 +540,25 @@ pub struct Hatch {
     pub pixel_size: f64,
     /// Points inside the filled areas.
     pub seeds: Vec<[f64; 2]>,
+    /// The gradient it is filled with.
+    pub gradient: Option<Gradient>,
+}
+
+/// The gradient a hatch is filled with.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Gradient {
+    /// Name (`LINEAR`, `CYLINDER`…).
+    pub name: String,
+    /// Angle, in radians.
+    pub angle: f64,
+    /// 0 centred, 1 shifted.
+    pub shift: f64,
+    /// True when it goes from one colour to a tint of it.
+    pub single: bool,
+    /// The tint.
+    pub tint: f64,
+    /// Its colours with their places, from 0 to 1.
+    pub colors: Vec<(f64, Color)>,
 }
 
 /// One closed path of a hatch boundary.
@@ -517,7 +591,15 @@ pub enum HatchEdge {
     /// An elliptical arc (the major axis end is relative to the centre).
     Ellipse { center: [f64; 2], major_axis: [f64; 2], ratio: f64, start: f64, end: f64, ccw: bool },
     /// A spline.
-    Spline { degree: u32, rational: bool, periodic: bool, knots: Vec<f64>, control: Vec<([f64; 2], f64)> },
+    Spline {
+        degree: u32,
+        rational: bool,
+        periodic: bool,
+        knots: Vec<f64>,
+        control: Vec<([f64; 2], f64)>,
+        fit: Vec<[f64; 2]>,
+        fit_tangents: Option<[[f64; 2]; 2]>,
+    },
 }
 
 /// One family of lines of a hatch pattern, scaled and turned as drawn.
@@ -617,9 +699,9 @@ pub struct Leader {
     pub block_offset: [f64; 3],
     /// Offset of the last vertex from the annotation's insertion point.
     pub annotation_offset: [f64; 3],
-    /// Height of the annotation.
+    /// Height of the annotation (0 in files since 2010, which leave it out).
     pub box_height: f64,
-    /// Width of the annotation.
+    /// Width of the annotation (likewise).
     pub box_width: f64,
     /// True when the hook line follows the x direction.
     pub hook_on_x: bool,
@@ -756,6 +838,8 @@ pub struct Image {
     pub rectangular: bool,
     /// The clip boundary, in pixels.
     pub boundary: Vec<[f64; 2]>,
+    /// True when the clip hides the inside of its boundary instead of the outside.
+    pub clip_inside: bool,
     /// Handle of the image's definition.
     pub definition: Option<u64>,
 }
@@ -817,14 +901,46 @@ impl Entity {
         }
     }
 
-    /// The entities that belong to this one, if it can have any: the first and last of them.
-    pub(crate) fn chain(&self) -> Option<Chain> {
+    pub(crate) fn common_mut(&mut self) -> &mut Common {
         match self {
-            Entity::Insert(e) if e.has_attributes => Some(e.chain),
-            Entity::Polyline2d(e) => Some(e.chain),
-            Entity::Polyline3d(e) => Some(e.chain),
-            Entity::PolyfaceMesh(e) => Some(e.chain),
-            Entity::PolygonMesh(e) => Some(e.chain),
+            Entity::Line { common, .. }
+            | Entity::Circle { common, .. }
+            | Entity::Arc { common, .. }
+            | Entity::Point { common, .. }
+            | Entity::Face3d { common, .. }
+            | Entity::Ray { common, .. }
+            | Entity::XLine { common, .. } => common,
+            Entity::Text(e) => &mut e.common,
+            Entity::LwPolyline(e) => &mut e.common,
+            Entity::Insert(e) => &mut e.common,
+            Entity::MText(e) => &mut e.common,
+            Entity::Ellipse(e) => &mut e.common,
+            Entity::Spline(e) => &mut e.common,
+            Entity::Helix(e) => &mut e.spline.common,
+            Entity::Polyline2d(e) => &mut e.common,
+            Entity::Polyline3d(e) => &mut e.common,
+            Entity::PolyfaceMesh(e) => &mut e.common,
+            Entity::PolygonMesh(e) => &mut e.common,
+            Entity::Solid(e) => &mut e.common,
+            Entity::AttDef(e) => &mut e.text.common,
+            Entity::Hatch(e) => &mut e.common,
+            Entity::Dimension(e) => &mut e.common,
+            Entity::Leader(e) => &mut e.common,
+            Entity::Tolerance(e) => &mut e.common,
+            Entity::MLine(e) => &mut e.common,
+            Entity::Viewport(e) => &mut e.common,
+            Entity::Image(e) => &mut e.common,
+        }
+    }
+
+    /// The entities that belong to this one, if it can have any.
+    pub(crate) fn chain(&self) -> Option<&Chain> {
+        match self {
+            Entity::Insert(e) if e.has_attributes => Some(&e.chain),
+            Entity::Polyline2d(e) => Some(&e.chain),
+            Entity::Polyline3d(e) => Some(&e.chain),
+            Entity::PolyfaceMesh(e) => Some(&e.chain),
+            Entity::PolygonMesh(e) => Some(&e.chain),
             _ => None,
         }
     }
@@ -859,7 +975,11 @@ pub(crate) fn read_part(code: u16, f: &mut Bits<'_>, common: Common, handles: &m
             // A negative start width is the width at both ends, and the end width is left out.
             let start = f.bd()?;
             let (start_width, end_width) = if start < 0.0 { (-start, -start) } else { (start, f.bd()?) };
-            Part::Vertex2d(common, Vertex2d { point, flags, start_width, end_width, bulge: f.bd()?, tangent: f.bd()? })
+            let bulge = f.bd()?;
+            if f.since(Version::R2010) {
+                f.bl()?; // the vertex's number
+            }
+            Part::Vertex2d(common, Vertex2d { point, flags, start_width, end_width, bulge, tangent: f.bd()? })
         }
         14 => Part::Face(common, [f.bs()? as i16, f.bs()? as i16, f.bs()? as i16, f.bs()? as i16]),
         _ => {
@@ -967,20 +1087,20 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut H
             elevation: f.bd()?,
             extrusion: f.be()?,
             vertices: Vec::new(),
-            chain: read_chain(handles),
+            chain: read_chain(f, handles)?,
         }),
         "POLYLINE_3D" => Entity::Polyline3d(Polyline3d {
             common,
             spline_type: f.rc()? & 3,
             closed: f.rc()? & 1 != 0,
             vertices: Vec::new(),
-            chain: read_chain(handles),
+            chain: read_chain(f, handles)?,
         }),
         "POLYLINE_PFACE" => {
             // How many vertices and faces follow; the entities themselves say so too.
             f.bs()?;
             f.bs()?;
-            Entity::PolyfaceMesh(PolyfaceMesh { common, vertices: Vec::new(), faces: Vec::new(), chain: read_chain(handles) })
+            Entity::PolyfaceMesh(PolyfaceMesh { common, vertices: Vec::new(), faces: Vec::new(), chain: read_chain(f, handles)? })
         }
         "POLYLINE_MESH" => Entity::PolygonMesh(PolygonMesh {
             common,
@@ -989,7 +1109,7 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut H
             size: [f.bs()?, f.bs()?],
             density: [f.bs()?, f.bs()?],
             vertices: Vec::new(),
-            chain: read_chain(handles),
+            chain: read_chain(f, handles)?,
         }),
         "SOLID" | "TRACE" => Entity::Solid(Solid {
             common,
@@ -1027,9 +1147,14 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut H
     })
 }
 
-/// The handles of the first and last of the entities that belong to this one.
-fn read_chain(handles: &mut Handles<'_>) -> Chain {
-    Chain { first: handles.optional(), last: handles.optional() }
+/// The handles of the entities that belong to this one: the first and last or, from 2004 on, all
+/// of them after their count.
+fn read_chain(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Chain> {
+    if f.since(Version::R2004) {
+        let n = f.bl()? as usize;
+        return Ok(Chain::List(handles.list(n)?.into_iter().flatten().collect()));
+    }
+    Ok(Chain::Links { first: handles.optional(), last: handles.optional() })
 }
 
 /// TEXT: flags say which fields are present, the rest take their defaults.
@@ -1058,7 +1183,37 @@ fn read_text(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Res
 
 fn read_attribute(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>, definition: bool) -> Result<Attribute> {
     let text = read_text(f, common, handles)?;
-    Ok(Attribute { text, tag: f.string()?, field_length: f.bs()?, flags: f.rc()?, prompt: if definition { f.string()? } else { String::new() } })
+    if f.since(Version::R2010) {
+        f.rc()?; // class version
+    }
+    let mut multiline = None;
+    if f.since(Version::R2018) && matches!(f.rc()?, 2 | 4) {
+        // A whole MTEXT, without what every object starts with.
+        let common = crate::object::read_common_from_mode(f, handles, Vec::new())?;
+        multiline = Some(Box::new(read_mtext(f, common, handles)?));
+        let n = usize::from(f.bs()?);
+        if n > 0 {
+            f.skip_bytes(n)?; // its annotation data
+            handles.next()?;
+            f.bs()?;
+        }
+    }
+    Ok(Attribute {
+        text,
+        tag: f.string()?,
+        field_length: f.bs()?,
+        flags: f.rc()?,
+        locked: f.since(Version::R2007) && f.bit()?,
+        prompt: if definition {
+            if f.since(Version::R2010) {
+                f.rc()?; // class version
+            }
+            f.string()?
+        } else {
+            String::new()
+        },
+        multiline,
+    })
 }
 
 fn read_insert(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>, array: bool) -> Result<Insert> {
@@ -1076,9 +1231,14 @@ fn read_insert(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>, arra
     // Unlike most entities', in full: no flag bit for the default.
     let extrusion = f.bd3()?;
     let has_attributes = f.bit()?;
+    let owned = if has_attributes && f.since(Version::R2004) { f.bl()? as usize } else { 0 };
     let array = if array { Some(InsertArray { columns: f.bs()?, rows: f.bs()?, column_spacing: f.bd()?, row_spacing: f.bd()? }) } else { None };
     let block = handles.optional();
-    let chain = if has_attributes { read_chain(handles) } else { Chain::default() };
+    let chain = if has_attributes && !f.since(Version::R2004) {
+        Chain::Links { first: handles.optional(), last: handles.optional() }
+    } else {
+        Chain::List(handles.list(owned)?.into_iter().flatten().collect())
+    };
     Ok(Insert { common, position, scale, rotation, extrusion, block, has_attributes, attributes: Vec::new(), array, chain })
 }
 
@@ -1091,6 +1251,7 @@ fn read_lwpolyline(f: &mut Bits<'_>, common: Common) -> Result<LwPolyline> {
     const WHAT: &str = "polyline vertex count";
     let points = f.bl()?;
     let bulges = if flag & 16 != 0 { f.bl()? } else { 0 };
+    let numbers = if flag & 1024 != 0 && f.since(Version::R2010) { f.bl()? } else { 0 };
     let widths = if flag & 32 != 0 { f.bl()? } else { 0 };
     // Every vertex takes at least two bits, so a count above the bits left is a lie.
     let (points, bulges, widths) = (f.count(points, 2, WHAT)?, f.count(bulges, 2, WHAT)?, f.count(widths, 2, WHAT)?);
@@ -1108,6 +1269,9 @@ fn read_lwpolyline(f: &mut Bits<'_>, common: Common) -> Result<LwPolyline> {
         if let Some(v) = vertices.get_mut(i) {
             v.bulge = b;
         }
+    }
+    for _ in 0..f.count(numbers, 2, WHAT)? {
+        f.bl()?; // the vertex's number
     }
     for i in 0..widths {
         let [s, e] = f.bd2()?;
@@ -1129,18 +1293,81 @@ fn read_lwpolyline(f: &mut Bits<'_>, common: Common) -> Result<LwPolyline> {
 
 fn read_mtext(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Result<MText> {
     let (insertion, extrusion, x_axis) = (f.bd3()?, f.bd3()?, f.bd3()?);
-    let (width, height) = (f.bd()?, f.bd()?);
+    let width = f.bd()?;
+    let rect_height = if f.since(Version::R2007) { f.bd()? } else { 0.0 };
+    let height = f.bd()?;
     let (attachment, direction) = (f.bs()?, f.bs()?);
     // The size of the text as drawn, which DXF leaves out.
     f.bd2()?;
     let value = f.string()?;
-    let (spacing_style, spacing_factor) = (f.bs()?, f.bd()?);
     let style = handles.optional();
-    Ok(MText { common, insertion, extrusion, x_axis, width, height, attachment, direction, value, spacing_style, spacing_factor, style })
+    let (spacing_style, spacing_factor) = (f.bs()?, f.bd()?);
+    let mut text = MText {
+        common,
+        insertion,
+        extrusion,
+        x_axis,
+        width,
+        height,
+        attachment,
+        direction,
+        value,
+        spacing_style,
+        spacing_factor,
+        style,
+        rect_height,
+        background: None,
+        columns: None,
+        annotative: false,
+    };
+    f.bit()?;
+    if f.since(Version::R2004) {
+        let flags = f.bl()?;
+        if flags & 1 != 0 || (flags & 0x10 != 0 && f.since(Version::R2018)) {
+            text.background = Some(Background { flags, scale: f.bd()?, color: f.cmc()?, transparency: f.bl()? });
+        }
+    }
+    if f.since(Version::R2018) {
+        text.annotative = !f.bit()?;
+        if !text.annotative {
+            f.bs()?; // class version
+            f.bit()?;
+            handles.next()?; // the application of its old extended data
+            f.bl()?; // what comes above, once more
+            f.bd3()?;
+            f.bd3()?;
+            f.bd2()?;
+            f.bd2()?;
+            let kind = f.bs()?;
+            if kind != 0 {
+                text.columns = Some(read_columns(f, kind)?);
+            }
+        }
+    }
+    Ok(text)
+}
+
+fn read_columns(f: &mut Bits<'_>, kind: u16) -> Result<Columns> {
+    let mut c = Columns { kind, count: f.bl()?, width: f.bd()?, gutter: f.bd()?, auto_height: f.bit()?, reversed: f.bit()?, heights: Vec::new() };
+    if !c.auto_height && kind == 2 {
+        let n = f.count(c.count, 2, "text column count")?;
+        c.heights = f.list(n, Bits::bd)?;
+    }
+    Ok(c)
 }
 
 fn read_spline(f: &mut Bits<'_>, common: Common) -> Result<Spline> {
-    let scenario = f.bl()?;
+    let mut scenario = f.bl()?;
+    let (mut knot_parametrization, mut fit_closed) = (0, false);
+    if f.since(Version::R2013) {
+        // Fit points are used when the first of these flags says so, whatever the scenario.
+        let flags = f.bl()?;
+        knot_parametrization = f.bl()?;
+        fit_closed = flags & 4 != 0;
+        if flags & 1 != 0 {
+            scenario = 2;
+        }
+    }
     let mut s = Spline {
         common,
         degree: f.bl()?,
@@ -1155,6 +1382,7 @@ fn read_spline(f: &mut Bits<'_>, common: Common) -> Result<Spline> {
         weights: Vec::new(),
         fit: Vec::new(),
         fit_tangents: None,
+        knot_parametrization,
     };
     match scenario {
         1 => {
@@ -1172,6 +1400,7 @@ fn read_spline(f: &mut Bits<'_>, common: Common) -> Result<Spline> {
             s.control = points.into_iter().map(|p| p.0).collect();
         }
         2 => {
+            s.closed = fit_closed;
             s.fit_tolerance = f.bd()?;
             s.fit_tangents = Some([f.bd3()?, f.bd3()?]);
             let n = f.bl()?;
@@ -1200,7 +1429,22 @@ fn read_helix(f: &mut Bits<'_>, common: Common) -> Result<Helix> {
     })
 }
 
+/// A hatch's gradient, which the file has a place for even when there is none.
+fn read_gradient(f: &mut Bits<'_>) -> Result<Option<Gradient>> {
+    let there = f.bl()? != 0;
+    f.bl()?;
+    let (angle, shift) = (f.bd()?, f.bd()?);
+    let single = f.bl()? != 0;
+    let tint = f.bd()?;
+    let n = f.bl()?;
+    let n = f.count(n, 14, "gradient colour count")?;
+    let colors = f.list(n, |f| Ok((f.bd()?, f.cmc()?)))?;
+    let name = f.string()?;
+    Ok(there.then_some(Gradient { name, angle, shift, single, tint, colors }))
+}
+
 fn read_hatch(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Result<Hatch> {
+    let gradient = if f.since(Version::R2004) { read_gradient(f)? } else { None };
     let elevation = f.bd()?;
     let extrusion = f.bd3()?;
     let pattern = f.string()?;
@@ -1243,6 +1487,7 @@ fn read_hatch(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Re
         lines: Vec::new(),
         pixel_size: 0.0,
         seeds: Vec::new(),
+        gradient,
     };
     if !solid {
         (h.angle, h.scale, h.double) = (f.bd()?, f.bd()?, f.bit()?);
@@ -1277,13 +1522,25 @@ fn read_hatch_edge(f: &mut Bits<'_>) -> Result<HatchEdge> {
             let knots = f.list(knots, Bits::bd)?;
             let control = f.count(control, 128, "hatch spline control point count")?;
             let control = f.list(control, |f| Ok((f.rd2()?, if rational { f.bd()? } else { 1.0 })))?;
-            HatchEdge::Spline { degree, rational, periodic, knots, control }
+            let (mut fit, mut fit_tangents) = (Vec::new(), None);
+            if f.since(Version::R2010) {
+                let n = f.bl()?;
+                let n = f.count(n, 128, "hatch spline fit point count")?;
+                if n > 0 {
+                    fit = f.list(n, Bits::rd2)?;
+                    fit_tangents = Some([f.rd2()?, f.rd2()?]);
+                }
+            }
+            HatchEdge::Spline { degree, rational, periodic, knots, control, fit, fit_tangents }
         }
         _ => return Err(Error::Invalid("hatch edge type")),
     })
 }
 
 fn read_dimension(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Result<Dimension> {
+    if f.since(Version::R2010) {
+        f.rc()?; // class version
+    }
     let extrusion = f.bd3()?;
     let [tx, ty] = f.rd2()?;
     let elevation = f.bd()?;
@@ -1295,6 +1552,9 @@ fn read_dimension(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut Ha
     f.bd()?;
     let (attachment, spacing_style, spacing_factor) = (f.bs()?, f.bs()?, f.bd()?);
     let measurement = f.bd()?;
+    if f.since(Version::R2007) {
+        f.bits(3)?; // one unknown, then which arrows are flipped
+    }
     let [ix, iy] = f.rd2()?;
     let zero = [0.0; 3];
     let mut d = Dimension {
@@ -1366,17 +1626,20 @@ fn read_leader(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> R
     let vertices = f.list(n, Bits::bd3)?;
     // The end of the leader projected on the annotation's plane.
     f.bd3()?;
+    let (extrusion, x_direction, block_offset, annotation_offset) = (f.bd3()?, f.bd3()?, f.bd3()?, f.bd3()?);
+    // Whatever the specification says, files leave the size of the annotation out since 2010.
+    let [box_height, box_width] = if f.since(Version::R2010) { [0.0; 2] } else { f.bd2()? };
     Ok(Leader {
         common,
         annotation_type,
         spline,
         vertices,
-        extrusion: f.bd3()?,
-        x_direction: f.bd3()?,
-        block_offset: f.bd3()?,
-        annotation_offset: f.bd3()?,
-        box_height: f.bd()?,
-        box_width: f.bd()?,
+        extrusion,
+        x_direction,
+        block_offset,
+        annotation_offset,
+        box_height,
+        box_width,
         hook_on_x: f.bit()?,
         arrowhead: f.bit()?,
         annotation: handles.optional(),
@@ -1429,6 +1692,9 @@ fn read_viewport(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) ->
         frozen_layers: Vec::new(),
         clip_boundary: None,
     };
+    if f.since(Version::R2007) {
+        f.bs()?; // minor grid lines to a major one
+    }
     let frozen = f.bl()? as usize;
     (v.status, v.style_sheet, v.render_mode) = (f.bl()?, f.string()?, f.rc()?);
     v.frozen_layers = handles.list(frozen)?.into_iter().flatten().collect();
@@ -1441,9 +1707,24 @@ fn read_image(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>, wipeo
     let (insertion, u, v, size) = (f.bd3()?, f.bd3()?, f.bd3()?, f.rd2()?);
     let (display, clipping) = (f.bs()?, f.bit()?);
     let adjust = [f.rc()?, f.rc()?, f.rc()?];
+    let clip_inside = f.since(Version::R2010) && f.bit()?;
     let rectangular = f.bs()? == 1;
     let n = if rectangular { 2 } else { f.bl()? };
     let n = f.count(n, 128, "image boundary point count")?;
     let boundary = f.list(n, Bits::rd2)?;
-    Ok(Image { common, wipeout, insertion, u, v, size, display, clipping, adjust, rectangular, boundary, definition: handles.optional() })
+    Ok(Image {
+        common,
+        wipeout,
+        insertion,
+        u,
+        v,
+        size,
+        display,
+        clipping,
+        adjust,
+        rectangular,
+        boundary,
+        clip_inside,
+        definition: handles.optional(),
+    })
 }

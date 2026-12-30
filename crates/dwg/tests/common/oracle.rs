@@ -130,7 +130,12 @@ pub fn common_groups(d: &Drawing, c: &Common) -> Groups {
         EntityLinetype::Record(h) => &d.linetypes[&h].name,
     };
     g.sd(6, ltype, "ByLayer");
-    g.d(62, c.color as f64, 256.0);
+    if let Some(rgb) = c.true_color {
+        g.n(420, rgb);
+    } else {
+        g.d(62, c.color as f64, 256.0);
+    }
+    g.d(440, c.transparency.unwrap_or(0), 0.0);
     g.d(48, c.ltype_scale, 1.0);
     g.b(60, c.invisible);
     g.d(370, lineweight(c.lineweight) as f64, -1.0);
@@ -491,7 +496,7 @@ fn hatch_groups(g: &mut Groups, h: &Hatch) {
                             g.n(51, *end);
                             g.b(73, *ccw);
                         }
-                        HatchEdge::Spline { degree, rational, periodic, knots, control } => {
+                        HatchEdge::Spline { degree, rational, periodic, knots, control, fit, fit_tangents } => {
                             g.n(72, 4);
                             g.n(94, *degree);
                             g.b(73, *rational);
@@ -503,6 +508,14 @@ fn hatch_groups(g: &mut Groups, h: &Hatch) {
                                 g.p2(10, *q);
                                 if *rational {
                                     g.n(42, *w);
+                                }
+                            }
+                            if !matches!(super::version(), "AC1015" | "AC1018" | "AC1021") {
+                                g.n(97, fit.len() as f64);
+                                fit.iter().for_each(|p| g.p2(11, *p));
+                                if let Some([a, b]) = fit_tangents {
+                                    g.p2(12, *a);
+                                    g.p2(13, *b);
                                 }
                             }
                         }
@@ -596,6 +609,7 @@ pub fn variable_groups(d: &Drawing, name: &str, v: &Value, reference: &[Tag]) ->
     let code = reference.first().map_or(0, |t| t.code);
     match v {
         Value::Int(n) => g.n(code, *n as f64),
+        Value::Rgb(c) => g.n(code, *c),
         Value::Real(r) if name == "ANGBASE" => g.n(code, r.to_degrees()),
         Value::Real(r) => g.n(code, *r),
         Value::Text(s) => g.s(code, s),

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Named values: the header variables of a 2000-format file and those of its dimension styles.
+//! Named values: the header variables and those of its dimension styles.
 //! Both are long runs of fields in a fixed order, so they are read from tables of names.
 
 use std::collections::BTreeMap;
 
 use crate::bits::Bits;
 use crate::error::Result;
+use crate::version::Version;
 
 /// A variable's value.
 #[derive(Clone, Debug, PartialEq)]
@@ -14,6 +15,8 @@ pub enum Value {
     Int(i64),
     /// A real number. Angles are in radians, times in days (dates as Julian days).
     Real(f64),
+    /// A true colour (0xRRGGBB), where the variable is one instead of an index.
+    Rgb(u32),
     /// Text.
     Text(String),
     /// A point or direction; two-dimensional ones have z 0.
@@ -24,6 +27,14 @@ pub enum Value {
 
 /// Values by variable name, without the `$` DXF writes before it.
 pub type Vars = BTreeMap<&'static str, Value>;
+
+/// The start of a run of fields every version has.
+const ALL: (F, &str) = (F::Since(Version::R2000), "");
+/// The start of a run of fields only later versions have.
+const R2004: (F, &str) = (F::Since(Version::R2004), "");
+const R2007: (F, &str) = (F::Since(Version::R2007), "");
+const R2010: (F, &str) = (F::Since(Version::R2010), "");
+const R2013: (F, &str) = (F::Since(Version::R2013), "");
 
 /// How a field is stored.
 #[derive(Clone, Copy)]
@@ -44,8 +55,20 @@ enum F {
     T,
     /// A handle.
     H,
+    /// The next free handle, which is always with the data.
+    Seed,
     /// Days and milliseconds, two bit-longs.
     Days,
+    /// A colour.
+    C,
+    /// A raw byte.
+    Byte,
+    /// A bit-long-long.
+    Wide,
+    /// Not a field: those after it are only in files of this version or later.
+    Since(Version),
+    /// Not a field: those after it are only in files older than this version.
+    Before(Version),
 }
 
 fn field(f: &mut Bits<'_>, kind: F) -> Result<Value> {
@@ -60,13 +83,30 @@ fn field(f: &mut Bits<'_>, kind: F) -> Result<Value> {
             Value::Point([x, y, 0.0])
         }
         F::T => Value::Text(f.string()?),
-        F::H => Value::Handle(Some(f.handle()?.1).filter(|h| *h != 0)),
+        F::H => Value::Handle(Some(f.link()?).filter(|h| *h != 0)),
+        F::Seed => Value::Handle(Some(f.handle()?.1).filter(|h| *h != 0)),
         F::Days => Value::Real(f64::from(f.bl()?) + f64::from(f.bl()?) / 86_400_000.0),
+        F::C => {
+            let c = f.cmc()?;
+            c.rgb.map_or(Value::Int(i64::from(c.index as i16)), Value::Rgb)
+        }
+        F::Byte => Value::Int(i64::from(f.rc()?)),
+        F::Wide => Value::Int(f.bll()? as i64),
+        F::Since(_) | F::Before(_) => Value::Int(0),
     })
 }
 
 fn run(f: &mut Bits<'_>, fields: &[(F, &'static str)], out: &mut Vars) -> Result<()> {
+    let mut there = true;
     for (kind, name) in fields {
+        match kind {
+            F::Since(v) => there = f.since(*v),
+            F::Before(v) => there = !f.since(*v),
+            _ => {}
+        }
+        if !there || matches!(kind, F::Since(_) | F::Before(_)) {
+            continue;
+        }
         let v = field(f, *kind)?;
         if !name.is_empty() {
             out.insert(name, v);
@@ -88,6 +128,12 @@ const DIM: &[(F, &str)] = &[
     (F::D, "DIMDLE"),
     (F::D, "DIMTP"),
     (F::D, "DIMTM"),
+    R2007,
+    (F::D, "DIMFXL"),
+    (F::D, "DIMJOGANG"),
+    (F::S, "DIMTFILL"),
+    (F::C, "DIMTFILLCLR"),
+    ALL,
     (F::B, "DIMTOL"),
     (F::B, "DIMLIM"),
     (F::B, "DIMTIH"),
@@ -97,6 +143,9 @@ const DIM: &[(F, &str)] = &[
     (F::S, "DIMTAD"),
     (F::S, "DIMZIN"),
     (F::S, "DIMAZIN"),
+    R2007,
+    (F::S, "DIMARCSYM"),
+    ALL,
     (F::D, "DIMTXT"),
     (F::D, "DIMCEN"),
     (F::D, "DIMTSZ"),
@@ -112,9 +161,9 @@ const DIM: &[(F, &str)] = &[
     (F::B, "DIMSAH"),
     (F::B, "DIMTIX"),
     (F::B, "DIMSOXD"),
-    (F::S, "DIMCLRD"),
-    (F::S, "DIMCLRE"),
-    (F::S, "DIMCLRT"),
+    (F::C, "DIMCLRD"),
+    (F::C, "DIMCLRE"),
+    (F::C, "DIMCLRT"),
     (F::S, "DIMADEC"),
     (F::S, "DIMDEC"),
     (F::S, "DIMTDEC"),
@@ -134,10 +183,23 @@ const DIM: &[(F, &str)] = &[
     (F::S, "DIMALTTZ"),
     (F::B, "DIMUPT"),
     (F::S, "DIMATFIT"),
+    R2007,
+    (F::B, "DIMFXLON"),
+    R2010,
+    (F::B, "DIMTXTDIRECTION"),
+    (F::D, "DIMALTMZF"),
+    (F::T, "DIMALTMZS"),
+    (F::D, "DIMMZF"),
+    (F::T, "DIMMZS"),
 ];
 
-/// The handles of a dimension style, in order.
-pub(crate) const DIM_HANDLES: [&str; 5] = ["DIMTXSTY", "DIMLDRBLK", "DIMBLK", "DIMBLK1", "DIMBLK2"];
+/// The handles of a dimension style, in order; the last three since 2007.
+const DIM_HANDLES: [&str; 8] = ["DIMTXSTY", "DIMLDRBLK", "DIMBLK", "DIMBLK1", "DIMBLK2", "DIMLTYPE", "DIMLTEX1", "DIMLTEX2"];
+
+/// The handles of a dimension style that files of this version have.
+pub(crate) fn dim_handles(version: Version) -> &'static [&'static str] {
+    if version >= Version::R2007 { &DIM_HANDLES } else { DIM_HANDLES.get(..5).unwrap_or_default() }
+}
 
 const DIM_WEIGHTS: &[(F, &str)] = &[(F::S, "DIMLWD"), (F::S, "DIMLWE")];
 
@@ -151,6 +213,9 @@ pub(crate) fn dim_style(f: &mut Bits<'_>) -> Result<Vars> {
 
 /// The header variables before the dimension ones. Fields without a name are not variables.
 const HEAD: &[(F, &str)] = &[
+    R2013,
+    (F::Wide, "REQUIREDVERSIONS"),
+    ALL,
     (F::D, ""),
     (F::D, ""),
     (F::D, ""),
@@ -161,7 +226,9 @@ const HEAD: &[(F, &str)] = &[
     (F::T, ""),
     (F::L, ""),
     (F::L, ""),
+    (F::Before(Version::R2004), ""),
     (F::H, ""), // the current viewport's entity header
+    ALL,
     (F::B, "DIMASO"),
     (F::B, "DIMSHO"),
     (F::B, "PLINEGEN"),
@@ -171,6 +238,9 @@ const HEAD: &[(F, &str)] = &[
     (F::B, "QTEXTMODE"),
     (F::B, "PSLTSCALE"),
     (F::B, "LIMCHECK"),
+    R2004,
+    (F::B, ""),
+    ALL,
     (F::B, "USRTIMER"),
     (F::B, "SKPOLY"),
     (F::B, "ANGDIR"),
@@ -190,6 +260,11 @@ const HEAD: &[(F, &str)] = &[
     (F::S, "AUPREC"),
     (F::S, "ATTMODE"),
     (F::S, "PDMODE"),
+    R2004,
+    (F::L, ""),
+    (F::L, ""),
+    (F::L, ""),
+    ALL,
     (F::S, "USERI1"),
     (F::S, "USERI2"),
     (F::S, "USERI3"),
@@ -233,13 +308,21 @@ const HEAD: &[(F, &str)] = &[
     (F::T, "MENU"),
     (F::Days, "TDCREATE"),
     (F::Days, "TDUPDATE"),
+    R2004,
+    (F::L, ""),
+    (F::L, ""),
+    (F::L, ""),
+    ALL,
     (F::Days, "TDINDWG"),
     (F::Days, "TDUSRTIMER"),
-    (F::S, "CECOLOR"),
-    (F::H, "HANDSEED"),
+    (F::C, "CECOLOR"),
+    (F::Seed, "HANDSEED"),
     (F::H, "CLAYER"),
     (F::H, "TEXTSTYLE"),
     (F::H, "CELTYPE"),
+    R2007,
+    (F::H, "CMATERIAL"),
+    ALL,
     (F::H, "DIMSTYLE"),
     (F::H, "CMLSTYLE"),
     (F::D, "PSVPSCALE"),
@@ -283,8 +366,8 @@ const HEAD: &[(F, &str)] = &[
     (F::P, "UCSORGBACK"),
 ];
 
-/// The header variables after the dimension ones: first the control objects of the ten tables and
-/// three dictionaries.
+/// The header variables after the dimension ones: first the control objects of the tables (the
+/// viewport header's went away) and three dictionaries.
 const TAIL: &[(F, &str)] = &[
     (F::H, ""),
     (F::H, ""),
@@ -295,7 +378,9 @@ const TAIL: &[(F, &str)] = &[
     (F::H, ""),
     (F::H, ""),
     (F::H, ""),
+    (F::Before(Version::R2004), ""),
     (F::H, ""),
+    ALL,
     (F::H, ""),
     (F::H, ""),
     (F::H, ""),
@@ -303,16 +388,91 @@ const TAIL: &[(F, &str)] = &[
     (F::S, "TSTACKSIZE"),
     (F::T, "HYPERLINKBASE"),
     (F::T, "STYLESHEET"),
+    (F::H, ""), // layouts, plot settings and plot styles
     (F::H, ""),
     (F::H, ""),
+    R2004,
+    (F::H, ""), // materials and colours
+    (F::H, ""),
+    R2007,
+    (F::H, ""), // visual styles
+    R2013,
     (F::H, ""),
 ];
+
+/// The variables after the version's identifier.
+const LAST: &[(F, &str)] = &[
+    R2004,
+    (F::Byte, "SORTENTS"),
+    (F::Byte, "INDEXCTL"),
+    (F::Byte, "HIDETEXT"),
+    (F::Byte, "XCLIPFRAME"),
+    (F::Byte, "DIMASSOC"),
+    (F::Byte, "HALOGAP"),
+    (F::S, "OBSCOLOR"),
+    (F::S, "INTERSECTIONCOLOR"),
+    (F::Byte, "OBSLTYPE"),
+    (F::Byte, "INTERSECTIONDISPLAY"),
+    (F::T, "PROJECTNAME"),
+    (F::H, ""), // the blocks of paper and model space
+    (F::H, ""),
+    (F::H, ""), // the line types by layer, by block and continuous
+    (F::H, ""),
+    (F::H, ""),
+    R2007,
+    (F::B, "CAMERADISPLAY"),
+    (F::L, ""),
+    (F::L, ""),
+    (F::D, ""),
+    (F::D, "STEPSPERSEC"),
+    (F::D, "STEPSIZE"),
+    (F::D, "3DDWFPREC"),
+    (F::D, "LENSLENGTH"),
+    (F::D, "CAMERAHEIGHT"),
+    (F::Byte, "SOLIDHIST"),
+    (F::Byte, "SHOWHIST"),
+    (F::D, "PSOLWIDTH"),
+    (F::D, "PSOLHEIGHT"),
+    (F::D, "LOFTANG1"),
+    (F::D, "LOFTANG2"),
+    (F::D, "LOFTMAG1"),
+    (F::D, "LOFTMAG2"),
+    (F::S, "LOFTPARAM"),
+    (F::Byte, "LOFTNORMALS"),
+    (F::D, "LATITUDE"),
+    (F::D, "LONGITUDE"),
+    (F::D, "NORTHDIRECTION"),
+    (F::L, "TIMEZONE"),
+    (F::Byte, "LIGHTGLYPHDISPLAY"),
+    (F::Byte, "TILEMODELIGHTSYNCH"),
+    (F::Byte, "DWFFRAME"),
+    (F::Byte, "DGNFRAME"),
+    (F::B, "REALWORLDSCALE"),
+    (F::C, "INTERFERECOLOR"),
+    (F::H, "INTERFEREOBJVS"),
+    (F::H, "INTERFEREVPVS"),
+    (F::H, "DRAGVS"),
+    (F::Byte, "CSHADOW"),
+    (F::D, "SHADOWPLANELOCATION"),
+];
+
+/// Read the header variables, given the data of their section.
+pub(crate) fn read_header(data: &[u8], format: crate::object::Format, out: &mut Vars) -> Result<()> {
+    let mut f = Bits::new(data).with_codepage(format.codepage).with_version(format.version);
+    if format.version >= Version::R2007 {
+        // How many bits the data takes, the texts at its end included; the handles follow.
+        let size = f.rl()? as usize;
+        f.split_handles(size);
+        f.split_strings(size)?;
+    }
+    header(&mut f, out)
+}
 
 /// Read the header variables into `out`. What was read before an error stays there.
 pub(crate) fn header(f: &mut Bits<'_>, out: &mut Vars) -> Result<()> {
     run(f, HEAD, out)?;
     run(f, DIM, out)?;
-    for name in DIM_HANDLES {
+    for name in dim_handles(f.version()) {
         out.insert(name, field(f, F::H)?);
     }
     run(f, DIM_WEIGHTS, out)?;
@@ -332,7 +492,8 @@ pub(crate) fn header(f: &mut Bits<'_>, out: &mut Vars) -> Result<()> {
     if out.get("CEPSNTYPE") == Some(&Value::Int(3)) {
         run(f, &[(F::H, "CEPSNID")], out)?;
     }
-    run(f, &[(F::T, "FINGERPRINTGUID"), (F::T, "VERSIONGUID")], out)
+    run(f, &[(F::T, "FINGERPRINTGUID"), (F::T, "VERSIONGUID")], out)?;
+    run(f, LAST, out)
 }
 
 /// A line weight code as DXF has it: hundredths of a millimetre, -1 by layer, -2 by block,
