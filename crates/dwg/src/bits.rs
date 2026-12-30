@@ -11,12 +11,24 @@ pub struct Bits<'a> {
     data: &'a [u8],
     pos: usize,
     end: usize,
+    codepage: u16,
 }
 
 impl<'a> Bits<'a> {
     /// A reader over all of `data`, starting at the first bit.
     pub fn new(data: &'a [u8]) -> Self {
-        Bits { data, pos: 0, end: data.len().saturating_mul(8) }
+        Bits { data, pos: 0, end: data.len().saturating_mul(8), codepage: 0 }
+    }
+
+    /// The same reader, decoding [`Bits::string`] from the file's code page.
+    pub fn with_codepage(mut self, codepage: u16) -> Self {
+        self.codepage = codepage;
+        self
+    }
+
+    /// The code page [`Bits::string`] decodes from.
+    pub fn codepage(&self) -> u16 {
+        self.codepage
     }
 
     /// Current position in bits.
@@ -80,6 +92,15 @@ impl<'a> Bits<'a> {
             return Err(Error::Truncated("some bytes"));
         }
         (0..n).map(|_| self.rc()).collect()
+    }
+
+    /// Skip `n` raw bytes.
+    pub fn skip_bytes(&mut self, n: usize) -> Result<()> {
+        if self.remaining() / 8 < n {
+            return Err(Error::Truncated("some bytes"));
+        }
+        self.pos += n * 8;
+        Ok(())
     }
 
     /// A raw little-endian short (RS).
@@ -240,9 +261,48 @@ impl<'a> Bits<'a> {
         Ok(b)
     }
 
+    /// A text value (TV) decoded from the file's code page.
+    pub fn string(&mut self) -> Result<String> {
+        Ok(crate::codepage::decode(&self.text()?, self.codepage))
+    }
+
+    /// Two raw doubles (2RD).
+    pub fn rd2(&mut self) -> Result<[f64; 2]> {
+        Ok([self.rd()?, self.rd()?])
+    }
+
+    /// Two bit-doubles (2BD).
+    pub fn bd2(&mut self) -> Result<[f64; 2]> {
+        Ok([self.bd()?, self.bd()?])
+    }
+
+    /// Three bit-doubles with defaults (3DD).
+    pub fn dd3(&mut self, default: [f64; 3]) -> Result<[f64; 3]> {
+        Ok([self.dd(default[0])?, self.dd(default[1])?, self.dd(default[2])?])
+    }
+
+    /// Check a declared count of items that take at least `min_bits` each against the data left,
+    /// so a count that lies fails before anything is read or allocated for it.
+    pub fn count(&self, n: u32, min_bits: usize, what: &'static str) -> Result<usize> {
+        let n = n as usize;
+        if n > self.remaining() / min_bits.max(1) {
+            return Err(Error::TooLarge(what));
+        }
+        Ok(n)
+    }
+
+    /// Read `n` items (a count already checked with [`Bits::count`]).
+    pub fn list<T>(&mut self, n: usize, mut item: impl FnMut(&mut Self) -> Result<T>) -> Result<Vec<T>> {
+        let mut out = Vec::with_capacity(n.min(1024));
+        for _ in 0..n {
+            out.push(item(self)?);
+        }
+        Ok(out)
+    }
+
     /// A reader over the same data that stops `bits` after the current position.
     pub fn limited(&self, bits: usize) -> Bits<'a> {
-        Bits { data: self.data, pos: self.pos, end: self.pos.saturating_add(bits).min(self.end) }
+        Bits { data: self.data, pos: self.pos, codepage: self.codepage, end: self.pos.saturating_add(bits).min(self.end) }
     }
 }
 

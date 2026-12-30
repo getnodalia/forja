@@ -20,12 +20,18 @@ work in progress and **not wired into Forja yet**: the app still opens and saves
   constant width, elevation) and **INSERT** (position, scale, rotation, block handle).
 - **Blocks** (the block table entries): name, anonymous, external reference. `Drawing::block_of`
   resolves an insert to its definition and `Drawing::entities_of_block` lists what a block holds.
+- **MTEXT, ELLIPSE, SPLINE** (control and fit points), **POLYLINE** (plane, space, polyface and
+  polygon meshes, with their vertices), **SOLID, TRACE, 3DFACE, RAY, XLINE, ATTRIB, ATTDEF, HATCH**
+  (polylines and line, arc, ellipse and spline edges, pattern lines, seeds), the seven **DIMENSION**
+  kinds, **LEADER** and **TOLERANCE**, compared group by group with the bridge in `tests/oracle.rs`.
+- MLINE, VIEWPORT, IMAGE, WIPEOUT, the other tables, extended data, the header variables and the code
+  page are decoded too, but not yet compared field by field: do not rely on them.
 - Any other object is counted in `Drawing::skipped` by type code.
 
 ## What it does not read yet
 
-The header variables, the other tables (line types, styles), every other entity (MTEXT, POLYLINE, SPLINE,
-ELLIPSE, dimensions, hatches, attributes…), R2004 and later (compressed sections, R2007, R2013/R2018),
+Dictionaries, layouts and the other objects, tables (ACAD_TABLE), multileaders, helixes, solids and
+regions, R2004 and later (compressed sections, R2007, R2013/R2018),
 and writing. Until those land, nothing here is a replacement for acadrust.
 
 ## Never crash

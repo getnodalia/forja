@@ -81,6 +81,10 @@ pub struct Container {
     pub sections: Vec<Locator>,
     /// The class definitions.
     pub classes: Vec<Class>,
+    /// Where the header variables are: the bytes between the section's size and its checksum.
+    pub variables: std::ops::Range<usize>,
+    /// The measurement system ($MEASUREMENT: 0 imperial, 1 metric), when the file says it.
+    pub measurement: Option<u16>,
     /// Every object in the drawing, in the order the map lists them.
     pub objects: Vec<ObjectRef>,
 }
@@ -143,12 +147,14 @@ impl Container {
         }
         let find = |kind: SectionKind| sections.iter().find(|s| s.kind == kind).copied();
         let vars = find(SectionKind::Header).ok_or(Error::Invalid("no header variables section"))?;
-        check_sized(data, vars, &VARS_START, &VARS_END, "header variables")?;
+        let vars_len = check_sized(data, vars, &VARS_START, &VARS_END, "header variables")?.len();
+        let variables = vars.offset + 20..vars.offset + 20 + vars_len;
         let classes_loc = find(SectionKind::Classes).ok_or(Error::Invalid("no class section"))?;
         let classes = read_classes(data, classes_loc)?;
         let map = find(SectionKind::ObjectMap).ok_or(Error::Invalid("no object map"))?;
         let objects = read_object_map(data, map)?;
-        Ok(Container { codepage, sections, classes, objects })
+        let measurement = find(SectionKind::Other(4)).and_then(|s| le_u16(data, s.offset.checked_add(2)?).ok());
+        Ok(Container { codepage, sections, classes, variables, measurement, objects })
     }
 }
 

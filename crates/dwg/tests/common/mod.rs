@@ -2,6 +2,8 @@
 #![allow(dead_code)]
 //! Test drawings, written by the existing bridge (the oracle) and read by the native reader.
 
+pub mod oracle;
+
 pub fn dxf() -> String {
     let mut s = String::new();
     let mut g = |c: i32, v: &str| s.push_str(&format!("{c:>3}\n{v}\n"));

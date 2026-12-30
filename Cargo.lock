@@ -1795,6 +1795,7 @@ name = "forja-dwg"
 version = "0.23.0"
 dependencies = [
  "nodalia-dwg",
+ "nodalia-dxf",
 ]
 
 [[package]]
