@@ -2137,3 +2137,13 @@
 	Datum triangle filled	Triángulo de referencia relleno
 	Integral	Integral
 	Dimension Style	Estilo de cota
+	Select objects or specify first extension line origin	Selecciona objetos o indica el origen de la primera línea de referencia
+	Specify dimension line location or second line for angle	Indica la posición de la línea de cota o una segunda línea para el ángulo
+	Specify diameter dimension location	Indica la posición de la cota de diámetro
+	Specify radius dimension location	Indica la posición de la cota de radio
+	Enter dimension layer name or . to use current	Escribe el nombre de la capa de las cotas, o . para usar la actual
+	Specify how to distribute	Indica cómo distribuir
+	Select dimensions to distribute	Selecciona las cotas que se van a distribuir
+	Select dimensions to align	Selecciona las cotas que se van a alinear
+	Select base dimension	Selecciona la cota base
+	Select continued dimension	Selecciona la cota que se va a continuar

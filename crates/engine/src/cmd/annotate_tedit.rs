@@ -20,6 +20,11 @@ impl TEditM {
         Self { dim: None, asking_angle: true }
     }
 
+    /// Move a dimension already picked (DIM).
+    pub(super) fn on(dim: Handle) -> Self {
+        Self { dim: Some(dim), asking_angle: false }
+    }
+
     fn run(&self, s: &mut Session, mut p: Value) -> Result<Step> {
         let Some(h) = self.dim else { return Ok(Step::Cancel) };
         if let Some(o) = p.as_object_mut() {
