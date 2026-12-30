@@ -388,7 +388,7 @@ fn read_linetype(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Linetype> {
         if d.flags & 2 != 0 {
             let at = area.get(usize::from(d.shape)..).unwrap_or_default();
             d.text = if wide {
-                let units = at.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|u| *u != 0);
+                let units = at.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).take_while(|u| *u != 0);
                 crate::codepage::decode_wide(&units.collect::<Vec<_>>())
             } else {
                 let raw: Vec<u8> = at.iter().copied().take_while(|b| *b != 0).collect();
