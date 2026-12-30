@@ -2004,3 +2004,136 @@
 	Your own agents over MCP	Tus propios agentes por MCP
 	The assistant is not available here.	El asistente no está disponible aquí.
 	Who answers in the chat, and whether your own agents may draw here.	Quién responde en el chat y si tus propios agentes pueden dibujar aquí.
+	Dimension Style Manager	Administrador de estilos de cota
+	Current style: {current}	Estilo actual: {current}
+	Styles	Estilos
+	Preview of: {name}	Vista previa de: {name}
+	Overrides: {list}	Modificaciones locales: {list}
+	New…	Nuevo…
+	Modify…	Modificar…
+	Override…	Modificación local…
+	Compare…	Comparar…
+	Rename…	Cambiar nombre…
+	New Dimension Style	Nuevo estilo de cota
+	Start with	Empezar con
+	Annotative	Anotativo
+	A style with that name already exists.	Ya existe un estilo con ese nombre.
+	New Dimension Style: {name}	Nuevo estilo de cota: {name}
+	Modify Dimension Style: {name}	Modificar estilo de cota: {name}
+	Override Current Style: {name}	Modificación local del estilo actual: {name}
+	Compare Dimension Styles	Comparar estilos de cota
+	Compare	Comparar
+	With	Con
+	The two styles are the same.	Los dos estilos son iguales.
+	Variable	Variable
+	Rename {name}	Cambiar nombre de {name}
+	Symbols and Arrows	Símbolos y flechas
+	Fit	Ajustar
+	Primary Units	Unidades principales
+	Alternate Units	Unidades alternativas
+	Tolerances	Tolerancias
+	Before dimension text	Antes del texto de cota
+	Above dimension text	Encima del texto de cota
+	Drawing background	Fondo del dibujo
+	Above	Encima
+	Outside	Fuera
+	JIS	JIS
+	Below	Debajo
+	At extension line 1	En la línea de referencia 1
+	At extension line 2	En la línea de referencia 2
+	Over extension line 1	Sobre la línea de referencia 1
+	Over extension line 2	Sobre la línea de referencia 2
+	Both text and arrows	Texto y flechas a la vez
+	Arrows first	Primero las flechas
+	Text first	Primero el texto
+	Best fit	Ajuste óptimo
+	Move the dimension line	Mover la línea de cota
+	Add a leader	Añadir una directriz
+	Move freely, no leader	Mover libremente, sin directriz
+	Scientific	Científico
+	Decimal	Decimal
+	Engineering	Ingeniería
+	Architectural	Arquitectónico
+	Fractional	Fraccionario
+	Windows desktop	Escritorio de Windows
+	Architectural stacked	Arquitectónico apilado
+	Fractional stacked	Fraccionario apilado
+	Diagonal	Diagonal
+	Not stacked	Sin apilar
+	Decimal degrees	Grados decimales
+	Degrees/minutes/seconds	Grados/minutos/segundos
+	Grads	Grados centesimales
+	Radians	Radianes
+	Bottom	Abajo
+	Middle	Centro
+	Top	Arriba
+	Extend beyond ticks	Prolongar más allá de las marcas
+	Baseline spacing	Intervalo de línea base
+	Suppress dimension line 1	Suprimir línea de cota 1
+	Suppress dimension line 2	Suprimir línea de cota 2
+	Linetype of line 1	Tipo de línea 1
+	Linetype of line 2	Tipo de línea 2
+	Extend beyond dimension lines	Prolongar más allá de la cota
+	Offset from origin	Desfase desde el origen
+	Suppress extension line 1	Suprimir línea de referencia 1
+	Suppress extension line 2	Suprimir línea de referencia 2
+	Fixed length extension lines	Referencias de longitud fija
+	Arrowheads	Puntas de flecha
+	Second	Segunda
+	Tick size (replaces arrows)	Tamaño de marca (sustituye flechas)
+	Center mark size	Tamaño de marca de centro
+	Arc length symbol	Símbolo de longitud de arco
+	Jog angle	Ángulo de codo
+	Text background	Fondo del texto
+	Background color	Color de fondo
+	Offset from dimension line	Desfase de la línea de cota
+	Vertical position	Posición vertical
+	Inside text horizontal	Texto interior horizontal
+	Outside text horizontal	Texto exterior horizontal
+	Fit options	Opciones de ajuste
+	Always keep text between extension lines	Texto siempre entre las referencias
+	Suppress arrows that don't fit	Suprimir flechas que no caben
+	Moved text	Texto desplazado
+	Draw dimension line between extension lines	Línea de cota entre las referencias
+	Overall scale	Escala global
+	Unit format	Formato de unidades
+	Fraction format	Formato de fracciones
+	Decimal separator	Separador decimal
+	Round off	Redondeo
+	Prefix and suffix (<> is the value)	Prefijo y sufijo (<> es el valor)
+	Measurement scale factor	Factor de escala de medida
+	Suppress leading zeros	Suprimir ceros iniciales
+	Suppress trailing zeros	Suprimir ceros finales
+	Display alternate units	Mostrar unidades alternativas
+	Multiplier	Multiplicador
+	Prefix and suffix ([] is the value)	Prefijo y sufijo ([] es el valor)
+	Limits	Límites
+	Upper value	Valor superior
+	Lower value	Valor inferior
+	Height scale	Escala de altura
+	Dimension lines	Líneas de cota
+	Extension lines	Líneas de referencia
+	Center marks and symbols	Marcas de centro y símbolos
+	Text appearance	Aspecto del texto
+	Text placement	Ubicación del texto
+	Linear dimensions	Cotas lineales
+	Angular dimensions	Cotas angulares
+	Alternate units	Unidades alternativas
+	Tolerance format	Formato de tolerancia
+	Closed filled	Cerrada rellena
+	As arrowheads	Como las flechas
+	Closed blank	Cerrada en blanco
+	Dot	Punto
+	Architectural tick	Marca arquitectónica
+	Origin indicator	Indicador de origen
+	Origin indicator 2	Indicador de origen 2
+	Right angle	Ángulo recto
+	Open 30	Abierta 30
+	Dot small	Punto pequeño
+	Dot blank	Punto en blanco
+	Dot small blank	Punto pequeño en blanco
+	Box filled	Cuadro relleno
+	Datum triangle	Triángulo de referencia
+	Datum triangle filled	Triángulo de referencia relleno
+	Integral	Integral
+	Dimension Style	Estilo de cota

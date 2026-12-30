@@ -78,7 +78,7 @@ pub(super) fn block(s: &mut Session, from: &str, to: &str) -> Result<()> {
     Ok(())
 }
 
-/// Rename a multileader style, a table style, a named view or a named UCS.
+/// Rename a multileader style, a table style, a named view, UCS or viewport configuration.
 pub(super) fn simple(s: &mut Session, table: &str, from: &str, to: &str) -> Result<()> {
     let to = to.trim().to_string();
     if !valid_name(&to) {
@@ -93,6 +93,8 @@ pub(super) fn simple(s: &mut Session, table: &str, from: &str, to: &str) -> Resu
         "tablestyle" => d.table_styles.iter_mut().map(|t| &mut t.name).collect(),
         "view" => d.views.iter_mut().map(|t| &mut t.name).collect(),
         "ucs" => d.ucss.iter_mut().map(|t| &mut t.name).collect(),
+        // The configuration shown (`*Active`) is not a saved one.
+        "vport" => d.vports.iter_mut().filter(|c| !c.is_active()).map(|t| &mut t.name).collect(),
         _ => return Err(bad("rename", "unsupported table")),
     };
     if !to.eq_ignore_ascii_case(from) && names.iter().any(|n| n.eq_ignore_ascii_case(&to)) {
@@ -136,7 +138,7 @@ const TYPES: &[(&str, Option<&str>, &str)] = &[
     ("Tablestyle", Some("tablestyle"), "table style"),
     ("Ucs", Some("ucs"), "UCS"),
     ("VIew", Some("view"), "view"),
-    ("VPort", None, "viewport configuration"),
+    ("VPort", Some("vport"), "viewport configuration"),
 ];
 
 /// Keyword-only: spaces separate inputs.
@@ -158,6 +160,7 @@ fn exists(d: &Drawing, table: &str, name: &str) -> bool {
         "mleaderstyle" => any_named(d.mleader_styles.iter().map(|t| &t.name), name),
         "tablestyle" => any_named(d.table_styles.iter().map(|t| &t.name), name),
         "view" => any_named(d.views.iter().map(|t| &t.name), name),
+        "vport" => d.vports.iter().any(|c| !c.is_active() && c.name.eq_ignore_ascii_case(name)),
         "ucs" => any_named(d.ucss.iter().map(|t| &t.name), name),
         _ => true,
     }

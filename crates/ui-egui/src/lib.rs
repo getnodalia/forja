@@ -404,6 +404,8 @@ pub struct CadApp {
     pub autosave_notice: Option<autosave::AutosaveNotice>,
     /// The Command Aliases dialog while open ([`aliasdlg`]).
     pub alias_dlg: Option<aliasdlg::AliasDlgState>,
+    /// The Dimension Style Manager while it is open.
+    pub dimstyle_dlg: Option<managers::dimstyle::DimStyleDlg>,
     /// The Hatch and Gradient dialog while open or picking ([`hatchdlg`]).
     pub hatch_dlg: Option<hatchdlg::HatchDlgState>,
     /// The Edit Block Definition dialog ([`bedit`]).
@@ -480,6 +482,7 @@ impl CadApp {
             fault: fault::UiFault::default(),
             autosave_notice: None,
             alias_dlg: None,
+            dimstyle_dlg: None,
             hatch_dlg: None,
             bedit: bedit::State::default(),
             block_authoring: block_authoring::State::default(),
@@ -708,7 +711,10 @@ impl CadApp {
             let name = forja_engine::keyboard::latin_keys(first)
                 .filter(|_| !self.session.greek_word_is_a_command(first))
                 .unwrap_or_else(|| first.to_ascii_lowercase());
-            if !first.is_empty() && !json_form && menus::run_ui_command(self, &name, &Value::Null).is_some() {
+            // A leading underscore asks for the English name, as in the engine: `_LAYER` opens the
+            // same dialog as LAYER.
+            let name = name.strip_prefix('_').unwrap_or(&name);
+            if !name.is_empty() && !json_form && menus::run_ui_command(self, name, &Value::Null).is_some() {
                 return None;
             }
         }

@@ -82,6 +82,7 @@ mod json_param_validation;
 mod layer_cmdline;
 mod layer_merge_delete;
 mod layer_modes;
+mod layer_state_prompts;
 mod layer_tools;
 mod layoff_repeat;
 mod layout_prompts;

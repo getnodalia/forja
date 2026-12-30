@@ -1846,3 +1846,137 @@
 	Display property in Properties palette?	是否在「性質」選項板中顯示性質？
 	Assistant	助理
 	Check Drawing	檢查圖面
+	Dimension Style Manager	標註型式管理員
+	Current style: {current}	目前型式：{current}
+	Styles	型式
+	Preview of: {name}	預覽：{name}
+	Overrides: {list}	取代值：{list}
+	New…	新建…
+	Modify…	修改…
+	Override…	取代…
+	Compare…	比較…
+	Rename…	重新命名…
+	New Dimension Style	建立標註型式
+	Start with	起始型式
+	Annotative	可註解
+	A style with that name already exists.	同名型式已存在。
+	New Dimension Style: {name}	建立標註型式：{name}
+	Modify Dimension Style: {name}	修改標註型式：{name}
+	Override Current Style: {name}	取代目前型式：{name}
+	Compare Dimension Styles	比較標註型式
+	Compare	比較
+	With	與
+	The two styles are the same.	兩個型式相同。
+	Variable	變數
+	Rename {name}	重新命名 {name}
+	Lines	線
+	Symbols and Arrows	符號和箭頭
+	Fit	調整
+	Primary Units	主要單位
+	Alternate Units	對照單位
+	Tolerances	公差
+	Before dimension text	標註文字之前
+	Above dimension text	標註文字上方
+	Drawing background	圖面背景
+	Above	上方
+	Outside	外部
+	JIS	JIS
+	Below	下方
+	At extension line 1	靠近延伸線 1
+	At extension line 2	靠近延伸線 2
+	Over extension line 1	延伸線 1 上方
+	Over extension line 2	延伸線 2 上方
+	Both text and arrows	文字與箭頭
+	Arrows first	箭頭優先
+	Text first	文字優先
+	Best fit	最佳調整
+	Move the dimension line	移動標註線
+	Add a leader	加入引線
+	Move freely, no leader	自由移動，不加引線
+	Scientific	科學
+	Decimal	十進位
+	Engineering	工程
+	Architectural	建築
+	Fractional	分數
+	Windows desktop	Windows 桌面
+	Architectural stacked	建築堆疊
+	Fractional stacked	分數堆疊
+	Diagonal	對角
+	Not stacked	不堆疊
+	Decimal degrees	十進位角度
+	Degrees/minutes/seconds	度/分/秒
+	Grads	百分度
+	Radians	弧度
+	Bottom	下
+	Middle	中
+	Top	上
+	Extend beyond ticks	超出刻度
+	Baseline spacing	基線間距
+	Suppress dimension line 1	抑制標註線 1
+	Suppress dimension line 2	抑制標註線 2
+	Linetype of line 1	延伸線 1 線型
+	Linetype of line 2	延伸線 2 線型
+	Extend beyond dimension lines	超出標註線
+	Offset from origin	自原點偏移
+	Suppress extension line 1	抑制延伸線 1
+	Suppress extension line 2	抑制延伸線 2
+	Fixed length extension lines	固定長度的延伸線
+	Arrowheads	箭頭
+	Second	第二個
+	Tick size (replaces arrows)	刻度大小（取代箭頭）
+	Center mark size	中心標記大小
+	Arc length symbol	弧長符號
+	Jog angle	轉折角度
+	Text background	文字背景
+	Background color	背景顏色
+	Offset from dimension line	與標註線的偏移
+	Vertical position	垂直位置
+	Inside text horizontal	內部文字水平
+	Outside text horizontal	外部文字水平
+	Fit options	調整選項
+	Always keep text between extension lines	文字永遠置於延伸線之間
+	Suppress arrows that don't fit	抑制放不下的箭頭
+	Moved text	移動的文字
+	Draw dimension line between extension lines	在延伸線之間繪製標註線
+	Overall scale	整體比例
+	Unit format	單位格式
+	Fraction format	分數格式
+	Decimal separator	小數分隔符號
+	Round off	捨入
+	Prefix and suffix (<> is the value)	前置與後置（<> 為量測值）
+	Measurement scale factor	量測比例係數
+	Suppress leading zeros	抑制前導零
+	Suppress trailing zeros	抑制後續零
+	Display alternate units	顯示對照單位
+	Multiplier	乘數
+	Prefix and suffix ([] is the value)	前置與後置（[] 為換算值）
+	Limits	界限
+	Upper value	上限值
+	Lower value	下限值
+	Height scale	高度比例
+	Dimension lines	標註線
+	Extension lines	延伸線
+	Center marks and symbols	中心標記與符號
+	Text appearance	文字外觀
+	Text placement	文字位置
+	Linear dimensions	線性標註
+	Angular dimensions	角度標註
+	Alternate units	對照單位
+	Tolerance format	公差格式
+	Closed filled	實心閉合
+	As arrowheads	同箭頭
+	Closed blank	空心閉合
+	Dot	點
+	Architectural tick	建築斜線
+	Origin indicator	原點指示器
+	Origin indicator 2	原點指示器 2
+	Right angle	直角
+	Open 30	30 度開放
+	Dot small	小點
+	Dot blank	空心點
+	Dot small blank	空心小點
+	Box filled	實心方框
+	Datum triangle	基準三角形
+	Datum triangle filled	實心基準三角形
+	Integral	積分
+	Dimension Style	標註型式
