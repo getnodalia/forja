@@ -601,8 +601,8 @@ pub fn font_definitions(language: &str) -> egui::FontDefinitions {
     {
         f.push("Hack".into());
     }
-    // The engineering suite's faces (IBM Plex Sans and Mono) lead; everything above stays behind
-    // them as fallbacks for the scripts Plex doesn't cover.
+    // The engineering suite's faces (Nodalia Arco Técnica and Mono) lead; everything above stays
+    // behind them as fallbacks for the scripts Arco doesn't cover.
     nodalia_theme::engineering::add_fonts(&mut fonts);
     fonts
 }
@@ -1242,7 +1242,7 @@ mod tests {
         assert!(super::can_show("en") && super::can_show("uk"));
     }
 
-    /// The engineering suite's IBM Plex faces lead the interface fonts in every language, and the
+    /// The engineering suite's Nodalia Arco faces lead the interface fonts in every language, and the
     /// faces Forja found before them stay behind as fallbacks.
     #[test]
     fn the_suite_faces_lead_and_keep_the_fallbacks() {
@@ -1254,7 +1254,7 @@ mod tests {
             ctx.fonts_mut(|view| {
                 let defs = view.definitions();
                 let regular = &defs.families[&egui::FontFamily::Proportional];
-                assert_eq!(regular.first().map(String::as_str), Some("ndl-plex-sans-400"), "{language}");
+                assert_eq!(regular.first().map(String::as_str), Some("ndl-arco-tecnica-400"), "{language}");
                 assert!(regular.len() > 1, "{language}: fallbacks kept");
                 let mono = &defs.families[&egui::FontFamily::Monospace];
                 assert_eq!(mono.first().map(String::as_str), Some("ndl-plex-mono-400"), "{language}");
