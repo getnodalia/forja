@@ -3,8 +3,8 @@
 //!
 //! It is a work in progress: it reads the 2000, 2004, 2007, 2010, 2013 and 2018 formats: the
 //! container, header variables, symbol tables, the entities Forja draws and the objects around
-//! them. Everything else (older versions, other objects, writing) still goes through the bridge in
-//! `nodalia-dwg`. See the crate README for what is and is not covered.
+//! them. `forja-io` opens a file with it when nothing the bridge in `nodalia-dwg` would give is
+//! missing; everything else (older versions, other objects, writing) still goes through the bridge. See the crate README for what is and is not covered.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 

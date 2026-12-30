@@ -84,6 +84,7 @@ Detail: [file-format-parity.md](file-format-parity.md).
 | FF9 | `.pc3` plotter configuration files; shape elements in user `.lin` files are dropped on load (DXF/DWG linetype shape elements are drawn since 2026-10-22; templates and `.dwt`, user `.lin`/`.pat` and `.pgp` alias files landed, #552; `.ctb`/`.stb`, #410) | Low-medium | 4–8 |
 | FF10 | PDF import and underlays (PDFATTACH). Raster images (#956): IMAGEATTACH from JSON reads PNG, JPEG, BMP and TIFF, the picture is drawn on screen and in PNG exports and plot previews (rotation, clip boundary, inverted too, brightness, contrast, fade, transparency), written with its pixels to PDF and SVG, edited with IMAGECLIP, IMAGEADJUST, IMAGEFRAME, IMAGEQUALITY and TRANSPARENCY and in the Properties palette, sharp at any zoom whatever its size (a pyramid of levels cut into tiles, uploaded as they come into view), and reloaded when the drawing opens; left: no attach prompts, dialog or menu row, no -IMAGE options (detach, reload, unload, path), no IMAGEADJUST dialog, an inverted clip boundary in a DWG from another program opens as an ordinary one (acadrust drops the flag; Forja's own files keep it in extended data), PDF plots leave the smoothing of enlarged pixels to the viewer, images lie under all other objects on screen whatever their draw order, size not taken from the file's resolution, images can't be stored in the drawing. PDF export has real text in embedded TrueType subsets, PDF layers, several sheets per file and hyperlinks (#567, #571) | Medium | 24–40 |
 | FF11 | DWF/DWFx, DGN, WMF, EPS, ACIS/STL and other exchange formats | Low-medium | 50–100 |
+| FF15 | The own DWG reader (`crates/dwg`) opens only files without tables, multileaders, DIMASSOC, dynamic-block data, fields, solids, meshes, shapes, OLE frames, underlays or mechanical-toolset records (`ACMESCOPE`…); the rest fall back to acadrust and are read twice. Reading those kinds, R13/R14 and writing would retire the bridge | Medium: 67 of 84 public real files fall back | not estimated |
 | FF12 | DWG in the web build | Medium | 6–10 |
 | FF13 | R12 binary DXF, pre-R13 DWG | Low | 10–20 |
 | FF14 | SVG import leftovers (shapes, paths, groups and Inkscape layers landed, #636): no CSS classes (`<style>`), `use` references, fills and gradients, text or embedded images; rounded rectangle corners (`rx`/`ry`) are ignored. Opening such a file names what was left out (#627) | Low-medium | 2–4 |
@@ -150,6 +151,7 @@ Detail: [localization-parity.md](localization-parity.md).
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-30 | minor | DWG files the own reader covers no longer go through acadrust: FF15 added |
 | 2026-12-30 | minor | -LAYER stAte and -RENAME VPort work: F1 narrowed |
 | 2026-12-30 | minor | -ATTEDIT one at a time now takes Position, Height, Angle and Style: F1 narrowed |
 | 2026-12-30 | minor | DIMSTYLE opens a Dimension Style Manager (Set Current, New, Modify, Override, Compare, Rename, Delete, tabs with a live preview) and `-DIMSTYLE` works at the command line: F7 narrowed |

@@ -26,7 +26,7 @@ upstream open-source project; those authors are credited in `NOTICE`, which must
 | L0 | `crates/geom`, `crates/dxf` | f64 geometry, curves, intersections, offsets; standalone DXF tag reader/writer |
 | L1 | `crates/color`, `crates/doc` | colour (ACI, true colour, ByLayer/ByBlock); the drawing database |
 | L2 | `crates/fonts`, `crates/render`, `crates/constraints` | drafting font and text layout; display lists and CPU rasteriser; parametric solver |
-| L3 | `crates/io`, `crates/dwg` | DXF mapping, SVG/PNG/PDF export; DWG through `acadrust` (MPL-2.0, unmodified) |
+| L3 | `crates/io`, `crates/dwg` | DXF mapping, SVG/PNG/PDF export; DWG read by our own `forja-dwg` when it covers the file, else (and always to save) through `acadrust` (MPL-2.0, unmodified) |
 | L4 | `crates/engine` | sessions, commands, command line and prompts, snaps, selection, undo |
 | L5 | `crates/ui-egui`, `crates/mcp` | the swappable egui front end; the MCP server |
 | apps | `apps/forja`, `apps/forja-cli`, `apps/forja-web` | desktop app, CLI, web build |

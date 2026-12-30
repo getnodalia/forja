@@ -5,6 +5,7 @@
 - `-ATTEDIT`, atributo a atributo, cambia también la posición, la altura, el ángulo y el estilo de texto.
 - `-LAYER` guarda, restaura, renombra y borra estados de capa (opción stAte), y `-RENAME` renombra configuraciones de ventanas.
 - La interfaz usa las tipografías propias de Nodalia: Nodalia Arco Técnica, y Nodalia Arco Mono para el código y los valores. El coreano, el árabe, el persa, el kurdo y el armenio se ven con letras del mismo dibujo.
+- Los DWG de 2000 a 2018 que el lector propio de Nodalia cubre por completo se abren con él; el resto se abre como antes. Guardar DWG no cambia.
 
 ## English
 
@@ -13,3 +14,4 @@
 - `-ATTEDIT`, one attribute at a time, also changes the position, height, angle and text style.
 - `-LAYER` saves, restores, renames and deletes layer states (the stAte option), and `-RENAME` renames viewport configurations.
 - The interface uses Nodalia's own typefaces: Nodalia Arco Técnica, and Nodalia Arco Mono for code and values. Korean, Arabic, Persian, Kurdish and Armenian are drawn in the same style.
+- DWG files from 2000 to 2018 that Nodalia's own reader covers completely open with it; the rest open as before. Saving DWG is unchanged.
