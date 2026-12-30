@@ -4,6 +4,7 @@
 use crate::bits::Bits;
 use crate::error::Result;
 use crate::object::Handles;
+use crate::version::Version;
 use crate::xdata::XData;
 
 /// An object.
@@ -110,6 +111,8 @@ pub struct MLineStyle {
     pub flags: u16,
     /// Colour index of the fill.
     pub fill_color: u16,
+    /// True colour of the fill (0xRRGGBB), which wins over the index.
+    pub fill_true_color: Option<u32>,
     /// Angles of the caps, in radians.
     pub angles: [f64; 2],
     /// Its lines.
@@ -123,8 +126,12 @@ pub struct MLineElement {
     pub offset: f64,
     /// Colour index.
     pub color: u16,
+    /// True colour (0xRRGGBB), which wins over the index.
+    pub true_color: Option<u32>,
     /// Line type's place in the line type table (32767 by layer, 32766 by block).
     pub linetype: u16,
+    /// Handle of its line type, which 2018 files have instead of its place.
+    pub linetype_handle: Option<u64>,
 }
 
 /// A layout, with how it plots.
@@ -150,6 +157,8 @@ pub struct Layout {
     pub block: Option<u64>,
     /// Handle of the viewport used last.
     pub viewport: Option<u64>,
+    /// Handle of the view it plots, for files that don't name it in [`PlotSettings::view`].
+    pub plot_view: Option<u64>,
     /// How it plots.
     pub plot: PlotSettings,
 }
@@ -277,7 +286,7 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> R
         "DICTIONARY" | "ACDBDICTIONARYWDFLT" => {
             let n = f.bl()?;
             let (cloning, hard_owner) = (f.bs()?, f.rc()? != 0);
-            let n = f.count(n, 2, "dictionary")?;
+            let n = f.count_texts(n, "dictionary")?;
             let names = f.list(n, Bits::string)?;
             let entries = names.into_iter().zip(handles.list(n)?).collect();
             ObjectData::Dictionary(Dictionary { cloning, hard_owner, entries })
@@ -297,7 +306,7 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> R
             let n = f.bl()? as usize;
             ObjectData::Group(Group { description, unnamed, selectable, entities: handles.list(n)? })
         }
-        "MLINESTYLE" => ObjectData::MLineStyle(mline_style(f)?),
+        "MLINESTYLE" => ObjectData::MLineStyle(mline_style(f, handles)?),
         "LAYOUT" => ObjectData::Layout(Box::new(layout(f, handles)?)),
         "IMAGEDEF" => {
             f.bl()?; // class version
@@ -346,6 +355,9 @@ fn spatial_filter(f: &mut Bits<'_>) -> Result<SpatialFilter> {
     })
 }
 
+/// The place of the line type `ByLayer`.
+const BY_LAYER: u16 = 32767;
+
 /// The flags of a multiline style in DXF's order: the file swaps the fill with the mitres, and
 /// the inner arcs with the round cap at each end (specification, 20.4.73).
 fn mline_style_flags(stored: u16) -> u16 {
@@ -353,12 +365,16 @@ fn mline_style_flags(stored: u16) -> u16 {
     DXF.iter().filter(|(bit, _)| stored & bit != 0).fold(0, |flags, (_, dxf)| flags | dxf)
 }
 
-fn mline_style(f: &mut Bits<'_>) -> Result<MLineStyle> {
+fn mline_style(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<MLineStyle> {
     let (name, description, flags) = (f.string()?, f.string()?, mline_style_flags(f.bs()?));
-    let (fill_color, angles) = (f.bs()?, f.bd2()?);
+    let (fill, angles) = (f.cmc()?, f.bd2()?);
     let n = f.rc()?;
-    let lines = f.list(usize::from(n), |f| Ok(MLineElement { offset: f.bd()?, color: f.bs()?, linetype: f.bs()? }))?;
-    Ok(MLineStyle { name, description, flags, fill_color, angles, lines })
+    let lines = f.list(usize::from(n), |f| {
+        let (offset, color) = (f.bd()?, f.cmc()?);
+        let (linetype, linetype_handle) = if f.since(Version::R2018) { (BY_LAYER, handles.next()?) } else { (f.bs()?, None) };
+        Ok(MLineElement { offset, color: color.index, true_color: color.rgb, linetype, linetype_handle })
+    })?;
+    Ok(MLineStyle { name, description, flags, fill_color: fill.index, fill_true_color: fill.rgb, angles, lines })
 }
 
 fn layout(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Layout> {
@@ -374,13 +390,18 @@ fn layout(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Layout> {
         rotation: f.bs()?,
         kind: f.bs()?,
         window: [f.bd2()?, f.bd2()?],
-        view: f.string()?,
+        view: if f.since(Version::R2004) { String::new() } else { f.string()? },
         scale: f.bd2()?,
         style_sheet: f.string()?,
         scale_type: f.bs()?,
         scale_factor: f.bd()?,
         image_origin: f.bd2()?,
     };
+    if f.since(Version::R2004) {
+        f.bs()?; // how shaded views plot
+        f.bs()?;
+        f.bs()?;
+    }
     let (name, tab_order, flags) = (f.string()?, f.bl()?, f.bs()?);
     let origin = f.bd3()?;
     let limits = [f.rd2()?, f.rd2()?];
@@ -389,8 +410,12 @@ fn layout(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Layout> {
     let elevation = f.bd()?;
     f.bs()?; // orthographic view type
     let extents = [f.bd3()?, f.bd3()?];
+    let plot_view = if f.since(Version::R2004) { handles.optional() } else { None };
+    if f.since(Version::R2007) {
+        handles.optional(); // visual style
+    }
     let (block, viewport) = (handles.optional(), handles.optional());
-    Ok(Layout { name, tab_order, flags, insertion_base, limits, extents, ucs, elevation, block, viewport, plot })
+    Ok(Layout { name, tab_order, flags, insertion_base, limits, extents, ucs, elevation, block, viewport, plot_view, plot })
 }
 
 /// How an extension record keeps the values of a group.
@@ -430,6 +455,10 @@ fn xrecord(f: &mut Bits<'_>) -> Result<Vec<(u16, XValue)>> {
         let value = match kind {
             Kind::Text => {
                 let n = usize::from(f.rs()?);
+                if f.since(Version::R2007) {
+                    out.push((code, XValue::Text(f.wide(n)?)));
+                    continue;
+                }
                 let page = u16::from(f.rc()?);
                 XValue::Text(crate::codepage::decode(&f.bytes(n)?, page))
             }
@@ -467,7 +496,7 @@ mod tests {
             let [low, high] = stored.to_le_bytes();
             let bits = format!("101000{low:08b}{high:08b}10101000000000");
             let bytes: Vec<u8> = bits.as_bytes().chunks(8).map(|c| c.iter().enumerate().fold(0, |b, (i, x)| b | ((x - b'0') << (7 - i)))).collect();
-            let style = mline_style(&mut Bits::new(&bytes)).unwrap();
+            let style = mline_style(&mut Bits::new(&bytes), &mut Handles::none()).unwrap();
             assert_eq!(style.flags, dxf, "{stored:#x}");
             assert!(style.name.is_empty() && style.lines.is_empty());
         }
