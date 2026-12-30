@@ -870,35 +870,14 @@ fn drawings_with_everything() {
     compare(&KINDS, 20..32, 240);
 }
 
-/// Damaged on purpose, but with the object's checksum made right again, so the damage reaches the
-/// decoders instead of stopping at the checksum.
 #[test]
 fn damaged_objects_with_good_checksums_never_panic() {
     let dwg = write(&generate(77, 96, &KINDS));
-    let objects = forja_dwg::file::Container::parse(&dwg).unwrap().objects;
-    let mut rng = Rng(0xDEAD_BEEF);
-    let mut accepted = 0usize;
-    for _ in 0..12_000 {
-        let mut bad = dwg.clone();
-        for _ in 0..1 + rng.next() % 3 {
-            let at = objects[(rng.next() as usize) % objects.len()].offset;
-            // The size is one or two 16-bit words; the objects here are under 32 KB.
-            let size = usize::from(u16::from_le_bytes([bad[at], bad[at + 1]]) & 0x7FFF);
-            let body = at + 2..at + 2 + size;
-            for _ in 0..1 + rng.next() % 4 {
-                let i = body.start + (rng.next() as usize) % size;
-                bad[i] = if rng.next().is_multiple_of(2) { bad[i] ^ (1 << (rng.next() % 8)) } else { rng.next() as u8 };
-            }
-            let crc = forja_dwg::crc::crc16(&bad[at..body.end], forja_dwg::crc::SECTION_SEED);
-            bad[body.end..body.end + 2].copy_from_slice(&crc.to_le_bytes());
-        }
-        let d = forja_dwg::read(&bad).unwrap();
-        accepted += usize::from(d.damaged.is_empty());
+    common::damage_with_good_checksums(&dwg, 12_000, |d, len| {
         // What came out is bounded by what went in.
-        let points: usize = d.entities.iter().map(size_of_entity).sum();
-        assert!(points <= bad.len() * 8, "{points} values from {} bytes", bad.len());
-    }
-    assert!(accepted > 0);
+        let values: usize = d.entities.iter().map(size_of_entity).sum();
+        assert!(values <= len * 8, "{values} values from {len} bytes");
+    });
 }
 
 fn size_of_entity(e: &Entity) -> usize {

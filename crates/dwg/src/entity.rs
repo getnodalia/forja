@@ -32,6 +32,8 @@ pub struct Common {
     pub previous: Option<u64>,
     /// The entity after this one in its space or block.
     pub next: Option<u64>,
+    /// Handle of its extension dictionary.
+    pub dictionary: Option<u64>,
     /// Extended data applications attached to it.
     pub xdata: Vec<XData>,
 }

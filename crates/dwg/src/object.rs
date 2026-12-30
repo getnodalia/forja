@@ -7,6 +7,7 @@ use crate::bits::Bits;
 use crate::crc::{SECTION_SEED, crc16};
 use crate::error::{Error, Result};
 use crate::file::{Class, ObjectRef};
+use crate::objects::Object;
 use crate::xdata::{self, XData};
 
 pub use crate::entity::*;
@@ -176,6 +177,8 @@ pub enum Decoded {
     View(View),
     /// A named coordinate system.
     Ucs(Ucs),
+    /// An object that is neither drawn nor in a table.
+    Object(Object),
     /// An entity or object this reader does not decode yet (its type code).
     Skipped(u16),
 }
@@ -260,7 +263,7 @@ fn read_common<'a>(bits: &mut Bits<'a>, h: &Header) -> Result<(Common, Handles<'
     let mut handles = Handles { bits: stream, own: h.handle };
     let owner = if entmode == 0 { handles.next()? } else { None };
     handles.skip(reactors)?;
-    handles.skip(1)?;
+    let dictionary = handles.next()?;
     let (previous, next) = if no_links { (h.handle.checked_sub(1), h.handle.checked_add(1)) } else { (handles.next()?, handles.next()?) };
     let layer = handles.next()?;
     let linetype = match ltype_flags {
@@ -284,6 +287,7 @@ fn read_common<'a>(bits: &mut Bits<'a>, h: &Header) -> Result<(Common, Handles<'
         lineweight,
         previous,
         next,
+        dictionary,
         xdata,
     };
     Ok((common, handles))
@@ -297,6 +301,8 @@ pub(crate) struct Record<'a> {
     pub(crate) name: String,
     /// Its extended data.
     pub(crate) xdata: Vec<XData>,
+    /// Handle of its extension dictionary.
+    pub(crate) dictionary: Option<u64>,
     /// The record's own handles: after the table, the reactors, the extended dictionary and the
     /// external reference's block.
     pub(crate) handles: Handles<'a>,
@@ -313,8 +319,10 @@ fn read_record<'a>(bits: &mut Bits<'a>, h: &Header) -> Result<Record<'a>> {
     let mut stream = bits.clone();
     stream.seek(h.data_bits)?;
     let mut handles = Handles { bits: stream, own: h.handle };
-    handles.skip(reactors.saturating_add(3))?;
-    Ok(Record { handle: h.handle, name, xdata, handles })
+    handles.skip(reactors.saturating_add(1))?;
+    let dictionary = handles.next()?;
+    handles.skip(1)?;
+    Ok(Record { handle: h.handle, name, xdata, dictionary, handles })
 }
 
 /// Decode one object. Types this reader does not know are reported as [`Decoded::Skipped`].
@@ -335,6 +343,18 @@ pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class], codepage: u16) -> R
     if crate::entity::is_part(h.code) {
         let (common, mut handles) = read_common(&mut bits, &h)?;
         return crate::entity::read_part(h.code, &mut bits, common, &mut handles).map(Decoded::Part);
+    }
+    if crate::objects::is_read(kind) {
+        let xdata = xdata::read(&mut bits)?;
+        let reactors = reactor_count(&mut bits)?;
+        let mut stream = bits.clone();
+        stream.seek(h.data_bits)?;
+        let mut handles = Handles { bits: stream, own: h.handle };
+        let owner = handles.next()?;
+        handles.skip(reactors)?;
+        let dictionary = handles.next()?;
+        let data = crate::objects::read(kind, &mut bits, &mut handles)?;
+        return Ok(Decoded::Object(Object { handle: h.handle, owner, dictionary, xdata, data }));
     }
     if !crate::entity::is_read(kind) {
         return Ok(Decoded::Skipped(h.code));

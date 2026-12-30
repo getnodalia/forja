@@ -28,8 +28,8 @@ fn small_sample_is_read_exactly() {
     assert!(close(*radius, 2.0) && close(*start_angle, 10f64.to_radians()) && close(*end_angle, 100f64.to_radians()));
     let Entity::Point { position, .. } = &drawing.entities[3] else { panic!("fourth entity is a point") };
     assert_eq!(*position, [7.0, 8.0, 9.0]);
-    // The table and dictionary objects are counted, not decoded.
-    assert!(drawing.skipped.values().sum::<usize>() > 20);
+    // The dictionaries are read; the tables' control objects are counted, not decoded.
+    assert!(drawing.skipped.values().sum::<usize>() + drawing.objects.len() > 20);
     assert!(!drawing.classes.is_empty());
 }
 

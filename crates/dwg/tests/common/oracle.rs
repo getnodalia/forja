@@ -18,7 +18,7 @@ pub enum V {
 }
 
 /// Groups with the value each has when a file leaves it out.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct Groups(pub Vec<(i32, V, Option<V>)>);
 
 impl Groups {
@@ -48,7 +48,7 @@ impl Groups {
         self.d(220, v[1], 0.0);
         self.d(230, v[2], 1.0);
     }
-    fn b(&mut self, code: i32, v: bool) {
+    pub fn b(&mut self, code: i32, v: bool) {
         self.d(code, f64::from(u8::from(v)), 0.0);
     }
 }
@@ -584,6 +584,7 @@ pub fn variable_groups(d: &Drawing, name: &str, v: &Value, reference: &[Tag]) ->
         Value::Text(s) => g.s(code, s),
         Value::Point(p) if reference.len() == 2 => g.p2(10, [p[0], p[1]]),
         Value::Point(p) => g.p(10, *p),
+        Value::Handle(Some(h)) if name == "HANDSEED" => g.s(code, &format!("{h:X}")),
         Value::Handle(h) => g.s(code, &name_of(d, *h).unwrap_or_default()),
     }
     g

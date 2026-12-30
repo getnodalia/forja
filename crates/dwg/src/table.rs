@@ -36,6 +36,8 @@ pub struct Block {
     pub last: Option<u64>,
     /// Handle of the layout the block is the sheet of (model and paper space only).
     pub layout: Option<u64>,
+    /// Handle of its extension dictionary (its drawing order, among others).
+    pub dictionary: Option<u64>,
     /// Extended data.
     pub xdata: Vec<XData>,
 }
@@ -327,6 +329,7 @@ fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
         first,
         last,
         layout,
+        dictionary: r.dictionary,
         xdata: r.xdata,
     })
 }

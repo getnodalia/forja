@@ -180,3 +180,34 @@ pub fn random_dwg(seed: u64, n: usize) -> (Vec<u8>, Vec<Source>) {
     let (dxf, sources) = random_drawing(seed, n);
     (nodalia_dwg::dxf_to_dwg_as(dxf.as_bytes(), "AC1015").unwrap(), sources)
 }
+
+/// Read `rounds` copies of a drawing damaged inside its objects, with the objects' checksums made
+/// right again, so the damage reaches the decoders instead of stopping at the checksum. The
+/// objects must be under 32 KB: their size is one 16-bit word.
+pub fn damage_with_good_checksums(dwg: &[u8], rounds: usize, check: impl Fn(&forja_dwg::Drawing, usize)) {
+    let objects = forja_dwg::file::Container::parse(dwg).unwrap().objects;
+    let mut rng = Rng(0xDEAD_BEEF);
+    let (mut whole, mut damaged) = (0usize, 0usize);
+    for _ in 0..rounds {
+        let mut bad = dwg.to_vec();
+        for _ in 0..1 + rng.next() % 3 {
+            let at = objects[(rng.next() as usize) % objects.len()].offset;
+            let size = usize::from(u16::from_le_bytes([bad[at], bad[at + 1]]));
+            assert!(size < 0x8000);
+            let body = at + 2..at + 2 + size;
+            for _ in 0..1 + rng.next() % 4 {
+                let i = body.start + (rng.next() as usize) % size;
+                bad[i] = if rng.next().is_multiple_of(2) { bad[i] ^ (1 << (rng.next() % 8)) } else { rng.next() as u8 };
+            }
+            let crc = forja_dwg::crc::crc16(&bad[at..body.end], forja_dwg::crc::SECTION_SEED);
+            bad[body.end..body.end + 2].copy_from_slice(&crc.to_le_bytes());
+        }
+        let d = forja_dwg::read(&bad).unwrap();
+        assert!(d.damaged.iter().all(|x| !matches!(x.1, forja_dwg::Error::Checksum(_))));
+        whole += usize::from(d.damaged.is_empty());
+        damaged += usize::from(!d.damaged.is_empty());
+        check(&d, bad.len());
+    }
+    // Both happen: values that changed and objects that could not be read.
+    assert!(whole > 0 && damaged > 0, "{whole} {damaged}");
+}

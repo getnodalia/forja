@@ -15,6 +15,7 @@ pub mod entity;
 pub mod error;
 pub mod file;
 pub mod object;
+pub mod objects;
 pub mod table;
 pub mod vars;
 pub mod xdata;
@@ -25,6 +26,7 @@ use std::collections::BTreeMap;
 
 use entity::{Entity, Insert, Part};
 use object::Decoded;
+use objects::{Dictionary, Object, ObjectData};
 use table::{AppId, Block, DimStyle, Layer, Linetype, TextStyle, Ucs, View, Vport};
 use vars::{Value, Vars};
 
@@ -69,6 +71,8 @@ pub struct Drawing {
     pub views: Vec<View>,
     /// The named coordinate systems.
     pub ucss: Vec<Ucs>,
+    /// The other objects, by handle: dictionaries, layouts, groups…
+    pub objects: BTreeMap<u64, Object>,
     /// Objects of types not decoded yet, counted by type code.
     pub skipped: BTreeMap<u16, usize>,
     /// Vertices and attributes no polyline or insert claims, by handle.
@@ -91,6 +95,22 @@ impl Drawing {
     /// The entities inside the block definition with this header handle (not model space).
     pub fn entities_of_block(&self, block: u64) -> impl Iterator<Item = &Entity> {
         self.entities.iter().filter(move |e| e.common().owner == Some(block))
+    }
+
+    /// The dictionary with this handle.
+    pub fn dictionary(&self, handle: u64) -> Option<&Dictionary> {
+        match &self.objects.get(&handle)?.data {
+            ObjectData::Dictionary(d) => Some(d),
+            _ => None,
+        }
+    }
+
+    /// The dictionary the drawing's named objects are in: the one nothing owns.
+    pub fn named_objects(&self) -> Option<&Dictionary> {
+        self.objects.values().filter(|o| o.owner.is_none()).find_map(|o| match &o.data {
+            ObjectData::Dictionary(d) => Some(d),
+            _ => None,
+        })
     }
 
     /// Give each polyline its vertices and each insert its attributes. They are linked from first
@@ -173,6 +193,9 @@ pub fn read(bytes: &[u8]) -> Result<Drawing> {
             Ok(Decoded::Vport(x)) => d.vports.push(x),
             Ok(Decoded::View(x)) => d.views.push(x),
             Ok(Decoded::Ucs(x)) => d.ucss.push(x),
+            Ok(Decoded::Object(x)) => {
+                d.objects.insert(x.handle, x);
+            }
             Ok(Decoded::Skipped(code)) => *d.skipped.entry(code).or_insert(0) += 1,
             Err(e) => d.damaged.push((at.handle, e)),
         }

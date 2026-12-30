@@ -7,51 +7,59 @@ work in progress and **not wired into Forja yet**: the app still opens and saves
 ## What it reads today
 
 - Version **R2000 (AC1015)** only. Other versions return `Error::UnsupportedVersion`.
-- The file container: header, section locators and their checksums, the header-variables and class
-  sections, and the object map (pages, handle and offset deltas, checksums).
-- Every object's frame (size, type, handle, checksum), checked against the object map.
-- The entities **LINE, CIRCLE, ARC and POINT**, with their layer handle, colour, linetype scale,
-  invisibility and lineweight.
-- **Layers** (the layer table entries): name, frozen, off, locked, frozen in new viewports, plots,
-  line weight and colour. `Drawing::layer_of` resolves an entity's layer. Names are recovered exactly
-  for UTF-8 and Latin-1 text; the code page is not applied yet.
-- **TEXT** (insertion and alignment points, height, rotation, oblique angle, width factor, text,
-  generation and alignment codes, style handle), **LWPOLYLINE** (vertices, bulges, widths, closed,
-  constant width, elevation) and **INSERT** (position, scale, rotation, block handle).
-- **Blocks** (the block table entries): name, anonymous, external reference. `Drawing::block_of`
-  resolves an insert to its definition and `Drawing::entities_of_block` lists what a block holds.
-- **MTEXT, ELLIPSE, SPLINE** (control and fit points), **POLYLINE** (plane, space, polyface and
-  polygon meshes, with their vertices), **SOLID, TRACE, 3DFACE, RAY, XLINE, ATTRIB, ATTDEF, HATCH**
-  (polylines and line, arc, ellipse and spline edges, pattern lines, seeds), the seven **DIMENSION**
-  kinds, **LEADER** and **TOLERANCE**, compared group by group with the bridge in `tests/oracle.rs`.
-- MLINE, VIEWPORT, IMAGE, WIPEOUT, the other tables, extended data, the header variables and the code
-  page are decoded too, but not yet compared field by field: do not rely on them.
+- The file container: header, section locators and their checksums, classes and the object map; and
+  every object's frame (size, type, handle, checksum), checked against the object map.
+- The **header variables** (`Drawing::header`, by name without the `$`), `MEASUREMENT` included.
+- **Tables**: layers, line types (with texts and shapes), text styles, dimension styles with their
+  variables, blocks, viewport configurations, views, coordinate systems and applications.
+- **Entities**: LINE, CIRCLE, ARC, POINT, TEXT, MTEXT, ATTDEF, ELLIPSE, SPLINE (control and fit
+  points), LWPOLYLINE, POLYLINE (plane, space, polyface and polygon meshes), SOLID, TRACE, 3DFACE, RAY,
+  XLINE, INSERT (arrays and ATTRIBs too), HATCH (polylines and line, arc, ellipse and spline edges, pattern
+  lines, seeds), the seven DIMENSION kinds, LEADER, TOLERANCE, MLINE, VIEWPORT, IMAGE and WIPEOUT, with their
+  layer, colour, line type and its scale, line weight, visibility and extended data.
+- **Objects**: dictionaries, extension records, dictionary variables (`CANNOSCALE`…), groups, multiline
+  styles, layouts with their plot settings, image definitions, drawing order and annotation scales.
+- Text goes through the file's **code page** and its `\U+XXXX` and `\M+NXXXX` escapes, decoded by
+  `nodalia-dxf`, the workspace's DXF crate and this crate's only dependency.
 - Any other object is counted in `Drawing::skipped` by type code.
 
 ## What it does not read yet
 
-Dictionaries, layouts and the other objects, tables (ACAD_TABLE), multileaders, helixes, solids and
-regions, R2004 and later (compressed sections, R2007, R2013/R2018),
-and writing. Until those land, nothing here is a replacement for acadrust.
+Of what Forja uses: tables (ACAD_TABLE) and their styles, multileaders and their styles, helixes,
+associative dimension links (DIMASSOC), external reference and image clips (SPATIAL_FILTER), and the
+wipeout and raster variables. Solids, regions, shapes, OLE frames and proxies are not read either.
+R2004 and later (compressed sections, R2007, R2010, R2013, R2018) and writing are not started. Until
+those land, nothing here is a replacement for acadrust.
 
 ## Never crash
 
-Every number in a DWG is hostile. The reader uses checked arithmetic and `get()`, caps locators,
-classes and objects, and never panics. A damaged object is recorded in `Drawing::damaged` and the
-rest of the drawing is still read; a damaged header or object map is an error.
+Every number in a DWG is hostile. The reader uses checked arithmetic and `get()`, bounds every count
+by the bytes left before it allocates, and never panics. A damaged object is recorded in
+`Drawing::damaged`, damaged header variables in `Drawing::header_error`, and the rest of the drawing is
+still read; a damaged file header or object map is an error.
 
 ## Tests
 
-- Unit tests for the bit reader (B, BB, BS, BL, BD, DD, BT, handles, MC, MS) and CRC-16.
-- `tests/entities.rs` writes drawings with the `nodalia-dwg` bridge (R2000) and checks that this
-  reader returns exactly the same entities: a small sample and 1,600 random entities over four seeds.
-  The bridge is a test oracle only, a dev-dependency on native targets.
-- `tests/more_entities.rs`: TEXT, 60 random LWPOLYLINEs, INSERTs with a block definition, all compared
-  with what was written, plus 4,000 mutations of a file that holds them.
-- `tests/hostile.rs`: unsupported versions, every truncation, 6,000 random mutations, a damaged
-  object and a damaged header.
+The `nodalia-dwg` bridge is the oracle, only in tests and on native targets: it writes random drawings
+as R2000, and what this reader gives is compared value by value with the DXF they came from and with
+what the bridge reads from the same file.
+
+- `tests/oracle.rs`: 24 kinds of entity, alone and mixed.
+- `tests/tables.rs`: header variables, tables, extended data, code pages, MLINE, VIEWPORT, IMAGE, WIPEOUT.
+- `tests/objects.rs`: dictionaries, layouts and the other objects.
+- `tests/hostile.rs` and the `damaged_*` tests: truncations, thousands of random mutations, and
+  mutations with the checksums made right again so they reach the decoders.
+- `tests/entities.rs`, `tests/more_entities.rs` and the unit tests: the first entities, the bit codes, CRC.
+
+What these tests can't show, because the bridge does not write it or changes it on the way, and no
+file from another program has been read yet: the bits of multiline style flags, image resolution units,
+the angles of elliptic hatch edges (given as stored), and the thickness and extrusion of ATTRIBs. In two
+places this reader follows the specification where the bridge does not: a layout's insertion base and
+coordinate system origin, which the bridge has the other way round, and the elevation of an angular
+dimension's arc point, which the bridge leaves at zero. A drawing from another program has to settle them.
 
 ## Clean room
 
-Built from the ODA public specification and from files we generate ourselves. No GPL, LGPL or AGPL
-code (LibreDWG and others) was read or copied.
+Built from the ODA public specification and from files we generate ourselves. The bridge is used
+only through its public functions; neither its code nor any GPL, LGPL or AGPL code (LibreDWG and others)
+was read or copied.
