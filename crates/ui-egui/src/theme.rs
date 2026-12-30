@@ -506,6 +506,7 @@ pub fn install_fonts(ctx: &egui::Context, language: &str) {
 pub fn install_banner_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
     nodalia_theme::engineering::add_fonts(&mut fonts);
+    nodalia_arco::install_emoji(&mut fonts);
     ctx.set_fonts(fonts);
 }
 
@@ -604,6 +605,7 @@ pub fn font_definitions(language: &str) -> egui::FontDefinitions {
     // The engineering suite's faces (Nodalia Arco Técnica and Mono) lead; everything above stays
     // behind them as fallbacks for the scripts Arco doesn't cover.
     nodalia_theme::engineering::add_fonts(&mut fonts);
+    nodalia_arco::install_emoji(&mut fonts);
     fonts
 }
 
@@ -1258,6 +1260,7 @@ mod tests {
                 assert!(regular.len() > 1, "{language}: fallbacks kept");
                 let mono = &defs.families[&egui::FontFamily::Monospace];
                 assert_eq!(mono.first().map(String::as_str), Some("ndl-plex-mono-400"), "{language}");
+                assert!(regular.iter().chain(mono).any(|f| f == nodalia_arco::EMOJI_NAME), "{language}: colour emoji");
                 let bold = egui::FontFamily::Name(nodalia_theme::engineering::SEMIBOLD.into());
                 assert!(view.has_glyph(&egui::FontId::new(12.0, bold), 'A'), "{language}: semibold family bound");
             });
