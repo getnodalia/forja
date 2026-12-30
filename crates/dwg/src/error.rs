@@ -18,6 +18,8 @@ pub enum Error {
     Checksum(&'static str),
     /// A declared size is beyond what this reader accepts.
     TooLarge(&'static str),
+    /// The drawing is protected with a password.
+    Encrypted,
 }
 
 impl fmt::Display for Error {
@@ -29,6 +31,7 @@ impl fmt::Display for Error {
             Error::Invalid(what) => write!(f, "invalid DWG data: {what}"),
             Error::Checksum(what) => write!(f, "DWG checksum mismatch in {what}"),
             Error::TooLarge(what) => write!(f, "DWG {what} is larger than the reader accepts"),
+            Error::Encrypted => write!(f, "the drawing is protected with a password"),
         }
     }
 }

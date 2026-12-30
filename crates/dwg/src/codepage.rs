@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Text of a 2000-format file: bytes in the code page the file header names by number, with
+//! Text of a file before 2007: bytes in the code page the file header names by number, with
 //! characters outside it escaped as `\U+XXXX` or `\M+nXXXX`.
 
 /// The `$DWGCODEPAGE` name of a code page number from the file header.
@@ -65,6 +65,11 @@ pub fn decode(bytes: &[u8], number: u16) -> String {
         .or_else(|| nodalia_dxf::decode_code_page(bytes, "ANSI_1252"))
         .unwrap_or_else(|| bytes.iter().copied().map(char::from).collect());
     unescape(text)
+}
+
+/// Decode UTF-16 text, whose escapes are resolved too.
+pub(crate) fn decode_wide(units: &[u16]) -> String {
+    unescape(String::from_utf16_lossy(units))
 }
 
 /// The value of the `\U+XXXX` escape at `i`.

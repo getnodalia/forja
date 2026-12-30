@@ -3,6 +3,7 @@
 
 use crate::bits::Bits;
 use crate::error::{Error, Result};
+use crate::version::Version;
 
 /// Most applications one object may carry data of.
 const MAX_BLOCKS: usize = 1 << 12;
@@ -74,6 +75,10 @@ fn item(b: &mut Bits<'_>) -> Result<XItem> {
     let code = b.rc()?;
     Ok(match code {
         0 => {
+            if b.since(Version::R2007) {
+                let n = usize::from(b.rs()?);
+                return Ok(XItem::Text(b.wide(n)?));
+            }
             let n = usize::from(b.rc()?);
             // The code page is stored most significant byte first.
             let page = b.rs()?.swap_bytes();

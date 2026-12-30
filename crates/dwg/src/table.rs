@@ -6,6 +6,7 @@ use crate::bits::Bits;
 use crate::error::{Error, Result};
 use crate::object::{Decoded, Record};
 use crate::vars::{self, Value, Vars};
+use crate::version::Version;
 use crate::xdata::XData;
 
 /// A block definition (an entry of the block table).
@@ -35,6 +36,8 @@ pub struct Block {
     pub first: Option<u64>,
     /// Handle of the last one.
     pub last: Option<u64>,
+    /// Handles of its entities, in order, for files that list them (2004 and later).
+    pub entities: Vec<u64>,
     /// Handle of the layout the block is the sheet of (model and paper space only).
     pub layout: Option<u64>,
     /// Handle of its extension dictionary (its drawing order, among others).
@@ -64,6 +67,8 @@ pub struct Layer {
     pub lineweight: u8,
     /// Colour index.
     pub color: u16,
+    /// True colour (0xRRGGBB), which wins over the index.
+    pub true_color: Option<u32>,
     /// Handle of its line type.
     pub linetype: Option<u64>,
     /// Handle of its plot style.
@@ -263,6 +268,7 @@ pub(crate) fn read(code: u16, r: Record<'_>, f: &mut Bits<'_>) -> Result<Decoded
             let camera = read_camera(f)?;
             f.bits(4)?; // view mode
             f.rc()?; // render mode
+            skip_lighting(f)?;
             Decoded::View(View { handle: r.handle, name: r.name, camera, paper_space: f.bit()?, xdata: r.xdata })
         }
         63 => Decoded::Ucs(Ucs { handle: r.handle, name: r.name, origin: f.bd3()?, x_axis: f.bd3()?, y_axis: f.bd3()? }),
@@ -271,7 +277,7 @@ pub(crate) fn read(code: u16, r: Record<'_>, f: &mut Bits<'_>) -> Result<Decoded
         69 => {
             let mut vars = vars::dim_style(f)?;
             let mut handles = r.handles;
-            for name in vars::DIM_HANDLES {
+            for name in vars::dim_handles(f.version()) {
                 vars.insert(name, Value::Handle(handles.optional()));
             }
             Decoded::DimStyle(DimStyle { handle: r.handle, name: r.name, vars, xdata: r.xdata })
@@ -284,8 +290,11 @@ pub(crate) fn read(code: u16, r: Record<'_>, f: &mut Bits<'_>) -> Result<Decoded
 /// plots, 5-9 line weight) and the colour.
 fn read_layer(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Layer> {
     let flags = f.bs()?;
-    let color = f.bs()?;
+    let color = f.cmc()?;
     let plot_style = r.handles.optional();
+    if f.since(Version::R2007) {
+        r.handles.optional(); // the material
+    }
     Ok(Layer {
         handle: r.handle,
         name: r.name,
@@ -295,7 +304,8 @@ fn read_layer(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Layer> {
         locked: flags & 8 != 0,
         plot: flags & 16 != 0,
         lineweight: ((flags >> 5) & 0x1F) as u8,
-        color,
+        color: color.index,
+        true_color: color.rgb,
         plot_style,
         linetype: r.handles.optional(),
         xdata: r.xdata,
@@ -305,6 +315,8 @@ fn read_layer(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Layer> {
 fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
     let (anonymous, has_attributes, xref, overlay) = (f.bit()?, f.bit()?, f.bit()?, f.bit()?);
     f.bit()?; // the external reference is loaded
+    let external = xref || overlay;
+    let owned = if f.since(Version::R2004) && !external { f.bl()? as usize } else { 0 };
     let (base, xref_path) = (f.bd3()?, f.string()?);
     // One non-zero byte for each insert of the block, then a zero.
     let mut inserts = 0usize;
@@ -313,7 +325,15 @@ fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
     }
     let description = f.string()?;
     r.handles.optional(); // the BLOCK entity
-    let (first, last) = if xref || overlay { (None, None) } else { (r.handles.optional(), r.handles.optional()) };
+    let mut entities = Vec::new();
+    let (first, last) = if f.since(Version::R2004) {
+        entities = r.handles.list(owned)?.into_iter().flatten().collect();
+        (entities.first().copied(), entities.last().copied())
+    } else if external {
+        (None, None)
+    } else {
+        (r.handles.optional(), r.handles.optional())
+    };
     r.handles.optional(); // the ENDBLK entity
     r.handles.list(inserts)?;
     let layout = r.handles.optional();
@@ -329,13 +349,14 @@ fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
         description,
         first,
         last,
+        entities,
         layout,
         dictionary: r.dictionary,
         xdata: r.xdata,
     })
 }
 
-/// Size of the area a line type keeps its texts in.
+/// Size of the area a line type keeps its texts in, in characters.
 const TEXT_AREA: usize = 256;
 
 fn read_linetype(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Linetype> {
@@ -357,11 +378,22 @@ fn read_linetype(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Linetype> {
         })
     })?;
     // The texts, each ended by a zero; a dash with text has the text's place as its shape.
-    let area = f.bytes(TEXT_AREA)?;
+    let wide = f.since(Version::R2007);
+    let area = match (wide, dashes.iter().any(|d| d.flags & 2 != 0)) {
+        (true, false) => Vec::new(),
+        (true, true) => f.bytes(TEXT_AREA * 2)?,
+        _ => f.bytes(TEXT_AREA)?,
+    };
     for d in &mut dashes {
         if d.flags & 2 != 0 {
-            let raw: Vec<u8> = area.iter().skip(usize::from(d.shape)).copied().take_while(|b| *b != 0).collect();
-            d.text = crate::codepage::decode(&raw, f.codepage());
+            let at = area.get(usize::from(d.shape)..).unwrap_or_default();
+            d.text = if wide {
+                let units = at.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|u| *u != 0);
+                crate::codepage::decode_wide(&units.collect::<Vec<_>>())
+            } else {
+                let raw: Vec<u8> = at.iter().copied().take_while(|b| *b != 0).collect();
+                crate::codepage::decode(&raw, f.codepage())
+            };
             d.shape = 0;
         }
         d.style = r.handles.optional();
@@ -382,10 +414,22 @@ fn read_camera(f: &mut Bits<'_>) -> Result<Camera> {
     })
 }
 
+/// The default lights of a view and its ambient colour, from 2007 on.
+fn skip_lighting(f: &mut Bits<'_>) -> Result<()> {
+    if f.since(Version::R2007) {
+        f.bit()?;
+        f.rc()?;
+        f.bd2()?;
+        f.cmc()?;
+    }
+    Ok(())
+}
+
 fn read_vport(r: Record<'_>, f: &mut Bits<'_>) -> Result<Vport> {
     let camera = read_camera(f)?;
     f.bits(4)?; // view mode
     f.rc()?; // render mode
+    skip_lighting(f)?;
     let corners = [f.rd2()?, f.rd2()?];
     f.bit()?; // the coordinate system follows the view
     f.bs()?; // circle zoom

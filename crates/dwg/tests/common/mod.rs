@@ -4,6 +4,34 @@
 
 pub mod oracle;
 
+/// Every version the reader decodes.
+pub const VERSIONS: [&str; 5] = forja_dwg::SUPPORTED_VERSIONS;
+
+thread_local! {
+    static VERSION: std::cell::Cell<&'static str> = const { std::cell::Cell::new("AC1015") };
+}
+
+/// Run a test with [`to_dwg`] writing each version in turn.
+pub fn each_version(test: impl Fn()) {
+    for v in VERSIONS {
+        VERSION.with(|x| x.set(v));
+        eprintln!("version {v}");
+        test();
+    }
+}
+
+/// The version [`to_dwg`] writes.
+pub fn version() -> &'static str {
+    VERSION.with(std::cell::Cell::get)
+}
+
+/// A DWG written by the bridge.
+pub fn to_dwg(dxf: &[u8]) -> Vec<u8> {
+    let dwg = nodalia_dwg::dxf_to_dwg_as(dxf, version()).unwrap();
+    assert_eq!(forja_dwg::version(&dwg), Some(version()));
+    dwg
+}
+
 pub fn dxf() -> String {
     let mut s = String::new();
     let mut g = |c: i32, v: &str| s.push_str(&format!("{c:>3}\n{v}\n"));
@@ -47,7 +75,7 @@ pub fn dxf() -> String {
 }
 
 pub fn sample_dwg() -> Vec<u8> {
-    nodalia_dwg::dxf_to_dwg_as(dxf().as_bytes(), "AC1015").unwrap()
+    to_dwg(dxf().as_bytes())
 }
 
 /// A small deterministic generator (xorshift64*), so the tests need no extra crate.
@@ -178,35 +206,36 @@ pub fn random_drawing(seed: u64, n: usize) -> (String, Vec<Source>) {
 
 pub fn random_dwg(seed: u64, n: usize) -> (Vec<u8>, Vec<Source>) {
     let (dxf, sources) = random_drawing(seed, n);
-    (nodalia_dwg::dxf_to_dwg_as(dxf.as_bytes(), "AC1015").unwrap(), sources)
+    (to_dwg(dxf.as_bytes()), sources)
 }
 
 /// Read `rounds` copies of a drawing damaged inside its objects, with the objects' checksums made
-/// right again, so the damage reaches the decoders instead of stopping at the checksum. The
-/// objects must be under 32 KB: their size is one 16-bit word.
+/// right again, so the damage reaches the decoders instead of stopping at the checksum.
 pub fn damage_with_good_checksums(dwg: &[u8], rounds: usize, check: impl Fn(&forja_dwg::Drawing, usize)) {
-    let objects = forja_dwg::file::Container::parse(dwg).unwrap().objects;
+    let contents = forja_dwg::file::Contents::parse(dwg).unwrap();
     let mut rng = Rng(0xDEAD_BEEF);
     let (mut whole, mut damaged) = (0usize, 0usize);
     for _ in 0..rounds {
-        let mut bad = dwg.to_vec();
+        let mut bad = contents.clone();
+        let data = bad.data.to_mut();
         for _ in 0..1 + rng.next() % 3 {
-            let at = objects[(rng.next() as usize) % objects.len()].offset;
-            let size = usize::from(u16::from_le_bytes([bad[at], bad[at + 1]]));
-            assert!(size < 0x8000);
-            let body = at + 2..at + 2 + size;
+            let object = contents.objects[(rng.next() as usize) % contents.objects.len()];
+            let (body, _) = forja_dwg::object::body(&contents.data, object, contents.version).unwrap();
+            let start = body.as_ptr() as usize - contents.data.as_ptr() as usize;
+            let end = start + body.len();
             for _ in 0..1 + rng.next() % 4 {
-                let i = body.start + (rng.next() as usize) % size;
-                bad[i] = if rng.next().is_multiple_of(2) { bad[i] ^ (1 << (rng.next() % 8)) } else { rng.next() as u8 };
+                let i = start + (rng.next() as usize) % body.len();
+                data[i] = if rng.next().is_multiple_of(2) { data[i] ^ (1 << (rng.next() % 8)) } else { rng.next() as u8 };
             }
-            let crc = forja_dwg::crc::crc16(&bad[at..body.end], forja_dwg::crc::SECTION_SEED);
-            bad[body.end..body.end + 2].copy_from_slice(&crc.to_le_bytes());
+            let crc = forja_dwg::crc::crc16(&data[object.offset..end], forja_dwg::crc::SECTION_SEED);
+            data[end..end + 2].copy_from_slice(&crc.to_le_bytes());
         }
-        let d = forja_dwg::read(&bad).unwrap();
+        let len = data.len();
+        let d = forja_dwg::read_contents(&bad);
         assert!(d.damaged.iter().all(|x| !matches!(x.1, forja_dwg::Error::Checksum(_))));
         whole += usize::from(d.damaged.is_empty());
         damaged += usize::from(!d.damaged.is_empty());
-        check(&d, bad.len());
+        check(&d, len);
     }
     // Both happen: values that changed and objects that could not be read.
     assert!(whole > 0 && damaged > 0, "{whole} {damaged}");

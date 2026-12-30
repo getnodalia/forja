@@ -185,7 +185,7 @@ fn drawing(rng: &mut Rng) -> String {
 
 fn write(dxf: &str) -> Vec<u8> {
     let bytes: Vec<u8> = dxf.chars().map(|c| u8::try_from(u32::from(c)).unwrap()).collect();
-    nodalia_dwg::dxf_to_dwg_as(&bytes, "AC1015").unwrap()
+    common::to_dwg(&bytes)
 }
 
 fn groups(o: &Object) -> (&'static str, Groups) {
@@ -241,13 +241,18 @@ fn groups(o: &Object) -> (&'static str, Groups) {
                 g.n(49, l.offset);
                 g.n(62, l.color);
                 assert_eq!(l.linetype, 32767);
+                assert_eq!(l.linetype_handle.is_some(), common::version() == "AC1032");
             }
             "MLINESTYLE"
         }
         ObjectData::Layout(l) => {
             let p = &l.plot;
-            for (code, v) in [(2, &p.printer), (4, &p.paper_name), (6, &p.view), (7, &p.style_sheet)] {
+            for (code, v) in [(2, &p.printer), (4, &p.paper_name), (7, &p.style_sheet)] {
                 g.s(code, v);
+            }
+            // Later files have the view's handle instead, which the bridge leaves null.
+            if common::version() == "AC1015" {
+                g.s(6, &p.view);
             }
             g.s(1, &p.page_setup);
             g.s(1, &l.name);
@@ -330,82 +335,87 @@ fn groups(o: &Object) -> (&'static str, Groups) {
 
 #[test]
 fn every_object() {
-    let mut rng = Rng(0xD1);
-    for round in 0..12 {
-        let dxf = drawing(&mut rng);
-        let dwg = write(&dxf);
-        let d = forja_dwg::read(&dwg).unwrap();
-        assert!(d.damaged.is_empty() && d.orphans.is_empty(), "{:?}", d.damaged);
-        // Only the tables' control objects are left out.
-        assert!(d.skipped.keys().all(|k| (48..=70).contains(k)), "{:?}", d.skipped);
-        // The bridge adds entries to the source's dictionaries, so those are checked by name below.
-        let source = oracle::section(dxf.as_bytes(), "OBJECTS");
-        let theirs = oracle::section(&nodalia_dwg::dwg_to_dxf(&dwg).unwrap(), "OBJECTS");
-        let mut seen = 0;
-        for (what, records) in [("source", &source), ("bridge", &theirs)] {
-            for (kind, tags) in records {
-                let o = &d.objects[&handle_of(tags).unwrap()];
-                let (ours, g) = groups(o);
-                assert_eq!(ours, kind);
-                if what == "source" && kind == "DICTIONARY" {
-                    continue;
+    common::each_version(|| {
+        let mut rng = Rng(0xD1);
+        for round in 0..12 {
+            let dxf = drawing(&mut rng);
+            let dwg = write(&dxf);
+            let d = forja_dwg::read(&dwg).unwrap();
+            assert!(d.damaged.is_empty() && d.orphans.is_empty(), "{:?}", d.damaged);
+            // Only the tables' control objects are left out.
+            assert!(d.skipped.keys().all(|k| (48..=70).contains(k)), "{:?}", d.skipped);
+            // The bridge adds entries to the source's dictionaries, so those are checked by name below.
+            let source = oracle::section(dxf.as_bytes(), "OBJECTS");
+            let theirs = oracle::section(&nodalia_dwg::dwg_to_dxf(&dwg).unwrap(), "OBJECTS");
+            let mut seen = 0;
+            for (what, records) in [("source", &source), ("bridge", &theirs)] {
+                for (kind, tags) in records {
+                    let o = &d.objects[&handle_of(tags).unwrap()];
+                    let (ours, g) = groups(o);
+                    assert_eq!(ours, kind);
+                    if what == "source" && kind == "DICTIONARY" {
+                        continue;
+                    }
+                    let tags: &[Tag] = tags;
+                    check(&format!("round {round}, {kind} {:X}, {what}", o.handle), &g, tags);
+                    seen += 1;
                 }
-                let tags: &[Tag] = tags;
-                check(&format!("round {round}, {kind} {:X}, {what}", o.handle), &g, tags);
-                seen += 1;
             }
+            assert!(seen > 20, "{seen}");
+            let root = d.named_objects().unwrap();
+            let layouts = d.dictionary(root.get("acad_layout").unwrap()).unwrap();
+            let ObjectData::Layout(plan) = &d.objects[&layouts.get("Plan").unwrap()].data else { panic!() };
+            assert!(d.blocks[&plan.block.unwrap()].name.eq_ignore_ascii_case("*Paper_Space"));
+            let ObjectData::XRecord(note) = &d.objects[&root.get("Año").unwrap()].data else { panic!() };
+            assert!(note.contains(&(280, XValue::Int(9))) && note.contains(&(330, XValue::Handle(0x100))));
+            let ObjectData::SortOrder(order) = &d.objects[&0x211].data else { panic!() };
+            assert_eq!(order.entries, [(Some(0x100), 0x101), (Some(0x101), 0x100)]);
+            assert_eq!(order.block, Some(0x1F));
         }
-        assert!(seen > 20, "{seen}");
-        let root = d.named_objects().unwrap();
-        let layouts = d.dictionary(root.get("acad_layout").unwrap()).unwrap();
-        let ObjectData::Layout(plan) = &d.objects[&layouts.get("Plan").unwrap()].data else { panic!() };
-        assert!(d.blocks[&plan.block.unwrap()].name.eq_ignore_ascii_case("*Paper_Space"));
-        let ObjectData::XRecord(note) = &d.objects[&root.get("Año").unwrap()].data else { panic!() };
-        assert!(note.contains(&(280, XValue::Int(9))) && note.contains(&(330, XValue::Handle(0x100))));
-        let ObjectData::SortOrder(order) = &d.objects[&0x211].data else { panic!() };
-        assert_eq!(order.entries, [(Some(0x100), 0x101), (Some(0x101), 0x100)]);
-        assert_eq!(order.block, Some(0x1F));
-    }
+    });
 }
 
 #[test]
 fn damaged_tables_and_objects_with_good_checksums_never_panic() {
-    let dwg = write(&drawing(&mut Rng(0xE1)));
-    common::damage_with_good_checksums(&dwg, 20_000, |d, len| {
-        let values: usize = d
-            .objects
-            .values()
-            .map(|o| match &o.data {
-                ObjectData::Dictionary(x) => x.entries.len(),
-                ObjectData::XRecord(x) => x.len(),
-                ObjectData::Group(x) => x.entities.len(),
-                ObjectData::SortOrder(x) => x.entries.len(),
-                ObjectData::MLineStyle(x) => x.lines.len(),
-                ObjectData::SpatialFilter(x) => x.boundary.len(),
-                _ => 1,
-            })
-            .sum();
-        assert!(values <= len * 8, "{values} values from {len} bytes");
+    common::each_version(|| {
+        let dwg = write(&drawing(&mut Rng(0xE1)));
+        common::damage_with_good_checksums(&dwg, 20_000, |d, len| {
+            let values: usize = d
+                .objects
+                .values()
+                .map(|o| match &o.data {
+                    ObjectData::Dictionary(x) => x.entries.len(),
+                    ObjectData::XRecord(x) => x.len(),
+                    ObjectData::Group(x) => x.entities.len(),
+                    ObjectData::SortOrder(x) => x.entries.len(),
+                    ObjectData::MLineStyle(x) => x.lines.len(),
+                    ObjectData::SpatialFilter(x) => x.boundary.len(),
+                    _ => 1,
+                })
+                .sum();
+            assert!(values <= len * 8, "{values} values from {len} bytes");
+        });
     });
 }
 
 #[test]
 fn damaged_header_variables_leave_the_drawing_readable() {
-    let dwg = write(&drawing(&mut Rng(0xE2)));
-    let at = forja_dwg::file::Container::parse(&dwg).unwrap().variables;
-    let mut rng = Rng(0xE3);
-    let mut short = 0;
-    for _ in 0..4_000 {
-        let mut bad = dwg.clone();
-        for _ in 0..1 + rng.next() % 6 {
-            bad[at.start + (rng.next() as usize) % at.len()] = rng.next() as u8;
+    common::each_version(|| {
+        let dwg = write(&drawing(&mut Rng(0xE2)));
+        let contents = forja_dwg::file::Contents::parse(&dwg).unwrap();
+        let mut rng = Rng(0xE3);
+        let mut short = 0;
+        for _ in 0..4_000 {
+            let mut bad = contents.clone();
+            let variables = bad.variables.to_mut();
+            for _ in 0..1 + rng.next() % 6 {
+                let i = (rng.next() as usize) % variables.len();
+                variables[i] = rng.next() as u8;
+            }
+            let d = forja_dwg::read_contents(&bad);
+            assert!(d.entities.len() >= 4);
+            short += usize::from(d.header_error.is_some());
         }
-        // The checksum covers the size before the variables too.
-        let crc = forja_dwg::crc::crc16(&bad[at.start - 4..at.end], forja_dwg::crc::SECTION_SEED);
-        bad[at.end..at.end + 2].copy_from_slice(&crc.to_le_bytes());
-        let d = forja_dwg::read(&bad).unwrap();
-        assert!(d.entities.len() >= 4);
-        short += usize::from(d.header_error.is_some());
-    }
-    assert!(short > 0);
+        assert!(short > 0);
+    });
 }

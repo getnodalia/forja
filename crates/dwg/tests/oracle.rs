@@ -67,6 +67,16 @@ impl Gen {
             let c = self.below(256);
             self.s(62, &c.to_string());
         }
+        if common::version() != "AC1015" {
+            if self.one_in(5) {
+                let c = self.below(1 << 24);
+                self.s(420, &c.to_string());
+            }
+            if self.one_in(5) {
+                let t = [0, 1 << 24, (2 << 24) | 127, 2 << 24][self.below(4) as usize];
+                self.s(440, &t.to_string());
+            }
+        }
         if self.one_in(4) {
             let v = self.rng.f(0.1, 9.0);
             self.n(48, v);
@@ -504,7 +514,8 @@ impl Gen {
                     let p = self.pt2();
                     self.p2(10, p);
                     if bulges {
-                        let v = self.rng.f(-1.0, 1.0);
+                        // Never all zero: the bridge writes such a path without bulges.
+                        let v = self.rng.f(0.1, 1.0).max(0.1) * if self.one_in(2) { -1.0 } else { 1.0 };
                         self.n(42, v);
                     }
                 }
@@ -552,6 +563,19 @@ impl Gen {
                                 if rational {
                                     let w = self.pos();
                                     self.n(42, w);
+                                }
+                            }
+                            if !matches!(common::version(), "AC1015" | "AC1018") {
+                                let n = [0, 0, 3][self.below(3) as usize];
+                                self.i(97, n);
+                                for _ in 0..n {
+                                    let q = self.pt2();
+                                    self.p2(11, q);
+                                }
+                                if n > 0 {
+                                    let (a, b) = (self.pt2(), self.pt2());
+                                    self.p2(12, a);
+                                    self.p2(13, b);
                                 }
                             }
                         }
@@ -685,7 +709,7 @@ fn write(records: &[Record]) -> Vec<u8> {
     s.push_str("0\nENDSEC\n0\nEOF\n");
     // The file is in Windows-1252, where these texts are the same as Latin-1.
     let dxf: Vec<u8> = s.chars().map(|c| u8::try_from(u32::from(c)).unwrap()).collect();
-    nodalia_dwg::dxf_to_dwg_as(&dxf, "AC1015").unwrap()
+    common::to_dwg(&dxf)
 }
 
 fn generate(seed: u64, n: usize, kinds: &[&str]) -> Vec<Record> {
@@ -778,6 +802,7 @@ fn check_against_source(d: &Drawing, records: &[Record], seed: u64) {
         if matches!(e, Entity::Dimension(Dimension { kind: DimensionKind::Ordinate { .. }, .. })) {
             groups.0.retain(|g| g.0 != 42);
         }
+        without_leader_size(ours, &mut groups);
         check(&what, &common_groups(d, e.common()), tags);
         check(&what, &groups, tags);
         let mine = part_groups(d, e);
@@ -787,6 +812,13 @@ fn check_against_source(d: &Drawing, records: &[Record], seed: u64) {
             g.0.retain(|g| !(kind == "INSERT" && matches!(g.0, 39 | 210 | 220 | 230)));
             check(&format!("{what}, part {i}"), &g, p);
         }
+    }
+}
+
+/// Files since 2010 have no room for the size of a leader's annotation.
+fn without_leader_size(kind: &str, groups: &mut Groups) {
+    if kind == "LEADER" && !matches!(common::version(), "AC1015" | "AC1018") {
+        groups.0.retain(|g| !matches!(g.0, 40 | 41));
     }
 }
 
@@ -813,6 +845,7 @@ fn check_against_bridge(d: &Drawing, dwg: &[u8], seed: u64) {
             // and the bridge leaves at zero.
             groups.0.retain(|g| g.0 != 36);
         }
+        without_leader_size(ours, &mut groups);
         check(&what, &common_groups(d, c), tags);
         check(&what, &groups, tags);
         if let Entity::Insert(i) = e {
@@ -859,7 +892,7 @@ macro_rules! per_kind {
     ($($name:ident: $($kind:literal),+;)+) => {
         $(#[test]
         fn $name() {
-            compare(&[$($kind),+], 1..9, 60);
+            common::each_version(|| compare(&[$($kind),+], 1..7, 60));
         })+
     };
 }
@@ -887,16 +920,20 @@ per_kind! {
 
 #[test]
 fn drawings_with_everything() {
-    compare(&KINDS, 20..32, 240);
+    common::each_version(|| {
+        compare(&KINDS, 20..32, 240);
+    });
 }
 
 #[test]
 fn damaged_objects_with_good_checksums_never_panic() {
-    let dwg = write(&generate(77, 96, &KINDS));
-    common::damage_with_good_checksums(&dwg, 12_000, |d, len| {
-        // What came out is bounded by what went in.
-        let values: usize = d.entities.iter().map(size_of_entity).sum();
-        assert!(values <= len * 8, "{values} values from {len} bytes");
+    common::each_version(|| {
+        let dwg = write(&generate(77, 96, &KINDS));
+        common::damage_with_good_checksums(&dwg, 12_000, |d, len| {
+            // What came out is bounded by what went in.
+            let values: usize = d.entities.iter().map(size_of_entity).sum();
+            assert!(values <= len * 8, "{values} values from {len} bytes");
+        });
     });
 }
 
@@ -912,10 +949,12 @@ fn size_of_entity(e: &Entity) -> usize {
 
 #[test]
 fn every_truncation_of_a_full_drawing_is_an_error_or_a_drawing() {
-    let dwg = write(&generate(5, 48, &KINDS));
-    for len in (0..dwg.len()).step_by(7) {
-        let _ = forja_dwg::read(&dwg[..len]);
-    }
+    common::each_version(|| {
+        let dwg = write(&generate(5, 48, &KINDS));
+        for len in (0..dwg.len()).step_by(7) {
+            let _ = forja_dwg::read(&dwg[..len]);
+        }
+    });
 }
 
 #[test]
