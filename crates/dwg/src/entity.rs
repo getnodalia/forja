@@ -75,6 +75,8 @@ pub enum Entity {
     Ellipse(Ellipse),
     /// A NURBS curve.
     Spline(Spline),
+    /// A HELIX: a spline and what it was made from.
+    Helix(Helix),
     /// A polyline of the older kind, in a plane.
     Polyline2d(Polyline2d),
     /// A polyline through points in space.
@@ -313,6 +315,29 @@ pub struct Spline {
     pub fit: Vec<[f64; 3]>,
     /// Tangents at the first and last fit points.
     pub fit_tangents: Option<[[f64; 3]; 2]>,
+}
+
+/// A HELIX entity.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Helix {
+    /// Its curve, with the common properties.
+    pub spline: Spline,
+    /// Base point of its axis.
+    pub base: [f64; 3],
+    /// Where it starts.
+    pub start: [f64; 3],
+    /// Direction of its axis.
+    pub axis: [f64; 3],
+    /// Radius at the base.
+    pub radius: f64,
+    /// Number of turns.
+    pub turns: f64,
+    /// Height of a turn.
+    pub turn_height: f64,
+    /// True when it turns counterclockwise.
+    pub ccw: bool,
+    /// What stays when it is edited: 0 turn height, 1 turns, 2 height.
+    pub constraint: u8,
 }
 
 /// A vertex of a [`Polyline2d`].
@@ -775,6 +800,7 @@ impl Entity {
             Entity::MText(e) => &e.common,
             Entity::Ellipse(e) => &e.common,
             Entity::Spline(e) => &e.common,
+            Entity::Helix(e) => &e.spline.common,
             Entity::Polyline2d(e) => &e.common,
             Entity::Polyline3d(e) => &e.common,
             Entity::PolyfaceMesh(e) => &e.common,
@@ -872,6 +898,7 @@ pub(crate) fn is_read(kind: &str) -> bool {
             | "VIEWPORT"
             | "ELLIPSE"
             | "SPLINE"
+            | "HELIX"
             | "RAY"
             | "XLINE"
             | "MTEXT"
@@ -929,6 +956,7 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut H
             end: f.bd()?,
         }),
         "SPLINE" => Entity::Spline(read_spline(f, common)?),
+        "HELIX" => Entity::Helix(read_helix(f, common)?),
         "POLYLINE_2D" => Entity::Polyline2d(Polyline2d {
             common,
             flags: f.bs()?,
@@ -1153,6 +1181,23 @@ fn read_spline(f: &mut Bits<'_>, common: Common) -> Result<Spline> {
         _ => return Err(Error::Invalid("spline scenario")),
     }
     Ok(s)
+}
+
+fn read_helix(f: &mut Bits<'_>, common: Common) -> Result<Helix> {
+    let spline = read_spline(f, common)?;
+    f.bl()?; // the release that made it
+    f.bl()?;
+    Ok(Helix {
+        spline,
+        base: f.bd3()?,
+        start: f.bd3()?,
+        axis: f.bd3()?,
+        radius: f.bd()?,
+        turns: f.bd()?,
+        turn_height: f.bd()?,
+        ccw: f.bit()?,
+        constraint: f.rc()?,
+    })
 }
 
 fn read_hatch(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Result<Hatch> {

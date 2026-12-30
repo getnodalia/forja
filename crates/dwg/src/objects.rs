@@ -42,6 +42,12 @@ pub enum ObjectData {
     SortOrder(SortOrder),
     /// An annotation scale.
     Scale(Scale),
+    /// The clip of a block reference (XCLIP).
+    SpatialFilter(Box<SpatialFilter>),
+    /// How images show (`RASTERVARIABLES`): frame, quality, units.
+    RasterVariables([u16; 3]),
+    /// Whether wipeouts show their frame (`WIPEOUTVARIABLES`).
+    WipeoutFrame(u16),
 }
 
 /// Names and the objects they stand for.
@@ -224,6 +230,27 @@ pub struct Scale {
     pub unit: bool,
 }
 
+/// The clip of a block reference.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SpatialFilter {
+    /// The boundary: two corners or a polygon.
+    pub boundary: Vec<[f64; 2]>,
+    /// Normal of its plane.
+    pub normal: [f64; 3],
+    /// Origin of its coordinate system.
+    pub origin: [f64; 3],
+    /// True when the boundary shows.
+    pub shown: bool,
+    /// Distance of the front clipping plane, when there is one.
+    pub front: Option<f64>,
+    /// Distance of the back clipping plane, when there is one.
+    pub back: Option<f64>,
+    /// Inverse of the block's transform: three rows of four.
+    pub inverse_block: [f64; 12],
+    /// Transform to the clip's coordinate system: three rows of four.
+    pub clip: [f64; 12],
+}
+
 /// True for the kinds [`read`] decodes.
 pub(crate) fn is_read(kind: &str) -> bool {
     matches!(
@@ -238,6 +265,9 @@ pub(crate) fn is_read(kind: &str) -> bool {
             | "IMAGEDEF"
             | "SORTENTSTABLE"
             | "SCALE"
+            | "SPATIAL_FILTER"
+            | "RASTERVARIABLES"
+            | "WIPEOUTVARIABLES"
     )
 }
 
@@ -280,10 +310,39 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> R
             let block = handles.next()?;
             ObjectData::SortOrder(SortOrder { block, entries: handles.list(n)?.into_iter().zip(order).collect() })
         }
+        "SPATIAL_FILTER" => ObjectData::SpatialFilter(Box::new(spatial_filter(f)?)),
+        "RASTERVARIABLES" => {
+            f.bl()?; // class version
+            ObjectData::RasterVariables([f.bs()?, f.bs()?, f.bs()?])
+        }
+        "WIPEOUTVARIABLES" => ObjectData::WipeoutFrame(f.bs()?),
         _ => {
             f.bs()?;
             ObjectData::Scale(Scale { name: f.string()?, paper: f.bd()?, drawing: f.bd()?, unit: f.bit()? })
         }
+    })
+}
+
+fn matrix(f: &mut Bits<'_>) -> Result<[f64; 12]> {
+    let mut m = [0.0; 12];
+    for v in &mut m {
+        *v = f.bd()?;
+    }
+    Ok(m)
+}
+
+fn spatial_filter(f: &mut Bits<'_>) -> Result<SpatialFilter> {
+    let n = f.bs()?;
+    let n = f.count(u32::from(n), 128, "clip boundary")?;
+    Ok(SpatialFilter {
+        boundary: f.list(n, Bits::rd2)?,
+        normal: f.bd3()?,
+        origin: f.bd3()?,
+        shown: f.bs()? != 0,
+        front: if f.bs()? != 0 { Some(f.bd()?) } else { None },
+        back: if f.bs()? != 0 { Some(f.bd()?) } else { None },
+        inverse_block: matrix(f)?,
+        clip: matrix(f)?,
     })
 }
 

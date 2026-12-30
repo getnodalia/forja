@@ -269,26 +269,21 @@ pub fn entity_groups(d: &Drawing, e: &Entity) -> (&'static str, Groups) {
             "ELLIPSE"
         }
         Entity::Spline(s) => {
-            g.n(71, s.degree);
-            g.n(72, s.knots.len() as f64);
-            g.n(73, s.control.len() as f64);
-            g.n(74, s.fit.len() as f64);
-            g.d(42, s.knot_tolerance, 0.0);
-            g.d(43, s.control_tolerance, 0.0);
-            g.d(44, s.fit_tolerance, 0.0);
-            for k in &s.knots {
-                g.n(40, *k);
-            }
-            for w in &s.weights {
-                g.n(41, *w);
-            }
-            for p in &s.control {
-                g.p(10, *p);
-            }
-            for p in &s.fit {
-                g.p(11, *p);
-            }
+            spline_groups(&mut g, s);
             "SPLINE"
+        }
+        Entity::Helix(h) => {
+            spline_groups(&mut g, &h.spline);
+            g.p(10, h.base);
+            g.p(11, h.start);
+            g.p(12, h.axis);
+            g.n(40, h.radius);
+            g.n(41, h.turns);
+            // After the spline's knot tolerance, which has the same group.
+            g.n(42, h.turn_height);
+            g.b(290, h.ccw);
+            g.n(280, h.constraint);
+            "HELIX"
         }
         Entity::Polyline2d(p) => {
             g.n(70, p.flags as f64);
@@ -424,6 +419,28 @@ pub fn entity_groups(d: &Drawing, e: &Entity) -> (&'static str, Groups) {
         }
     };
     (kind, g)
+}
+
+fn spline_groups(g: &mut Groups, s: &Spline) {
+    g.n(71, s.degree);
+    g.n(72, s.knots.len() as f64);
+    g.n(73, s.control.len() as f64);
+    g.n(74, s.fit.len() as f64);
+    g.d(42, s.knot_tolerance, 0.0);
+    g.d(43, s.control_tolerance, 0.0);
+    g.d(44, s.fit_tolerance, 0.0);
+    for k in &s.knots {
+        g.n(40, *k);
+    }
+    for w in &s.weights {
+        g.n(41, *w);
+    }
+    for p in &s.control {
+        g.p(10, *p);
+    }
+    for p in &s.fit {
+        g.p(11, *p);
+    }
 }
 
 fn hatch_groups(g: &mut Groups, h: &Hatch) {

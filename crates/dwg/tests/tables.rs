@@ -681,3 +681,31 @@ fn multilines_viewports_images_and_wipeouts() {
         assert!(used.iter().all(|u| *u), "{used:?} {kinds:?}");
     }
 }
+
+#[test]
+fn viewports_know_their_frozen_layers_and_clip() {
+    let mut dxf = header("");
+    dxf.section("TABLES").g(0, "TABLE").g(2, "LAYER").g(70, 2);
+    for (h, name) in [("50", "L1"), ("51", "L2")] {
+        dxf.g(0, "LAYER").g(5, h).g(2, name).g(70, 0).g(62, 1).g(6, "CONTINUOUS");
+    }
+    dxf.g(0, "ENDTAB").end().section("ENTITIES");
+    dxf.g(0, "VIEWPORT")
+        .g(5, 60)
+        .g(100, "AcDbEntity")
+        .g(67, 1)
+        .g(8, "0")
+        .g(100, "AcDbViewport")
+        .p(10, [1.0, 1.0, 0.0])
+        .g(40, 5)
+        .g(41, 6)
+        .g(68, 2)
+        .g(69, 2);
+    dxf.p2(12, [1.0, 1.0]).g(42, 50).g(45, 9).g(331, 50).g(331, 51).g(90, 65536).g(340, 61);
+    dxf.g(0, "CIRCLE").g(5, 61).g(100, "AcDbEntity").g(67, 1).g(8, "0").g(100, "AcDbCircle").p(10, [1.0, 1.0, 0.0]).g(40, 2);
+    dxf.end().g(0, "EOF");
+    let d = read(&write(&dxf));
+    let v = d.entities.iter().find_map(|e| if let Entity::Viewport(v) = e { Some(v) } else { None }).unwrap();
+    assert_eq!(v.frozen_layers.iter().map(|h| d.layers[h].name.as_str()).collect::<Vec<_>>(), ["L1", "L2"]);
+    assert_eq!((v.clip_boundary, v.common.paper_space), (Some(0x61), true));
+}

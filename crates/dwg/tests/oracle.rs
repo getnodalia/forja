@@ -19,7 +19,7 @@ struct Gen {
     records: Vec<Record>,
 }
 
-const KINDS: [&str; 24] = [
+const KINDS: [&str; 25] = [
     "LINE",
     "CIRCLE",
     "ARC",
@@ -44,6 +44,7 @@ const KINDS: [&str; 24] = [
     "DIMENSION",
     "LEADER",
     "TOLERANCE",
+    "HELIX",
 ];
 
 impl Gen {
@@ -226,32 +227,24 @@ impl Gen {
                 self.n(41, a);
                 self.n(42, b);
             }
-            "SPLINE" => {
-                self.begin(kind, "AcDbSpline");
-                let degree = 2 + self.below(3) as usize;
-                let n = degree + 1 + self.below(6) as usize;
-                let weighted = self.one_in(2);
-                self.i(70, if weighted { 12 } else { 8 });
-                self.i(71, degree as i64);
-                self.i(72, (n + degree + 1) as i64);
-                self.i(73, n as i64);
-                self.i(74, 0);
-                self.n(42, 1e-9);
-                self.n(43, 1e-9);
-                for k in 0..n + degree + 1 {
-                    self.n(40, (k.clamp(degree, n) - degree) as f64 * 0.75);
-                }
-                if weighted {
-                    for _ in 0..n {
-                        let w = self.pos();
-                        self.n(41, w);
-                    }
-                }
-                for _ in 0..n {
+            "HELIX" => {
+                self.curve(kind);
+                self.s(100, "AcDbHelix");
+                self.i(90, 29);
+                self.i(91, 63);
+                for c in 10..13 {
                     let p = self.pt();
-                    self.p(10, p);
+                    self.p(c, p);
                 }
+                for c in 40..43 {
+                    let v = self.pos();
+                    self.n(c, v);
+                }
+                let (ccw, constraint) = (self.below(2) as i64, self.below(3) as i64);
+                self.i(290, ccw);
+                self.i(280, constraint);
             }
+            "SPLINE" => self.curve(kind),
             "FITSPLINE" => {
                 self.begin("SPLINE", "AcDbSpline");
                 let n = 2 + self.below(6) as usize;
@@ -428,6 +421,32 @@ impl Gen {
                 self.ext();
                 self.p(11, [0.6, 0.8, 0.0]);
             }
+        }
+    }
+    fn curve(&mut self, kind: &str) {
+        self.begin(kind, "AcDbSpline");
+        let degree = 2 + self.below(3) as usize;
+        let n = degree + 1 + self.below(6) as usize;
+        let weighted = self.one_in(2);
+        self.i(70, if weighted { 12 } else { 8 });
+        self.i(71, degree as i64);
+        self.i(72, (n + degree + 1) as i64);
+        self.i(73, n as i64);
+        self.i(74, 0);
+        self.n(42, 1e-9);
+        self.n(43, 1e-9);
+        for k in 0..n + degree + 1 {
+            self.n(40, (k.clamp(degree, n) - degree) as f64 * 0.75);
+        }
+        if weighted {
+            for _ in 0..n {
+                let w = self.pos();
+                self.n(41, w);
+            }
+        }
+        for _ in 0..n {
+            let p = self.pt();
+            self.p(10, p);
         }
     }
     fn polyline(&mut self, flat: bool) {
@@ -863,6 +882,7 @@ per_kind! {
     hatches: "HATCH";
     dimensions: "DIMENSION";
     leaders_and_tolerances: "LEADER", "TOLERANCE";
+    helixes: "HELIX";
 }
 
 #[test]

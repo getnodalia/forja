@@ -13,21 +13,21 @@ work in progress and **not wired into Forja yet**: the app still opens and saves
 - **Tables**: layers, line types (with texts and shapes), text styles, dimension styles with their
   variables, blocks, viewport configurations, views, coordinate systems and applications.
 - **Entities**: LINE, CIRCLE, ARC, POINT, TEXT, MTEXT, ATTDEF, ELLIPSE, SPLINE (control and fit
-  points), LWPOLYLINE, POLYLINE (plane, space, polyface and polygon meshes), SOLID, TRACE, 3DFACE, RAY,
+  points), HELIX, LWPOLYLINE, POLYLINE (plane, space, polyface and polygon meshes), SOLID, TRACE, 3DFACE, RAY,
   XLINE, INSERT (arrays and ATTRIBs too), HATCH (polylines and line, arc, ellipse and spline edges, pattern
   lines, seeds), the seven DIMENSION kinds, LEADER, TOLERANCE, MLINE, VIEWPORT, IMAGE and WIPEOUT, with their
   layer, colour, line type and its scale, line weight, visibility and extended data.
 - **Objects**: dictionaries, extension records, dictionary variables (`CANNOSCALE`…), groups, multiline
-  styles, layouts with their plot settings, image definitions, drawing order and annotation scales.
+  styles, layouts with their plot settings, image definitions, drawing order, annotation scales, block
+  reference clips, and the wipeout and raster variables.
 - Text goes through the file's **code page** and its `\U+XXXX` and `\M+NXXXX` escapes, decoded by
   `nodalia-dxf`, the workspace's DXF crate and this crate's only dependency.
 - Any other object is counted in `Drawing::skipped` by type code.
 
 ## What it does not read yet
 
-Of what Forja uses: tables (ACAD_TABLE) and their styles, multileaders and their styles, helixes,
-associative dimension links (DIMASSOC), external reference and image clips (SPATIAL_FILTER), and the
-wipeout and raster variables. Solids, regions, shapes, OLE frames and proxies are not read either.
+Of what Forja uses: tables (ACAD_TABLE) and their styles, multileaders and their styles, and
+associative dimension links (DIMASSOC). Solids, regions, shapes, OLE frames and proxies are not read either.
 R2004 and later (compressed sections, R2007, R2010, R2013, R2018) and writing are not started. Until
 those land, nothing here is a replacement for acadrust.
 
@@ -44,7 +44,7 @@ The `nodalia-dwg` bridge is the oracle, only in tests and on native targets: it 
 as R2000, and what this reader gives is compared value by value with the DXF they came from and with
 what the bridge reads from the same file.
 
-- `tests/oracle.rs`: 24 kinds of entity, alone and mixed.
+- `tests/oracle.rs`: 25 kinds of entity, alone and mixed.
 - `tests/tables.rs`: header variables, tables, extended data, code pages, MLINE, VIEWPORT, IMAGE, WIPEOUT.
 - `tests/objects.rs`: dictionaries, layouts and the other objects.
 - `tests/hostile.rs` and the `damaged_*` tests: truncations, thousands of random mutations, and

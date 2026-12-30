@@ -113,6 +113,9 @@ fn drawing(rng: &mut Rng) -> String {
         ("ACAD_SCALELIST", "204"),
         ("ORDER", "211"),
         ("ACAD_LAYOUT", "220"),
+        ("RASTER", "230"),
+        ("WIPE", "231"),
+        ("CLIP", "232"),
     ];
     d.dictionary("C", "0", &root).dictionary("200", "C", &[("G1", "205")]).dictionary("201", "C", &[("Wall", "206"), ("Standard", "212")]);
     d.dictionary("203", "C", &[("pic", "207")]).dictionary("204", "C", &[("A0", "208")]).dictionary("220", "C", &[("Plan", "221")]);
@@ -166,6 +169,16 @@ fn drawing(rng: &mut Rng) -> String {
         .p(14, &[n(0.0, 9.0), 2.0, 0.0])
         .p(15, &[400.0, n(1.0, 290.0), 0.0]);
     d.g(146, n(0.0, 9.0)).p(13, &[n(0.0, 9.0), 2.0, 3.0]).p(16, &[1.0, 0.0, 0.0]).p(17, &[0.0, 1.0, 0.0]).g(76, 0).g(330, "1B");
+    d.g(0, "RASTERVARIABLES").g(5, 230).g(330, "C").g(100, "AcDbRasterVariables").g(90, 0).g(70, 1).g(71, 0).g(72, 3);
+    d.g(0, "WIPEOUTVARIABLES").g(5, 231).g(330, "C").g(100, "AcDbWipeoutVariables").g(70, 1);
+    d.g(0, "SPATIAL_FILTER").g(5, 232).g(330, "C").g(100, "AcDbFilter").g(100, "AcDbSpatialFilter").g(70, 3);
+    for _ in 0..3 {
+        d.p(10, &[n(0.0, 9.0), n(0.0, 9.0)]);
+    }
+    d.p(210, &[0.0, 0.0, 1.0]).p(11, &[n(0.0, 9.0), 6.0, 7.0]).g(71, 1).g(72, 1).g(40, n(0.0, 9.0)).g(73, 1).g(41, n(0.0, 9.0));
+    for _ in 0..24 {
+        d.g(40, n(-9.0, 9.0));
+    }
     d.g(0, "ENDSEC").g(0, "EOF");
     d.0
 }
@@ -284,6 +297,26 @@ fn groups(o: &Object) -> (&'static str, Groups) {
             }
             "SORTENTSTABLE"
         }
+        ObjectData::RasterVariables(x) => {
+            (70..73).zip(x).for_each(|(c, v)| g.n(c, *v));
+            "RASTERVARIABLES"
+        }
+        ObjectData::WipeoutFrame(x) => {
+            g.n(70, *x);
+            "WIPEOUTVARIABLES"
+        }
+        ObjectData::SpatialFilter(x) => {
+            g.n(70, x.boundary.len() as f64);
+            x.boundary.iter().for_each(|p| g.p2(10, *p));
+            g.p(210, x.normal);
+            g.p(11, x.origin);
+            g.b(71, x.shown);
+            g.b(72, x.front.is_some());
+            g.b(73, x.back.is_some());
+            g.n(41, x.back.unwrap());
+            x.front.iter().chain(&x.inverse_block).chain(&x.clip).for_each(|v| g.n(40, *v));
+            "SPATIAL_FILTER"
+        }
         ObjectData::Scale(x) => {
             g.s(300, &x.name);
             g.n(140, x.paper);
@@ -348,6 +381,7 @@ fn damaged_tables_and_objects_with_good_checksums_never_panic() {
                 ObjectData::Group(x) => x.entities.len(),
                 ObjectData::SortOrder(x) => x.entries.len(),
                 ObjectData::MLineStyle(x) => x.lines.len(),
+                ObjectData::SpatialFilter(x) => x.boundary.len(),
                 _ => 1,
             })
             .sum();
