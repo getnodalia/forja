@@ -92,3 +92,31 @@ fn a_value_given_on_insert_replaces_the_definition_text() {
     let h = Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap();
     assert_eq!(label(&s, h).multiline_text().map(|m| m.contents), Some("NORTH".to_string()));
 }
+
+#[test]
+fn dash_attedit_takes_the_multiline_text_along() {
+    let mut s = session();
+    let r = s.execute("insert", &json!({ "name": "TAG", "at": [10, 5] })).unwrap();
+    let h = Handle::parse_hex(r["handle"].as_str().unwrap()).unwrap();
+    for l in ["-attedit", "y", "", "", "", "ALL", ""] {
+        s.cmdline(l).unwrap();
+    }
+    assert!(s.prompt_text().contains("Enter an option"), "{}", s.prompt_text());
+    let before = label(&s, h);
+    let start = before.text.justify_point();
+    let mtext = before.multiline_text().unwrap();
+    let delta = |v: f64| format!("{},{}", start.x + v, start.y);
+    for l in ["p", delta(5.0).as_str(), "h", "4", "a", "90", "n"] {
+        s.cmdline(l).unwrap();
+    }
+    let a = label(&s, h);
+    let m = a.multiline_text().expect("still multiline");
+    assert_eq!(a.text.height, 4.0);
+    assert_eq!(m.height, 4.0);
+    assert!((m.rotation - std::f64::consts::FRAC_PI_2).abs() < 1e-12, "{}", m.rotation);
+    // The multiline text kept its place relative to the attribute through the move and the turn.
+    let moved = start + forja_engine::geom::Vec2::new(5.0, 0.0);
+    let off = mtext.insert.xy() - start;
+    let want = moved + forja_engine::geom::Vec2::new(-off.y, off.x);
+    assert!(m.insert.xy().dist(want) < 1e-9, "{:?} {want:?}", m.insert);
+}

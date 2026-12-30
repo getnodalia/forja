@@ -38,7 +38,7 @@ fn dash_attedit_sets_layer_and_colour_of_one_attribute() {
     for t in ["-attedit", "y", "", "T", "", "105,0", ""] {
         s.cmdline(t).unwrap();
     }
-    assert!(s.prompt_text().contains("[Value/Layer/Color/Next] <N>"), "{}", s.prompt_text());
+    assert!(s.prompt_text().contains("[Value/Position/Height/Angle/Style/Layer/Color/Next] <N>"), "{}", s.prompt_text());
     s.cmdline("l").unwrap();
     assert!(s.prompt_text().contains("Enter new layer name <0>"), "{}", s.prompt_text());
     // An unknown layer is refused and asked again.
@@ -69,7 +69,10 @@ fn dash_attedit_sets_layer_and_colour_of_one_attribute() {
 #[test]
 fn hostile_answers_do_not_panic() {
     let (mut s, h) = setup();
-    for t in ["-attedit", "y", "", "", "", "105,0", "", "c", "999", "co", "t", "1,2", "300,0,0", "", "l", "", "n", "n"] {
+    for t in [
+        "-attedit", "y", "", "", "", "105,0", "", "c", "999", "co", "t", "1,2", "300,0,0", "", "l", "", "h", "1e999", "nan", "0", "", "a", "1e999",
+        "", "p", "abc", "1e400,0", "", "s", "", "n", "n",
+    ] {
         let _ = s.cmdline(t);
     }
     assert!(s.running.is_none(), "{}", s.prompt_text());

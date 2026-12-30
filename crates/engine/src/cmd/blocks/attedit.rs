@@ -2,6 +2,8 @@
 //! -ATTEDIT: the attributes picked by block name, tag and value specifications, edited one at a
 //! time or by replacing a string in all of them. Attribute tags match in any case, as in AutoCAD.
 
+mod text;
+
 use forja_doc::color::Color;
 use forja_doc::{AttribProps, Common, EntityKind, HAlign, Handle, Text, VAlign};
 use serde_json::{Map, Value, json};
@@ -11,6 +13,7 @@ use crate::cmd::machines::{SelOutcome, SelectPhase};
 use crate::cmd::qselect::wildcard;
 use crate::cmd::{CommandSpec, bad, str_param, targets};
 use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
+use text::TextAsk;
 
 /// Longest attribute value a string replacement may produce (bytes).
 const MAX_VALUE: usize = 65_536;
@@ -143,14 +146,18 @@ pub(super) fn set_value_of(s: &mut Session, at: (Handle, usize), value: String) 
     edit(s, at, |_| Some(value))
 }
 
-/// Refresh the derived baseline after a value change, even one within the writer's
-/// imported-font tolerance. Equal XY points request recomputation on export; retain
-/// both elevations and the independent endpoints used by Aligned/Fit text.
 fn set_value(text: &mut Text, value: String) {
     if text.value == value {
         return;
     }
     text.value = value;
+    request_baseline(text);
+}
+
+/// Refresh the derived baseline after a change to justified text, even one within the writer's
+/// imported-font tolerance. Equal XY points request recomputation on export; retain
+/// both elevations and the independent endpoints used by Aligned/Fit text.
+fn request_baseline(text: &mut Text) {
     if !matches!((text.halign, text.valign), (HAlign::Left, VAlign::Baseline) | (HAlign::Aligned | HAlign::Fit, _))
         && let Some(anchor) = text.align_pt
     {
@@ -305,6 +312,8 @@ enum Stage {
     TrueColor,
     Find,
     Replace,
+    /// One at a time: where the text is and how it looks.
+    Text(TextAsk),
 }
 
 #[derive(Default)]
@@ -378,7 +387,9 @@ impl Interactive for DashAtteditM {
             Stage::TagSpec => Prompt::new("Enter attribute tag specification", Accept::TEXT).default("*"),
             Stage::ValueSpec => Prompt::new("Enter attribute value specification", Accept::TEXT).default("*"),
             Stage::Select => Prompt::new("Select attributes", Accept::SELECT),
-            Stage::Option => Prompt::new("Enter an option", KW).kw(&["Value", "Layer", "Color", "Next"]).default("N"),
+            Stage::Option => {
+                Prompt::new("Enter an option", KW).kw(&["Value", "Position", "Height", "Angle", "Style", "Layer", "Color", "Next"]).default("N")
+            }
             Stage::ValueKind => Prompt::new("Enter type of value modification", KW).kw(&["Change", "Replace"]).default("R"),
             Stage::NewValue => Prompt::new("Enter new attribute value", Accept::TEXT),
             Stage::Layer => {
@@ -398,6 +409,7 @@ impl Interactive for DashAtteditM {
             Stage::TrueColor => Prompt::new("Red, Green, Blue", NAME),
             Stage::Find => Prompt::new("Enter string to change", Accept::TEXT),
             Stage::Replace => Prompt::new("Enter new string", Accept::TEXT),
+            Stage::Text(ask) => text::prompt(s, self.items.get(self.cur).copied(), ask),
         }
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
@@ -454,6 +466,14 @@ impl Interactive for DashAtteditM {
                 Input::Keyword(k) if k == "Value" => self.stage = Stage::ValueKind,
                 Input::Keyword(k) if k == "Layer" => self.stage = Stage::Layer,
                 Input::Keyword(k) if k == "Color" => self.stage = Stage::Color,
+                Input::Keyword(k) if TextAsk::of_keyword(k).is_some() => {
+                    if let (Some(ask), Some(it)) = (TextAsk::of_keyword(k), self.items.get(self.cur).copied()) {
+                        match text::refusal(s, it, ask) {
+                            Some(why) => s.echo(why),
+                            None => self.stage = Stage::Text(ask),
+                        }
+                    }
+                }
                 Input::Keyword(_) | Input::Enter => {
                     self.cur += 1;
                     if self.cur >= self.items.len() {
@@ -461,16 +481,17 @@ impl Interactive for DashAtteditM {
                     }
                     self.show_current(s);
                 }
-                Input::Text(t) => {
-                    let tl = t.trim().to_ascii_lowercase();
-                    let later = ["Position", "Height", "Angle", "Style"];
-                    return match later.iter().find(|k| !tl.is_empty() && k.to_ascii_lowercase().starts_with(&tl)) {
-                        Some(k) => Err(EngineError::Other(format!("{k} is not available yet."))),
-                        None => Err(invalid_keyword()),
-                    };
-                }
+                Input::Text(_) => return Err(invalid_keyword()),
                 _ => {}
             },
+            Stage::Text(ask) => {
+                if let Some(it) = self.items.get(self.cur).copied()
+                    && !text::answer(s, it, ask, &i)?
+                {
+                    return Ok(Step::Continue);
+                }
+                self.stage = Stage::Option;
+            }
             Stage::ValueKind => match &i {
                 Input::Keyword(k) if k == "Change" => self.stage = Stage::Find,
                 Input::Keyword(_) | Input::Enter => self.stage = Stage::NewValue,
