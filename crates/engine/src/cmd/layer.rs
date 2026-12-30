@@ -451,9 +451,12 @@ fn all_layers(s: &mut Session, f: fn(&mut Layer)) -> Result<Value> {
 
 fn run_state_save(s: &mut Session, p: &Value) -> Result<Value> {
     let name = str_param(p, "name").ok_or_else(|| bad("layerstate.save", "`name` is required"))?.to_string();
+    if !valid_name(&name) {
+        return Err(bad("layerstate.save", "invalid name"));
+    }
     let d = s.doc_mut()?;
     let layers = d.layers.clone();
-    d.layer_states.retain(|st| st.name != name);
+    d.layer_states.retain(|st| !st.name.eq_ignore_ascii_case(&name));
     d.layer_states.push(forja_doc::LayerState { name, layers });
     ok()
 }
@@ -461,7 +464,12 @@ fn run_state_save(s: &mut Session, p: &Value) -> Result<Value> {
 fn run_state_restore(s: &mut Session, p: &Value) -> Result<Value> {
     let name = str_param(p, "name").ok_or_else(|| bad("layerstate.restore", "`name` is required"))?;
     let d = s.doc_mut()?;
-    let st = d.layer_states.iter().find(|st| st.name == name).cloned().ok_or_else(|| bad("layerstate.restore", "no such layer state"))?;
+    let st = d
+        .layer_states
+        .iter()
+        .find(|st| st.name.eq_ignore_ascii_case(name))
+        .cloned()
+        .ok_or_else(|| bad("layerstate.restore", "no such layer state"))?;
     restore_layers(d, st.layers);
     ok()
 }
@@ -496,10 +504,10 @@ fn run_state_list(s: &mut Session, _p: &Value) -> Result<Value> {
 fn run_state_delete(s: &mut Session, p: &Value) -> Result<Value> {
     let name = str_param(p, "name").ok_or_else(|| bad("layerstate.delete", "`name` is required"))?;
     let d = s.doc_mut()?;
-    if !d.layer_states.iter().any(|st| st.name == name) {
+    if !d.layer_states.iter().any(|st| st.name.eq_ignore_ascii_case(name)) {
         return Err(bad("layerstate.delete", "no such layer state"));
     }
-    d.layer_states.retain(|st| st.name != name);
+    d.layer_states.retain(|st| !st.name.eq_ignore_ascii_case(name));
     ok()
 }
 
@@ -510,10 +518,11 @@ fn run_state_rename(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("layerstate.rename", "invalid name"));
     }
     let d = s.doc_mut()?;
-    if d.layer_states.iter().any(|st| st.name == to) {
+    if !to.eq_ignore_ascii_case(from) && d.layer_states.iter().any(|st| st.name.eq_ignore_ascii_case(&to)) {
         return Err(bad("layerstate.rename", format!("layer state `{to}` already exists")));
     }
-    let st = d.layer_states.iter_mut().find(|st| st.name == from).ok_or_else(|| bad("layerstate.rename", "no such layer state"))?;
+    let st =
+        d.layer_states.iter_mut().find(|st| st.name.eq_ignore_ascii_case(from)).ok_or_else(|| bad("layerstate.rename", "no such layer state"))?;
     st.name = to;
     ok()
 }

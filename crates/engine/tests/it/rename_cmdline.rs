@@ -81,8 +81,28 @@ fn rename_prompts_type_old_and_new_name() {
     assert!(s.running.is_none(), "{}", s.prompt_text());
     assert!(s.doc().unwrap().layer("Newer").is_some());
     let n = s.log.len();
-    s.script("-RENAME VP a b\nLINE 0,0 2,0\n\n").unwrap();
+    s.script("-RENAME M a b\nLINE 0,0 2,0\n\n").unwrap();
     assert!(s.running.is_none(), "{}", s.prompt_text());
     assert!(s.log[n..].iter().any(|l| l.contains("not available yet")), "{:?}", &s.log[n..]);
     assert_eq!(s.doc().unwrap().model.iter().filter(|e| matches!(e.kind, EntityKind::Line(_))).count(), 2);
+}
+
+#[test]
+fn saved_viewport_configurations_are_renamed() {
+    let mut s = Session::new();
+    s.execute("-vports", &json!({ "option": "3" })).unwrap();
+    s.execute("-vports", &json!({ "option": "save", "name": "Three" })).unwrap();
+    s.execute("-vports", &json!({ "option": "save", "name": "Other" })).unwrap();
+    let names = |s: &Session| -> Vec<String> { s.doc().unwrap().vports.iter().map(|c| c.name.clone()).collect() };
+
+    s.script("-RENAME VP three Trio\n").unwrap();
+    assert!(s.running.is_none(), "{}", s.prompt_text());
+    assert!(names(&s).iter().any(|n| n == "Trio") && !names(&s).iter().any(|n| n == "Three"), "{:?}", names(&s));
+    // The configuration shown keeps its name, and two can't share one.
+    assert!(s.execute("rename", &json!({ "table": "vport", "from": "*Active", "to": "Mine" })).is_err());
+    assert!(s.execute("rename", &json!({ "table": "vport", "from": "Trio", "to": "OTHER" })).is_err());
+    assert!(s.execute("rename", &json!({ "table": "vport", "from": "Trio", "to": "*Active" })).is_err());
+    assert!(s.execute("rename", &json!({ "table": "vport", "from": "Nope", "to": "X" })).is_err());
+    s.execute("rename", &json!({ "table": "vport", "from": "trio", "to": "TRIO" })).unwrap();
+    assert!(names(&s).iter().any(|n| n == "TRIO"));
 }
