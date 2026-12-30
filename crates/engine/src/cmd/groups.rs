@@ -5,6 +5,7 @@
 //! `groups`, saved as GROUP objects in the ACAD_GROUP dictionary. The JSON forms never prompt;
 //! typed, the commands ask as AutoCAD's command-line versions do.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use forja_doc::{Drawing, Group, Handle};
@@ -63,6 +64,30 @@ pub(crate) fn find(d: &Drawing, name: &str) -> Option<usize> {
 /// The groups holding `h`, most recently created first.
 pub(crate) fn groups_of(d: &Drawing, h: Handle) -> Vec<usize> {
     d.groups.iter().enumerate().rev().filter(|(_, g)| g.members.contains(&h)).map(|(i, _)| i).collect()
+}
+
+/// Each group copied whole (all its members are in `copies`, old → new) gets a new unnamed group
+/// of the copies, as AutoCAD does.
+pub(crate) fn copy_groups(d: &mut Drawing, copies: &HashMap<Handle, Handle>) {
+    let made: Vec<Group> = d
+        .groups
+        .iter()
+        .filter(|g| !g.members.is_empty())
+        .filter_map(|g| {
+            let members = g.members.iter().map(|h| copies.get(h).copied()).collect::<Option<Vec<_>>>()?;
+            Some(Group { members, ..g.clone() })
+        })
+        .take(MAX_GROUPS.saturating_sub(d.groups.len()))
+        .collect();
+    if made.is_empty() {
+        return;
+    }
+    let used: std::collections::HashSet<String> = d.groups.iter().map(|g| g.name.to_ascii_uppercase()).collect();
+    let mut names = (1usize..).map(|n| format!("*A{n}")).filter(|n| !used.contains(n));
+    for g in made {
+        let Some(name) = names.next() else { return };
+        d.groups.push(Group { name, ..g });
+    }
 }
 
 /// The first free unnamed group name: `*A1`, `*A2`…
