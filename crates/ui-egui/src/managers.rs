@@ -18,6 +18,8 @@ use crate::{CadApp, Pick};
 
 /// The Block Attribute Manager (BATTMAN).
 mod battman;
+/// The Dimension Style Manager (DIMSTYLE).
+pub mod dimstyle;
 /// Named Viewports (View > Viewports > Named Viewports...).
 mod named_vports;
 /// Plot Stamp (PLOTSTAMP).
@@ -35,6 +37,10 @@ pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value,
         "ddptype" | "ptype" => "ptype",
         "style" | "st" => "textstyle",
         "tablestyle" | "ts" => "tablestyle",
+        "dimstyle" | "d" | "dst" | "ddim" | "dimstyle.dimension" => {
+            app.dimstyle_dlg = None;
+            "dimstyle"
+        }
         "mleaderstyle" | "mls" => "mleaderstyle",
         "pagesetup" => "pagesetup",
         "constraintsettings" | "csettings" => "csettings",
@@ -54,6 +60,10 @@ pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value,
 pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool) {
     let action = match name {
         "battman" => battman::dialog(app, ctx, open),
+        "dimstyle" => {
+            dimstyle::dialog(app, ctx, open);
+            None
+        }
         "linetype" => linetype(app, ctx, open),
         "ptype" => point_style(app, ctx, open),
         "textstyle" => text_style(app, ctx, open),

@@ -1,6 +1,6 @@
 # Command inventory: AutoCAD 2D commands against Forja
 
-> **Version:** 14 · **Date:** 2026-12-23 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
+> **Version:** 15 · **Date:** 2026-12-30 · **Scope:** 2D drafting commands (no 3D modelling, rendering or cloud features)
 
 An honest, command-level comparison. It complements the menu-breadth list in
 [parity-checklist.md](parity-checklist.md) (generated, 310 of 491 menu items, most of the rest are
@@ -16,8 +16,8 @@ An honest, command-level comparison. It complements the menu-breadth list in
   commands`, 502 commands and 709 names on 2026-12-11, two more since), or an equivalent under another id (for
   example `LAYERSTATE` is `layerstate.*`, `TEXTFRONT` is `texttofront`).
 - **Presence is not depth.** A present command can still do less than AutoCAD's: gaps.md lists the
-  depth shortfalls (tessellated ellipses and splines, dynamic-block authoring without parameter sets, no DIMSTYLE
-  manager). Nothing here claims behavioural parity, and nothing was compared against AutoCAD itself.
+  depth shortfalls (tessellated ellipses and splines, dynamic-block authoring without parameter sets, a DIMSTYLE
+  manager without every AutoCAD setting). Nothing here claims behavioural parity, and nothing was compared against AutoCAD itself.
 
 ## By area
 
@@ -25,7 +25,7 @@ An honest, command-level comparison. It complements the menu-breadth list in
 |---|:-:|:-:|---|
 | Draw | 30 | 34 | `SKETCH`, `TRACE`, `-BOUNDARY`, `-MTEXT` |
 | Modify | 67 | 67 | None by name (depth gaps in item 8 below) |
-| Annotation | 42 | 52 | `QLEADER`, `DIMREGEN`, `-DIMSTYLE`, `MARKUP`, `ANNOMONITOR` (`ANNOSCALE`, `SCALELIST`, `CANNOSCALE` live in the status bar and `SCALELISTEDIT`, not as commands) |
+| Annotation | 43 | 52 | `QLEADER`, `DIMREGEN`, `MARKUP`, `ANNOMONITOR` (`ANNOSCALE`, `SCALELIST`, `CANNOSCALE` live in the status bar and `SCALELISTEDIT`, not as commands) |
 | Layers | 22 | 22 | None by name (depth gaps in item 4 below) |
 | Blocks | 38 | 39 | `BLOCKICON` (depth gaps in item 7 below) |
 | Properties and inquiry | 30 | 31 | `CELTSCALE` as a command (it is a setting here) |
@@ -33,7 +33,7 @@ An honest, command-level comparison. It complements the menu-breadth list in
 | Views and layouts | 30 | 32 | `VIEWRES`, `PLOTTER` |
 | Parametric | 25 | 27 | `DCCONVERT`, `DCFORM` |
 | Insert and references | 15 | 29 | `PDFATTACH`, `PDFCLIP`, `PDFIMPORT`, `UNDERLAYLAYERS`, `DGNATTACH`, `DGNIMPORT`, `DWFATTACH`, `DWFCLIP`, `HYPERLINK`, `TABLELINK`, `INSERTOBJ`, `OLELINKS` |
-| **Total** | **335** | **375** | 40 missing (89 % present by name) |
+| **Total** | **336** | **375** | 39 missing (90 % present by name) |
 
 ## What matters for real 2D work, in order
 
@@ -70,3 +70,4 @@ engine command with its own tests and a place in the NDL ribbon.
 | 12 | 2026-12-22 | `-VIEW`, `-LAYOUT`, `-PAGESETUP`, `-PLOT`, `QVLAYOUT` and `QVLAYOUTCLOSE` added. `LAYOUTTEMPLATE` leaves the list: no Autodesk documentation for a command of that name was found; the documented form is the Template option of `LAYOUT`, which is in. 325 of 376; with the old list it would read 325 of 377 |
 | 13 | 2026-12-22 | `FILTER`, `PASTESPEC` and `COPYLINK` added: 328 of 376. `COPYLINK` counts by name only: the copy is a picture, not a link that updates |
 | 14 | 2026-12-23 | `BPARAMETER`, `BACTION`, `BGRIPSET`, `BCYCLEORDER`, `BVSTATE`, `BAUTHORPALETTE` and `MVSETUP` added (`BVHIDE`, `BVSHOW`, `BLOOKUPTABLE` and `BAUTHORPALETTECLOSE` too, which the list does not count). `BGRIP` leaves the list: no Autodesk documentation for a command of that name was found; the documented one is `BGRIPSET`, which is in. 335 of 375; with the old list it would read 335 of 376 |
+| 15 | 2026-12-30 | `-DIMSTYLE` added: 336 of 375. `DIMSTYLE` now opens a Dimension Style Manager (see gaps F7) |

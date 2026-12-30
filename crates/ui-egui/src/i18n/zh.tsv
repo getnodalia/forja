@@ -1948,3 +1948,129 @@ menu	View	视图
 	Display property in Properties palette?	是否在“特性”选项板中显示特性？
 	Assistant	助手
 	Check Drawing	检查图形
+	Dimension Style Manager	标注样式管理器
+	Current style: {current}	当前样式：{current}
+	Styles	样式
+	Preview of: {name}	预览：{name}
+	Overrides: {list}	替代值：{list}
+	New…	新建…
+	Modify…	修改…
+	Override…	替代…
+	Compare…	比较…
+	Rename…	重命名…
+	New Dimension Style	新建标注样式
+	Start with	基础样式
+	Annotative	注释性
+	A style with that name already exists.	同名样式已存在。
+	New Dimension Style: {name}	新建标注样式：{name}
+	Modify Dimension Style: {name}	修改标注样式：{name}
+	Override Current Style: {name}	替代当前样式：{name}
+	Compare Dimension Styles	比较标注样式
+	Compare	比较
+	With	与
+	The two styles are the same.	两个样式相同。
+	Variable	变量
+	Rename {name}	重命名 {name}
+	Lines	线
+	Symbols and Arrows	符号和箭头
+	Fit	调整
+	Primary Units	主单位
+	Alternate Units	换算单位
+	Tolerances	公差
+	Before dimension text	标注文字前面
+	Above dimension text	标注文字上方
+	Drawing background	图形背景
+	Above	上方
+	Outside	外部
+	JIS	JIS
+	Below	下方
+	At extension line 1	靠近第一条尺寸界线
+	At extension line 2	靠近第二条尺寸界线
+	Over extension line 1	第一条尺寸界线上方
+	Over extension line 2	第二条尺寸界线上方
+	Both text and arrows	文字和箭头同时
+	Arrows first	先移出箭头
+	Text first	先移出文字
+	Best fit	最佳效果
+	Move the dimension line	移动尺寸线
+	Add a leader	添加引线
+	Move freely, no leader	自由移动，不带引线
+	Windows desktop	Windows 桌面
+	Architectural stacked	建筑堆叠
+	Fractional stacked	分数堆叠
+	Diagonal	对角
+	Not stacked	非堆叠
+	Decimal degrees	十进制度数
+	Degrees/minutes/seconds	度/分/秒
+	Bottom	下
+	Middle	中
+	Top	上
+	Extend beyond ticks	超出标记
+	Baseline spacing	基线间距
+	Suppress dimension line 1	隐藏尺寸线 1
+	Suppress dimension line 2	隐藏尺寸线 2
+	Linetype of line 1	尺寸界线 1 的线型
+	Linetype of line 2	尺寸界线 2 的线型
+	Extend beyond dimension lines	超出尺寸线
+	Offset from origin	起点偏移量
+	Suppress extension line 1	隐藏尺寸界线 1
+	Suppress extension line 2	隐藏尺寸界线 2
+	Fixed length extension lines	固定长度的尺寸界线
+	Arrowheads	箭头
+	Second	第二个
+	Tick size (replaces arrows)	斜线大小（替代箭头）
+	Center mark size	圆心标记大小
+	Arc length symbol	弧长符号
+	Jog angle	折弯角度
+	Text background	文字背景
+	Background color	背景颜色
+	Offset from dimension line	从尺寸线偏移
+	Vertical position	垂直位置
+	Inside text horizontal	内部文字水平
+	Outside text horizontal	外部文字水平
+	Fit options	调整选项
+	Always keep text between extension lines	始终将文字保持在尺寸界线之间
+	Suppress arrows that don't fit	若箭头放不下则隐藏
+	Moved text	移动的文字
+	Draw dimension line between extension lines	在尺寸界线之间绘制尺寸线
+	Overall scale	全局比例
+	Unit format	单位格式
+	Fraction format	分数格式
+	Decimal separator	小数分隔符
+	Round off	舍入
+	Prefix and suffix (<> is the value)	前缀和后缀（<> 为测量值）
+	Measurement scale factor	测量比例因子
+	Suppress leading zeros	消除前导零
+	Suppress trailing zeros	消除后续零
+	Display alternate units	显示换算单位
+	Multiplier	乘数
+	Prefix and suffix ([] is the value)	前缀和后缀（[] 为换算值）
+	Upper value	上偏差
+	Lower value	下偏差
+	Height scale	高度比例
+	Dimension lines	尺寸线
+	Extension lines	尺寸界线
+	Center marks and symbols	圆心标记和符号
+	Text appearance	文字外观
+	Text placement	文字位置
+	Linear dimensions	线性标注
+	Angular dimensions	角度标注
+	Alternate units	换算单位
+	Tolerance format	公差格式
+	Closed filled	实心闭合
+	As arrowheads	与箭头相同
+	Closed blank	空心闭合
+	Dot	点
+	Architectural tick	建筑标记
+	Origin indicator	指示原点
+	Origin indicator 2	指示原点 2
+	Right angle	直角
+	Open 30	30 度角
+	Dot small	小点
+	Dot blank	空心点
+	Dot small blank	空心小点
+	Box filled	实心方框
+	Datum triangle	基准三角形
+	Datum triangle filled	实心基准三角形
+	Integral	积分
+	Dimension Style	标注样式

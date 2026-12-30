@@ -4,6 +4,7 @@
 mod change;
 mod chprop;
 mod dash_units;
+mod dimstyle;
 mod matchprop;
 mod rename;
 
@@ -63,12 +64,16 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("dimstyle", "Dimension Style...", run_dimstyle)
             .menu(&["Format", "Dimension Style..."])
             .alias(&["d", "dst", "ddim"])
-            .params("{name, current?, <style fields or DIM* variables, e.g. arrowSize / DIMASZ, DIMTSZ, DIMBLK, DIMTAD, DIMLUNIT…>} → styles"),
+            .params("{name, current?, override?, <style fields or DIM* variables, e.g. arrowSize / DIMASZ, DIMTSZ, DIMBLK, DIMTAD, DIMLUNIT…>} → styles"),
         CommandSpec::new("dimstyle.dimension", "Dimension Style...", run_dimstyle).menu(&["Dimension", "Dimension Style..."]).params("same as `dimstyle`"),
         CommandSpec::new("dimstyle.list", "List Dimension Styles", run_dimstyle_list).params("{name?} → styles (with all variables for `name`)").noundo(),
         CommandSpec::new("dimstyle.rename", "Rename Dimension Style", run_dimstyle_rename).params("{from, to}"),
         CommandSpec::new("dimstyle.delete", "Delete Dimension Style", run_dimstyle_delete).params("{name} (not Standard, the current style or one in use)"),
         CommandSpec::new("dimstyle.current", "Set Current Dimension Style", run_dimstyle_current).params("{name}"),
+        CommandSpec::new("dimstyle.compare", "Compare Dimension Styles", dimstyle::run_compare).params("{first, second} → the variables that differ").noundo(),
+        CommandSpec::new("-dimstyle", "Dimension Style", run_dimstyle)
+            .params("at the command line: ANnotative, Save, Restore, STatus, Variables, Apply or ?; JSON as DIMSTYLE")
+            .interactive(|_| Ok(Box::new(dimstyle::DimStyleM::default()))),
         CommandSpec::new("dimstyle.override", "Dimension Style Override", dim_override)
             .params("{handles?, <style fields or DIM* variables: values>, clear?: bool} (per-dimension overrides)"),
         CommandSpec::new("tablestyle", "Table Style...", run_tablestyle)
@@ -964,6 +969,9 @@ fn run_dimstyle(s: &mut Session, p: &Value) -> Result<Value> {
     if name.is_empty() || name.len() > 255 {
         return Err(bad("dimstyle", "bad style name"));
     }
+    if bool_or(p, "override", false) {
+        return dimstyle::set_overrides(s, &name, p);
+    }
     let d = s.doc_mut()?;
     let base = d.dim_style(&d.header.str("DIMSTYLE", "Standard")).cloned().unwrap_or_default();
     let idx = match d.dim_styles.iter().position(|t| t.name.eq_ignore_ascii_case(&name)) {
@@ -976,8 +984,12 @@ fn run_dimstyle(s: &mut Session, p: &Value) -> Result<Value> {
     let mut rejected = Vec::new();
     if let (Some(st), Some(src)) = (d.dim_styles.get_mut(idx), p.as_object()) {
         let fields: serde_json::Map<String, Value> =
-            src.iter().filter(|(k, _)| !matches!(k.as_str(), "name" | "current")).map(|(k, v)| (k.clone(), v.clone())).collect();
+            src.iter().filter(|(k, _)| !matches!(k.as_str(), "name" | "current" | "override")).map(|(k, v)| (k.clone(), v.clone())).collect();
+        let before = st.clone();
         rejected = st.apply_fields(&fields);
+        if *st != before {
+            dimstyle::redraw_dimensions(d, &name)?;
+        }
     }
     if bool_or(p, "current", true) {
         d.header.set_str("DIMSTYLE", &name);
