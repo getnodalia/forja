@@ -2074,3 +2074,13 @@ menu	View	视图
 	Datum triangle filled	实心基准三角形
 	Integral	积分
 	Dimension Style	标注样式
+	Select objects or specify first extension line origin	选择对象或指定第一个尺寸界线原点
+	Specify dimension line location or second line for angle	指定尺寸线位置或选择第二条直线以标注角度
+	Specify diameter dimension location	指定直径标注位置
+	Specify radius dimension location	指定半径标注位置
+	Enter dimension layer name or . to use current	输入标注图层名称，或输入 . 使用当前图层
+	Specify how to distribute	指定分布方式
+	Select dimensions to distribute	选择要分布的标注
+	Select dimensions to align	选择要对齐的标注
+	Select base dimension	选择基准标注
+	Select continued dimension	选择连续标注

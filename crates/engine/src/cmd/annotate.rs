@@ -20,6 +20,7 @@ mod leader;
 mod linear;
 mod mleader;
 mod radial;
+mod smart;
 
 use angular::{AngularM, ArcLenM, run_angular, run_arclen};
 pub(super) use common::segment_at;
@@ -83,7 +84,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("dim", "Dimension", run_linear)
             .menu(&["Dimension", "Dimension"])
             .params("{p1, p2, at}")
-            .interactive(|_| Ok(Box::new(LinearM::new(false)))),
+            .interactive(|_| Ok(Box::new(smart::DimM::default()))),
         CommandSpec::new("mleader", "Multileader", run_mleader)
             .menu(&["Dimension", "Multileader"])
             .alias(&["mld"])

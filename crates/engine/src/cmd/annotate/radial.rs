@@ -45,7 +45,10 @@ impl RadialM {
     pub(super) fn new(diameter: bool) -> Self {
         RadialM { diameter, target: None, text: DimText::default() }
     }
-    fn kind(&self, s: &Session, c: Vec2, r: f64, at: Vec2) -> EntityKind {
+    pub(super) fn with_text(diameter: bool, text: DimText) -> Self {
+        RadialM { diameter, target: None, text }
+    }
+    pub(super) fn kind(&self, s: &Session, c: Vec2, r: f64, at: Vec2) -> EntityKind {
         let pt = c + (at - c).normalized() * r;
         let k = self.text.apply(if self.diameter {
             dim(s, DimKind::Diameter, c + (c - pt), Vec2::ZERO, Vec2::ZERO, pt, "")

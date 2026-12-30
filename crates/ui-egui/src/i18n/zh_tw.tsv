@@ -1980,3 +1980,13 @@
 	Datum triangle filled	實心基準三角形
 	Integral	積分
 	Dimension Style	標註型式
+	Select objects or specify first extension line origin	選取物件或指定第一條延伸線原點
+	Specify dimension line location or second line for angle	指定標註線位置或選取第二條線以標註角度
+	Specify diameter dimension location	指定直徑標註位置
+	Specify radius dimension location	指定半徑標註位置
+	Enter dimension layer name or . to use current	輸入標註圖層名稱，或輸入 . 使用目前圖層
+	Specify how to distribute	指定分散方式
+	Select dimensions to distribute	選取要分散的標註
+	Select dimensions to align	選取要對齊的標註
+	Select base dimension	選取基準標註
+	Select continued dimension	選取連續標註
