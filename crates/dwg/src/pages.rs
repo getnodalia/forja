@@ -18,16 +18,16 @@ const PAGE_MAP: u32 = 0x4163_0E3B;
 const SECTION_MAP: u32 = 0x4163_003B;
 const DATA_PAGE: u32 = 0x4163_043B;
 /// Largest page of a section, and largest map, once decompressed.
-const MAX_PAGE: usize = 1 << 24;
+pub(crate) const MAX_PAGE: usize = 1 << 24;
 /// A byte of compressed data can't stand for more than this many.
-const MAX_RATIO: usize = 256;
+pub(crate) const MAX_RATIO: usize = 256;
 
 fn le_u32(data: &[u8], at: usize) -> Result<u32> {
     let b = data.get(at..at.checked_add(4).ok_or(Error::Invalid("offset"))?).ok_or(Error::Truncated("a page field"))?;
     Ok(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
 }
 
-fn le_u64(data: &[u8], at: usize) -> Result<u64> {
+pub(crate) fn le_u64(data: &[u8], at: usize) -> Result<u64> {
     Ok(u64::from(le_u32(data, at)?) | (u64::from(le_u32(data, at.saturating_add(4))?) << 32))
 }
 

@@ -5,7 +5,7 @@
 pub mod oracle;
 
 /// Every version the reader decodes.
-pub const VERSIONS: [&str; 5] = forja_dwg::SUPPORTED_VERSIONS;
+pub const VERSIONS: [&str; 6] = forja_dwg::SUPPORTED_VERSIONS;
 
 thread_local! {
     static VERSION: std::cell::Cell<&'static str> = const { std::cell::Cell::new("AC1015") };

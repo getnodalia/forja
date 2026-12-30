@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! The file containers: the 2000 format's (`AC1015`), with its section locators, and what is in
 //! the sections of every version: the header variables, the classes and the object map. How later
-//! versions keep their sections is in [`crate::pages`].
+//! versions keep their sections is in [`crate::pages`] and, for 2007, [`crate::pages21`].
 
 use crate::bits::Bits;
 use crate::crc::{SECTION_SEED, crc16};
 use crate::error::{Error, Result};
 use crate::pages::{Damage, Pages};
+use crate::pages21;
 use crate::version::Version;
 
 use std::borrow::Cow;
@@ -114,6 +115,21 @@ pub struct Contents<'a> {
     pub data: Cow<'a, [u8]>,
 }
 
+/// The sections of a file since 2004.
+enum Sections<'a> {
+    R2007(pages21::Pages<'a>),
+    Later(Pages<'a>),
+}
+
+impl Sections<'_> {
+    fn section(&self, name: &str, damage: Damage) -> Result<Option<Vec<u8>>> {
+        match self {
+            Sections::R2007(p) => p.section(name, damage),
+            Sections::Later(p) => p.section(name, damage),
+        }
+    }
+}
+
 impl<'a> Contents<'a> {
     /// Take the container of a DWG file apart.
     pub fn parse(data: &'a [u8]) -> Result<Contents<'a>> {
@@ -135,7 +151,7 @@ impl<'a> Contents<'a> {
         let codepage = le_u16(data, 0x13)?;
         // From 2010 on the sizes of two sections take a second long, except in the first files.
         let long_sizes = version >= Version::R2018 || (version >= Version::R2010 && data.get(0x0B).is_some_and(|v| *v > 3));
-        let pages = Pages::parse(data)?;
+        let pages = if version == Version::R2007 { Sections::R2007(pages21::Pages::parse(data)?) } else { Sections::Later(Pages::parse(data)?) };
         let need = |name: &str, what: &'static str| pages.section(name, Damage::Fail)?.ok_or(Error::Invalid(what));
         let section = need("AcDb:Header", "no header variables section")?;
         let variables = check_sized(&section, long_sizes, &VARS_START, &VARS_END, "header variables")?.to_vec();

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Forja's own DWG reader, written from the Open Design Alliance's public specification.
 //!
-//! It is a work in progress: it reads the 2000, 2004, 2010, 2013 and 2018 formats: the
+//! It is a work in progress: it reads the 2000, 2004, 2007, 2010, 2013 and 2018 formats: the
 //! container, header variables, symbol tables, the entities Forja draws and the objects around
-//! them. Everything else (the 2007 format, other objects, writing) still goes through the bridge in
+//! them. Everything else (older versions, other objects, writing) still goes through the bridge in
 //! `nodalia-dwg`. See the crate README for what is and is not covered.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
@@ -15,9 +15,11 @@ pub mod entity;
 pub mod error;
 pub mod file;
 mod lz;
+mod lz21;
 pub mod object;
 pub mod objects;
 mod pages;
+mod pages21;
 pub mod table;
 pub mod vars;
 pub mod version;
@@ -35,7 +37,7 @@ use vars::{Value, Vars};
 use version::Version;
 
 /// The version codes this reader decodes.
-pub const SUPPORTED_VERSIONS: [&str; 5] = ["AC1015", "AC1018", "AC1024", "AC1027", "AC1032"];
+pub const SUPPORTED_VERSIONS: [&str; 6] = ["AC1015", "AC1018", "AC1021", "AC1024", "AC1027", "AC1032"];
 
 /// The DWG version code at the start of `bytes` (such as `AC1032`), if they look like a DWG file.
 pub fn version(bytes: &[u8]) -> Option<&str> {

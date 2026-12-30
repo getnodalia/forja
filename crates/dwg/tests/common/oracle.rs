@@ -510,7 +510,7 @@ fn hatch_groups(g: &mut Groups, h: &Hatch) {
                                     g.n(42, *w);
                                 }
                             }
-                            if !matches!(super::version(), "AC1015" | "AC1018") {
+                            if !matches!(super::version(), "AC1015" | "AC1018" | "AC1021") {
                                 g.n(97, fit.len() as f64);
                                 fit.iter().for_each(|p| g.p2(11, *p));
                                 if let Some([a, b]) = fit_tangents {

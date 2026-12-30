@@ -9,9 +9,9 @@ use forja_dwg::{Error, read};
 fn other_versions_and_other_files_are_named() {
     assert_eq!(read(b"not a drawing at all").unwrap_err(), Error::NotDwg);
     assert_eq!(read(&[]).unwrap_err(), Error::NotDwg);
-    let dxf = common::dxf();
-    let other = nodalia_dwg::dxf_to_dwg_as(dxf.as_bytes(), "AC1021").unwrap();
-    assert_eq!(read(&other).unwrap_err(), Error::UnsupportedVersion("AC1021".into()));
+    let mut other = common::sample_dwg();
+    other[..6].copy_from_slice(b"AC1014");
+    assert_eq!(read(&other).unwrap_err(), Error::UnsupportedVersion("AC1014".into()));
 }
 
 #[test]

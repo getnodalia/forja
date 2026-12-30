@@ -10,7 +10,7 @@ pub enum Version {
     R2000,
     /// `AC1018`: compressed sections in pages.
     R2004,
-    /// `AC1021`: text apart from the data, as UTF-16. Its container is not read yet.
+    /// `AC1021`: text apart from the data, as UTF-16. It has a container of its own.
     R2007,
     /// `AC1024`: handles counted apart from the data.
     R2010,
@@ -26,6 +26,7 @@ impl Version {
         Some(match code {
             "AC1015" => Version::R2000,
             "AC1018" => Version::R2004,
+            "AC1021" => Version::R2007,
             "AC1024" => Version::R2010,
             "AC1027" => Version::R2013,
             "AC1032" => Version::R2018,

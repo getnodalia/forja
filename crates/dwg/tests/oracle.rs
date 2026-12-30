@@ -565,7 +565,7 @@ impl Gen {
                                     self.n(42, w);
                                 }
                             }
-                            if !matches!(common::version(), "AC1015" | "AC1018") {
+                            if !matches!(common::version(), "AC1015" | "AC1018" | "AC1021") {
                                 let n = [0, 0, 3][self.below(3) as usize];
                                 self.i(97, n);
                                 for _ in 0..n {
@@ -817,7 +817,7 @@ fn check_against_source(d: &Drawing, records: &[Record], seed: u64) {
 
 /// Files since 2010 have no room for the size of a leader's annotation.
 fn without_leader_size(kind: &str, groups: &mut Groups) {
-    if kind == "LEADER" && !matches!(common::version(), "AC1015" | "AC1018") {
+    if kind == "LEADER" && !matches!(common::version(), "AC1015" | "AC1018" | "AC1021") {
         groups.0.retain(|g| !matches!(g.0, 40 | 41));
     }
 }
