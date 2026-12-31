@@ -308,3 +308,26 @@ fn a_dimension_kept_as_raw_groups_keeps_the_block_it_names() {
     // And it stays through another save.
     assert!(dim_blocks(&resave(&out)).contains(&"*D9".to_string()));
 }
+
+/// AutoCAD places the text of an annotative dimension (DIMSCALE 0) with the annotation scale.
+/// While a dimension keeps the graphics it was read with, its text stays where the file put it.
+#[test]
+fn a_dimension_keeping_its_block_keeps_its_text_position() {
+    let mut d = Drawing::new_metric();
+    d.add(&Space::Model, Common::default(), EntityKind::Dimension(linear([0.0, 0.0], [3000.0, 0.0], [3000.0, -500.0]))).unwrap();
+    let mut read = forja_io::read_dxf(forja_io::write_dxf(&d).as_bytes()).unwrap();
+    let placed = Vec3::new(1500.0, -404.886, 0.0);
+    let h = read.model.iter().next().unwrap().handle;
+    let text_mid = |d: &Drawing| {
+        d.model.iter().find_map(|e| if let EntityKind::Dimension(x) = &e.kind { Some((x.text_mid, x.block.is_some())) } else { None }).unwrap()
+    };
+    assert!(text_mid(&read).1, "read with its block");
+    read.modify_entity(h, |e| {
+        if let EntityKind::Dimension(x) = &mut e.kind {
+            x.text_mid = placed;
+        }
+    })
+    .unwrap();
+    let back = forja_io::read_dxf(forja_io::write_dxf(&read).as_bytes()).unwrap();
+    assert!((text_mid(&back).0 - placed).len() < 1e-9, "{:?}", text_mid(&back).0);
+}

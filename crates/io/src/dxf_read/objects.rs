@@ -309,6 +309,8 @@ pub(super) fn page_setup(t: &T) -> PageSetup {
     // 0,0 is what a page without one writes, so it reads back as none.
     p.image_origin =
         t.f(148).zip(t.f(149)).map(|(x, y)| Vec2::new(x, y)).filter(|o| o.is_finite() && o.x.abs() < 1e12 && o.y.abs() < 1e12 && *o != Vec2::ZERO);
+    // After the size is known. `read_groups` drops it again for a file Forja wrote.
+    p.file_inches_for = (t.i(72) == Some(0)).then_some((p.width_mm, p.height_mm));
     p
 }
 

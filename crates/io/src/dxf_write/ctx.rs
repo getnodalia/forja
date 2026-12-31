@@ -55,6 +55,8 @@ pub(super) struct Ctx {
     /// The version the file ends up in (the DWG version for a DWG save): it decides which
     /// entity types exist (MULTILEADER from 2007).
     pub(super) target: Version,
+    /// The source file kept multileaders in a version that otherwise gets the fallback.
+    pub(super) keep_mleaders: bool,
     /// A VIEWPORT's frozen layers in group 341, as an R2000 DXF has them; otherwise 331 (DXF 2004
     /// and later, and the DWG bridge, which reads only 331).
     pub(super) frozen_341: bool,
@@ -66,9 +68,9 @@ pub(super) struct Ctx {
 
 impl Ctx {
     /// Whether multileaders are written as MULTILEADER (AutoCAD 2007 / AC1021 and later);
-    /// older files get LEADER + MTEXT/INSERT.
+    /// older files get LEADER + MTEXT/INSERT, unless their source already had them.
     pub(super) fn native_mleader(&self) -> bool {
-        self.target >= Version::R2007
+        self.keep_mleaders || self.target >= Version::R2007
     }
     /// Whether an IMAGE can say that its clip boundary is inverted (group 290, AutoCAD 2010 and
     /// later). The DWG writer has no way to pass it on.

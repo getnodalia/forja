@@ -142,6 +142,10 @@ fn read_groups(tags: &[Tag], last_handle: Option<Handle>, mut table_cells_left: 
     // are numbered above it and rebuilt on save, so following $HANDSEED would drift every save.
     let own_seed = objs.xrecord_text(crate::dxf_ext::HANDSEED_KEY).and_then(|t| Handle::parse_hex(t.trim()));
     let (paper_block_for, first_layout) = setup_layouts(&mut d, &mut layout_objs, &rx);
+    // Earlier Forja versions wrote 72 = 0 for every layout: in its own files it says nothing.
+    if ours {
+        d.layouts.iter_mut().for_each(|l| l.page.file_inches_for = None);
+    }
     place_blocks(&mut d, blocks, &mut rx, &paper_block_for, &first_layout);
     place_entities(&mut d, entities, &rx, &paper_block_for, &first_layout);
     number_unknown_viewport_ids(&mut d, &dropped_paper_views(&rx, &paper_block_for, &first_layout));
@@ -162,10 +166,25 @@ fn read_groups(tags: &[Tag], last_handle: Option<Handle>, mut table_cells_left: 
         d.layers.insert(0, Layer::default());
     }
     d.create_missing_layers();
+    note_old_multileaders(&mut d);
     crate::dxf_raw::read(&secs, &mut d);
     crate::dxf_clip::read(&mut d);
     d.skipped_records = skipped;
     Ok(d)
+}
+
+/// Set [`crate::dxf_ext::OLD_MLEADERS_KEY`] for a pre-2007 file with multileaders.
+fn note_old_multileaders(d: &mut Drawing) {
+    if d.header.str("ACADVER", "AC1021").as_str() >= "AC1021" {
+        return;
+    }
+    let is_mleader = |e: &std::sync::Arc<Entity>| matches!(e.kind, EntityKind::MLeader(_));
+    let found = d.model.iter().any(is_mleader)
+        || d.layouts.iter().any(|l| l.entities.iter().any(is_mleader))
+        || d.blocks.values().any(|b| b.entities.iter().any(is_mleader));
+    if found {
+        d.header.set_i64(crate::dxf_ext::OLD_MLEADERS_KEY, 1);
+    }
 }
 
 /// Viewport ids another program left unknown (ZWCAD writes 69 = -1, read as 0). A layout whose

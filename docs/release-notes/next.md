@@ -9,6 +9,7 @@
 - `DIM` es ahora un acotado inteligente: elige el tipo de cota según lo que selecciones (línea, círculo, arco o dos puntos), se queda activo y ofrece Angular, línea base, continuar, ordenadas, alinear, distribuir, capa y deshacer. DIMCONTINUE y DIMBASELINE permiten elegir la cota de partida.
 - Al copiar objetos juntos se mantienen sus vínculos: el sombreado copiado con su contorno y la cota copiada con su objeto siguen a las copias, y copiar un grupo entero crea un grupo nuevo. Las cotas actualizan su medida al escalarlas o estirarlas.
 - Las referencias externas se editan en su sitio: REFEDIT sobre una xref y REFCLOSE Guardar escriben los cambios en el dibujo de origen, conservan la versión anterior como `.bak` y recargan la referencia. No escribe nada si el archivo ha cambiado entretanto, está abierto o es de solo lectura.
+- Al guardar dibujos de AutoCAD ya no se pierden datos en tres casos: las directrices múltiples de archivos 2000–2004 siguen siendo directrices múltiples (antes se convertían en líneas y texto), las presentaciones en pulgadas de un dibujo métrico siguen en pulgadas, y el texto de una cota que no se ha editado no se mueve.
 
 ## English
 
@@ -21,3 +22,4 @@
 - `DIM` is now smart dimensioning: it picks the kind of dimension from what you select (a line, circle, arc or two points), stays active and offers Angular, Baseline, Continue, Ordinate, Align, Distribute, Layer and Undo. DIMCONTINUE and DIMBASELINE let you select the dimension to start from.
 - Objects copied together stay linked: a hatch copied with its boundary and a dimension copied with its object follow the copies, and copying a whole group makes a new group. Dimensions update their measurement when scaled or stretched.
 - External references are edited in place: REFEDIT on an xref and REFCLOSE Save write the changes into the referenced drawing, keep the previous version as `.bak` and reload the reference. Nothing is written if the file changed meanwhile, is open or is read-only.
+- Saving AutoCAD drawings no longer loses data in three cases: multileaders from 2000–2004 files stay multileaders (they were broken into lines and text), layouts in inches inside a metric drawing stay in inches, and the text of a dimension that was not edited does not move.

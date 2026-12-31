@@ -401,7 +401,11 @@ fn write_dimension_entity(w: &mut W, d: &Drawing, e: &Entity, owner: &str, paper
         w.p(10, dm.defpt);
         let style = d.dim_style(&dm.style).cloned().unwrap_or_default();
         let g = forja_render::dimension_geometry(dm, &style, d.header.f64("DIMSCALE", 1.0));
-        w.p(11, if dm.user_text_pos { dm.text_mid } else { g.text_pos.to3(0.0) });
+        // A dimension still linked to the block it was read with is drawn by that block, written
+        // as read: its text stays where the file had it (annotation scales, other programs'
+        // text placement), which recomputing would move.
+        let as_read = dm.text_mid != Vec3::ZERO && dm.block.as_deref().and_then(|n| d.block(n)).is_some_and(|b| !b.entities.is_empty());
+        w.p(11, if dm.user_text_pos || as_read { dm.text_mid } else { g.text_pos.to3(0.0) });
         // Group 12: a block read from a file keeps the dimension's moved-by offset (AutoCAD
         // draws the block translated by it); regenerated geometry already sits where the
         // definition points place it, so it writes no offset.

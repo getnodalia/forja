@@ -816,6 +816,11 @@ pub struct PageSetup {
     /// and no turn (#1463). `None` for page setups made in Forja.
     #[serde(skip)]
     pub file_paper: Option<(f64, f64, i64)>,
+    /// The paper size for which another program's file said its plot paper units are inches
+    /// (72 = 0). A save says inches again while the size is that one, even in a metric drawing,
+    /// whose paper units Forja itself takes as millimetres.
+    #[serde(skip)]
+    pub file_inches_for: Option<(f64, f64)>,
     /// The paper image origin (DXF groups 148/149, in plot paper units) as the file had it, so a
     /// save keeps where the sheet sits; `None` for a page Forja made, written as 0,0 (#2109).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -843,6 +848,7 @@ impl Default for PageSetup {
             plot_transparency: false,
             paper_mm: false,
             file_paper: None,
+            file_inches_for: None,
             image_origin: None,
         }
     }

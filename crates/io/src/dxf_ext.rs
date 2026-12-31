@@ -38,6 +38,11 @@ pub(crate) const PLOT_STYLE_NAMES_KEY: &str = "ACAD_PLOTSTYLENAME";
 pub(crate) const HANDSEED_KEY: &str = "FORJA_HANDSEED";
 /// Named-object-dictionary key of the XRECORD holding the current multileader style.
 pub(crate) const MLEADER_STYLE_KEY: &str = "FORJA_MLEADERSTYLE";
+
+/// Header variable set on reading a file older than 2007 that holds MULTILEADERs (AutoCAD
+/// keeps them in the older files it saves): they are written as such again, not as the
+/// LEADER + MTEXT an older version gets for new ones. `FORJA_` variables are not written.
+pub(crate) const OLD_MLEADERS_KEY: &str = "FORJA_OLD_MLEADERS";
 /// Most plot style tables and plot style names read from a file.
 pub(crate) const MAX_PLOT_STYLE_TABLES: usize = 1000;
 pub(crate) const MAX_PLOT_STYLE_NAMES: usize = 100_000;
