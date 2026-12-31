@@ -264,6 +264,8 @@ fn layer_row(
     cell(if row.locked { "lock" } else { "unlock" }, "Lock/Unlock", row.locked, row.locked, "locked", !row.locked);
     cell("snowflake", "Freeze/Thaw", row.frozen, row.frozen, "frozen", !row.frozen);
     if unreconciled {
+        // Left of the three controls, shown or not: it must not move away as the pointer reaches it.
+        right = rect.right() - 8.0 - 3.0 * CELL;
         let mut mark = ui.new_child(
             egui::UiBuilder::new()
                 .id_salt(("unreconciled", &row.name))

@@ -36,10 +36,11 @@ impl Session {
         // A twisted view fits the box the bounds make on screen.
         let twist = st.zoom_frame().twist;
         let (center, bw, bh) = View::twisted_box(b, twist);
-        let [top, right, bottom, left] = if st.zoom_viewport().is_none() { covered } else { [0.0; 4] };
+        // Zooming inside a layout viewport fits that viewport, which has its own proportions.
+        let [top, right, bottom, left] = covered;
         let (free_w, free_h) = (w - left - right, h - top - bottom);
         // On a window so small that the interface covers most of it, the whole viewport is used.
-        if free_w >= w * 0.4 && free_h >= h * 0.4 {
+        if st.zoom_viewport().is_none() && free_w >= w * 0.4 && free_h >= h * 0.4 {
             let px = (bh / free_h).max(bw / free_w).max(least / h) * margin;
             let shift = Vec2::new(right - left, top - bottom) * (px / 2.0);
             st.set_zoom_frame(View { center: center + shift.rotate(-twist), height: px * h, twist });
@@ -101,6 +102,7 @@ mod tests {
         let whole = s.state().unwrap().view();
         s.covered_px = [30.0, 0.0, 120.0, 0.0];
         s.zoom_extents().unwrap();
-        assert_eq!(s.state().unwrap().view(), whole);
+        let view = s.state().unwrap().view();
+        assert!(view.center.near(whole.center, 1e-9) && (view.height - whole.height).abs() < 1e-9, "{view:?} {whole:?}");
     }
 }

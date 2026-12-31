@@ -1389,7 +1389,7 @@ mod tests {
 
     fn contains_swatch(shape: &Shape, color: Color32) -> bool {
         match shape {
-            Shape::Rect(r) => r.fill == color && (r.rect.width() - 12.0).abs() < 0.01 && (r.rect.height() - 12.0).abs() < 0.01,
+            Shape::Circle(c) => c.fill == color && (c.radius - 5.0).abs() < 0.01,
             Shape::Vec(shapes) => shapes.iter().any(|shape| contains_swatch(shape, color)),
             _ => false,
         }

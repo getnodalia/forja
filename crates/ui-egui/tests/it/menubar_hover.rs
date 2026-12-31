@@ -33,13 +33,19 @@ fn shown(harness: &Harness<'_, CadApp>, label: &str) -> bool {
     harness.query_by_label(label).is_some()
 }
 
+/// The menu's title: the ribbon below the menu bar has a tab called View too.
+fn title<'a>(harness: &'a Harness<'_, CadApp>, name: &'a str) -> egui_kittest::Node<'a> {
+    let titles = harness.query_all_by_role_and_label(Role::Button, name);
+    titles.min_by(|a, b| a.rect().top().total_cmp(&b.rect().top())).expect("a menu title")
+}
+
 fn hover_title(harness: &mut Harness<'_, CadApp>, name: &str) {
-    harness.get_by_role_and_label(Role::Button, name).hover();
+    title(harness, name).hover();
     harness.run_steps(3);
 }
 
 fn click_title(harness: &mut Harness<'_, CadApp>, name: &str) {
-    harness.get_by_role_and_label(Role::Button, name).click();
+    title(harness, name).click();
     harness.run_steps(3);
 }
 

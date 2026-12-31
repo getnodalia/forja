@@ -209,6 +209,21 @@ fn aids_row(app: &mut CadApp, ui: &mut egui::Ui, r: Rect) -> f32 {
     }
 }
 
+/// A value of the bar with the list it opens, ending at `right`: its text and an arrow.
+pub(crate) fn list_chip(ui: &egui::Ui, id: &str, text: &str, ink: egui::Color32, right: f32, cy: f32) -> egui::Response {
+    let t = Tokens::get();
+    let p = ui.painter();
+    let (g, _) = elided(p, text, short_font(), ink, 150.0);
+    let r = Rect::from_min_max(pos2(right - g.size().x - 28.0, cy - 10.0), pos2(right, cy + 10.0));
+    let resp = ui.interact(r, ui.scope_id().with(id), Sense::click());
+    if resp.hovered() || egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp)) {
+        p.rect_filled(r, 6.0, t.control_hover);
+    }
+    p.galley(pos2(r.left() + 7.0, cy - g.size().y / 2.0), g, ink);
+    crate::palettes::flat_icon(p, Rect::from_center_size(pos2(r.right() - 11.0, cy), vec2(11.0, 11.0)), "chevron-down", t.text_dim);
+    resp
+}
+
 /// The font of the aids' short names.
 fn short_font() -> FontId {
     FontId::new(eng::size::CAPTION, eng::panel_title().family)

@@ -48,10 +48,10 @@ fn the_arrow_opens_the_variants_and_a_variant_runs() {
 #[test]
 fn a_tool_folded_into_a_family_is_not_a_second_button() {
     let h = harness();
-    // Polygon is in Rectangle's menu and Extend in Trim's; Construction Line has no family.
+    // Polygon is in Rectangle's menu and Extend in Trim's; Hatch has no family.
     assert!(h.query_by_label("Polygon").is_none());
     assert!(h.query_by_label("Extend").is_none());
-    assert!(h.query_by_label("Construction Line").is_some());
+    assert!(h.query_all_by_label("Hatch").next().is_some());
 }
 
 #[test]

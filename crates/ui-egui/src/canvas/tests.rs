@@ -217,7 +217,8 @@ fn dynamic_input_distance_follows_the_drawing_units() {
     painted_text(&mut app, &ctx, pos2(700.0, 450.0));
     app.session.cmdline("line").unwrap();
     app.session.input(Input::Point(Vec2::ZERO)).unwrap();
-    let at = app.canvas.xf.unwrap().to_screen(Vec2::ZERO) + vec2(130.0, -70.0);
+    // Above the command line, which covers the bottom of the drawing.
+    let at = app.canvas.xf.unwrap().to_screen(Vec2::ZERO) + vec2(130.0, -270.0);
     painted_text(&mut app, &ctx, at);
     let text = painted_text(&mut app, &ctx, at);
     let c = app.canvas.cursor.unwrap();
@@ -228,7 +229,7 @@ fn dynamic_input_distance_follows_the_drawing_units() {
     // Without the value boxes (a window corner pending) the tooltip shows the distance too.
     app.session.pending_window = Some(forja_engine::PendingWindow { corner: Vec2::ZERO, during_command: true });
     let text = painted_text(&mut app, &ctx, at);
-    assert!(text.contains(&format!("   {}  <", arch(c.len()))), "no {} in:\n{text}", arch(c.len()));
+    assert!(text.contains(&format!("{}  <", arch(c.len()))), "no {} in:\n{text}", arch(c.len()));
 }
 
 /// A hot grip whose object was hidden since (HIDEOBJECTS, a layer turned off) is no longer

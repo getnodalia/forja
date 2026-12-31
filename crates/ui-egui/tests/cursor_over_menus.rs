@@ -61,8 +61,12 @@ fn the_menu_bar_brings_the_os_cursor_back() {
 #[test]
 fn an_open_menu_keeps_the_os_cursor_visible_over_the_drawing() {
     let mut harness = harness();
-    let title = harness.get_by_role_and_label(Role::Button, "View");
-    title.click();
+    // Without the palettes beside it the drawing reaches under the menu.
+    harness.state_mut().ui.show_palettes = false;
+    harness.run_steps(2);
+    // The ribbon below the menu bar has a tab called View too.
+    let titles = harness.query_all_by_role_and_label(Role::Button, "View");
+    titles.min_by(|a, b| a.rect().top().total_cmp(&b.rect().top())).expect("the View menu").click();
     harness.run_steps(3);
 
     // A menu item of the open popup lies over the drawing area.

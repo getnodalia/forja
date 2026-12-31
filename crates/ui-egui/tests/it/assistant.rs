@@ -119,8 +119,10 @@ fn an_agent_draws_in_the_open_window_and_one_undo_takes_it_back() {
     assert_eq!(app.session.state().expect("a drawing").undo.len(), undo + 1);
     // What it drew is in view without the person looking for it.
     frame(&mut app, &ctx);
-    let center = app.session.state().expect("a drawing").view().center;
-    assert!((center.x - 90500.0).abs() < 1.0 && (center.y - 90250.0).abs() < 1.0, "{center:?}");
+    // The command line covers the bottom of the drawing area, so the middle is a little above it.
+    let view = app.session.state().expect("a drawing").view();
+    let off = (view.center.y - 90250.0).abs() / view.height;
+    assert!((view.center.x - 90500.0).abs() < 1.0 && off < 0.1 && view.height < 1500.0, "{view:?}");
     let picture = call(&mut app, "agent.call", json!({"tool": "view_drawing"}));
     assert_eq!(picture["result"]["images"][0]["mediaType"], "image/png", "{picture}");
     app.run("undo", Value::Null).expect("undo");

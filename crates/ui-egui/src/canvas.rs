@@ -11,9 +11,9 @@ use forja_render::{DisplayList, Kind};
 
 use crate::CadApp;
 
-/// The most points a lasso samples while it is drawn (one every 2 screen points).
 /// The strip the view's name takes at the top of the drawing area.
 const VIEW_NAME_H: f64 = 30.0;
+/// The most points a lasso samples while it is drawn (one every 2 screen points).
 const LASSO_MAX_SAMPLES: usize = 16_384;
 use crate::theme::Tokens;
 
