@@ -10,9 +10,12 @@ use crate::icons::{self, Icon};
 use crate::ndl_widgets::NdlUi as _;
 use crate::theme::Tokens;
 
+pub(crate) use layers::{layers_actions, layers_section};
+
 mod image_rows;
 #[cfg(test)]
 mod layer_menu_tests;
+mod layers;
 /// The hatch pattern picker.
 pub mod patterns;
 /// The QuickCalc palette.
@@ -317,12 +320,6 @@ pub const MODELING: &[(&str, &[Tool], &[Tool])] = &[
     ("View", &[(Icon::Orbit, "3dorbit", "Orbit"), (Icon::ZoomExtents, "zoom.extents", "Zoom Extents")], &[]),
 ];
 
-fn swatch(p: &egui::Painter, r: Rect, c: Color) {
-    let rgb = c.resolve(Color::Index(7), Color::Index(7));
-    p.rect_filled(r, 1.0, Color32::from_rgb(rgb.0, rgb.1, rgb.2));
-    p.rect_stroke(r, 1.0, Stroke::new(1.0, Color32::from_gray(30)), egui::StrokeKind::Inside);
-}
-
 /// The strip collapsed Tool Sets leave on the left edge, like a collapsed palette title bar:
 /// without it the only way back was Window > Tool Sets (#1095). The whole strip expands them.
 pub fn toolsets_strip(app: &mut CadApp, ui: &mut egui::Ui) {
@@ -338,286 +335,110 @@ pub fn toolsets_strip(app: &mut CadApp, ui: &mut egui::Ui) {
     });
 }
 
-/// Right palette panel (Layers/Blocks/Properties icon strip and collapse control) containing the Layers and Properties sections.
-pub fn right_palettes(app: &mut CadApp, ui: &mut egui::Ui) {
-    if !app.ui.show_palettes {
-        return;
-    }
-    let t = Tokens::get();
-    egui::Panel::right("cc_palettes").exact_size(300.0).resizable(false).frame(egui::Frame::NONE.fill(t.panel)).show(ui, |ui| {
-        let r = ui.max_rect();
-        // Palette icon tabs.
-        let p = ui.painter().clone();
-        let tab_h = 30.0;
-        p.rect_filled(Rect::from_min_size(r.min, vec2(r.width(), tab_h)), 0.0, t.chrome);
-        for (i, icon) in [Icon::Layers, Icon::Blocks, Icon::Properties].iter().enumerate() {
-            let br = Rect::from_center_size(pos2(r.left() + 30.0 + i as f32 * 52.0, r.top() + tab_h / 2.0), vec2(20.0, 20.0));
-            icons::paint(&p, br, *icon, false);
-        }
-        let cr = Rect::from_center_size(pos2(r.right() - 14.0, r.top() + tab_h / 2.0), vec2(14.0, 14.0));
-        let cresp = ui.interact(cr, ui.scope_id().with("palettes_collapse"), Sense::click());
-        icons::paint(&p, cr, Icon::ChevronRight, false);
-        icons::describe_control(ui, &cresp, "Collapse Palettes", None, false);
-        if cresp.on_hover_text(crate::tl!("Collapse Palettes")).clicked() {
-            app.ui.show_palettes = false;
-        }
-        let body = Rect::from_min_max(pos2(r.left(), r.top() + tab_h), r.max);
-        ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                layers_section(app, ui);
-                ui.add_space(8.0);
-                properties_section(app, ui);
-            });
-        });
-    });
-}
+/// How far a palette's content starts from its edges.
+pub(crate) const INDENT: f32 = 14.0;
+/// The label column of a property row, the height of its field and the space between rows.
+const LABEL_W: f32 = 96.0;
+const FIELD_H: f32 = 26.0;
+const ROW_GAP: f32 = 5.0;
 
-pub(crate) fn layers_section(app: &mut CadApp, ui: &mut egui::Ui) {
-    let t = Tokens::get();
-    ui.add_space(6.0);
-    // Layer tools row.
-    let mut cmd = None;
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        ui.spacing_mut().item_spacing = vec2(3.0, 0.0);
-        for (icon, c, tip) in [
-            (Icon::LayerProps, "ui.dialog.layers", "Layer Properties"),
-            (Icon::MakeCurrent, "laymcur", "Make Object's Layer Current"),
-            (Icon::LayerMatch, "laymch", "Match Layer"),
-            (Icon::LayerPrev, "layerp", "Previous Layer"),
-            (Icon::LayerIso, "layiso", "Isolate"),
-            (Icon::LayerOff, "layoff", "Turn Off Layer"),
-            (Icon::LayerFreeze, "layfrz", "Freeze Layer"),
-            (Icon::LayerLock, "laylck", "Lock Layer"),
-            (Icon::Unlock, "layulk", "Unlock Layer"),
-        ] {
-            if icons::tool_button(ui, icon, 26.0, tip, false).clicked() {
-                cmd = Some(c);
-            }
-        }
-    });
-    if let Some(c) = cmd {
-        if c.starts_with("ui.") {
-            app.start(c);
-        } else {
-            let _ = app.run(c, json!({}));
-        }
-    }
-    ui.add_space(4.0);
-    // Current layer combo.
-    let Ok(d) = app.session.doc() else { return };
-    let cur = d.header.str("CLAYER", "0");
-    let states: Vec<String> = d.layer_states.iter().map(|st| st.name.clone()).collect();
-    let layers: Vec<(String, bool, bool, bool, Color)> = d.layers.iter().map(|l| (l.name.clone(), l.on, l.frozen, l.locked, l.color)).collect();
-    let unreconciled = forja_engine::cmd::unreconciled_layers(d);
-    let mut accepted: Option<String> = None;
-    let cur_info = layers.iter().find(|l| l.0.eq_ignore_ascii_case(&cur)).cloned();
-    let mut set_current = None;
-    let mut toggle: Option<(String, &str, bool)> = None;
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        let w = ui.available_width() - 10.0;
-        let (rect, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::click());
-        let p = ui.painter();
-        p.rect_filled(rect, 3.0, t.control);
-        if let Some((name, on, frozen, locked, color)) = &cur_info {
-            let mut x = rect.left() + 6.0;
-            for icon in [
-                if *on { Icon::Bulb } else { Icon::BulbOff },
-                if *locked { Icon::Lock } else { Icon::Unlock },
-                if *frozen { Icon::Snowflake } else { Icon::Sun },
-            ] {
-                icons::paint(p, Rect::from_min_size(pos2(x, rect.top() + 4.0), vec2(16.0, 16.0)), icon, false);
-                x += 18.0;
-            }
-            swatch(p, Rect::from_min_size(pos2(x + 2.0, rect.top() + 7.0), vec2(10.0, 10.0)), *color);
-            p.text(pos2(x + 20.0, rect.center().y), egui::Align2::LEFT_CENTER, name, crate::theme::body(), t.text);
-        }
-        icons::paint(p, Rect::from_center_size(pos2(rect.right() - 12.0, rect.center().y), vec2(12.0, 12.0)), Icon::ChevronDown, false);
-        egui::Popup::from_toggle_button_response(&resp).width(w).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            for (name, on, frozen, locked, color) in &layers {
-                ui.horizontal(|ui| {
-                    if icons::button(ui, if *on { Icon::Bulb } else { Icon::BulbOff }, 18.0, "On/Off", false).clicked() {
-                        toggle = Some((name.clone(), "on", !*on));
-                    }
-                    if icons::button(ui, if *frozen { Icon::Snowflake } else { Icon::Sun }, 18.0, "Freeze/Thaw", false).clicked() {
-                        toggle = Some((name.clone(), "frozen", !*frozen));
-                    }
-                    if icons::button(ui, if *locked { Icon::Lock } else { Icon::Unlock }, 18.0, "Lock/Unlock", false).clicked() {
-                        toggle = Some((name.clone(), "locked", !*locked));
-                    }
-                    let (sr, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
-                    swatch(ui.painter(), sr, *color);
-                    if ui.selectable_label(name.eq_ignore_ascii_case(&cur), name).clicked() {
-                        set_current = Some(name.clone());
-                    }
-                    if unreconciled.contains(name) && crate::layers::unreconciled_mark(ui) {
-                        accepted = Some(name.clone());
-                    }
-                });
-            }
-        });
-    });
-    ui.add_space(4.0);
-    layer_states(app, ui, &states);
-    ui.add_space(4.0);
-    let label = if app.ui.show_layer_list { "Hide Layer List" } else { "Show Layer List" };
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        let (rect, resp) = ui.allocate_exact_size(vec2(160.0, 20.0), Sense::click());
-        icons::paint(
-            ui.painter(),
-            Rect::from_center_size(pos2(rect.left() + 7.0, rect.center().y), vec2(11.0, 11.0)),
-            if app.ui.show_layer_list { Icon::ChevronDown } else { Icon::ChevronRight },
-            false,
-        );
-        ui.painter().text(pos2(rect.left() + 20.0, rect.center().y), egui::Align2::LEFT_CENTER, crate::i18n::t(label), crate::theme::body(), t.text);
-        if resp.clicked() {
-            app.ui.show_layer_list = !app.ui.show_layer_list;
-        }
-    });
-    if app.ui.show_layer_list {
-        ui.add_space(2.0);
-        for (name, on, frozen, locked, color) in &layers {
-            ui.horizontal(|ui| {
-                ui.add_space(14.0);
-                if icons::button(ui, if *on { Icon::Bulb } else { Icon::BulbOff }, 18.0, "On/Off", false).clicked() {
-                    toggle = Some((name.clone(), "on", !*on));
-                }
-                if icons::button(ui, if *frozen { Icon::Snowflake } else { Icon::Sun }, 18.0, "Freeze/Thaw", false).clicked() {
-                    toggle = Some((name.clone(), "frozen", !*frozen));
-                }
-                if icons::button(ui, if *locked { Icon::Lock } else { Icon::Unlock }, 18.0, "Lock/Unlock", false).clicked() {
-                    toggle = Some((name.clone(), "locked", !*locked));
-                }
-                let (sr, _) = ui.allocate_exact_size(vec2(12.0, 12.0), Sense::hover());
-                swatch(ui.painter(), sr, *color);
-                let r = ui.selectable_label(name.eq_ignore_ascii_case(&cur), name);
-                if r.clicked() {
-                    set_current = Some(name.clone());
-                }
-                crate::shortcut_menus::attach(app, &r, |app| crate::shortcut_menus::layer_entries(app, name));
-                if unreconciled.contains(name) && crate::layers::unreconciled_mark(ui) {
-                    accepted = Some(name.clone());
-                }
-            });
-        }
-    }
-    if let Some(n) = set_current {
-        let _ = app.run("layer.current", json!({ "name": n }));
-    }
-    if let Some(n) = accepted {
-        let _ = app.run("layer.reconcile", json!({ "names": [n] }));
-    }
-    if let Some((n, k, v)) = toggle {
-        let _ = app.run("layer.set", json!({ "name": n, k: v }));
+/// A flat Nodalia icon in `ink`.
+pub(crate) fn flat_icon(p: &egui::Painter, rect: Rect, name: &str, ink: Color32) {
+    if let Some(def) = nodalia_theme::icons::get(name) {
+        nodalia_theme::icons::paint(p, rect, def, nodalia_theme::icons::Style { ink, accent: None, bold: false, stroke: None });
     }
 }
 
-/// Layer states in the Layers palette: a field that lists the drawing's saved states (a click
-/// restores one) and saves the layers as they are now under a name typed in its menu.
-fn layer_states(app: &mut CadApp, ui: &mut egui::Ui, states: &[String]) {
+/// A button at the right end of a palette's title.
+pub(crate) fn title_button(ui: &mut egui::Ui, icon: &str, name: &str) -> egui::Response {
     let t = Tokens::get();
-    let mut restore: Option<String> = None;
-    let mut save: Option<String> = None;
-    let mut delete: Option<String> = None;
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        let w = ui.available_width() - 10.0;
-        let (rect, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::click());
-        icons::describe_control(ui, &resp, "Layer States", None, false);
-        let fill = if resp.hovered() { t.control_hover } else { t.control };
-        ui.painter().rect_filled(rect, 3.0, fill);
-        let text = match states.len() {
-            0 => crate::tl!("Layer States").to_string(),
-            n => crate::tf!("Layer States ({n})", n = n),
-        };
-        ui.painter().text(pos2(rect.left() + 8.0, rect.center().y), egui::Align2::LEFT_CENTER, text, crate::theme::body(), t.text);
-        icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.right() - 12.0, rect.center().y), vec2(12.0, 12.0)), Icon::ChevronDown, false);
-        let name_id = ui.scope_id().with("layer_state_name");
-        egui::Popup::from_toggle_button_response(&resp).width(w).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            if states.is_empty() {
-                ui.label(egui::RichText::new(crate::tl!("No saved states yet.")).color(t.text_dim));
-            }
-            for name in states {
-                ui.horizontal(|ui| {
-                    if icons::button(ui, Icon::Erase, 18.0, "Delete", false).clicked() {
-                        delete = Some(name.clone());
-                    }
-                    if ui.add(egui::Button::new(name).frame(false)).on_hover_text(crate::tl!("Restore these layer settings")).clicked() {
-                        restore = Some(name.clone());
-                        ui.close();
-                    }
-                });
-            }
-            ui.separator();
-            let mut typed: String = ui.data_mut(|d| d.get_temp(name_id)).unwrap_or_default();
-            let edit = ui.add(
-                egui::TextEdit::singleline(&mut typed)
-                    .frame(crate::theme::field())
-                    .hint_text(crate::tl!("Save the layers as…"))
-                    .desired_width(f32::INFINITY),
-            );
-            let enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            if enter && !typed.trim().is_empty() {
-                save = Some(typed.trim().to_string());
-                typed.clear();
-                ui.close();
-            }
-            ui.data_mut(|d| d.insert_temp(name_id, typed));
-        });
-    });
-    if let Some(name) = restore {
-        let _ = app.run("layerstate.restore", json!({ "name": name }));
+    let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
+    let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp));
+    if resp.hovered() || open || resp.has_focus() {
+        ui.painter().rect_filled(rect, crate::theme::ROW_RADIUS, t.control_hover);
     }
-    if let Some(name) = save {
-        let _ = app.run("layerstate.save", json!({ "name": name }));
-    }
-    if let Some(name) = delete {
-        let _ = app.run("layerstate.delete", json!({ "name": name }));
+    flat_icon(ui.painter(), rect.shrink(4.0), icon, if resp.hovered() || open { t.text } else { t.text_dim });
+    icons::describe_control(ui, &resp, name, None, false);
+    resp.on_hover_text(crate::i18n::t(name))
+}
+
+/// The heading of a group of rows: its name and a rule to the right edge.
+pub(crate) fn group_heading(ui: &mut egui::Ui, title: &str) {
+    let t = Tokens::get();
+    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::hover());
+    let title = crate::i18n::t(title);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, title));
+    let cy = r.center().y + 2.0;
+    let end = ui.painter().text(pos2(r.left() + INDENT, cy), egui::Align2::LEFT_CENTER, title, crate::theme::body(), t.text_dim).right();
+    let from = end + 10.0;
+    if from < r.right() - INDENT {
+        ui.painter().hline(from..=r.right() - INDENT, cy, Stroke::new(1.0, t.border));
     }
 }
 
-/// Properties row: a right-aligned translated label in a 106-point layout box that exposes a Label node to accessibility and names the control added by `add`.
+/// Properties row: the translated label, wrapped in its column, and the control added by `add`
+/// beside it. The label is a Label node that names the control for accessibility.
 pub(crate) fn prop_row(ui: &mut egui::Ui, label: &str, add: impl FnOnce(&mut egui::Ui)) {
     let t = Tokens::get();
+    ui.spacing_mut().item_spacing.y = ROW_GAP;
     ui.horizontal(|ui| {
-        let mut job = egui::text::LayoutJob::simple(crate::i18n::t(label).to_string(), crate::theme::body(), t.text_dim, 106.0);
-        job.halign = egui::Align::RIGHT;
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.add_space(INDENT);
+        let job = egui::text::LayoutJob::simple(crate::i18n::t(label).to_string(), crate::theme::body(), t.text_dim, LABEL_W - 8.0);
         let galley = ui.painter().layout_job(job);
-        let (lr, label_response) = ui.allocate_exact_size(vec2(118.0, galley.size().y.max(22.0)), Sense::hover());
+        let (lr, label_response) = ui.allocate_exact_size(vec2(LABEL_W, galley.size().y.max(FIELD_H)), Sense::hover());
         label_response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, ui.is_enabled(), crate::i18n::t(label)));
-        ui.painter().galley(pos2(lr.right() - 6.0, lr.center().y - galley.size().y / 2.0), galley, t.text_dim);
+        ui.painter().galley(pos2(lr.left(), lr.center().y - galley.size().y / 2.0), galley, t.text_dim);
+        ui.spacing_mut().item_spacing.x = 4.0;
         ui.label_inputs_by(label_response.id, add);
     });
 }
 
+/// The width of a field that ends at the palette's right margin.
+fn field_width(ui: &egui::Ui) -> f32 {
+    (ui.available_width() - INDENT).max(24.0)
+}
+
+/// A value on a field's surface, in the figures' face; `combo` adds the arrow of a list.
 pub(crate) fn value_box(ui: &mut egui::Ui, text: &str, combo: bool, enabled: bool) -> egui::Response {
     let t = Tokens::get();
-    let w = ui.available_width() - 10.0;
-    let (rect, resp) = ui.allocate_exact_size(vec2(w, 20.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(field_width(ui), FIELD_H), Sense::click());
     // A value that can't be edited keeps the field's shape, fainter, instead of an outline.
-    let fill = if enabled { t.control } else { t.control.gamma_multiply(0.5) };
+    let fill = match (enabled, resp.hovered() && combo) {
+        (true, true) => t.control_hover,
+        (true, false) => t.field,
+        (false, _) => t.field.gamma_multiply(0.5),
+    };
+    let ink = if enabled { t.text } else { t.text_dim };
     ui.painter().rect_filled(rect, crate::theme::ROW_RADIUS, fill);
-    ui.painter().text(
-        pos2(rect.left() + 6.0, rect.center().y),
-        egui::Align2::LEFT_CENTER,
-        text,
-        crate::theme::body(),
-        if enabled { t.text } else { t.text_faint },
-    );
-    if combo {
-        icons::paint(ui.painter(), Rect::from_center_size(pos2(rect.right() - 10.0, rect.center().y), vec2(11.0, 11.0)), Icon::ChevronDown, false);
+    let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), crate::theme::mono(), ink);
+    job.wrap = egui::text::TextWrapping::truncate_at_width((rect.width() - if combo { 32.0 } else { 16.0 }).max(0.0));
+    let galley = ui.painter().layout_job(job);
+    ui.painter().galley(pos2(rect.left() + 8.0, rect.center().y - galley.size().y / 2.0), galley, ink);
+    if combo && enabled {
+        flat_icon(ui.painter(), Rect::from_center_size(pos2(rect.right() - 12.0, rect.center().y), vec2(12.0, 12.0)), "chevron-down", t.text_dim);
     }
     resp
+}
+
+/// A field that opens a menu of choices, as wide as the field at least.
+fn field_menu(ui: &mut egui::Ui, text: &str, contents: impl FnOnce(&mut egui::Ui)) {
+    let resp = value_box(ui, text, true, ui.is_enabled());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), text));
+    let popup = nodalia_theme::engineering::menu::popup(egui::Popup::menu(&resp), &crate::menus::look());
+    popup.show(|ui| {
+        ui.set_min_width(resp.rect.width());
+        egui::ScrollArea::vertical().id_salt("field-menu").max_height(300.0).show(ui, contents);
+    });
 }
 
 /// An editable numeric/text field that commits on Enter or focus loss.
 pub(crate) fn edit_field(ui: &mut egui::Ui, id: egui::Id, value: String) -> Option<String> {
     let mut buf = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| value.clone());
-    let w = ui.available_width() - 10.0;
     let te = id.with("te");
-    let resp = ui.add_sized([w, 20.0], egui::TextEdit::singleline(&mut buf).frame(crate::theme::field()).id(te).font(crate::theme::body()));
+    let frame = crate::theme::field().inner_margin(egui::Margin::symmetric(8, 5));
+    let edit = egui::TextEdit::singleline(&mut buf).frame(frame).id(te).font(crate::theme::mono());
+    let resp = ui.add_sized([field_width(ui), FIELD_H], edit);
     let mut out = None;
     // Keyboard focus from memory: `Response::has_focus` is false while the window itself is
     // unfocused, which dropped the typed text every frame.
@@ -655,7 +476,7 @@ pub(crate) fn pick_menu(ui: &mut egui::Ui, current: &str, items: impl IntoIterat
     // Names are the drawing's own; only the keywords every drawing starts with are translated.
     let shown = |s: &str| crate::i18n::keyword(s).to_string();
     let mut out = None;
-    ui.menu_button(shown(current), |ui| {
+    field_menu(ui, &shown(current), |ui| {
         for it in items {
             if ui.button(shown(&it)).clicked() {
                 out = Some(it);
@@ -691,12 +512,29 @@ fn read_only(ui: &mut egui::Ui, text: &str) {
     value_box(ui, crate::i18n::t(text), false, false).on_hover_text(crate::tl!("Read-only"));
 }
 
-/// The Properties header: All/My, the selection-type filter and the PICKADD / Select Objects /
-/// Quick Select buttons.
-fn properties_header(app: &mut CadApp, ui: &mut egui::Ui) {
-    ui.add_space(6.0);
-    let sel = app.session.selection();
+/// The title's buttons: PICKADD, Select Objects and Quick Select.
+pub(crate) fn properties_actions(app: &mut CadApp, ui: &mut egui::Ui) {
     let pickadd = app.session.settings.pickadd;
+    if icons::tool_button(ui, Icon::QuickSelect, 24.0, crate::tl!("Quick Select"), false).clicked() {
+        app.start("ui.dialog.qselect");
+    }
+    if icons::tool_button(ui, Icon::SelectObjects, 24.0, crate::tl!("Select Objects"), false).clicked() {
+        app.start("select");
+    }
+    let tip = if pickadd {
+        crate::tl!("Toggle PICKADD (on: picks add to the selection)")
+    } else {
+        crate::tl!("Toggle PICKADD (off: each pick replaces the selection)")
+    };
+    if icons::tool_button(ui, Icon::PickAdd, 24.0, tip, pickadd).clicked() {
+        let _ = app.run("setvar", json!({ "name": "PICKADD", "value": i32::from(!pickadd) }));
+    }
+}
+
+/// What is selected, by type: a list that narrows the selection to one type.
+fn properties_header(app: &mut CadApp, ui: &mut egui::Ui) {
+    ui.add_space(8.0);
+    let sel = app.session.selection();
     let Ok(d) = app.session.doc() else { return };
     // Selected handles by type, in first-seen order.
     let mut types: Vec<(&'static str, Vec<String>)> = Vec::new();
@@ -716,43 +554,25 @@ fn properties_header(app: &mut CadApp, ui: &mut egui::Ui) {
         (n, [(ty, _)]) => format!("{} ({n})", crate::i18n::t(ty)),
         (n, _) => format!("{} ({n})", crate::tl!("All")),
     };
-    let mut run: Option<(&str, Value)> = None;
-    let mut start: Option<&str> = None;
+    let mut narrow: Option<Value> = None;
     ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        ui.spacing_mut().item_spacing = vec2(3.0, 0.0);
-        let w = (ui.available_width() - 80.0).max(60.0);
-        let resp = ui.allocate_ui(vec2(w, 20.0), |ui| value_box(ui, &header, true, count > 0)).inner;
-        if count > 0 {
-            // Narrow the selection to one object type.
-            egui::Popup::from_toggle_button_response(&resp).width(w - 10.0).close_behavior(egui::PopupCloseBehavior::CloseOnClick).show(|ui| {
-                for (ty, hs) in &types {
-                    if ui.button(format!("{} ({})", crate::i18n::t(ty), hs.len())).clicked() {
-                        run = Some(("select", json!({ "handles": hs })));
-                    }
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.add_space(INDENT);
+        if count == 0 {
+            ui.label(egui::RichText::new(&header).font(crate::theme::body()).color(Tokens::get().text_faint));
+            return;
+        }
+        field_menu(ui, &header, |ui| {
+            for (ty, hs) in &types {
+                if ui.button(format!("{} ({})", crate::i18n::t(ty), hs.len())).clicked() {
+                    narrow = Some(json!({ "handles": hs }));
+                    ui.close();
                 }
-            });
-        }
-        let tip = if pickadd {
-            crate::tl!("Toggle PICKADD (on: picks add to the selection)")
-        } else {
-            crate::tl!("Toggle PICKADD (off: each pick replaces the selection)")
-        };
-        if icons::tool_button(ui, Icon::PickAdd, 24.0, tip, pickadd).clicked() {
-            run = Some(("setvar", json!({ "name": "PICKADD", "value": i32::from(!pickadd) })));
-        }
-        if icons::tool_button(ui, Icon::SelectObjects, 24.0, crate::tl!("Select Objects"), false).clicked() {
-            start = Some("select");
-        }
-        if icons::tool_button(ui, Icon::QuickSelect, 24.0, crate::tl!("Quick Select"), false).clicked() {
-            start = Some("ui.dialog.qselect");
-        }
+            }
+        });
     });
-    if let Some((c, p)) = run {
-        let _ = app.run(c, p);
-    }
-    if let Some(c) = start {
-        app.start(c);
+    if let Some(params) = narrow {
+        let _ = app.run("select", params);
     }
 }
 
@@ -837,7 +657,6 @@ fn shown_part(s: &str) -> String {
 
 /// Properties palette: the selection's common properties, or the current defaults when nothing is selected; formats lengths per drawing units and dispatches setter commands.
 pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
-    let t = Tokens::get();
     properties_header(app, ui);
     let sel = app.session.selection();
     let Ok(d) = app.session.doc() else { return };
@@ -874,8 +693,9 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 }
             });
         }
+        group_heading(ui, "General");
         prop_row(ui, "Color", |ui| {
-            ui.menu_button(format!("■ {}", crate::i18n::t(&Color::from_aci(h.i64("CECOLOR", 256) as i16).name())), |ui| {
+            field_menu(ui, crate::i18n::t(&Color::from_aci(h.i64("CECOLOR", 256) as i16).name()), |ui| {
                 for (n, c) in [
                     ("ByLayer", 256),
                     ("ByBlock", 0),
@@ -914,7 +734,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
         });
         prop_row(ui, "Lineweight", |ui| {
-            ui.menu_button(crate::i18n::t(&forja_doc::Lineweight::from_dxf(h.i64("CELWEIGHT", -1) as i16).name()), |ui| {
+            field_menu(ui, crate::i18n::t(&forja_doc::Lineweight::from_dxf(h.i64("CELWEIGHT", -1) as i16).name()), |ui| {
                 for n in ["ByLayer", "ByBlock", "Default"] {
                     if ui.button(crate::i18n::t(n)).clicked() {
                         act("lweight", json!({ "lineweight": n }));
@@ -935,6 +755,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 act("setvar", json!({ "name": "THICKNESS", "value": f }));
             }
         });
+        group_heading(ui, "Annotation");
         prop_row(ui, "Text style", |ui| {
             if let Some(n) = pick_menu(ui, &h.str("TEXTSTYLE", "Standard"), text_styles) {
                 act("style.current", json!({ "name": n }));
@@ -961,6 +782,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 act("setvar", json!({ "name": "TEXTSIZE", "value": f }));
             }
         });
+        group_heading(ui, "Plot");
         // The current layout's plot style table; named tables give the current plot style.
         let space = app.session.layout_space();
         let layout = space.layout().and_then(|n| d.layout(n).map(|l| (n.to_string(), l.page.plot_style_table.clone())));
@@ -1037,14 +859,10 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
     let ids = &*memo.ids();
     let mut set: Option<Value> = None;
     let mut custom_set: Option<Value> = None;
-    let group = |ui: &mut egui::Ui, title: &str| {
-        let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 20.0), Sense::hover());
-        ui.painter().rect_filled(r.shrink2(vec2(6.0, 1.0)), 2.0, t.chrome_dark);
-        ui.painter().text(pos2(r.left() + 12.0, r.center().y), egui::Align2::LEFT_CENTER, crate::i18n::t(title), crate::theme::small(), t.text_dim);
-    };
+    let group = group_heading;
     group(ui, "General");
     prop_row(ui, "Color", |ui| {
-        let width = (ui.available_width() - 10.0).max(0.0);
+        let width = field_width(ui);
         if let Some(c) = crate::layers::color_button_resolved(
             ui,
             egui::Id::unique(("properties_color", ids)),
@@ -1058,19 +876,17 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
         }
     });
     prop_row(ui, "Layer", |ui| {
-        ui.menu_button(layer.clone(), |ui| {
-            egui::ScrollArea::vertical().id_salt("properties_layer_menu").max_height(300.0).show(ui, |ui| {
-                for l in &layers {
-                    if ui.button(l).clicked() {
-                        set = Some(json!({ "handles": ids, "layer": l }));
-                        ui.close();
-                    }
+        field_menu(ui, &layer, |ui| {
+            for l in &layers {
+                if ui.button(l).clicked() {
+                    set = Some(json!({ "handles": ids, "layer": l }));
+                    ui.close();
                 }
-            });
+            }
         });
     });
     prop_row(ui, "Linetype", |ui| {
-        ui.menu_button(if ["ByLayer", "ByBlock", "*VARIES*"].contains(&linetype.as_str()) { crate::i18n::t(&linetype) } else { &linetype }, |ui| {
+        field_menu(ui, if ["ByLayer", "ByBlock", "*VARIES*"].contains(&linetype.as_str()) { crate::i18n::t(&linetype) } else { &linetype }, |ui| {
             for l in std::iter::once("ByLayer".to_string())
                 .chain(std::iter::once("ByBlock".to_string()))
                 .chain(linetypes.iter().filter(|l| !["ByLayer", "ByBlock"].contains(&l.as_str())).cloned())
@@ -1088,7 +904,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
         }
     });
     prop_row(ui, "Lineweight", |ui| {
-        ui.menu_button(crate::i18n::t(&lw), |ui| {
+        field_menu(ui, crate::i18n::t(&lw), |ui| {
             for n in ["ByLayer", "ByBlock", "Default"] {
                 if ui.button(crate::i18n::t(n)).clicked() {
                     set = Some(json!({ "handles": ids, "lineweight": n }));
@@ -1104,7 +920,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
         });
     });
     prop_row(ui, "Transparency", |ui| {
-        ui.menu_button(crate::i18n::t(&tr), |ui| {
+        field_menu(ui, crate::i18n::t(&tr), |ui| {
             for v in ["ByLayer", "ByBlock"] {
                 if ui.button(crate::i18n::t(v)).clicked() {
                     set = Some(json!({ "handles": ids, "transparency": v }));
@@ -1248,7 +1064,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             }
             EntityKind::Hatch(hh) => {
                 prop_row(ui, "Pattern", |ui| {
-                    ui.menu_button(hh.pattern.clone(), |ui| {
+                    field_menu(ui, &hh.pattern, |ui| {
                         if let Some(name) = patterns::menu(ui, &hh.pattern) {
                             set = Some(json!({ "handles": ids, "pattern": name }));
                             ui.close();
@@ -1492,7 +1308,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
             EntityKind::Hatch(_) => {
                 let pattern = shared("hatch.pattern", &|k| if let EntityKind::Hatch(h) = k { Some(h.pattern.clone()) } else { None });
                 prop_row(ui, "Pattern", |ui| {
-                    ui.menu_button(pattern.clone(), |ui| {
+                    field_menu(ui, &pattern, |ui| {
                         if let Some(name) = patterns::menu(ui, &pattern) {
                             set = Some(json!({ "handles": ids, "pattern": name }));
                             ui.close();

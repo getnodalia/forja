@@ -2148,3 +2148,47 @@
 	Select dimensions to align	Selecciona las cotas que se van a alinear
 	Select base dimension	Selecciona la cota base
 	Select continued dimension	Selecciona la cota que se va a continuar
+	Annotate	Anotar
+	Drawing	Dibujo
+	Match	Igualar
+	Create	Crear
+	Building	Edificio
+	Terrain	Terreno
+	Roads	Carreteras
+	Pipe Networks	Redes de tuberías
+	3D Modeling	Modelado 3D
+	Civil Works	Obra civil
+	Survey	Topografía
+	Quantities	Mediciones
+	Exchange	Intercambio
+	Structure	Estructura
+	More tools	Más herramientas
+	Import IFC	Importar IFC
+	Export IFC	Exportar IFC
+	Budget	Presupuesto
+	Takeoff	Medición
+	Stations	Estaciones
+	Import Points	Importar puntos
+	Import LandXML	Importar LandXML
+	Export LandXML	Exportar LandXML
+	Create Surface	Crear superficie
+	By Points	Por puntos
+	From Polyline	Desde polilínea
+	Check	Comprobar
+	Create Network	Crear red
+	Analyze	Analizar
+	Size Pipes	Dimensionar tubos
+	Profile View	Perfil de la red
+	2D drafting and dimensions	Dibujo 2D y acotación
+	Solids and surfaces	Sólidos y superficies
+	Walls, slabs, takeoff and budget	Muros, losas, mediciones y presupuesto
+	Terrain, roads and pipe networks	Terreno, carreteras y redes de tuberías
+	Drafting aids	Ayudas al dibujo
+	GRID	REJILLA
+	SNAP	FORZC
+	ORTHO	ORTO
+	POLAR	POLAR
+	OSNAP	REFENT
+	OTRACK	RASTREO
+	DYN	DIN
+	LWT	GROSOR

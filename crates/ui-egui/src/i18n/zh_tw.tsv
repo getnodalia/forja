@@ -1991,3 +1991,48 @@
 	Select dimensions to align	選取要對齊的標註
 	Select base dimension	選取基準標註
 	Select continued dimension	選取連續標註
+	Annotate	註解
+	Drawing	繪圖
+	Match	複製性質
+	Create	建立
+	Building	建築
+	Terrain	地形
+	Roads	道路
+	Pipe Networks	管網
+	3D Modeling	3D 塑型
+	Civil Works	土木工程
+	Survey	測量
+	Quantities	數量
+	Exchange	交換
+	Structure	結構
+	More tools	更多工具
+	Import IFC	匯入 IFC
+	Export IFC	匯出 IFC
+	Budget	預算
+	Takeoff	數量計算
+	Stations	樁號
+	Import Points	匯入點
+	Import LandXML	匯入 LandXML
+	Export LandXML	匯出 LandXML
+	Create Surface	建立曲面
+	By Points	依點
+	From Polyline	從聚合線
+	Check	檢查
+	Create Network	建立管網
+	Analyze	分析
+	Size Pipes	決定管徑
+	Profile View	縱斷面圖
+	2D drafting and dimensions	2D 繪圖與標註
+	Solids and surfaces	實體與曲面
+	Walls, slabs, takeoff and budget	牆、板、數量與預算
+	Terrain, roads and pipe networks	地形、道路與管網
+	Drafting aids	繪圖輔助
+	GRID	格線
+	SNAP	鎖點
+	ORTHO	正交
+	POLAR	極座標
+	OSNAP	物件鎖點
+	OTRACK	物件追蹤
+	DYN	動態
+	LWT	線粗
+	Annotation	註解

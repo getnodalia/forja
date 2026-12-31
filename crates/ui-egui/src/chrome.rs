@@ -1,10 +1,9 @@
 //! Window chrome: the title bar (with the drawing tabs), tool bar, status bar and the Start page.
 
-use egui::{Rect, pos2, vec2};
+use egui::{Rect, Sense, pos2, vec2};
 use serde_json::json;
 
 use crate::CadApp;
-use crate::icons;
 use crate::theme::Tokens;
 
 pub mod annoscale;

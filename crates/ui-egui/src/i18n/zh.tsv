@@ -2085,3 +2085,48 @@ menu	View	视图
 	Select dimensions to align	选择要对齐的标注
 	Select base dimension	选择基准标注
 	Select continued dimension	选择连续标注
+	Annotate	注释
+	Drawing	绘图
+	Match	匹配
+	Create	创建
+	Building	建筑
+	Terrain	地形
+	Roads	道路
+	Pipe Networks	管网
+	3D Modeling	三维建模
+	Civil Works	土木工程
+	Survey	测量
+	Quantities	工程量
+	Exchange	交换
+	Structure	结构
+	More tools	更多工具
+	Import IFC	导入 IFC
+	Export IFC	导出 IFC
+	Budget	预算
+	Takeoff	算量
+	Stations	桩号
+	Import Points	导入点
+	Import LandXML	导入 LandXML
+	Export LandXML	导出 LandXML
+	Create Surface	创建曲面
+	By Points	按点
+	From Polyline	从多段线
+	Check	检查
+	Create Network	创建管网
+	Analyze	分析
+	Size Pipes	确定管径
+	Profile View	纵断面图
+	2D drafting and dimensions	二维绘图与标注
+	Solids and surfaces	实体与曲面
+	Walls, slabs, takeoff and budget	墙、板、算量与预算
+	Terrain, roads and pipe networks	地形、道路与管网
+	Drafting aids	绘图辅助
+	GRID	栅格
+	SNAP	捕捉
+	ORTHO	正交
+	POLAR	极轴
+	OSNAP	对象捕捉
+	OTRACK	对象追踪
+	DYN	动态
+	LWT	线宽
+	Annotation	注释

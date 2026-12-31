@@ -148,7 +148,7 @@ pub fn draw(app: &mut CadApp, p: &egui::Painter) -> bool {
         return false;
     }
     let t = Tokens::get();
-    let font = crate::theme::small();
+    let font = crate::theme::mono();
     let line = Stroke::new(1.0, t.text_dim);
     let st = app.canvas.grip_dyn.clone();
     let cs = xf.to_screen(c);
@@ -204,14 +204,14 @@ fn field(p: &egui::Painter, at: Pos2, text: &str, font: &egui::FontId, active: b
     let t = Tokens::get();
     let g = p.layout_no_wrap(text.to_owned(), font.clone(), if live { t.text_faint } else { t.text });
     let lock_w = if locked { 11.0 } else { 0.0 };
-    let r = Rect::from_center_size(at, vec2((g.size().x + 10.0 + lock_w).max(40.0), g.size().y + 6.0));
-    p.rect_filled(r, 2.0, t.chrome_dark);
-    p.rect_stroke(r, 2.0, if active { Stroke::new(1.5, t.accent) } else { Stroke::new(1.0, t.text_faint) }, egui::StrokeKind::Inside);
+    let r = Rect::from_center_size(at, vec2((g.size().x + 16.0 + lock_w).max(52.0), 22.0));
+    p.rect_filled(r, 6.0, t.cmd_bg);
+    p.rect_stroke(r, 6.0, if active { Stroke::new(1.5, t.accent) } else { Stroke::new(1.0, t.cmd_border) }, egui::StrokeKind::Inside);
     let gw = g.size().x;
-    p.galley(pos2(r.left() + 5.0, r.center().y - g.size().y / 2.0), g, t.text);
+    p.galley(pos2(r.left() + 8.0, r.center().y - g.size().y / 2.0), g, t.text);
     if active {
-        let x = r.left() + 6.0 + gw;
-        p.line_segment([pos2(x, r.top() + 3.0), pos2(x, r.bottom() - 3.0)], Stroke::new(1.0, t.text));
+        let x = r.left() + 9.0 + gw;
+        p.line_segment([pos2(x, r.top() + 5.0), pos2(x, r.bottom() - 5.0)], Stroke::new(1.0, t.text));
     }
     if locked {
         padlock(p, pos2(r.right() - 7.0, r.center().y), t.accent);

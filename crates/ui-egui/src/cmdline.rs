@@ -47,7 +47,11 @@ pub struct CmdLine {
 
 /// The most history lines the command line shows above its bar.
 pub const MAX_LINES: usize = 12;
-const LINE_H: f32 = 16.0;
+const LINE_H: f32 = 18.0;
+/// The input line's height, the margin inside the island's ends and above its history lines.
+const BAR_H: f32 = 34.0;
+const PAD: f32 = 14.0;
+const HISTORY_PAD: f32 = 7.0;
 
 /// The Dynamic Input frame for the prompt on screen, or `None` when the value boxes are not live
 /// (Dynamic Input off, no point prompt or a pending selection window).
@@ -467,174 +471,178 @@ pub fn submit(app: &mut CadApp) {
 }
 
 fn visible_lines(app: &CadApp, canvas: Rect, bar: Rect) -> usize {
-    let available = ((bar.top() - canvas.top() - 8.0).max(0.0) / LINE_H) as usize;
+    let available = ((bar.top() - canvas.top() - 2.0 * HISTORY_PAD - 8.0).max(0.0) / LINE_H) as usize;
     app.ui.history_lines.min(MAX_LINES).min(available)
 }
 
-/// Draw the floating command bar and its history over the bottom-centre of `canvas`; the bar is 48 % of the canvas width, clamped to 360–760 points and never wider than the canvas minus 8 points.
+/// The input line over the bottom centre of `canvas`: 48 % of its width, between 360 and 620
+/// points, and never wider than the canvas minus 8 points.
+fn input_bar(canvas: Rect) -> Rect {
+    let w = (canvas.width() * 0.48).clamp(360.0, 620.0).min((canvas.width() - 8.0).max(0.0));
+    Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - BAR_H - 2.0), vec2(w, BAR_H))
+}
+
+/// Draw the command line over the bottom centre of `canvas`: one island with the last lines of the
+/// history (or the whole log, opened out), a rule, and the input line.
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
     let t = Tokens::get();
-    let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
-    let h = 24.0;
-    let bar = Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - h - 10.0), vec2(w, h));
+    let radius = nodalia_theme::engineering::layout::ISLAND_RADIUS;
+    let bar = input_bar(canvas);
     let p = ui.painter_at(canvas);
+    let z = zones(app, canvas, bar);
+    let above = z.window.or(z.lines);
+    let island = above.map_or(bar, |r| r.union(bar));
+    p.rect_filled(island, radius, t.cmd_bg);
+    p.rect_stroke(island, radius, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+    if above.is_some() {
+        p.hline(bar.left() + PAD..=bar.right() - PAD, bar.top(), Stroke::new(1.0, t.border));
+    }
     history(app, ui, canvas, bar);
-    // History lines above the bar (the expanded window replaces them).
-    let n = if app.cmd.expanded { 0 } else { visible_lines(app, canvas, bar) };
-    let lines: Vec<String> = app.session.log.iter().rev().take(n).rev().cloned().collect();
-    if !lines.is_empty() {
-        let lh = 16.0;
-        let hr = Rect::from_min_size(pos2(bar.left(), bar.top() - lh * lines.len() as f32 - 4.0), vec2(w, lh * lines.len() as f32 + 2.0));
-        p.rect_filled(hr, crate::theme::ROW_RADIUS, t.cmd_history);
-        for (i, l) in lines.iter().enumerate() {
-            p.text(pos2(hr.left() + 8.0, hr.top() + 1.0 + lh * i as f32), egui::Align2::LEFT_TOP, l, crate::theme::small(), t.text_dim);
+    // The last history lines above the input line (the expanded window replaces them).
+    if let Some(lines) = zones(app, canvas, bar).lines {
+        let n = visible_lines(app, canvas, bar).min(app.session.log.len());
+        let clip = p.with_clip_rect(lines.shrink2(vec2(PAD, 0.0)).intersect(canvas));
+        for (i, l) in app.session.log.iter().skip(app.session.log.len() - n).enumerate() {
+            history_line(&clip, pos2(lines.left() + PAD, lines.top() + HISTORY_PAD + LINE_H * (i as f32 + 0.5)), l);
         }
     }
-    p.rect_filled(bar, crate::theme::ROW_RADIUS, t.cmd_bg);
-    p.rect_stroke(bar, crate::theme::ROW_RADIUS, Stroke::new(1.0, t.cmd_border), egui::StrokeKind::Inside);
-    // Prompt glyph.
-    p.text(pos2(bar.left() + 8.0, bar.center().y), egui::Align2::LEFT_CENTER, ">_", crate::theme::mono(), t.text_dim);
-    let mut x = bar.left() + 30.0;
+
+    // The history chevron, and Esc while a command runs.
+    let chevron = Rect::from_center_size(pos2(bar.right() - PAD - 6.0, bar.center().y), vec2(14.0, 14.0));
+    crate::icons::paint(&p, chevron, if app.cmd.expanded { crate::icons::Icon::ChevronDown } else { crate::icons::Icon::ChevronUp }, false);
     let prompt = app.session.current_prompt();
-    let font = crate::theme::body();
+    let mut right = chevron.left() - 8.0;
+    if prompt.is_some() {
+        let g = p.layout_no_wrap("Esc".into(), crate::theme::mono(), t.text_dim);
+        let key = Rect::from_min_max(pos2(right - g.size().x - 14.0, bar.center().y - 10.0), pos2(right, bar.center().y + 10.0));
+        let resp = ui.interact(key, ui.scope_id().with("escape"), Sense::click());
+        p.rect_filled(key, 6.0, if resp.hovered() { t.control_hover } else { t.control });
+        p.galley(key.center() - g.size() / 2.0, g, t.text_dim);
+        crate::icons::describe_control(ui, &resp, "Cancel", None, false);
+        if resp.clicked() {
+            escape(app);
+        }
+        right = key.left() - 8.0;
+    }
+
+    // What is asked and what is typed, cut before the buttons.
+    let text = p.with_clip_rect(Rect::from_min_max(bar.min, pos2(right.max(bar.left()), bar.bottom())).intersect(canvas));
+    let font = crate::theme::mono();
+    let mut x = bar.left() + PAD;
+    let run = |x: &mut f32, text_: String, color: egui::Color32| -> Rect {
+        let g = text.layout_no_wrap(text_, font.clone(), color);
+        let r = Rect::from_min_size(pos2(*x, bar.center().y - g.size().y / 2.0), g.size());
+        text.galley(r.min, g, color);
+        *x = r.right();
+        r
+    };
     match &prompt {
         Some(pr) => {
             // The grip modes name themselves ("** STRETCH **…").
-            let name = app.session.running.as_ref().filter(|r| r.id != "grip").map(|r| r.id.to_ascii_uppercase() + " ").unwrap_or_default();
-            let g = p.layout_no_wrap(name, font.clone(), t.text_faint);
-            let gw = g.size().x;
-            p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text_faint);
-            x += gw;
+            if let Some(name) = app.session.running.as_ref().filter(|r| r.id != "grip").map(|r| r.id.to_ascii_uppercase() + " ") {
+                run(&mut x, name, t.accent);
+            }
             // A LISP `get…` prompt shows as the routine wrote it (no keywords, default or colon added).
-            let message = if pr.raw { pr.display() } else { crate::i18n::t(&pr.message).to_string() };
-            let g = p.layout_no_wrap(message, font.clone(), t.text);
-            let gw = g.size().x;
-            p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text);
-            x += gw;
+            run(&mut x, if pr.raw { pr.display() } else { crate::i18n::t(&pr.message).to_string() }, t.text_dim);
             if !pr.raw && !pr.keywords.is_empty() {
                 // As the engine's prompt text says it; only " or [" has words to translate.
                 let lead = match pr.keyword_lead() {
                     " or [" => crate::tl!(" or ["),
                     lead => lead,
                 };
-                let g = p.layout_no_wrap(lead.into(), font.clone(), t.text);
-                let gw = g.size().x;
-                p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text);
-                x += gw;
+                run(&mut x, lead.into(), t.text_dim);
                 let kws = pr.keywords.clone();
                 for (i, k) in kws.iter().enumerate() {
-                    let g = p.layout_no_wrap(k.clone(), font.clone(), t.cmd_keyword);
-                    let r = Rect::from_min_size(pos2(x, bar.top() + 3.0), vec2(g.size().x, h - 6.0));
-                    let resp = ui.interact(r, ui.scope_id().with(("kw", i)), Sense::click());
+                    let g = text.layout_no_wrap(k.clone(), font.clone(), t.cmd_keyword);
+                    let r = Rect::from_min_size(pos2(x, bar.center().y - 10.0), vec2(g.size().x, 20.0));
+                    let resp = ui.interact(r.intersect(text.clip_rect()), ui.scope_id().with(("kw", i)), Sense::click());
                     if resp.hovered() {
-                        p.rect_filled(r, 2.0, t.cmd_keyword_hover);
+                        text.rect_filled(r.expand2(vec2(2.0, 0.0)), 5.0, t.cmd_keyword_hover);
                     }
-                    let gw = g.size().x;
-                    p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.cmd_keyword);
-                    x += gw;
+                    text.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.cmd_keyword);
+                    x = r.right();
                     if resp.clicked() {
                         let _ = app.session.input(Input::Keyword(k.clone()));
                     }
                     if i + 1 < kws.len() {
-                        let g = p.layout_no_wrap("/".into(), font.clone(), t.text);
-                        let gw = g.size().x;
-                        p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text);
-                        x += gw;
+                        run(&mut x, "/".into(), t.text_faint);
                     }
                 }
-                let g = p.layout_no_wrap("]".into(), font.clone(), t.text);
-                let gw = g.size().x;
-                p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text);
-                x += gw;
+                run(&mut x, "]".into(), t.text_dim);
             }
             if let Some(d) = pr.default.as_ref().filter(|_| !pr.raw) {
-                let g = p.layout_no_wrap(format!(" <{d}>"), font.clone(), t.text);
-                let gw = g.size().x;
-                p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text);
-                x += gw;
+                run(&mut x, format!(" <{d}>"), t.text_dim);
             }
             if !pr.raw {
-                let g = p.layout_no_wrap(": ".into(), font.clone(), t.text);
-                let gw = g.size().x;
-                p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text);
-                x += gw;
+                run(&mut x, ": ".into(), t.text_dim);
             } else if !pr.message.ends_with(' ') {
                 x += 4.0;
             }
         }
         None => {
+            run(&mut x, "> ".into(), t.accent);
             if app.cmd.buffer.is_empty() {
-                p.text(
-                    pos2(x, bar.center().y),
-                    egui::Align2::LEFT_CENTER,
-                    crate::tl!("Type a command"),
-                    egui::FontId::proportional(12.5),
-                    t.text_faint,
-                );
+                text.text(pos2(x + 4.0, bar.center().y), egui::Align2::LEFT_CENTER, crate::tl!("Type a command"), crate::theme::body(), t.text_faint);
             }
         }
     }
-    let g = p.layout_no_wrap(app.cmd.buffer.clone(), font.clone(), t.text);
-    let gw = g.size().x;
-    p.galley(pos2(x, bar.center().y - g.size().y / 2.0), g, t.text);
-    let mut caret_x = x + gw;
+    run(&mut x, app.cmd.buffer.clone(), t.text);
     // The IME's composition text sits after the buffer (underlined) until it is committed.
     if !app.cmd.preedit.is_empty() {
-        let pg = p.layout_no_wrap(app.cmd.preedit.clone(), font, t.text);
-        let pw = pg.size().x;
-        p.galley(pos2(caret_x, bar.center().y - pg.size().y / 2.0), pg, t.text);
-        p.line_segment([pos2(caret_x, bar.bottom() - 7.0), pos2(caret_x + pw, bar.bottom() - 7.0)], Stroke::new(1.0, t.accent));
-        caret_x += pw;
+        let r = run(&mut x, app.cmd.preedit.clone(), t.text);
+        text.hline(r.x_range(), r.bottom() + 1.0, Stroke::new(1.0, t.accent));
     }
     // Caret.
+    let caret = Rect::from_min_size(pos2(x + 1.0, bar.center().y - 8.0), vec2(1.0, 16.0));
     let blink = (ui.input(|i| i.time) * 2.0).floor() as i64 % 2 == 0;
     if blink {
-        p.line_segment([pos2(caret_x + 1.0, bar.top() + 5.0), pos2(caret_x + 1.0, bar.bottom() - 5.0)], Stroke::new(1.0, t.text));
+        text.vline(caret.left(), caret.y_range(), Stroke::new(1.0, t.text));
     }
     // Where the IME's composition window follows: the whole command line and the caret in it.
-    let caret = Rect::from_min_size(pos2(caret_x + 1.0, bar.top() + 5.0), vec2(1.0, h - 10.0));
     app.cmd.ime_rect = Some((bar, caret));
-    // History chevron.
-    crate::icons::paint(
-        &p,
-        Rect::from_center_size(pos2(bar.right() - 14.0, bar.center().y), vec2(14.0, 14.0)),
-        if app.cmd.expanded { crate::icons::Icon::ChevronDown } else { crate::icons::Icon::ChevronUp },
-        false,
-    );
+
     // AutoComplete list.
     if !app.session.prompting() {
         let sug = suggestions_in(&app.session, &app.cmd.buffer);
-        if !sug.is_empty() {
-            let rh = 20.0;
-            let lr = Rect::from_min_size(
-                pos2(
-                    bar.left() + 24.0,
-                    bar.top() - 6.0 - rh * sug.len() as f32 - (if lines.is_empty() { 0.0 } else { 16.0 * lines.len() as f32 + 6.0 }),
-                ),
-                vec2((bar.width() - 24.0).max(0.0), rh * sug.len() as f32),
-            );
-            p.rect_filled(lr, crate::theme::ROW_RADIUS, t.list_bg);
-            p.rect_stroke(lr, crate::theme::ROW_RADIUS, Stroke::new(1.0, t.cmd_border), egui::StrokeKind::Inside);
+        if let Some(lr) = suggestion_list(island, sug.len()) {
+            p.rect_filled(lr, radius, t.list_bg);
+            p.rect_stroke(lr, radius, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
             for (i, s) in sug.iter().enumerate() {
-                let r = Rect::from_min_size(pos2(lr.left(), lr.top() + rh * i as f32), vec2(lr.width(), rh));
+                let r = Rect::from_min_size(pos2(lr.left() + 5.0, lr.top() + 5.0 + SUGGESTION_H * i as f32), vec2(lr.width() - 10.0, SUGGESTION_H));
                 let resp = ui.interact(r, ui.scope_id().with(("sug", i)), Sense::click());
                 if resp.hovered() || i == 0 {
-                    p.rect_filled(r.shrink(1.0), 2.0, if resp.hovered() { t.cmd_keyword_hover } else { t.list_row });
+                    p.rect_filled(r, 7.0, if resp.hovered() { t.cmd_keyword_hover } else { t.list_row });
                 }
-                p.text(Pos2::new(r.left() + 8.0, r.center().y), egui::Align2::LEFT_CENTER, &s.display, crate::theme::body(), t.text);
-                p.text(
-                    Pos2::new(r.right() - 8.0, r.center().y),
-                    egui::Align2::RIGHT_CENTER,
-                    crate::i18n::t(s.label),
-                    crate::theme::small(),
-                    t.text_faint,
-                );
+                p.text(Pos2::new(r.left() + 9.0, r.center().y), egui::Align2::LEFT_CENTER, &s.display, crate::theme::mono(), t.text);
+                p.text(Pos2::new(r.right() - 9.0, r.center().y), egui::Align2::RIGHT_CENTER, crate::i18n::t(s.label), crate::theme::body(), t.text_dim);
                 if resp.clicked() {
                     app.cmd.buffer.clear();
                     app.start(&s.id.to_ascii_lowercase());
                 }
             }
         }
+    }
+}
+
+const SUGGESTION_H: f32 = 26.0;
+
+/// The AutoComplete list with `rows` rows, above the island.
+fn suggestion_list(island: Rect, rows: usize) -> Option<Rect> {
+    let h = SUGGESTION_H * rows as f32 + 10.0;
+    (rows > 0).then(|| Rect::from_min_size(pos2(island.left(), island.top() - 6.0 - h), vec2(island.width(), h)))
+}
+
+/// A line of the history, centred on `at.y`: what was asked in grey, the answer after it brighter.
+fn history_line(p: &egui::Painter, at: Pos2, line: &str) {
+    let t = Tokens::get();
+    let font = crate::theme::mono();
+    let (asked, answer) = match line.split_once(": ") {
+        Some((asked, answer)) if !answer.trim().is_empty() => (format!("{asked}: "), answer),
+        _ => (line.to_string(), ""),
+    };
+    let r = p.text(at, egui::Align2::LEFT_CENTER, asked, font.clone(), t.text_dim);
+    if !answer.is_empty() {
+        p.text(pos2(r.right(), at.y), egui::Align2::LEFT_CENTER, answer, font, t.text);
     }
 }
 
@@ -653,25 +661,22 @@ struct Zones {
 
 fn zones(app: &CadApp, canvas: Rect, bar: Rect) -> Zones {
     let n = if app.cmd.expanded { 0 } else { visible_lines(app, canvas, bar).min(app.session.log.len()) };
-    let lines =
-        (n > 0).then(|| Rect::from_min_size(pos2(bar.left(), bar.top() - LINE_H * n as f32 - 4.0), vec2(bar.width(), LINE_H * n as f32 + 2.0)));
+    let above = |lines: f32| Rect::from_min_max(pos2(bar.left(), bar.top() - lines - 2.0 * HISTORY_PAD), pos2(bar.right(), bar.top()));
+    let lines = (n > 0).then(|| above(LINE_H * n as f32));
+    // As tall as the log (at least three lines), at most half the drawing area.
     let window = app.cmd.expanded.then(|| {
-        // As tall as the log (at least three lines), at most half the drawing area.
-        let full = LINE_H * app.session.log.len().max(3) as f32 + 4.0;
-        let h = full.min((canvas.height() * 0.5).max(3.0 * LINE_H));
-        Rect::from_min_size(pos2(bar.left(), bar.top() - h - 4.0), vec2(bar.width(), h + 2.0))
+        let full = LINE_H * app.session.log.len().max(3) as f32;
+        above(full.min((canvas.height() * 0.5).max(3.0 * LINE_H)))
     });
-    let top = window.or(lines).map_or(bar.top(), |r| r.top());
-    let grip = Rect::from_min_max(pos2(bar.left(), top - 3.0), pos2(bar.right(), top + 3.0));
-    let mut all = bar.union(grip);
-    if !app.session.prompting() {
-        let k = suggestions_in(&app.session, &app.cmd.buffer).len();
-        if k > 0 {
-            let above = if n == 0 { 0.0 } else { LINE_H * n as f32 + 6.0 };
-            all = all.union(Rect::from_min_size(pos2(bar.left(), bar.top() - 6.0 - 20.0 * k as f32 - above), vec2(bar.width(), 1.0)));
-        }
+    let island = window.or(lines).map_or(bar, |r| r.union(bar));
+    let grip = Rect::from_min_max(pos2(bar.left(), island.top() - 3.0), pos2(bar.right(), island.top() + 3.0));
+    let mut all = island.union(grip);
+    if !app.session.prompting()
+        && let Some(list) = suggestion_list(island, suggestions_in(&app.session, &app.cmd.buffer).len())
+    {
+        all = all.union(list);
     }
-    Zones { lines, window, chevron: Rect::from_center_size(pos2(bar.right() - 14.0, bar.center().y), vec2(24.0, 22.0)), grip, all }
+    Zones { lines, window, chevron: Rect::from_center_size(pos2(bar.right() - PAD - 6.0, bar.center().y), vec2(26.0, 24.0)), grip, all }
 }
 
 /// The pointer on the command line: one widget under all of it keeps clicks, drags and the wheel
@@ -716,10 +721,7 @@ fn history(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect, bar: Rect) {
 
 /// The expanded history: the whole command log, scrollable, newest at the bottom.
 fn history_window(app: &CadApp, ui: &mut egui::Ui, r: Rect) {
-    let t = Tokens::get();
-    ui.painter().rect_filled(r, crate::theme::ROW_RADIUS, t.cmd_bg);
-    ui.painter().rect_stroke(r, crate::theme::ROW_RADIUS, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-    let inner = r.shrink2(vec2(8.0, 3.0));
+    let inner = r.shrink2(vec2(PAD, HISTORY_PAD));
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(egui::Align::Min)));
     child.spacing_mut().item_spacing.y = 0.0;
     let log = &app.session.log;
@@ -731,7 +733,7 @@ fn history_window(app: &CadApp, ui: &mut egui::Ui, r: Rect) {
             for l in log.get(rows).into_iter().flatten() {
                 let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), LINE_H), Sense::hover());
                 let p = ui.painter().with_clip_rect(row.intersect(ui.clip_rect()));
-                p.text(pos2(row.left(), row.center().y), egui::Align2::LEFT_CENTER, l, crate::theme::small(), t.text_dim);
+                history_line(&p, row.left_center(), l);
             }
         },
     );
@@ -751,8 +753,7 @@ mod tests {
             app.session.echo(format!("line {i}"));
         }
         let canvas = Rect::from_min_size(Pos2::ZERO, vec2(300.0, 180.0));
-        let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
-        let bar = Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - 34.0), vec2(w, 24.0));
+        let bar = input_bar(canvas);
         let z = zones(&app, canvas, bar);
         assert!(canvas.contains_rect(bar));
         assert!(canvas.contains_rect(z.chevron));
@@ -864,8 +865,7 @@ mod tests {
         frame(&mut app, &ctx, Vec::new());
         frame(&mut app, &ctx, Vec::new());
         let canvas = app.canvas.rect.unwrap_or(Rect::NOTHING);
-        let w = (canvas.width() * 0.48).clamp(360.0, 760.0).min((canvas.width() - 8.0).max(0.0));
-        let bar = Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - 34.0), vec2(w, 24.0));
+        let bar = input_bar(canvas);
         let z = zones(&app, canvas, bar);
         let Some(lines) = z.lines else { panic!("three history lines show by default") };
         // A click on the history lines opens the history window, and doesn't start a selection.

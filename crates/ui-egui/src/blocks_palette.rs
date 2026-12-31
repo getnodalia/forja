@@ -27,6 +27,7 @@ use serde_json::{Value, json};
 
 use crate::CadApp;
 use crate::docking::Panel;
+use crate::palettes::INDENT;
 
 /// Points kept per block preview: a block with more geometry shows its first part only.
 const PREVIEW_POINTS: usize = 30_000;
@@ -114,7 +115,7 @@ impl View {
         match self {
             View::ExtraLarge => Some(150.0),
             View::Large => Some(104.0),
-            View::Medium => Some(76.0),
+            View::Medium => Some(64.0),
             View::Small => Some(52.0),
             View::Details | View::List => None,
         }
@@ -147,6 +148,9 @@ struct State {
     explode: bool,
     /// Place the block again once it is placed, until the command is cancelled.
     repeat: bool,
+    /// The insertion options are unfolded, and the name filter shows.
+    options_open: bool,
+    searching: bool,
     /// The block being placed again, while its INSERT runs.
     repeating: Option<Repeating>,
     /// The pass that last drew the palette: what ran while it was hidden went unwatched.
@@ -191,6 +195,8 @@ impl Default for State {
             rotation: 0.0,
             explode: false,
             repeat: true,
+            options_open: false,
+            searching: false,
             repeating: None,
             last_pass: 0,
         }
@@ -830,6 +836,36 @@ enum Act {
     RemoveLibrary(String),
 }
 
+/// The title's buttons: search by name, and the menu with the view styles and the options.
+pub fn actions(ui: &mut egui::Ui) {
+    use nodalia_theme::engineering::menu;
+    let state_id = egui::Id::unique("blocks-state");
+    let mut st: State = ui.data(|d| d.get_temp(state_id)).unwrap_or_default();
+    if crate::palettes::title_button(ui, "search", "Filter").clicked() {
+        st.searching = !st.searching;
+        if !st.searching {
+            st.filter.clear();
+        }
+    }
+    let look = crate::menus::look();
+    let more = crate::palettes::title_button(ui, "more-horizontal", "View");
+    menu::popup(egui::Popup::from_toggle_button_response(&more), &look).show(|ui| {
+        ui.set_min_width(menu::metric::MIN_WIDTH);
+        for v in View::ALL {
+            if menu::item(ui, &look, &menu::Item::new(v.label()).checked(st.view == v)).clicked() {
+                st.view = v;
+                ui.close();
+            }
+        }
+        menu::separator(ui, &look);
+        if menu::item(ui, &look, &menu::Item::new(crate::tl!("Options")).checked(st.options_open)).clicked() {
+            st.options_open = !st.options_open;
+            ui.close();
+        }
+    });
+    ui.data_mut(|d| d.insert_temp(state_id, st));
+}
+
 /// The palette body.
 pub fn section(app: &mut CadApp, ui: &mut egui::Ui) {
     let t = crate::theme::Tokens::get();
@@ -840,33 +876,26 @@ pub fn section(app: &mut CadApp, ui: &mut egui::Ui) {
         st.libraries = Some(libraries(app, json!({})));
     }
 
-    ui.add_space(6.0);
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        for (tab, label) in [(Tab::Current, crate::tl!("Current Drawing")), (Tab::Libraries, crate::tl!("Libraries"))] {
-            if ui.selectable_label(st.tab == tab, label).clicked() {
-                st.tab = tab;
-            }
-        }
-    });
+    ui.add_space(8.0);
+    source_tabs(ui, &mut st.tab);
     if st.tab == Tab::Libraries {
         libraries_bar(ui, &mut st, &mut act);
     }
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        let w = (ui.available_width() - 150.0).max(80.0);
-        ui.add(egui::TextEdit::singleline(&mut st.filter).frame(crate::theme::field()).hint_text(crate::tl!("Filter")).desired_width(w));
-        let view_label = ui.label(crate::tl!("View"));
-        nodalia_ui::ComboBox::from_id_salt("blocks-view")
-            .selected_text(st.view.label())
-            .show_ui(ui, |ui| {
-                for v in View::ALL {
-                    ui.selectable_value(&mut st.view, v, v.label());
-                }
-            })
-            .response
-            .labelled_by(view_label.id);
-    });
+    if st.searching || !st.filter.is_empty() {
+        ui.horizontal(|ui| {
+            ui.add_space(INDENT);
+            let w = (ui.available_width() - INDENT).max(80.0);
+            let edit =
+                ui.add(egui::TextEdit::singleline(&mut st.filter).frame(crate::theme::field()).hint_text(crate::tl!("Filter")).desired_width(w));
+            if !st.searching {
+                st.searching = true;
+            }
+            if edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                st.searching = false;
+                st.filter.clear();
+            }
+        });
+    }
     ui.add_space(4.0);
 
     let pictures: SharedPictures = ui.data_mut(|d| d.get_temp_mut_or_default::<SharedPictures>(egui::Id::unique("blocks-pictures")).clone());
@@ -895,14 +924,14 @@ pub fn section(app: &mut CadApp, ui: &mut egui::Ui) {
         });
     }
 
-    let options_h = 150.0;
+    let options_h = if st.options_open { 150.0 } else { 8.0 };
     // The panel scrolls when it is shorter than the gallery and the options together.
     let room = ui.available_height();
-    let gallery_h = if room.is_finite() { (room - options_h).clamp(150.0, 600.0) } else { 260.0 };
+    let gallery_h = if room.is_finite() { (room - options_h).max(150.0) } else { 260.0 };
     egui::ScrollArea::vertical().id_salt("blocks-gallery").max_height(gallery_h).auto_shrink([false, false]).show(ui, |ui| {
         if items.is_empty() {
             ui.horizontal_wrapped(|ui| {
-                ui.add_space(8.0);
+                ui.add_space(INDENT);
                 let msg = match (&loaded, st.tab, st.library.is_some(), st.filter.trim().is_empty()) {
                     _ if reading => crate::tl!("Reading the library...").to_string(),
                     (Err(e), ..) => e.clone(),
@@ -923,10 +952,10 @@ pub fn section(app: &mut CadApp, ui: &mut egui::Ui) {
         st.selected = selected;
     });
 
-    ui.add_space(4.0);
-    ui.separator();
-    let placing = app.session.prompt_text() != "Command:";
-    ui.add_enabled_ui(!placing, |ui| options(ui, &mut st));
+    if st.options_open {
+        let placing = app.session.prompt_text() != "Command:";
+        ui.add_enabled_ui(!placing, |ui| options(ui, &mut st));
+    }
 
     repeat_placement(app, ui, &mut st);
     match act {
@@ -1033,6 +1062,32 @@ fn short(path: &str) -> &str {
     path.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or(path)
 }
 
+/// Current Drawing or Libraries: two halves of one field, the chosen one raised.
+fn source_tabs(ui: &mut egui::Ui, tab: &mut Tab) {
+    let t = crate::theme::Tokens::get();
+    let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::hover());
+    let track = row.shrink2(vec2(INDENT, 0.0));
+    ui.painter().rect_filled(track, 8.0, t.field);
+    let half = track.width() / 2.0;
+    for (i, (value, label)) in [(Tab::Current, crate::tl!("Current Drawing")), (Tab::Libraries, crate::tl!("Libraries"))].into_iter().enumerate() {
+        let r = egui::Rect::from_min_size(track.min + vec2(half * i as f32, 0.0), vec2(half, track.height()));
+        let on = *tab == value;
+        let resp = ui.interact(r, ui.scope_id().with(("source", i)), Sense::click());
+        if on {
+            ui.painter().rect_filled(r.shrink(2.0), 6.0, t.panel);
+        }
+        let ink = if on || resp.hovered() { t.text } else { t.text_dim };
+        let mut job = egui::text::LayoutJob::simple_singleline(label.to_string(), crate::theme::body(), ink);
+        job.wrap = egui::text::TextWrapping::truncate_at_width((half - 10.0).max(0.0));
+        let galley = ui.painter().layout_job(job);
+        ui.painter().galley(r.center() - galley.size() / 2.0, galley, ink);
+        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, label));
+        if resp.clicked() {
+            *tab = value;
+        }
+    }
+}
+
 /// The library list with what manages it: add (picked or typed), refresh, remove.
 fn libraries_bar(ui: &mut egui::Ui, st: &mut State, act: &mut Option<Act>) {
     let t = crate::theme::Tokens::get();
@@ -1116,23 +1171,29 @@ fn gallery(ui: &mut egui::Ui, view: View, items: &[&Item], act: &mut Option<Act>
     };
     match view.tile() {
         Some(side) => {
+            // As many whole tiles as fit, sharing the width evenly.
+            let width = (ui.available_width() - 2.0 * 8.0).max(side);
+            let columns = ((width + 4.0) / (side + 4.0)).floor().max(1.0);
+            let wide = ((width + 4.0) / columns - 4.0).floor();
             ui.horizontal_wrapped(|ui| {
-                ui.add_space(8.0);
-                ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                for &item in items {
-                    let (rect, resp) = ui.allocate_exact_size(vec2(side, side + 32.0), Sense::click());
+                ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
+                for (i, &item) in items.iter().enumerate() {
+                    if (i as f32 % columns) == 0.0 {
+                        ui.add_space(8.0);
+                    }
+                    let (rect, resp) = ui.allocate_exact_size(vec2(wide, side + 24.0), Sense::click());
                     let name = clipped(&item.label, MAX_NAME_CHARS);
                     // Only the tiles on screen are drawn, and only they build a picture.
                     if ui.is_rect_visible(rect) {
                         let on = selected.as_deref() == Some(item.id.as_str());
                         if on || resp.hovered() {
-                            ui.painter().rect_filled(rect, 3.0, if on { t.selection } else { t.hover });
+                            ui.painter().rect_filled(rect, 9.0, if on { t.cmd_keyword_hover } else { t.control_hover });
                         }
-                        let art = egui::Rect::from_min_size(rect.min, vec2(side, side));
+                        let art = egui::Rect::from_center_size(egui::pos2(rect.center().x, rect.min.y + side / 2.0), vec2(side, side)).shrink(6.0);
                         paint_preview(ui, art, shape_of(ui, item, painting).as_deref(), t.text);
-                        // The name under the icon: up to two lines, cut with an ellipsis, centred in the tile.
-                        let mut job = egui::text::LayoutJob::simple(name.to_string(), egui::FontId::proportional(11.0), t.text, side - 4.0);
-                        job.wrap.max_rows = 2;
+                        // The name under the picture, cut with an ellipsis and centred.
+                        let mut job = egui::text::LayoutJob::simple(name.to_string(), crate::theme::small(), t.text_dim, wide - 6.0);
+                        job.wrap.max_rows = 1;
                         job.wrap.break_anywhere = true;
                         job.halign = egui::Align::Center;
                         let galley = ui.painter().layout_job(job);
@@ -1160,7 +1221,7 @@ fn gallery(ui: &mut egui::Ui, view: View, items: &[&Item], act: &mut Option<Act>
                 if ui.is_rect_visible(rect) {
                     let on = selected.as_deref() == Some(item.id.as_str());
                     if on || resp.hovered() {
-                        ui.painter().rect_filled(rect, 2.0, if on { t.selection } else { t.hover });
+                        ui.painter().rect_filled(rect, 0.0, if on { t.cmd_keyword_hover } else { t.control_hover });
                     }
                     let mut x = rect.min.x + 8.0;
                     if details {
@@ -1186,13 +1247,9 @@ fn gallery(ui: &mut egui::Ui, view: View, items: &[&Item], act: &mut Option<Act>
 
 /// The insertion options: what INSERT asks on the drawing, or the values used instead.
 fn options(ui: &mut egui::Ui, st: &mut State) {
-    ui.add_space(4.0);
+    crate::palettes::group_heading(ui, "Options");
     ui.horizontal(|ui| {
-        ui.add_space(8.0);
-        ui.label(RichText::new(crate::tl!("Options")).strong());
-    });
-    ui.horizontal(|ui| {
-        ui.add_space(8.0);
+        ui.add_space(INDENT);
         ui.checkbox(&mut st.scale_on_screen, crate::tl!("Scale"));
         ui.add_enabled_ui(!st.scale_on_screen, |ui| {
             for (axis, v) in ["X", "Y", "Z"].iter().zip(st.scale.iter_mut()) {
@@ -1202,7 +1259,7 @@ fn options(ui: &mut egui::Ui, st: &mut State) {
         });
     });
     ui.horizontal(|ui| {
-        ui.add_space(8.0);
+        ui.add_space(INDENT);
         ui.checkbox(&mut st.rotation_on_screen, crate::tl!("Rotation"));
         ui.add_enabled_ui(!st.rotation_on_screen, |ui| {
             let label = ui.label(crate::tl!("Angle"));
@@ -1210,12 +1267,12 @@ fn options(ui: &mut egui::Ui, st: &mut State) {
         });
     });
     ui.horizontal(|ui| {
-        ui.add_space(8.0);
+        ui.add_space(INDENT);
         ui.checkbox(&mut st.explode, crate::tl!("Explode"));
         ui.checkbox(&mut st.repeat, crate::tl!("Repeat Placement"));
     });
     ui.horizontal(|ui| {
-        ui.add_space(8.0);
+        ui.add_space(INDENT);
         ui.label(RichText::new(crate::tl!("Click a block, then pick its insertion point.")).color(crate::theme::Tokens::get().text_dim));
     });
 }

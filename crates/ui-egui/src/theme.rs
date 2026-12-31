@@ -129,10 +129,22 @@ pub struct Tokens {
 /// The Nodalia Design Language palettes with Forja's accent: every interface colour below comes
 /// from them. Forja's dark palette is NDL's dark one lifted a few steps
 /// ([`nodalia_theme::engineering::lifted_dark`], shared by the whole engineering suite).
-const NDL_DARK: nodalia_theme::Palette = nodalia_theme::engineering::lifted_dark(muted_accent(
+const NDL_DARK: nodalia_theme::Palette = quiet_tint(nodalia_theme::engineering::lifted_dark(muted_accent(
     nodalia_theme::Mode::Dark.palette_with(nodalia_theme::Accent::Forja),
     nodalia_theme::Mode::Dark,
-));
+)));
+
+/// What is chosen, on the dark islands: a fifth of the accent over the island, so that a chosen row
+/// or tool reads as tinted glass and not as a second accent.
+const fn quiet_tint(mut p: nodalia_theme::Palette) -> nodalia_theme::Palette {
+    const fn fifth(under: u8, over: u8) -> u8 {
+        ((under as u16 * 4 + over as u16) / 5) as u8
+    }
+    let (under, over) = (p.surface_panel, p.accent_default);
+    p.accent_subtle = rgb(fifth(under.r, over.r), fifth(under.g, over.g), fifth(under.b, over.b));
+    p.selection_bg = p.accent_subtle;
+    p
+}
 const NDL_LIGHT: nodalia_theme::Palette =
     muted_accent(nodalia_theme::Mode::Light.palette_with(nodalia_theme::Accent::Forja), nodalia_theme::Mode::Light);
 

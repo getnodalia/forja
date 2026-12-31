@@ -24,7 +24,7 @@ pub enum Panel {
 }
 
 impl Panel {
-    pub const ALL: &[Self] = &[Self::Canvas, Self::ToolSets, Self::Layers, Self::Properties, Self::ExternalRefs];
+    pub const ALL: &[Self] = &[Self::Canvas, Self::ToolSets, Self::Layers, Self::Blocks, Self::Properties, Self::ExternalRefs];
     pub fn id(self) -> &'static str {
         match self {
             Self::Canvas => "canvas",
@@ -64,7 +64,7 @@ impl Panel {
         }
     }
     /// Palettes outside the default arrangement, opened on request (QUICKCALC).
-    pub const ON_DEMAND: &[Self] = &[Self::QuickCalc, Self::Blocks, Self::BlockAuthoring];
+    pub const ON_DEMAND: &[Self] = &[Self::QuickCalc, Self::BlockAuthoring];
 }
 
 /// The drawing view never moves, floats, closes or takes tabs; palettes dock beside it.
@@ -84,42 +84,47 @@ fn split(axis: SplitAxis, size: SplitSize, first: Node<Panel>, second: Node<Pane
 pub type Workspace = nodalia_ui::docking::Workspace<Panel>;
 
 /// The panel layout's shape version, saved beside it. Layouts saved without it, or with an
-/// older one, are the split frames from before the dock columns and give way to the default.
-pub const LAYOUT_VERSION: u32 = 2;
+/// older one, are from before Layers and Blocks moved to the left and give way to the default.
+pub const LAYOUT_VERSION: u32 = 3;
 
 /// Width of the left dock's Tool Sets column.
 pub const TOOL_SETS_WIDTH: f32 = 220.0;
-/// Width of the right dock's palettes column.
-pub const PALETTES_WIDTH: f32 = 300.0;
-/// Layers' body height above Properties in a dock column.
+/// Width of the palettes' columns: Layers and Blocks on the left, Properties on the right.
+pub const PALETTES_WIDTH: f32 = 264.0;
+/// Layers' body height above Blocks in a dock column.
 const LAYERS_HEIGHT: f32 = 280.0;
 
-fn dock(side: Side, width: f32, groups: &[Panel]) -> Node<Panel> {
-    let groups = groups.iter().map(|panel| Group::new(vec![*panel], 0)).collect();
-    Node::Dock { side, columns: vec![Column::new(groups, width)] }
+fn column(width: f32, groups: &[Panel]) -> Column<Panel> {
+    Column::new(groups.iter().map(|panel| Group::new(vec![*panel], 0)).collect(), width)
 }
 
-/// Tool Sets in the left dock, the drawing, and Layers above Properties in the right dock.
+/// Tool Sets, then Layers above Blocks, in the left dock; the drawing; Properties in the right dock.
 pub fn default_workspace() -> Workspace {
+    let left = vec![column(TOOL_SETS_WIDTH, &[Panel::ToolSets]), column(PALETTES_WIDTH, &[Panel::Layers, Panel::Blocks])];
     Workspace::new(Layout {
         root: Some(split(
             SplitAxis::Horizontal,
-            SplitSize::FixedFirst(TOOL_SETS_WIDTH),
-            dock(Side::Start, TOOL_SETS_WIDTH, &[Panel::ToolSets]),
+            SplitSize::FixedFirst(TOOL_SETS_WIDTH + PALETTES_WIDTH),
+            Node::Dock { side: Side::Start, columns: left },
             split(
                 SplitAxis::Horizontal,
                 SplitSize::FixedSecond(PALETTES_WIDTH),
                 tabs(Panel::Canvas),
-                dock(Side::End, PALETTES_WIDTH, &[Panel::Layers, Panel::Properties]),
+                Node::Dock { side: Side::End, columns: vec![column(PALETTES_WIDTH, &[Panel::Properties])] },
             ),
         )),
         floating: Vec::new(),
     })
 }
 
-/// The dock a panel belongs in: Tool Sets on the left, the palettes on the right.
+/// The dock a panel belongs in: the tools, the layers and the blocks on the left, what describes
+/// the selection and the rest on the right.
 fn home_side(panel: Panel) -> (Side, f32) {
-    if panel == Panel::ToolSets { (Side::Start, TOOL_SETS_WIDTH) } else { (Side::End, PALETTES_WIDTH) }
+    match panel {
+        Panel::ToolSets => (Side::Start, TOOL_SETS_WIDTH),
+        Panel::Layers | Panel::Blocks => (Side::Start, PALETTES_WIDTH),
+        _ => (Side::End, PALETTES_WIDTH),
+    }
 }
 
 /// The panels of every dock group on `side`: columns from the window edge inwards, groups from
@@ -148,18 +153,17 @@ fn docked(layout: &Layout<Panel>, panel: Panel) -> bool {
 }
 
 /// The docked neighbour a panel with no recorded place opens beside, as a new group above
-/// (`false`) or below (`true`) it: Layers above Properties, External References and QuickCalc
-/// below them, Tool Sets at the top of the left dock.
+/// (`false`) or below (`true`) it: Layers above Blocks, External References, QuickCalc and Block
+/// Authoring below Properties. Tool Sets has none: it opens in a column of its own.
 fn home_anchor(layout: &Layout<Panel>, panel: Panel) -> Option<(Panel, bool)> {
     let neighbours: &[(Panel, bool)] = match panel {
         Panel::Canvas | Panel::ToolSets => &[],
-        Panel::Layers => &[(Panel::Properties, false), (Panel::ExternalRefs, false)],
-        Panel::Properties => &[(Panel::Layers, true), (Panel::ExternalRefs, false)],
-        Panel::ExternalRefs => &[(Panel::Properties, true), (Panel::Layers, true)],
-        Panel::QuickCalc => &[(Panel::ExternalRefs, true), (Panel::Properties, true), (Panel::Layers, true)],
-        Panel::Blocks | Panel::BlockAuthoring => {
-            &[(Panel::QuickCalc, true), (Panel::ExternalRefs, true), (Panel::Properties, true), (Panel::Layers, true)]
-        }
+        Panel::Layers => &[(Panel::Blocks, false)],
+        Panel::Blocks => &[(Panel::Layers, true)],
+        Panel::Properties => &[(Panel::ExternalRefs, false), (Panel::QuickCalc, false), (Panel::BlockAuthoring, false)],
+        Panel::ExternalRefs => &[(Panel::Properties, true)],
+        Panel::QuickCalc => &[(Panel::ExternalRefs, true), (Panel::Properties, true)],
+        Panel::BlockAuthoring => &[(Panel::QuickCalc, true), (Panel::ExternalRefs, true), (Panel::Properties, true)],
     };
     if let Some(found) = neighbours.iter().copied().find(|(neighbour, _)| docked(layout, *neighbour)) {
         return Some(found);
@@ -286,14 +290,19 @@ fn apply_command(workspace: &mut Workspace, params: &Value) -> Result<(), String
     Ok(())
 }
 
+/// The palettes the palettes switch shows and hides together.
+const PALETTES: [Panel; 3] = [Panel::Layers, Panel::Blocks, Panel::Properties];
+
 fn sync(workspace: &mut Workspace, app: &crate::CadApp) -> Result<(), String> {
     set_visible(workspace, Panel::ToolSets, app.ui.show_toolsets)?;
     if !app.ui.show_palettes {
         set_visible(workspace, Panel::Layers, false)?;
+        set_visible(workspace, Panel::Blocks, false)?;
         set_visible(workspace, Panel::Properties, false)?;
-    } else if !workspace.layout.contains(&Panel::Layers) && !workspace.layout.contains(&Panel::Properties) {
-        // Reopen the palette that closed last before the one recorded beside it.
+    } else if !PALETTES.iter().any(|panel| workspace.layout.contains(panel)) {
+        // Reopen the palettes that closed last before the ones recorded beside them.
         set_visible(workspace, Panel::Properties, true)?;
+        set_visible(workspace, Panel::Blocks, true)?;
         set_visible(workspace, Panel::Layers, true)?;
     }
     Ok(())
@@ -311,7 +320,7 @@ pub fn set_tool_sets(app: &mut crate::CadApp, on: bool) {
 
 fn publish_visibility(app: &mut crate::CadApp, workspace: &Workspace) {
     app.ui.show_toolsets = workspace.layout.contains(&Panel::ToolSets);
-    app.ui.show_palettes = workspace.layout.contains(&Panel::Layers) || workspace.layout.contains(&Panel::Properties);
+    app.ui.show_palettes = PALETTES.iter().any(|panel| workspace.layout.contains(panel));
 }
 
 pub fn command(app: &mut crate::CadApp, reset: bool, params: &Value) -> Result<Value, String> {
@@ -352,12 +361,14 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     style.background = egui::Color32::TRANSPARENT;
     style.tab_background = egui::Color32::TRANSPARENT;
     style.active_background = egui::Color32::TRANSPARENT;
+    style.tab_height = nodalia_theme::engineering::layout::PANEL_HEADER;
+    style.column_bar_height = COLUMN_BAR;
     style.text = t.text;
     style.inactive_text = t.text_dim;
     style.border = egui::Stroke::NONE;
     style.gap = nodalia_theme::component::WINDOW_GAP;
     style.accent = t.accent;
-    style.font = crate::theme::body();
+    style.font = nodalia_theme::engineering::panel_title();
     // AutoCAD's palettes dock only in the left and right dock columns: a window edge without a
     // dock makes one, and neither the drawing nor the top and bottom edges take a drop.
     // Floating title bars only move windows.
@@ -375,7 +386,8 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     let under = ui.painter().add(egui::Shape::Noop);
     let mut output = area.show_content(ui, &workspace.layout, &style, &mut Panels { app, bodies: &mut bodies, docked });
     ui.painter().set(under, islands(ui, &bodies, floor, style.tab_height, style.column_bar_height, t.panel));
-    underline_active_tabs(ui, &bodies, t.accent);
+    underline_active_tabs(ui, &workspace.layout, &bodies, t.accent);
+    headers(app, ui, &bodies, floor, style.tab_height);
     // Keys typed in a floating panel's own OS window run the main window's shortcuts and
     // command line; files dropped on one open like files dropped on the main window.
     app.forward_native_input(ui.ctx(), std::mem::take(&mut output.forwarded_events), output.forwarded_modifiers);
@@ -483,12 +495,42 @@ fn column_top(groups: &[(Panel, egui::Rect)], panel: Panel, island: egui::Rect, 
     })
 }
 
-/// The accent underline under each group's active tab: the panel whose body was drawn. The tab's
-/// place is the dock's response for it this frame.
-fn underline_active_tabs(ui: &egui::Ui, bodies: &[(Panel, egui::LayerId, egui::Rect)], accent: egui::Color32) {
+/// The height of the bar above a dock column, which moves and collapses it.
+const COLUMN_BAR: f32 = 10.0;
+
+/// The rule under each docked panel's title, and the panel's own buttons at the title's right end.
+fn headers(app: &mut crate::CadApp, ui: &mut egui::Ui, bodies: &[(Panel, egui::LayerId, egui::Rect)], floor: f32, tab_height: f32) {
+    let t = crate::theme::Tokens::get();
+    for (panel, layer, body) in bodies {
+        if *layer != ui.layer_id() || *panel == Panel::Canvas || above_gap(*body, floor).height() < 1.0 {
+            continue;
+        }
+        ui.painter().hline(body.x_range(), body.min.y, egui::Stroke::new(1.0, t.border));
+        let strip = egui::Rect::from_min_max(egui::pos2(body.min.x, body.min.y - tab_height), egui::pos2(body.max.x - 8.0, body.min.y));
+        let mut row = ui.new_child(
+            egui::UiBuilder::new().id_salt(("panel-actions", panel.id())).max_rect(strip).layout(egui::Layout::right_to_left(egui::Align::Center)),
+        );
+        row.spacing_mut().item_spacing.x = 2.0;
+        match panel {
+            Panel::Layers => crate::palettes::layers_actions(app, &mut row),
+            Panel::Blocks => crate::blocks_palette::actions(&mut row),
+            Panel::Properties => crate::palettes::properties_actions(app, &mut row),
+            _ => {}
+        }
+    }
+}
+
+/// Whether `panel` is alone in its group: its title is then a title, not a tab to choose.
+fn alone(layout: &Layout<Panel>, panel: Panel) -> bool {
+    [Side::Start, Side::End].into_iter().any(|side| dock_groups(layout, side).iter().flatten().any(|group| group.as_slice() == [panel]))
+}
+
+/// The accent underline under the active tab of each group with more than one: the panel whose
+/// body was drawn. The tab's place is the dock's response for it this frame.
+fn underline_active_tabs(ui: &egui::Ui, layout: &Layout<Panel>, bodies: &[(Panel, egui::LayerId, egui::Rect)], accent: egui::Color32) {
     let area = egui::Id::unique("forja-docking");
     for (panel, layer, _) in bodies {
-        if *layer != ui.layer_id() || *panel == Panel::Canvas {
+        if *layer != ui.layer_id() || *panel == Panel::Canvas || alone(layout, *panel) {
             continue;
         }
         let Some(tab) = ui.ctx().read_response(area.with(("tab", *panel))) else { continue };
@@ -558,7 +600,7 @@ impl DockContent<Panel> for Panels<'_> {
         panel_limits(panel)
     }
     fn dock_heights(&self, panel: &Panel) -> Option<DockHeights> {
-        // Layers keeps its list's height above Properties, which takes the rest of the column.
+        // Layers keeps its list's height above Blocks, which takes the rest of the column.
         (*panel == Panel::Layers).then(|| DockHeights::new(LAYERS_HEIGHT))
     }
     fn paint_icon(&mut self, painter: &egui::Painter, rect: egui::Rect, panel: &Panel, _color: egui::Color32) -> bool {
@@ -574,7 +616,7 @@ fn panel_limits(panel: &Panel) -> PanelLimits {
         Panel::QuickCalc => (egui::vec2(240.0, 160.0), 600.0),
         Panel::ToolSets => (egui::vec2(220.0, 150.0), 480.0),
         Panel::Layers | Panel::Properties | Panel::ExternalRefs => (egui::vec2(220.0, 100.0), 720.0),
-        Panel::Blocks | Panel::BlockAuthoring => (egui::vec2(240.0, 260.0), 720.0),
+        Panel::Blocks | Panel::BlockAuthoring => (egui::vec2(220.0, 160.0), 720.0),
     };
     PanelLimits { min, max: egui::vec2(max_width, 1_000_000.0) }
 }

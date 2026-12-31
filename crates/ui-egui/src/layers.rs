@@ -57,13 +57,20 @@ pub fn color_button(ui: &mut egui::Ui, id: egui::Id, current: Color, by: bool, w
 /// (for example, a blue swatch can still be labelled `ByLayer`).
 pub fn color_button_resolved(ui: &mut egui::Ui, id: egui::Id, current: Color, resolved: Rgb, label: &str, by: bool, width: f32) -> Option<Color> {
     let t = Tokens::get();
-    let (rect, resp) = ui.allocate_exact_size(vec2(width, 20.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, 26.0), Sense::click());
     let p = ui.painter();
-    if resp.hovered() {
-        p.rect_filled(rect, 2.0, t.control_hover.gamma_multiply(0.5));
-    }
-    swatch_rgb(p, Rect::from_min_size(pos2(rect.left() + 3.0, rect.center().y - 6.0), vec2(12.0, 12.0)), resolved);
-    p.text(pos2(rect.left() + 20.0, rect.center().y), egui::Align2::LEFT_CENTER, crate::i18n::t(label), crate::theme::body(), t.text);
+    p.rect_filled(rect, crate::theme::ROW_RADIUS, if resp.hovered() { t.control_hover } else { t.field });
+    let dot = Color32::from_rgb(resolved.0, resolved.1, resolved.2);
+    p.circle(pos2(rect.left() + 14.0, rect.center().y), 5.0, dot, Stroke::new(1.0, t.text_faint.gamma_multiply(0.6)));
+    p.with_clip_rect(rect.intersect(ui.clip_rect())).text(
+        pos2(rect.left() + 26.0, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        crate::i18n::t(label),
+        crate::theme::mono(),
+        t.text,
+    );
+    let arrow = Rect::from_center_size(pos2(rect.right() - 12.0, rect.center().y), vec2(12.0, 12.0));
+    crate::palettes::flat_icon(p, arrow, "chevron-down", t.text_dim);
     let mut out = None;
     egui::Popup::from_toggle_button_response(&resp).id(id).width(300.0).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         out = color_palette(ui, id, current, by);

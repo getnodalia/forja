@@ -85,11 +85,9 @@ const HOME_MODIFY: &[Tool] = &[
     (Icon::Lengthen, "lengthen", "Lengthen"),
 ];
 const HOME_ANNOTATE: &[Tool] =
-    &[(Icon::MText, "mtext", "Text"), (Icon::DimLinear, "dimlinear", "Dimension"), (Icon::MLeader, "mleader", "Leader"), (Icon::Table, "table", "Table")];
-const HOME_LAYERS: &[Tool] =
-    &[(Icon::Layers, "ui.dialog.layers", "Layers"), (Icon::MatchProp, "matchprop", "Match"), (Icon::Properties, "ui.toggle.palettes", "Properties")];
-const HOME_BLOCK: &[Tool] =
-    &[(Icon::Insert, "insert", "Insert"), (Icon::BlockCreate, "block", "Create"), (Icon::BlockEdit, "bedit", "Edit")];
+    &[(Icon::MText, "mtext", "Text"), (Icon::DimLinear, "dimlinear", "Dimension"), (Icon::MLeader, "mleader", "Leader")];
+const HOME_LAYERS: &[Tool] = &[(Icon::Layers, "ui.dialog.layers", "Layers"), (Icon::MatchProp, "matchprop", "Match")];
+const HOME_BLOCK: &[Tool] = &[(Icon::Insert, "insert", "Insert"), (Icon::BlockCreate, "block", "Create")];
 
 const FILE: &[Tool] =
     &[(Icon::Import, "import", "Import"), (Icon::Attach, "attach", "Attach"), (Icon::Export, "export", "Export"), (Icon::Share, "share", "Share")];

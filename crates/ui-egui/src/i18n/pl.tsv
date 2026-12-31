@@ -2148,3 +2148,46 @@ menu	Dimension	Wymiarowanie
 	Importing {name}...	Importowanie {name}...
 	Opening {name}...	Otwieranie {name}...
 	Saving {name}...	Zapisywanie {name}...
+	Annotate	Opisz
+	Drawing	Rysunek
+	Match	Dopasuj
+	Building	Budynek
+	Terrain	Teren
+	Roads	Drogi
+	Pipe Networks	Sieci rurociągów
+	3D Modeling	Modelowanie 3D
+	Civil Works	Roboty ziemne i drogowe
+	Survey	Geodezja
+	Quantities	Przedmiar
+	Exchange	Wymiana
+	Structure	Konstrukcja
+	More tools	Więcej narzędzi
+	Import IFC	Importuj IFC
+	Export IFC	Eksportuj IFC
+	Budget	Kosztorys
+	Takeoff	Zestawienie
+	Stations	Pikiety
+	Import Points	Importuj punkty
+	Import LandXML	Importuj LandXML
+	Export LandXML	Eksportuj LandXML
+	Create Surface	Utwórz powierzchnię
+	By Points	Z punktów
+	From Polyline	Z polilinii
+	Check	Sprawdź
+	Create Network	Utwórz sieć
+	Analyze	Analizuj
+	Size Pipes	Dobierz średnice
+	Profile View	Widok profilu
+	2D drafting and dimensions	Rysunek 2D i wymiarowanie
+	Solids and surfaces	Bryły i powierzchnie
+	Walls, slabs, takeoff and budget	Ściany, stropy, przedmiar i kosztorys
+	Terrain, roads and pipe networks	Teren, drogi i sieci rurociągów
+	Drafting aids	Pomoce rysunkowe
+	GRID	SIATKA
+	SNAP	SKOK
+	ORTHO	ORTO
+	POLAR	BIEGUN
+	OSNAP	OBIEKT
+	OTRACK	ŚLEDZ
+	DYN	DYN
+	LWT	SZER
