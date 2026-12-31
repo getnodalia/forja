@@ -28,7 +28,7 @@ pub struct Home {
 }
 
 impl Home {
-    /// List the other installed apps of the suite and their files, and tell them of Forja's.
+    /// List what the other installed apps of the suite opened last, and tell them of Forja's.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn with_suite(&mut self, suite: nodalia_suite::others::Others) {
         self.suite = Some(suite);
@@ -145,11 +145,6 @@ pub fn show(app: &mut CadApp, ui: &mut Ui) {
     }
     nav.push(item("home", crate::tl!("Home"), "home"));
     nav.push(item("open", crate::tl!("Open..."), "folder"));
-    #[cfg(not(target_arch = "wasm32"))]
-    if let Some(found) = app.home.suite.as_ref().map(|s| s.found()).filter(|f| !f.apps.is_empty()) {
-        nav.push(Nav::Heading(crate::tl!("Engineering")));
-        nav.extend(found.apps.iter().map(|(other, _)| Nav::App { id: other.id, name: other.name, icon: app_icon(&ctx, other.id) }));
-    }
     let foot = [
         item("options", crate::tl!("Preferences"), "settings"),
         item("shortcuts", crate::tl!("Keyboard Shortcuts..."), "keyboard"),
@@ -211,13 +206,6 @@ pub fn show(app: &mut CadApp, ui: &mut Ui) {
         Some("options") => app.start("options"),
         Some("shortcuts") => app.start("ui.shortcuts"),
         Some("about") => app.start("ui.dialog.about"),
-        #[cfg(not(target_arch = "wasm32"))]
-        Some(id) => {
-            let opened = app.home.suite.as_ref().and_then(|s| Some(s.open(s.found().apps.iter().position(|(a, _)| a.id == id)?)));
-            if let Some(Err(e)) = opened {
-                app.set_status(e);
-            }
-        }
         _ => {}
     }
 }
