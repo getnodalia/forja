@@ -6,13 +6,16 @@
 //! drawing is locked ([`crate::cmd::curves::is_locked`], enforced by [`after_command`]). Objects
 //! drawn while editing join the working set. REFSET adds objects to or removes them from it.
 //! REFCLOSE writes the working set back into the block definition, so every reference to the
-//! block shows the change, or discards the edit.
+//! block shows the change, or discards the edit. For an external reference it writes the
+//! referenced drawing instead ([`xref_edit`]).
 //!
 //! The state is [`Drawing::refedit`]: it travels with undo, is never written to a file (files
 //! are written from [`Drawing::committed`]) and ends with the drawing it belongs to.
 //!
-//! Not yet: external references (their source drawing would have to be written back), nested
-//! references picked at a depth, annotative scale contexts and attribute synchronisation.
+//! Not yet: nested references picked at a depth, annotative scale contexts and attribute
+//! synchronisation.
+
+mod xref_edit;
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -78,6 +81,11 @@ fn to_block(inv: &Mat3, e: &Entity, h: Handle) -> Entity {
     c
 }
 
+/// Whether the working copy `c` is still the block object `e` as the reference shows it.
+fn unchanged(r: &RefEdit, e: &Entity, c: &Entity) -> bool {
+    to_host(&r.to_world, e, c.handle, false) == *c
+}
+
 fn put(d: &mut Drawing, r: &RefEdit, e: Entity) -> Result<()> {
     d.ensure_layer(&e.common.layer);
     d.space_mut(&r.space).ok_or_else(|| bad("refedit", "the space of the reference is gone"))?.push(e);
@@ -110,15 +118,7 @@ fn run_refedit(s: &mut Session, p: &Value) -> Result<Value> {
         _ => return Err(bad("refedit", "select a block reference")),
     };
     let blk = d.block(&ins.block).cloned().ok_or_else(|| bad("refedit", format!("block \"{}\" not found", ins.block)))?;
-    if blk.xref_path.is_some() {
-        return Err(bad(
-            "refedit",
-            format!(
-                "\"{}\" is an external reference: editing it in place would write its source drawing, which is not available yet. Open it with XOPEN, edit and save it, then reload.",
-                blk.name
-            ),
-        ));
-    }
+    let source_file = blk.xref_path.as_ref().map(|_| xref_edit::open(s, &blk)).transpose()?;
     if blk.name.starts_with('*') || blk.array.is_some() {
         return Err(bad("refedit", format!("\"{}\" is generated geometry and can't be edited in place", blk.name)));
     }
@@ -157,6 +157,7 @@ fn run_refedit(s: &mut Session, p: &Value) -> Result<Value> {
         items: Vec::new(),
         ghosts: Vec::new(),
         released: Vec::new(),
+        source_file,
     };
     let doc = s.doc_mut()?;
     for e in blk.entities.iter() {
@@ -245,12 +246,17 @@ fn apply_refset(s: &mut Session, add: &[Handle], remove: &[Handle]) -> Result<Va
             && let Some(e) = doc.entity(*h).map(|e| (**e).clone())
         {
             // Back to the block, edits kept, shown faded.
-            let kept = to_block(&inv, &e, src);
+            // An object left as it was keeps the block's own, with no round trip through the
+            // reference's transform.
+            let original = blk.entities.get(src).filter(|o| unchanged(&r, o, &e));
+            let kept = original.map_or_else(|| to_block(&inv, &e, src), |o| (**o).clone());
             doc.remove_entity(*h);
             let g = doc.new_handle();
             put(doc, &r, to_host(&r.to_world, &kept, g, true))?;
             r.ghosts.push((g, src));
-            r.released.push(kept);
+            if original.is_none() {
+                r.released.push(kept);
+            }
         }
         removed += 1;
     }
@@ -276,15 +282,29 @@ fn close(s: &mut Session, save: bool) -> Result<Value> {
     // Work on a copy: the drawing changes only when everything went through.
     let mut nd: Drawing = s.doc()?.clone();
     let mut objects = 0;
-    if save {
-        objects = commit_block(&mut nd, &r)?;
+    let file = r.source_file.as_ref().filter(|_| save);
+    let mut notes = Vec::new();
+    if let Some(source) = file {
+        // The file is written first: nothing in the drawing changes if that fails.
+        objects = xref_edit::save(s, &mut nd, &r, source)?;
+        nd.end_refedit_discard(&r);
+        notes = xref_edit::reload(s, &mut nd, &r);
+    } else {
+        if save {
+            objects = commit_block(&mut nd, &r)?;
+        }
+        nd.end_refedit_discard(&r);
     }
-    nd.end_refedit_discard(&r);
     *s.doc_mut()? = nd;
+    notes.into_iter().for_each(|n| s.echo(n));
     // The objects the edit managed were its own: OOPS doesn't bring them back after it.
     s.state_mut()?.erased.forget(|h| r.owns(h));
     s.set_selection(Vec::new());
-    Ok(json!({ "block": r.block, "saved": save, "objects": objects }))
+    let mut out = json!({ "block": r.block, "saved": save, "objects": objects });
+    if let (Some(o), Some(source)) = (out.as_object_mut(), file) {
+        o.insert("file".into(), json!(source.path));
+    }
+    Ok(out)
 }
 
 /// Replace the block's objects by the working set (and move the drawing objects added to it
@@ -298,7 +318,7 @@ fn commit_block(nd: &mut Drawing, r: &RefEdit) -> Result<usize> {
             // A working object the user erased leaves the block.
             Some(i) => {
                 if let Some(c) = nd.entity(i.copy) {
-                    ents.push(to_block(&inv, c, e.handle));
+                    ents.push(if unchanged(r, e, c) { (**e).clone() } else { to_block(&inv, c, e.handle) });
                 }
             }
             None => match r.released.iter().find(|x| x.handle == e.handle) {

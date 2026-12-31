@@ -42,6 +42,17 @@ pub struct RefEdit {
     /// Block objects taken out of the working set with their edits (block coordinates, the block
     /// object's handle).
     pub released: Vec<Entity>,
+    /// The drawing file an external reference is saved back to; `None` for a block of this drawing.
+    pub source_file: Option<SourceFile>,
+}
+
+/// The referenced drawing as it was read when the edit started.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SourceFile {
+    pub path: String,
+    /// Length and hash of its bytes: a file changed by someone else meanwhile is not overwritten.
+    pub len: u64,
+    pub hash: u64,
 }
 
 impl RefEdit {

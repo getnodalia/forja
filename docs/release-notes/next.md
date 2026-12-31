@@ -8,6 +8,7 @@
 - Los DWG de 2000 a 2018 que el lector propio de Nodalia cubre por completo se abren con él; el resto se abre como antes. Guardar DWG no cambia.
 - `DIM` es ahora un acotado inteligente: elige el tipo de cota según lo que selecciones (línea, círculo, arco o dos puntos), se queda activo y ofrece Angular, línea base, continuar, ordenadas, alinear, distribuir, capa y deshacer. DIMCONTINUE y DIMBASELINE permiten elegir la cota de partida.
 - Al copiar objetos juntos se mantienen sus vínculos: el sombreado copiado con su contorno y la cota copiada con su objeto siguen a las copias, y copiar un grupo entero crea un grupo nuevo. Las cotas actualizan su medida al escalarlas o estirarlas.
+- Las referencias externas se editan en su sitio: REFEDIT sobre una xref y REFCLOSE Guardar escriben los cambios en el dibujo de origen, conservan la versión anterior como `.bak` y recargan la referencia. No escribe nada si el archivo ha cambiado entretanto, está abierto o es de solo lectura.
 
 ## English
 
@@ -19,3 +20,4 @@
 - DWG files from 2000 to 2018 that Nodalia's own reader covers completely open with it; the rest open as before. Saving DWG is unchanged.
 - `DIM` is now smart dimensioning: it picks the kind of dimension from what you select (a line, circle, arc or two points), stays active and offers Angular, Baseline, Continue, Ordinate, Align, Distribute, Layer and Undo. DIMCONTINUE and DIMBASELINE let you select the dimension to start from.
 - Objects copied together stay linked: a hatch copied with its boundary and a dimension copied with its object follow the copies, and copying a whole group makes a new group. Dimensions update their measurement when scaled or stretched.
+- External references are edited in place: REFEDIT on an xref and REFCLOSE Save write the changes into the referenced drawing, keep the previous version as `.bak` and reload the reference. Nothing is written if the file changed meanwhile, is open or is read-only.

@@ -14,7 +14,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use forja_doc::{Attrib, Drawing, Entity, EntityKind, EntityStore, MAX_BLOCK_DEPTH, XrefStatus};
+use forja_doc::{Attrib, Drawing, Entity, EntityKind, EntityStore, Handle, MAX_BLOCK_DEPTH, XrefStatus};
 
 use crate::doc_path::{self, Refused};
 
@@ -42,7 +42,7 @@ pub(crate) enum Sym {
 }
 
 /// Names no xref brings: layer 0 and the built-in linetypes stay the host's.
-fn shared(sym: Sym, name: &str) -> bool {
+pub(crate) fn shared(sym: Sym, name: &str) -> bool {
     name.is_empty()
         || match sym {
             Sym::Layer => name == "0",
@@ -467,13 +467,8 @@ fn import(d: &mut Drawing, key: &str, x: &Drawing, cx: &mut Ctx) -> Result<(), S
         }
     }
     let adopt = |d: &mut Drawing, e: &Entity| {
-        let mut e = e.clone();
-        e.handle = d.new_handle();
-        rename_refs(&mut e, &dep);
-        if let EntityKind::Dimension(dm) = &mut e.kind {
-            dm.assoc.clear();
-        }
-        e
+        let h = d.new_handle();
+        adopted(e, key, h)
     };
     for (name, b) in &x.blocks {
         let up = name.to_ascii_uppercase();
@@ -517,6 +512,37 @@ fn import(d: &mut Drawing, key: &str, x: &Drawing, cx: &mut Ctx) -> Result<(), S
         b.units = units;
     }
     Ok(())
+}
+
+/// An object of the drawing referenced as xref `key`, as it stands in the host under `handle`.
+pub(crate) fn adopted(e: &Entity, key: &str, handle: Handle) -> Entity {
+    let mut e = e.clone();
+    e.handle = handle;
+    rename_refs(&mut e, &|sym, n| (!shared(sym, n)).then(|| format!("{key}|{n}")));
+    if let EntityKind::Dimension(dm) = &mut e.kind {
+        dm.assoc.clear();
+    }
+    e
+}
+
+/// Read the referenced drawing `file` on its own (its nested xrefs stay unloaded), with its bytes.
+pub(crate) fn read_source(file: &Path) -> Result<(Drawing, Vec<u8>), String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let len = std::fs::metadata(file).map_err(|e| e.to_string())?.len();
+        if len > MAX_XREF_BYTES {
+            return Err(format!("the file is larger than {} MB", MAX_XREF_BYTES >> 20));
+        }
+        let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
+        let hooks = super::super::super::file::io().ok_or("file formats are not available in this build")?;
+        let d = (hooks.read)(&bytes, &file.to_string_lossy())?;
+        Ok((d, bytes))
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = file;
+        Err("files are not available on the web".into())
+    }
 }
 
 fn set_status(d: &mut Drawing, key: &str, status: XrefStatus) {
