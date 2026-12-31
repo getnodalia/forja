@@ -41,7 +41,7 @@ pub use plotstamp::*;
 pub use plotstyle::*;
 pub use plotter::*;
 pub use raster::{Raster, Rasters};
-pub use refedit::{RefEdit, WorkItem};
+pub use refedit::{RefEdit, SourceFile, WorkItem};
 pub use store::EntityStore;
 pub use tables::*;
 pub use xclip::{ClipBoundary, MAX_CLIP_VERTICES};

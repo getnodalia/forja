@@ -23,6 +23,8 @@ pub struct Common {
     pub color: u16,
     /// True colour (0xRRGGBB), which wins over the index.
     pub true_color: Option<u32>,
+    /// Handle of the record (`DBCOLOR`) that has the colour, when it is from a colour book.
+    pub color_record: Option<u64>,
     /// Transparency as DXF group 440 has it: the top byte 0 by layer, 1 by block or 2 with the
     /// opacity (0 to 255) in the lowest byte.
     pub transparency: Option<u32>,
@@ -34,6 +36,14 @@ pub struct Common {
     pub invisible: bool,
     /// Line weight code.
     pub lineweight: u8,
+    /// Where its plot style comes from.
+    pub plot_style: PlotStyle,
+    /// Handle of its material, when it has one of its own (2007 and later).
+    pub material: Option<u64>,
+    /// How it takes part in shadows: 0 casts and receives, 1 casts, 2 receives, 3 neither.
+    pub shadows: u8,
+    /// Handles of the objects to tell when it changes.
+    pub reactors: Vec<u64>,
     /// The entity before this one in its space or block.
     pub previous: Option<u64>,
     /// The entity after this one in its space or block.
@@ -55,6 +65,20 @@ pub enum EntityLinetype {
     /// Continuous.
     Continuous,
     /// The line type with this handle.
+    Record(u64),
+}
+
+/// Where an entity's plot style comes from.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PlotStyle {
+    /// Its layer's.
+    #[default]
+    ByLayer,
+    /// The one of the insert that shows it.
+    ByBlock,
+    /// The dictionary's default.
+    Default,
+    /// The one with this handle.
     Record(u64),
 }
 
@@ -278,6 +302,8 @@ pub struct MText {
     pub style: Option<u64>,
     /// Height of its box, when one was given.
     pub rect_height: f64,
+    /// Height and width of the text as drawn.
+    pub drawn: [f64; 2],
     /// What is behind it.
     pub background: Option<Background>,
     /// Its columns.
@@ -1297,8 +1323,7 @@ fn read_mtext(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Re
     let rect_height = if f.since(Version::R2007) { f.bd()? } else { 0.0 };
     let height = f.bd()?;
     let (attachment, direction) = (f.bs()?, f.bs()?);
-    // The size of the text as drawn, which DXF leaves out.
-    f.bd2()?;
+    let drawn = f.bd2()?;
     let value = f.string()?;
     let style = handles.optional();
     let (spacing_style, spacing_factor) = (f.bs()?, f.bd()?);
@@ -1316,6 +1341,7 @@ fn read_mtext(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Re
         spacing_factor,
         style,
         rect_height,
+        drawn,
         background: None,
         columns: None,
         annotative: false,

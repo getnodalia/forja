@@ -546,3 +546,167 @@ fn saved_xref_paths_ignore_letter_case() {
     assert_eq!(status(&s, "plan"), Some(XrefStatus::Loaded), "{:?}", s.log);
     assert!(objects(&s, "plan") > 0);
 }
+
+/// Open a host referencing `file` (saved from [`site`]) and REFEDIT the reference; returns the
+/// working set's line and block reference.
+fn refedit_site(s: &mut Session, dir: &Path, file: &str) -> (Handle, Handle) {
+    save(&site(), &dir.join(file));
+    let host = dir.join("host.dxf");
+    save(&host_with(&[(file, false)]), &host);
+    open(s, &host);
+    let r = s.execute("refedit", &json!({ "name": "site" })).unwrap();
+    let working: Vec<Handle> = r["working"].as_array().unwrap().iter().map(|h| Handle::parse_hex(h.as_str().unwrap()).unwrap()).collect();
+    assert_eq!(working.len(), 2);
+    (working[0], working[1])
+}
+
+fn read(path: &Path) -> Drawing {
+    forja_io::read(&std::fs::read(path).unwrap(), path).unwrap()
+}
+
+fn ends(e: &Entity) -> ((f64, f64), (f64, f64)) {
+    let EntityKind::Line(l) = &e.kind else { panic!("not a line: {e:?}") };
+    ((l.a.x, l.a.y), (l.b.x, l.b.y))
+}
+
+#[test]
+fn an_xref_edited_in_place_is_saved_to_its_drawing_with_a_backup() {
+    hooks();
+    for file in ["site.dxf", "site.dwg"] {
+        let dir = folder("refedit");
+        let source = dir.join(file);
+        let mut s = Session::new();
+        let (wall, _) = refedit_site(&mut s, &dir, file);
+        let before = read(&source);
+        s.execute("move", &json!({ "handles": [wall.hex()], "delta": [0, 5] })).unwrap();
+        // Drawn while editing, on a layer the xref doesn't have yet.
+        s.execute("layer.new", &json!({ "name": "Paths", "color": 3, "current": true })).unwrap();
+        s.execute("line", &json!({ "points": [[0, 1], [2, 1]] })).unwrap();
+        let r = s.execute("refclose", &json!({ "option": "save" })).unwrap();
+        assert_eq!(r["saved"], true, "{r}");
+
+        let after = read(&source);
+        let lines: Vec<_> = after.model.iter().filter(|e| matches!(e.kind, EntityKind::Line(_))).collect();
+        assert_eq!(lines.len(), 2, "{file}");
+        assert_eq!((ends(lines[0]), lines[0].common.layer.as_str()), (((0.0, 5.0), (10.0, 5.0)), "Walls"));
+        assert_eq!((ends(lines[1]), lines[1].common.layer.as_str()), (((0.0, 1.0), (2.0, 1.0)), "Paths"));
+        assert_eq!(after.layer("Paths").map(|l| l.color), Some(Color::Index(3)));
+        assert!(after.layers.iter().all(|l| !l.name.contains('|')), "no host names leak into the source");
+        let insert = after.model.iter().find(|e| matches!(&e.kind, EntityKind::Insert(i) if i.block == "Tree"));
+        assert!(insert.is_some(), "the untouched reference stays");
+        let backup = read_bytes_as(&forja_engine::cmd::file::backup_path(&source), file);
+        assert_eq!(backup.model.len(), before.model.len(), "the previous file is kept");
+
+        // The host shows what was saved, and nothing of the edit is left in it.
+        assert_eq!(objects(&s, "site"), 3);
+        assert_eq!(s.doc().unwrap().model.len(), 1, "only the reference: {:?}", s.doc().unwrap().model);
+        assert!(s.doc().unwrap().refedit.is_none());
+    }
+}
+
+fn read_bytes_as(path: &Path, name: &str) -> Drawing {
+    forja_io::read(&std::fs::read(path).unwrap(), name).unwrap()
+}
+
+#[test]
+fn an_xref_changed_on_disk_during_the_edit_is_not_overwritten() {
+    hooks();
+    let dir = folder("refedit-stale");
+    let source = dir.join("site.dxf");
+    let mut s = Session::new();
+    let (wall, _) = refedit_site(&mut s, &dir, "site.dxf");
+    s.execute("erase", &json!({ "handles": [wall.hex()] })).unwrap();
+    let mut theirs = site();
+    line(&mut theirs, "0", (0.0, 9.0), (1.0, 9.0));
+    save(&theirs, &source);
+    let on_disk = std::fs::read(&source).unwrap();
+
+    let e = s.execute("refclose", &json!({ "option": "save" })).unwrap_err();
+    assert!(e.to_string().contains("changed"), "{e}");
+    assert_eq!(std::fs::read(&source).unwrap(), on_disk);
+    s.execute("refclose", &json!({ "option": "discard" })).unwrap();
+    assert_eq!(std::fs::read(&source).unwrap(), on_disk);
+    assert_eq!(objects(&s, "site"), 2);
+}
+
+#[test]
+fn an_xref_edit_that_uses_a_host_block_is_refused() {
+    hooks();
+    let dir = folder("refedit-host-block");
+    let source = dir.join("site.dxf");
+    let mut s = Session::new();
+    refedit_site(&mut s, &dir, "site.dxf");
+    let on_disk = std::fs::read(&source).unwrap();
+    let c = s.execute("circle", &json!({ "center": [3, 3], "radius": 1 })).unwrap()["handle"].clone();
+    s.execute("block", &json!({ "name": "Mine", "base": [0, 0], "handles": [c], "keep": "convert" })).unwrap();
+    let e = s.execute("refclose", &json!({ "option": "save" })).unwrap_err();
+    assert!(e.to_string().contains("Mine"), "{e}");
+    assert_eq!(std::fs::read(&source).unwrap(), on_disk);
+}
+
+#[test]
+fn an_xref_edit_that_uses_a_host_block_of_the_same_name_is_refused() {
+    hooks();
+    let dir = folder("refedit-same-name");
+    let source = dir.join("site.dxf");
+    let mut s = Session::new();
+    refedit_site(&mut s, &dir, "site.dxf");
+    let on_disk = std::fs::read(&source).unwrap();
+    // The source has a "Tree" too, but it is another block: saving must not swap one for the other.
+    let c = s.execute("circle", &json!({ "center": [3, 3], "radius": 1 })).unwrap()["handle"].clone();
+    s.execute("block", &json!({ "name": "Tree", "base": [0, 0], "handles": [c], "keep": "convert" })).unwrap();
+    let e = s.execute("refclose", &json!({ "option": "save" })).unwrap_err();
+    assert!(e.to_string().contains("Tree"), "{e}");
+    assert_eq!(std::fs::read(&source).unwrap(), on_disk);
+}
+
+#[test]
+fn an_xref_edited_through_a_turned_and_scaled_reference_is_saved_in_its_own_coordinates() {
+    hooks();
+    let dir = folder("refedit-turned");
+    let source = dir.join("site.dxf");
+    save(&site(), &source);
+    let host = dir.join("host.dxf");
+    save(&host_with(&[("site.dxf", false)]), &host);
+    let mut s = Session::new();
+    open(&mut s, &host);
+    let reference = s.doc().unwrap().model.iter().next().unwrap().handle.hex();
+    s.execute("rotate", &json!({ "handles": [reference], "base": [0, 0], "angle": 90 })).unwrap();
+    s.execute("scale", &json!({ "handles": [reference], "base": [0, 0], "factor": 2 })).unwrap();
+    let r = s.execute("refedit", &json!({ "name": "site" })).unwrap();
+    let wall = r["working"][0].clone();
+    s.execute("move", &json!({ "handles": [wall], "delta": [0, 5] })).unwrap();
+    s.execute("refclose", &json!({ "option": "save" })).unwrap();
+    let after = read(&source);
+    let ((ax, ay), (bx, by)) = ends(after.model.iter().find(|e| matches!(e.kind, EntityKind::Line(_))).unwrap());
+    for (got, want) in [(ax, 2.5), (ay, 0.0), (bx, 12.5), (by, 0.0)] {
+        assert!((got - want).abs() < 1e-9, "{got} {want}");
+    }
+}
+
+#[test]
+fn an_xref_with_annotation_saved_without_changes_keeps_every_object() {
+    hooks();
+    for file in ["drawn.dxf", "drawn.dwg"] {
+        let dir = folder("refedit-annotated");
+        let source = dir.join(file);
+        let mut s = Session::new();
+        s.execute("line", &json!({ "points": [[0, 0], [10, 0]] })).unwrap();
+        s.execute("dimlinear", &json!({ "p1": [0, 0], "p2": [10, 0], "at": [5, 3] })).unwrap();
+        s.execute("text", &json!({ "at": [0, 5], "height": 1, "text": "North" })).unwrap();
+        s.execute("mtext", &json!({ "at": [0, 8], "height": 1, "text": "Two\\Plines" })).unwrap();
+        s.execute("circle", &json!({ "center": [20, 0], "radius": 2 })).unwrap();
+        s.execute("hatch", &json!({ "points": [[20, 0]] })).unwrap();
+        s.execute("saveas", &json!({ "path": source.to_string_lossy() })).unwrap();
+        let before = read(&source);
+        let host = dir.join("host.dxf");
+        save(&host_with(&[(file, false)]), &host);
+        let mut s = Session::new();
+        open(&mut s, &host);
+        s.execute("refedit", &json!({ "name": file.split('.').next().unwrap() })).unwrap();
+        s.execute("refclose", &json!({ "option": "save" })).unwrap();
+        let after = read(&source);
+        let show = |d: &Drawing| d.model.iter().map(|e| format!("{:?} {}", e.kind, e.common.layer)).collect::<Vec<_>>();
+        assert_eq!(show(&after), show(&before), "{file}");
+    }
+}

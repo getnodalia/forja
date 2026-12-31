@@ -216,3 +216,24 @@ fn modelled_dictionaries_are_not_kept_twice() {
         assert_eq!(l.windows(2).filter(|w| *w == ["3", key]).count(), 1, "{key} once in the named object dictionary");
     }
 }
+
+/// AutoCAD keeps MULTILEADER entities in the R14..2004 files it saves. A file that came with
+/// them is saved with them again, not broken into LEADER + MTEXT.
+#[test]
+fn multileaders_read_from_a_pre_2007_file_are_kept() {
+    let (d, m) = mleader_drawing();
+    // What AutoCAD writes: MULTILEADER records in a file that declares an older version.
+    let older = dxf(&d, Version::R2007).replace("AC1021", "AC1015");
+    let read = forja_io::read_dxf(older.as_bytes()).unwrap();
+    assert_eq!(count(&read, |k| matches!(k, EntityKind::MLeader(_))), 1, "the source holds a multileader");
+
+    for (name, version) in [("x.dxf", Version::R2000), ("x.dxf", Version::R2004), ("x.dwg", Version::R2000)] {
+        let bytes = save(&read, name, version);
+        let back = forja_io::read(&bytes, name).unwrap();
+        assert_eq!(count(&back, |k| matches!(k, EntityKind::MLeader(_))), 1, "{name} {version:?}");
+        assert_eq!(count(&back, |k| matches!(k, EntityKind::Leader(_) | EntityKind::MText(_))), 0, "{name} {version:?}: no pieces");
+        let got = back.model.iter().find_map(|e| if let EntityKind::MLeader(x) = &e.kind { Some(x) } else { None }).unwrap();
+        assert_eq!(got.text.as_ref().map(|t| t.contents.as_str()), m.text.as_ref().map(|t| t.contents.as_str()), "{name} {version:?}");
+        assert_eq!(got.leaders.len(), m.leaders.len(), "{name} {version:?}");
+    }
+}

@@ -3,8 +3,8 @@
 //!
 //! It is a work in progress: it reads the 2000, 2004, 2007, 2010, 2013 and 2018 formats: the
 //! container, header variables, symbol tables, the entities Forja draws and the objects around
-//! them. Everything else (older versions, other objects, writing) still goes through the bridge in
-//! `nodalia-dwg`. See the crate README for what is and is not covered.
+//! them. `forja-io` opens a file with it when nothing the bridge in `nodalia-dwg` would give is
+//! missing; everything else (older versions, other objects, writing) still goes through the bridge. See the crate README for what is and is not covered.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
@@ -20,6 +20,7 @@ pub mod object;
 pub mod objects;
 mod pages;
 mod pages21;
+pub mod records;
 pub mod table;
 pub mod vars;
 pub mod version;
@@ -29,9 +30,9 @@ pub use error::{Error, Result};
 
 use std::collections::BTreeMap;
 
-use entity::{Chain, Entity, Insert, Part};
-use object::Decoded;
-use objects::{Dictionary, Object, ObjectData};
+use entity::{Chain, Common, Entity, Insert, Part};
+use object::{Decoded, Links};
+use objects::{Dictionary, Object, ObjectData, Table};
 use table::{AppId, Block, DimStyle, Layer, Linetype, TextStyle, Ucs, View, Vport};
 use vars::{Value, Vars};
 use version::Version;
@@ -56,6 +57,8 @@ pub struct Drawing {
     pub header: Vars,
     /// Why the header variables stop short, when they do: `header` has those before the damage.
     pub header_error: Option<Error>,
+    /// The document's properties.
+    pub summary: file::Summary,
     /// The classes the file defines.
     pub classes: Vec<file::Class>,
     /// The entities this reader decodes, in object-map (handle) order; polylines and inserts hold
@@ -81,6 +84,14 @@ pub struct Drawing {
     pub ucss: Vec<Ucs>,
     /// The other objects, by handle: dictionaries, layouts, groups…
     pub objects: BTreeMap<u64, Object>,
+    /// The symbol tables, by type code.
+    pub tables: BTreeMap<u16, Table>,
+    /// What ties each table record to the rest of the drawing, by its handle.
+    pub links: BTreeMap<u64, Links>,
+    /// The BLOCK, ENDBLK and SEQEND entities, by handle: their type code and common properties.
+    pub markers: BTreeMap<u64, (u16, Common)>,
+    /// The highest handle in the file.
+    pub last_handle: u64,
     /// Objects of types not decoded yet, counted by type code.
     pub skipped: BTreeMap<u16, usize>,
     /// Vertices and attributes no polyline or insert claims, by handle.
@@ -187,19 +198,37 @@ pub fn read(bytes: &[u8]) -> Result<Drawing> {
 /// Read a drawing from a file's contents. What is damaged is left out and listed.
 pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
     let format = object::Format { version: contents.version, codepage: contents.codepage };
-    let mut d = Drawing { version: format.version, codepage: format.codepage, classes: contents.classes.clone(), ..Drawing::default() };
+    let mut d = Drawing {
+        version: format.version,
+        codepage: format.codepage,
+        classes: contents.classes.clone(),
+        summary: contents.summary.clone(),
+        ..Drawing::default()
+    };
     d.header_error = vars::read_header(&contents.variables, format, &mut d.header).err();
     if let Some(metric) = contents.measurement {
         d.header.insert("MEASUREMENT", Value::Int(i64::from(metric)));
     }
+    d.last_handle = contents.objects.iter().map(|o| o.handle).max().unwrap_or(0);
     let mut parts = BTreeMap::new();
     for at in &contents.objects {
-        match object::decode(&contents.data, *at, &contents.classes, format) {
+        let decoded = object::decode_linked(&contents.data, *at, &contents.classes, format).map(|(decoded, links)| {
+            if let Some(links) = links {
+                d.links.insert(at.handle, links);
+            }
+            decoded
+        });
+        match decoded {
             Ok(Decoded::Entity(e)) => d.entities.push(e),
             Ok(Decoded::Part(p)) => {
                 parts.insert(at.handle, p);
             }
-            Ok(Decoded::Marker(_)) => {}
+            Ok(Decoded::Marker(code, common)) => {
+                d.markers.insert(at.handle, (code, *common));
+            }
+            Ok(Decoded::Table(t)) => {
+                d.tables.insert(t.code, t);
+            }
             Ok(Decoded::Layer(x)) => {
                 d.layers.insert(x.handle, x);
             }

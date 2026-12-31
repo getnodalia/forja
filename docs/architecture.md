@@ -65,8 +65,8 @@ SVG and plot preview reuse the same display list through the CPU rasteriser or v
 ## Files
 
 DXF is the native path: `dxf` parses tags, `io::dxf_read` maps them to the document, and
-`io::dxf_write` writes an R2000 (AC1015) DXF. DWG is converted to DXF in memory by shared `nodalia-dwg` and
-read through the same path; saving DWG writes our DXF and converts it back. Forja-only data
+`io::dxf_write` writes an R2000 (AC1015) DXF. A DWG is read by `forja-dwg` into the same groups
+when it covers all of the file, or else converted to DXF in memory by shared `nodalia-dwg`, and goes through the same path; saving DWG writes our DXF and converts it back. Forja-only data
 (constraints, associativity details, table flags) travels in xdata under our own application
 name. Detail and gaps: [file-format-parity.md](file-format-parity.md).
 

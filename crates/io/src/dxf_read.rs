@@ -83,9 +83,18 @@ type BlockDef = (String, Vec3, String, Vec<(Option<String>, bool, Entity)>, i64)
 type LayoutDef = (String, u32, String, PageSetup, Option<(Vec2, Vec2)>, bool);
 
 /// Import DXF sections while sharing one materialized-table-cell budget across blocks and entity sections.
-fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
-    let tags = crate::parse_dxf(bytes)?;
-    let secs = sections(&tags);
+fn read_budgeted(bytes: &[u8], table_cells_left: usize) -> Result<Drawing> {
+    read_groups(&crate::parse_dxf(bytes)?, None, table_cells_left)
+}
+
+/// Read a drawing from its DXF groups. `last_handle` is the highest handle its file uses, when
+/// the groups leave some out.
+pub(crate) fn read_tags(tags: &[Tag], last_handle: Handle) -> Result<Drawing> {
+    read_groups(tags, Some(last_handle), 4_000_000)
+}
+
+fn read_groups(tags: &[Tag], last_handle: Option<Handle>, mut table_cells_left: usize) -> Result<Drawing> {
+    let secs = sections(tags);
     if secs.is_empty() {
         return Err(IoError::Format("no sections found".into()));
     }
@@ -109,8 +118,11 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
             d.bump_handseed(h);
         }
     }
+    if let Some(h) = last_handle.filter(|_| !ours) {
+        d.bump_handseed(h);
+    }
     let mut skipped = std::collections::BTreeMap::new();
-    count_skipped(&mut skipped, "(no section)", outside_sections(&tags));
+    count_skipped(&mut skipped, "(no section)", outside_sections(tags));
     for s in &secs {
         match s.name.as_str() {
             "HEADER" => header(&s.tags, &mut d),
@@ -130,6 +142,10 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
     // are numbered above it and rebuilt on save, so following $HANDSEED would drift every save.
     let own_seed = objs.xrecord_text(crate::dxf_ext::HANDSEED_KEY).and_then(|t| Handle::parse_hex(t.trim()));
     let (paper_block_for, first_layout) = setup_layouts(&mut d, &mut layout_objs, &rx);
+    // Earlier Forja versions wrote 72 = 0 for every layout: in its own files it says nothing.
+    if ours {
+        d.layouts.iter_mut().for_each(|l| l.page.file_inches_for = None);
+    }
     place_blocks(&mut d, blocks, &mut rx, &paper_block_for, &first_layout);
     place_entities(&mut d, entities, &rx, &paper_block_for, &first_layout);
     number_unknown_viewport_ids(&mut d, &dropped_paper_views(&rx, &paper_block_for, &first_layout));
@@ -150,10 +166,25 @@ fn read_budgeted(bytes: &[u8], mut table_cells_left: usize) -> Result<Drawing> {
         d.layers.insert(0, Layer::default());
     }
     d.create_missing_layers();
+    note_old_multileaders(&mut d);
     crate::dxf_raw::read(&secs, &mut d);
     crate::dxf_clip::read(&mut d);
     d.skipped_records = skipped;
     Ok(d)
+}
+
+/// Set [`crate::dxf_ext::OLD_MLEADERS_KEY`] for a pre-2007 file with multileaders.
+fn note_old_multileaders(d: &mut Drawing) {
+    if d.header.str("ACADVER", "AC1021").as_str() >= "AC1021" {
+        return;
+    }
+    let is_mleader = |e: &std::sync::Arc<Entity>| matches!(e.kind, EntityKind::MLeader(_));
+    let found = d.model.iter().any(is_mleader)
+        || d.layouts.iter().any(|l| l.entities.iter().any(is_mleader))
+        || d.blocks.values().any(|b| b.entities.iter().any(is_mleader));
+    if found {
+        d.header.set_i64(crate::dxf_ext::OLD_MLEADERS_KEY, 1);
+    }
 }
 
 /// Viewport ids another program left unknown (ZWCAD writes 69 = -1, read as 0). A layout whose

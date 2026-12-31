@@ -21,6 +21,7 @@ mod explode;
 mod fillet;
 mod offset;
 mod oops;
+mod relink;
 mod select_then;
 mod stretch;
 mod transform;

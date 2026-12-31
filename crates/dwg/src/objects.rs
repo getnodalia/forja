@@ -4,6 +4,7 @@
 use crate::bits::Bits;
 use crate::error::Result;
 use crate::object::Handles;
+use crate::records::Record;
 use crate::version::Version;
 use crate::xdata::XData;
 
@@ -14,6 +15,8 @@ pub struct Object {
     pub handle: u64,
     /// Handle of what owns it: a dictionary, most times.
     pub owner: Option<u64>,
+    /// Handles of the objects to tell when it changes.
+    pub reactors: Vec<u64>,
     /// Handle of its extension dictionary.
     pub dictionary: Option<u64>,
     /// Its extended data.
@@ -29,8 +32,10 @@ pub enum ObjectData {
     Dictionary(Dictionary),
     /// A named value (`DICTIONARYVAR`): variables that are not in the header.
     Variable(String),
-    /// An extension record: groups with their values.
-    XRecord(Vec<(u16, XValue)>),
+    /// An extension record.
+    XRecord(XRecord),
+    /// An object with nothing of its own (`ACDBPLACEHOLDER`), which a dictionary names.
+    Placeholder,
     /// A group of entities.
     Group(Group),
     /// A multiline style.
@@ -49,6 +54,10 @@ pub enum ObjectData {
     RasterVariables([u16; 3]),
     /// Whether wipeouts show their frame (`WIPEOUTVARIABLES`).
     WipeoutFrame(u16),
+    /// A page setup that is not a layout's.
+    PlotSettings(Box<PlotSettings>, Option<u64>),
+    /// A style or another object, as the groups DXF has for it.
+    Record(Record),
 }
 
 /// Names and the objects they stand for.
@@ -60,6 +69,8 @@ pub struct Dictionary {
     pub hard_owner: bool,
     /// The entries, in file order.
     pub entries: Vec<(String, Option<u64>)>,
+    /// The entry other names stand for, when the dictionary has one (`ACDBDICTIONARYWDFLT`).
+    pub default: Option<Option<u64>>,
 }
 
 impl Dictionary {
@@ -67,6 +78,43 @@ impl Dictionary {
     pub fn get(&self, name: &str) -> Option<u64> {
         self.entries.iter().find(|e| e.0.eq_ignore_ascii_case(name))?.1
     }
+}
+
+/// An extension record: groups with their values.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct XRecord {
+    /// What to do with duplicates when merging (1 keep the existing one).
+    pub cloning: u16,
+    /// The groups, in order.
+    pub groups: Vec<(u16, XValue)>,
+}
+
+/// A symbol table's control object.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Table {
+    /// Its handle.
+    pub handle: u64,
+    /// Its type code: 48 blocks, 50 layers, 52 text styles, 56 line types, 60 views, 62 coordinate
+    /// systems, 64 viewports, 66 applications, 68 dimension styles, 70 viewport headers.
+    pub code: u16,
+    /// Handle of its extension dictionary.
+    pub dictionary: Option<u64>,
+    /// Handles of its records, in order; the two of model and paper space, or of the line types by
+    /// layer and by block, are last.
+    pub entries: Vec<u64>,
+}
+
+/// True for the type codes of the symbol tables.
+pub(crate) fn is_control(code: u16) -> bool {
+    matches!(code, 48 | 50 | 52 | 56 | 60 | 62 | 64 | 66 | 68 | 70)
+}
+
+/// The records of a symbol table.
+pub(crate) fn control(code: u16, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Vec<u64>> {
+    let n = f.bl()? as usize;
+    // The two records every drawing has are not counted.
+    let more = if matches!(code, 48 | 56) { 2 } else { 0 };
+    Ok(handles.list(n.saturating_add(more))?.into_iter().flatten().collect())
 }
 
 /// A value of an extension record.
@@ -200,6 +248,8 @@ pub struct PlotSettings {
     pub scale_factor: f64,
     /// Origin of the paper image.
     pub image_origin: [f64; 2],
+    /// How shaded views plot: mode, resolution and dots per inch. From 2004 on.
+    pub shade: Option<[u16; 3]>,
 }
 
 /// An image's file.
@@ -266,6 +316,7 @@ pub(crate) fn is_read(kind: &str) -> bool {
         kind,
         "DICTIONARY"
             | "ACDBDICTIONARYWDFLT"
+            | "ACDBPLACEHOLDER"
             | "DICTIONARYVAR"
             | "XRECORD"
             | "GROUP"
@@ -277,6 +328,7 @@ pub(crate) fn is_read(kind: &str) -> bool {
             | "SPATIAL_FILTER"
             | "RASTERVARIABLES"
             | "WIPEOUTVARIABLES"
+            | "PLOTSETTINGS"
     )
 }
 
@@ -289,8 +341,10 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> R
             let n = f.count_texts(n, "dictionary")?;
             let names = f.list(n, Bits::string)?;
             let entries = names.into_iter().zip(handles.list(n)?).collect();
-            ObjectData::Dictionary(Dictionary { cloning, hard_owner, entries })
+            let default = (kind == "ACDBDICTIONARYWDFLT").then(|| handles.optional());
+            ObjectData::Dictionary(Dictionary { cloning, hard_owner, entries, default })
         }
+        "ACDBPLACEHOLDER" => ObjectData::Placeholder,
         "DICTIONARYVAR" => {
             f.rc()?;
             ObjectData::Variable(f.string()?)
@@ -299,7 +353,8 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> R
             let n = f.bl()? as usize;
             let mut block = f.limited(n.saturating_mul(8));
             f.skip_bytes(n)?;
-            ObjectData::XRecord(xrecord(&mut block)?)
+            let groups = xrecord(&mut block)?;
+            ObjectData::XRecord(XRecord { cloning: f.bs()?, groups })
         }
         "GROUP" => {
             let (description, unnamed, selectable) = (f.string()?, f.bs()? != 0, f.bs()? != 0);
@@ -325,6 +380,10 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> R
             ObjectData::RasterVariables([f.bs()?, f.bs()?, f.bs()?])
         }
         "WIPEOUTVARIABLES" => ObjectData::WipeoutFrame(f.bs()?),
+        "PLOTSETTINGS" => {
+            let plot = plot_settings(f)?;
+            ObjectData::PlotSettings(Box::new(plot), plot_view(f, handles))
+        }
         _ => {
             f.bs()?;
             ObjectData::Scale(Scale { name: f.string()?, paper: f.bd()?, drawing: f.bd()?, unit: f.bit()? })
@@ -377,8 +436,8 @@ fn mline_style(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<MLineStyle
     Ok(MLineStyle { name, description, flags, fill_color: fill.index, fill_true_color: fill.rgb, angles, lines })
 }
 
-fn layout(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Layout> {
-    let plot = PlotSettings {
+fn plot_settings(f: &mut Bits<'_>) -> Result<PlotSettings> {
+    Ok(PlotSettings {
         page_setup: f.string()?,
         printer: f.string()?,
         flags: f.bs()?,
@@ -396,12 +455,21 @@ fn layout(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Layout> {
         scale_type: f.bs()?,
         scale_factor: f.bd()?,
         image_origin: f.bd2()?,
-    };
-    if f.since(Version::R2004) {
-        f.bs()?; // how shaded views plot
-        f.bs()?;
-        f.bs()?;
+        shade: if f.since(Version::R2004) { Some([f.bs()?, f.bs()?, f.bs()?]) } else { None },
+    })
+}
+
+/// The view later files plot, and past the visual style it plots with.
+fn plot_view(f: &Bits<'_>, handles: &mut Handles<'_>) -> Option<u64> {
+    let view = if f.since(Version::R2004) { handles.optional() } else { None };
+    if f.since(Version::R2007) {
+        handles.optional();
     }
+    view
+}
+
+fn layout(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Layout> {
+    let plot = plot_settings(f)?;
     let (name, tab_order, flags) = (f.string()?, f.bl()?, f.bs()?);
     let origin = f.bd3()?;
     let limits = [f.rd2()?, f.rd2()?];
@@ -410,10 +478,7 @@ fn layout(f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Result<Layout> {
     let elevation = f.bd()?;
     f.bs()?; // orthographic view type
     let extents = [f.bd3()?, f.bd3()?];
-    let plot_view = if f.since(Version::R2004) { handles.optional() } else { None };
-    if f.since(Version::R2007) {
-        handles.optional(); // visual style
-    }
+    let plot_view = plot_view(f, handles);
     let (block, viewport) = (handles.optional(), handles.optional());
     Ok(Layout { name, tab_order, flags, insertion_base, limits, extents, ucs, elevation, block, viewport, plot_view, plot })
 }

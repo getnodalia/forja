@@ -220,7 +220,7 @@ fn read_section_map(map: &[u8]) -> Result<BTreeMap<String, Section>> {
         at += 64;
         let end = at.checked_add(name_len).ok_or(Error::Truncated("section map"))?;
         let name = map.get(at..end).ok_or(Error::Truncated("section map"))?;
-        let name: Vec<u16> = name.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).take_while(|c| *c != 0).collect();
+        let name: Vec<u16> = name.as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes(*b)).take_while(|c| *c != 0).collect();
         at = end;
         let mut pages = Vec::new();
         for _ in 0..count {

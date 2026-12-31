@@ -4,7 +4,7 @@
 
 use crate::bits::Bits;
 use crate::error::{Error, Result};
-use crate::object::{Decoded, Record};
+use crate::object::{Decoded, Links, Record};
 use crate::vars::{self, Value, Vars};
 use crate::version::Version;
 use crate::xdata::XData;
@@ -38,6 +38,16 @@ pub struct Block {
     pub last: Option<u64>,
     /// Handles of its entities, in order, for files that list them (2004 and later).
     pub entities: Vec<u64>,
+    /// Its units, as in the variable `INSUNITS` (0 none; files before 2007 don't say).
+    pub units: u16,
+    /// True when references to it can be exploded.
+    pub explodable: bool,
+    /// 1 when references to it are scaled uniformly.
+    pub scaling: u8,
+    /// Handle of its BLOCK entity.
+    pub begin: Option<u64>,
+    /// Handle of its ENDBLK entity.
+    pub end: Option<u64>,
     /// Handle of the layout the block is the sheet of (model and paper space only).
     pub layout: Option<u64>,
     /// Handle of its extension dictionary (its drawing order, among others).
@@ -69,10 +79,14 @@ pub struct Layer {
     pub color: u16,
     /// True colour (0xRRGGBB), which wins over the index.
     pub true_color: Option<u32>,
+    /// The colour book the colour is from and its name there, as `book$name`.
+    pub color_book: Option<String>,
     /// Handle of its line type.
     pub linetype: Option<u64>,
     /// Handle of its plot style.
     pub plot_style: Option<u64>,
+    /// Handle of its material (2007 and later).
+    pub material: Option<u64>,
     /// Extended data (its transparency and description, among others).
     pub xdata: Vec<XData>,
 }
@@ -245,9 +259,9 @@ pub struct Ucs {
 }
 
 /// Read the fields of a table record.
-pub(crate) fn read(code: u16, r: Record<'_>, f: &mut Bits<'_>) -> Result<Decoded> {
+pub(crate) fn read(code: u16, r: Record<'_>, links: &Links, f: &mut Bits<'_>) -> Result<Decoded> {
     Ok(match code {
-        49 => Decoded::Block(read_block(r, f)?),
+        49 => Decoded::Block(read_block(r, links, f)?),
         51 => Decoded::Layer(read_layer(r, f)?),
         53 => Decoded::TextStyle(TextStyle {
             handle: r.handle,
@@ -292,9 +306,7 @@ fn read_layer(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Layer> {
     let flags = f.bs()?;
     let color = f.cmc()?;
     let plot_style = r.handles.optional();
-    if f.since(Version::R2007) {
-        r.handles.optional(); // the material
-    }
+    let material = if f.since(Version::R2007) { r.handles.optional() } else { None };
     Ok(Layer {
         handle: r.handle,
         name: r.name,
@@ -306,13 +318,15 @@ fn read_layer(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Layer> {
         lineweight: ((flags >> 5) & 0x1F) as u8,
         color: color.index,
         true_color: color.rgb,
+        color_book: color.names.map(|n| format!("{}${}", n[1], n[0])),
         plot_style,
+        material,
         linetype: r.handles.optional(),
         xdata: r.xdata,
     })
 }
 
-fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
+fn read_block(mut r: Record<'_>, links: &Links, f: &mut Bits<'_>) -> Result<Block> {
     let (anonymous, has_attributes, xref, overlay) = (f.bit()?, f.bit()?, f.bit()?, f.bit()?);
     f.bit()?; // the external reference is loaded
     let external = xref || overlay;
@@ -324,7 +338,10 @@ fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
         inserts += 1;
     }
     let description = f.string()?;
-    r.handles.optional(); // the BLOCK entity
+    let preview = f.bl()?;
+    f.skip_bytes(usize::try_from(preview).map_err(|_| Error::TooLarge("block picture"))?)?;
+    let (units, explodable, scaling) = if f.since(Version::R2007) { (f.bs()?, f.bit()?, f.rc()?) } else { (0, true, 0) };
+    let begin = r.handles.optional();
     let mut entities = Vec::new();
     let (first, last) = if f.since(Version::R2004) {
         entities = r.handles.list(owned)?.into_iter().flatten().collect();
@@ -334,7 +351,7 @@ fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
     } else {
         (r.handles.optional(), r.handles.optional())
     };
-    r.handles.optional(); // the ENDBLK entity
+    let end = r.handles.optional();
     r.handles.list(inserts)?;
     let layout = r.handles.optional();
     Ok(Block {
@@ -350,8 +367,13 @@ fn read_block(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Block> {
         first,
         last,
         entities,
+        units,
+        explodable,
+        scaling,
+        begin,
+        end,
         layout,
-        dictionary: r.dictionary,
+        dictionary: links.dictionary,
         xdata: r.xdata,
     })
 }
@@ -388,7 +410,7 @@ fn read_linetype(mut r: Record<'_>, f: &mut Bits<'_>) -> Result<Linetype> {
         if d.flags & 2 != 0 {
             let at = area.get(usize::from(d.shape)..).unwrap_or_default();
             d.text = if wide {
-                let units = at.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|u| *u != 0);
+                let units = at.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).take_while(|u| *u != 0);
                 crate::codepage::decode_wide(&units.collect::<Vec<_>>())
             } else {
                 let raw: Vec<u8> = at.iter().copied().take_while(|b| *b != 0).collect();

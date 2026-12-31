@@ -129,7 +129,7 @@ pub fn paint(ui: &egui::Ui, rect: Rect, style: &DimStyle, text_styles: &[TextSty
         }
         for glyph in &g.text_glyphs {
             let mut mesh = egui::Mesh::default();
-            for tri in forja_render::triangulate_evenodd(glyph).chunks_exact(3) {
+            for tri in forja_render::triangulate_evenodd(glyph).as_chunks::<3>().0 {
                 let base = mesh.vertices.len() as u32;
                 for p in tri {
                     mesh.colored_vertex(map(*p), text_color);

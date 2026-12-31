@@ -1,8 +1,36 @@
 # forja-dwg
 
-Forja's own DWG reader, written from the Open Design Alliance's public DWG specification. It is a
-work in progress and **not wired into Forja yet**: the app still opens and saves DWG through
-`nodalia-dwg` (acadrust). This crate replaces that path step by step, and only after it matches it.
+Forja's own DWG reader, written from the Open Design Alliance's public DWG specification. **Forja
+opens a DWG with it when it reads everything the older path would give**; any other file is still
+opened, and every file still saved, through `nodalia-dwg` (acadrust), called the bridge below.
+
+## When Forja uses it
+
+`forja_io::read_dwg` returns the drawing and a `DwgReader`: `Own`, or `Bridge` with the reason. The bridge
+opens the file when the version is not one below, it is encrypted, the header variables or any object
+are damaged, a vertex or attribute has no entity, or the file has an object of a kind this reader skips.
+The one exception are kinds neither reader gives Forja (the lists in `crates/io/src/dwg_own.rs`, mostly
+objects of applications built on AutoCAD): both leave them out, and the person is told so.
+
+What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through Forja's DXF reader, as the
+bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
+blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
+
+Of 84 readable drawings published with other projects, 17 (20 %) open with this reader and 67 with
+the bridge. Many are samples of one feature each or one drawing in several versions, so that says little about everyday
+drawings. What sends files to the bridge most: mechanical-toolset records (`ACMESCOPE`…, alone in 14 files), DIMASSOC,
+multileaders, dynamic blocks, fields, solids, shapes and OLE frames.
+
+Best of three in a release build, reading to a finished drawing (the largest file, then all 17):
+
+| File | Own | Bridge |
+|---|---|---|
+| 1.97 MB, the largest of them | 398 ms | 519 ms |
+| 675 KB | 54 ms | 78 ms |
+| 520 KB | 68 ms | 72 ms |
+| The 17 files | 623 ms | 797 ms |
+
+A file that falls back is read by both, so it opens slower than before.
 
 ## What it reads today
 
@@ -25,20 +53,22 @@ work in progress and **not wired into Forja yet**: the app still opens and saves
   colours, transparency and gradient fills; later, multiline attributes, text frames, backgrounds and columns.
 - **Objects**: dictionaries, extension records, dictionary variables (`CANNOSCALE`…), groups, multiline
   styles, layouts with their plot settings, image definitions, drawing order, annotation scales, block
-  reference clips, and the wipeout and raster variables.
+  reference clips, the wipeout and raster variables, table and cell styles, multileader styles, visual
+  styles, materials, suns, section and detail view styles, and book colours. One of these that is not
+  laid out as known counts as not read.
+- The document's properties.
 - Text goes through the file's **code page** and its `\U+XXXX` and `\M+NXXXX` escapes, decoded by
   `nodalia-dxf`, the workspace's DXF crate and this crate's only dependency.
 - Any other object is counted in `Drawing::skipped` by type code.
 
 ## What it does not read yet
 
-Of what Forja uses: tables (ACAD_TABLE) and their styles, multileaders and their styles, and
-associative dimension links (DIMASSOC). Solids, regions, shapes, OLE frames and proxies are not read either.
-Book colour names, the unit settings of newer extension records, the coordinate systems of views and
-viewports, and the preview of blocks are left out.
+Of what Forja uses: tables (ACAD_TABLE), multileaders, associative dimension links (DIMASSOC), the
+parameters and actions of dynamic blocks, and fields. Solids, regions, meshes, shapes, OLE frames, underlays,
+geographic data and proxies are not read either. The unit settings of newer extension records, the
+coordinate systems of views and viewports, and the preview of blocks are left out.
 
-Versions before R2000 and writing are not started. Until those land, nothing here is a
-replacement for acadrust.
+Versions before R2000 and writing are not started. Until those land the bridge stays.
 
 ## Never crash
 
@@ -67,6 +97,21 @@ specification instead: the order of the multiline style flags, image resolution 
 5 inches), the thickness and extrusion of ATTRIBs, a layout's insertion base and coordinate system origin
 (the bridge has them the other way round) and the elevation of an angular dimension's arc point (the
 bridge leaves it at zero).
+
+## Where the drawings differ
+
+`crates/io/src/dwg_own/tests.rs` opens drawings of every version both ways and compares every field of the two
+documents. These differences are left, and the own reader has what the file says:
+
+- The bridge drops some 45 header variables (`ISOLINES`, `DIMTXSTY`, `UCSORTHOREF`, `VERSIONGUID`…) and gives values of its
+  own to `ACADMAINTVER`, `OSMODE`, `TDUCREATE` and `TDUUPDATE`.
+- It drops the material of a layer, the description of a multileader style and the book name of an entity's colour.
+- It makes the dictionary an object is in one of its reactors, whether the file does or not.
+- `DIMFXL` is not in files before R2007: the bridge gives 0, this reader Forja's default (1).
+- In metric files with an imperial style `Standard`, the bridge gives that style metric values (an
+  extension line offset of 0.625 for the file's 0.0625).
+- It gives the angles of elliptic hatch edges in radians where DXF has degrees.
+- Notes: this reader also tells of the application objects neither gives.
 
 ## Checked on files from other programs
 
