@@ -170,7 +170,7 @@ impl Cache {
             *self = Self { key: Some(key), selection: sel.to_vec(), ..Self::default() };
             let mut mesh = Mesh::default();
             let mut tess = Tessellator::new(key.4, key.5, [1, 1], Vec::new());
-            tess.set_clip_rect(xf.rect);
+            tess.set_clip_rect(xf.clip);
             for (grip, rect) in rectangles(d, sel, xf, gs) {
                 let start = mesh.vertices.len();
                 tess.tessellate_rect(&RectShape::new(rect, 0.0, t.grip, border(), StrokeKind::Middle), &mut mesh);
@@ -210,7 +210,7 @@ fn rectangles<'a>(d: &'a Drawing, sel: &'a [Handle], xf: Xf, gs: f32) -> impl It
         let count = grips.len();
         grips.into_iter().enumerate().filter_map(move |(i, g)| {
             let p = xf.to_screen(g);
-            xf.rect.contains(p).then(|| ((h, i), grip_rect(&e.kind, count, i, p, gs)))
+            xf.clip.contains(p).then(|| ((h, i), grip_rect(&e.kind, count, i, p, gs)))
         })
     })
 }
@@ -249,7 +249,7 @@ mod tests {
     }
 
     fn xf() -> Xf {
-        Xf { rect: Rect::from_min_size(Pos2::ZERO, vec2(500.0, 500.0)), center: Vec2::new(50.0, 100.0), scale: 1.0, twist: 0.0 }
+        Xf { rect: Rect::from_min_size(Pos2::ZERO, vec2(500.0, 500.0)), clip: Rect::from_min_size(Pos2::ZERO, vec2(500.0, 500.0)), center: Vec2::new(50.0, 100.0), scale: 1.0, twist: 0.0 }
     }
 
     #[test]
@@ -268,7 +268,7 @@ mod tests {
                     cache.mesh(Frame { d: &d, uid: 1, revision: 1, sel: &[h], xf: xf(), gs: 5.0, hot: &hot, hover: Some(hover) }, &ctx).unwrap();
                 let mut expected = Mesh::default();
                 let mut tess = Tessellator::new(ctx.pixels_per_point(), ctx.tessellation_options(|o| *o), [1, 1], Vec::new());
-                tess.set_clip_rect(xf().rect);
+                tess.set_clip_rect(xf().clip);
                 let t = Tokens::get();
                 for (i, g) in d.entity(h).unwrap().kind.grips().into_iter().enumerate() {
                     let r = grip_rect(&d.entity(h).unwrap().kind, 5, i, xf().to_screen(g), 5.0);

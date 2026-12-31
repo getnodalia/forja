@@ -48,7 +48,10 @@ use widgets::{draw_tiles, draw_ucs_icon, draw_viewcube, tile_rects, tile_xf, vie
 /// World ↔ screen transform for the canvas rect.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Xf {
+    /// The free area between the islands: the view is centred in it and as tall as it.
     pub rect: Rect,
+    /// Everything the drawing is painted over: `rect`, or the window behind the islands.
+    pub clip: Rect,
     pub center: Vec2,
     /// Pixels (points) per drawing unit.
     pub scale: f64,
@@ -79,7 +82,7 @@ impl Xf {
     /// The world box holding everything on screen (in a twisted view, the box of the rect's
     /// four corners).
     pub fn world_bounds(&self) -> Bounds2 {
-        let r = self.rect;
+        let r = self.clip;
         Bounds2::from_points([r.left_bottom(), r.right_top(), r.left_top(), r.right_bottom()].map(|p| self.to_world(p)))
     }
     /// The GPU transform ([`crate::gpu::CanvasCallback::xform`]) that draws vertex data built at
@@ -150,6 +153,9 @@ pub struct CanvasState {
     /// Milliseconds spent converting the display list to vertex data (last rebuild).
     pub mesh_ms: f64,
     pub rect: Option<Rect>,
+    /// The window under the title bar, which the drawing fills behind the floating islands
+    /// ([`open_ground`]); `None` while the canvas is on its own (tests, tiled viewports aside).
+    pub ground: Option<Rect>,
     pub xf: Option<Xf>,
     pub hover: Option<Handle>,
     pub snap: Option<SnapHit>,
@@ -414,12 +420,12 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
     if let Some(only) = app.session.display_only() {
         // A command that shows only some objects while it runs (DVIEW's preview set): those,
         // in the view being changed (inside the active viewport, clipped to it).
-        let clip = active_vp.as_ref().map_or(rect, |vp| {
+        let clip = active_vp.as_ref().map_or(xf.clip, |vp| {
             Rect::from_two_pos(
                 xf_paper.to_screen(Vec2::new(vp.center.x - vp.width / 2.0, vp.center.y + vp.height / 2.0)),
                 xf_paper.to_screen(Vec2::new(vp.center.x + vp.width / 2.0, vp.center.y - vp.height / 2.0)),
             )
-            .intersect(rect)
+            .intersect(xf.clip)
         });
         if let Ok(st) = app.session.state() {
             // A clipped viewport's outline, in the model units the preview is built in.
@@ -431,7 +437,7 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
     } else {
         if let Some(f) = ensure_vp_content(app, &xf_paper, ui.ctx()) {
             let gpu = app.canvas.gpu.is_some();
-            let clipped = painter.with_clip_rect(f.on_screen.intersect(rect));
+            let clipped = painter.with_clip_rect(f.on_screen.intersect(xf.clip));
             draw_vp_content(&mut app.canvas.vp, gpu, &clipped, &f, &xf_paper, bg, app.session.settings.lwdisplay);
             masked = gpu && f.outline.is_some();
         }
@@ -468,7 +474,7 @@ fn paint_content_highlights(frame: &mut CanvasPaint<'_>, bg: Rgb, sel: &[Handle]
                 let b = c.bounds();
                 Rect::from_two_pos(xf_paper.to_screen(Vec2::new(b.min.x, b.max.y)), xf_paper.to_screen(Vec2::new(b.max.x, b.min.y)))
             });
-            let clipped = painter.with_clip_rect(bounds.intersect(rect));
+            let clipped = painter.with_clip_rect(bounds.intersect(xf.clip));
             let c = &mut app.canvas;
             if let Some(h) = c.hover
                 && !sel.contains(&h)
@@ -580,12 +586,14 @@ fn paint_pointer_overlay(
             // model viewport. The whole cursor takes one colour from its centre.
             let under = |paper: Rect| crate::theme::crosshair_color(if paper.contains(hp) { t.paper } else { surround });
             let ink = crate::theme::canvas_prefs().crosshair.unwrap_or_else(|| paper_rect.map_or(t.crosshair, under));
-            crosshair_lines(app, painter, rect, hp, selecting, ink);
+            crosshair_lines(app, painter, xf.clip, hp, selecting, ink);
             if app.canvas.cycle_badge && app.canvas.cycle.is_none() {
                 cycle_badge(painter, hp);
             }
         }
     }
+    // The boxes at the pointer go over the islands' level, so none hides what is being typed.
+    let painter = &ui.painter_at(full);
     if inside
         && app.session.settings.dynmode
         && let Some(hp) = hover_pos
@@ -813,6 +821,23 @@ pub(crate) fn right_click_cancels_placing(app: &CadApp) -> bool {
         && app.session.current_prompt().is_some_and(|p| p.message == "Specify insertion point")
 }
 
+/// The layer the drawing is painted on: under the window's own, so that the islands, which are
+/// panels of the window, float over it.
+fn ground_layer() -> egui::LayerId {
+    egui::LayerId::new(egui::Order::Background, egui::Id::unique("forja-ground"))
+}
+
+/// Make `ground` the drawing's background for this frame and fill it, so nothing shows through
+/// between the islands even before the canvas paints.
+pub fn open_ground(app: &mut CadApp, ctx: &egui::Context, ground: Rect) {
+    let layer = ground_layer();
+    egui::Area::new(layer.id).order(layer.order).interactable(false).fixed_pos(ground.min).show(ctx, |_| {});
+    // egui paints a level's layers in order of age and the window's own is the oldest.
+    ctx.move_to_top(egui::LayerId::background());
+    ctx.layer_painter(layer).with_clip_rect(ground).rect_filled(ground, 0.0, Tokens::get().canvas);
+    app.canvas.ground = Some(ground);
+}
+
 /// Draw the drawing area and handle its input (zoom and pan, picking, the crosshair) for this
 /// frame.
 ///
@@ -829,7 +854,12 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     let tiles = tile_rects(app, full);
     let rect = tiles.iter().find(|(_, tile)| tile.active).map_or(full, |(r, _)| *r);
     let resp = ui.interact(full, ui.scope_id().with("canvas"), Sense::click_and_drag());
-    let painter = ui.painter_at(rect);
+    // One view fills the window behind the islands; tiled ones stay in their panes.
+    let ground = app.canvas.ground.filter(|_| tiles.len() < 2);
+    let (painter, clip) = match ground {
+        Some(g) => (ui.ctx().layer_painter(ground_layer()).with_clip_rect(g), g),
+        None => (ui.painter_at(rect), rect),
+    };
     app.canvas.rect = Some(rect);
     app.session.viewport_px = (f64::from(rect.width()).max(1.0), f64::from(rect.height()).max(1.0));
     if app.canvas.zoom_pending {
@@ -839,7 +869,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     let Ok(st) = app.session.state() else { return };
     let view = st.view();
     let scale = f64::from(rect.height()) / view.height.max(1e-12);
-    let xf = Xf { rect, center: view.center, scale, twist: view.twist };
+    let xf = Xf { rect, clip, center: view.center, scale, twist: view.twist };
     app.canvas.xf = Some(xf);
 
     // ---------- input ----------
@@ -859,14 +889,14 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     // Re-read the view after navigation.
     let view = app.session.state().map(|s| s.view()).unwrap_or(view);
     let scale = f64::from(rect.height()) / view.height.max(1e-12);
-    let xf = Xf { rect, center: view.center, scale, twist: view.twist };
+    let xf = Xf { rect, clip, center: view.center, scale, twist: view.twist };
     app.canvas.xf = Some(xf);
     // The paper (display) transform; equal to `xf` except inside an MSPACE viewport.
     let (xf_paper, active_vp) = match app.session.state() {
         Ok(st) => {
             let pv = st.paper_view();
             // Paper space is never twisted.
-            let xp = Xf { rect, center: pv.center, scale: f64::from(rect.height()) / pv.height.max(1e-12), twist: 0.0 };
+            let xp = Xf { rect, clip, center: pv.center, scale: f64::from(rect.height()) / pv.height.max(1e-12), twist: 0.0 };
             (if st.mspace.is_some() { xp } else { xf }, st.active_viewport().map(|(_, v)| v))
         }
         Err(_) => (xf, None),
@@ -1067,7 +1097,8 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
     } = frame;
     let scale = xf.scale;
     let selecting = app.session.previews_selection();
-    painter.rect_filled(rect, 0.0, t.canvas);
+    let ground = xf.clip;
+    painter.rect_filled(ground, 0.0, t.canvas);
     let t0 = crate::now_ms();
     let mut views = vec![(xf_paper.world_bounds(), 1.0 / xf_paper.scale)];
     views.extend(tiles.iter().filter(|(r, tile)| !tile.active && r.width() >= 1.0 && r.height() >= 1.0).map(|(r, tile)| {
@@ -1080,7 +1111,7 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
     let (bg, paper_rect) = match sheet {
         Some(sh) => {
             // Paper space: grey surround, the sheet with a shadow, the printable area dashed.
-            painter.rect_filled(rect, 0.0, surround);
+            painter.rect_filled(ground, 0.0, surround);
             let bounds = sh.bounds();
             let a = xf_paper.to_screen(Vec2::new(bounds.min.x, bounds.max.y));
             let b = xf_paper.to_screen(Vec2::new(bounds.max.x, bounds.min.y));
@@ -1095,7 +1126,7 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
             (Rgb(t.paper.r(), t.paper.g(), t.paper.b()), Some(paper))
         }
         None => {
-            blockedit::wash(app, painter, rect);
+            blockedit::wash(app, painter, ground);
             draw_grid(app, painter, &xf);
             (Rgb(t.canvas.r(), t.canvas.g(), t.canvas.b()), None)
         }
@@ -1138,8 +1169,8 @@ fn paint_canvas(frame: CanvasPaint<'_>) {
                 xf_paper.to_screen(Vec2::new(vp.center.x - vp.width / 2.0, vp.center.y + vp.height / 2.0)),
                 xf_paper.to_screen(Vec2::new(vp.center.x + vp.width / 2.0, vp.center.y - vp.height / 2.0)),
             )
-            .intersect(rect),
-            None => rect,
+            .intersect(ground),
+            None => ground,
         };
         let p = painter.with_clip_rect(clip);
         crate::parametric::draw_overlay(app, ui, &p, &xf);

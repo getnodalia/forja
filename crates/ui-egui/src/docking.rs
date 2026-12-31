@@ -375,7 +375,6 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     let under = ui.painter().add(egui::Shape::Noop);
     let mut output = area.show_content(ui, &workspace.layout, &style, &mut Panels { app, bodies: &mut bodies, docked });
     ui.painter().set(under, islands(ui, &bodies, floor, style.tab_height, style.column_bar_height, t.panel));
-    round_canvas(ui, &bodies, t.chrome);
     underline_active_tabs(ui, &bodies, t.accent);
     // Keys typed in a floating panel's own OS window run the main window's shortcuts and
     // command line; files dropped on one open like files dropped on the main window.
@@ -484,27 +483,6 @@ fn column_top(groups: &[(Panel, egui::Rect)], panel: Panel, island: egui::Rect, 
     })
 }
 
-/// Rounds the drawing's corners by painting the window frame's colour over them: the drawing
-/// fills its own square body.
-fn round_canvas(ui: &egui::Ui, bodies: &[(Panel, egui::LayerId, egui::Rect)], frame: egui::Color32) {
-    let radius = nodalia_theme::component::PANEL_RADIUS;
-    let painter = ui.painter();
-    for (panel, layer, island) in bodies {
-        if *layer != ui.layer_id() || *panel != Panel::Canvas {
-            continue;
-        }
-        let r = radius.min(island.width() / 2.0).min(island.height() / 2.0);
-        if r < 1.0 {
-            continue;
-        }
-        for (corner, sx, sy) in
-            [(island.left_top(), 1.0, 1.0), (island.right_top(), -1.0, 1.0), (island.left_bottom(), 1.0, -1.0), (island.right_bottom(), -1.0, -1.0)]
-        {
-            painter.add(corner_mask(corner, sx, sy, r, frame));
-        }
-    }
-}
-
 /// The accent underline under each group's active tab: the panel whose body was drawn. The tab's
 /// place is the dock's response for it this frame.
 fn underline_active_tabs(ui: &egui::Ui, bodies: &[(Panel, egui::LayerId, egui::Rect)], accent: egui::Color32) {
@@ -524,23 +502,6 @@ fn underline_active_tabs(ui: &egui::Ui, bodies: &[(Panel, egui::LayerId, egui::R
     }
 }
 
-/// The part of the `r` square at `corner` outside its quarter circle, as a fan from the corner.
-/// `sx`, `sy` point from the corner into the island.
-fn corner_mask(corner: egui::Pos2, sx: f32, sy: f32, r: f32, color: egui::Color32) -> egui::Shape {
-    const STEPS: u32 = 10;
-    let centre = corner + egui::vec2(sx * r, sy * r);
-    let mut mesh = egui::Mesh::default();
-    mesh.colored_vertex(corner, color);
-    for i in 0..=STEPS {
-        let a = std::f32::consts::FRAC_PI_2 * i as f32 / STEPS as f32;
-        mesh.colored_vertex(centre - egui::vec2(sx * r * a.cos(), sy * r * a.sin()), color);
-    }
-    for i in 1..=STEPS {
-        mesh.add_triangle(0, i, i + 1);
-    }
-    egui::Shape::mesh(mesh)
-}
-
 impl DockContent<Panel> for Panels<'_> {
     fn body(&mut self, ui: &mut egui::Ui, panel: &Panel) {
         self.bodies.push((*panel, ui.layer_id(), ui.max_rect()));
@@ -555,7 +516,6 @@ impl DockContent<Panel> for Panels<'_> {
         let app = &mut *self.app;
         match panel {
             Panel::Canvas => {
-                ui.painter().rect_filled(ui.max_rect(), 0.0, crate::theme::Tokens::get().canvas);
                 crate::canvas::show(app, ui);
             }
             Panel::ToolSets => crate::palettes::toolsets(app, ui),

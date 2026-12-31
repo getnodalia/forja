@@ -21,6 +21,8 @@ pub enum Kind {
 pub fn name(icon: Icon) -> (&'static str, Kind) {
     use Icon::*;
     let interface = match icon {
+        // Drawn by its own drafting icon; this is only what stands in for it.
+        Drafting(_) => "document",
         New => "new",
         Open => "open",
         Save => "save",
@@ -204,6 +206,7 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
 pub fn drafting_name(icon: Icon) -> Option<&'static str> {
     use Icon::*;
     Some(match icon {
+        Drafting(name) => name,
         Line => "line",
         Polyline => "polyline",
         Circle => "circle",

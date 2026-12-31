@@ -117,6 +117,8 @@ pub struct UiState {
     pub ribbon_was_on: bool,
     /// The ribbon tab showing (an index into `chrome::ribbon::TABS`).
     pub ribbon_tab: usize,
+    /// The mode showing (an id of `chrome::modes::MODES`).
+    pub ribbon_mode: String,
     pub show_file_tabs: bool,
     pub show_status_bar: bool,
     pub show_command_line: bool,
@@ -223,6 +225,7 @@ impl Default for UiState {
             show_toolbar: true,
             ribbon_was_on: false,
             ribbon_tab: 0,
+            ribbon_mode: "drawing".into(),
             show_file_tabs: true,
             show_status_bar: true,
             show_command_line: true,
@@ -749,6 +752,7 @@ impl CadApp {
             "quickcalc": self.quickcalc.prefs(),
             "startOnHome": self.ui.start_on_home,
         });
+        prefs["mode"] = json!(chrome::modes::current(&self.ui).id);
         if self.spacemouse.settings != spacemouse::Settings::default() {
             prefs["spacemouse"] = json!(self.spacemouse.settings);
         }
@@ -781,6 +785,9 @@ impl CadApp {
         }
         if let Some(stamp) = v.get("plotStamp").and_then(|p| serde_json::from_value::<forja_doc::PlotStamp>(p.clone()).ok()) {
             self.session.settings.plot_stamp = stamp.sane();
+        }
+        if let Some(at) = v.get("mode").and_then(Value::as_str).and_then(|id| chrome::modes::MODES.iter().position(|m| m.id == id)) {
+            chrome::modes::open(&mut self.ui, at);
         }
         if let Some(b) = v.get("startOnHome").and_then(Value::as_bool) {
             self.ui.start_on_home = b;
@@ -1220,11 +1227,17 @@ impl CadApp {
         if self.ui.in_window_menu && !self.global_menu && !chrome::on_home(self) {
             menus::menu_bar(self, ui);
         }
+        let has_doc = !chrome::on_home(self);
+        // The drawing fills the window under the title bar; everything after this floats over it.
+        if has_doc {
+            canvas::open_ground(self, ui.ctx(), ui.available_rect_before_wrap());
+        } else {
+            self.canvas.ground = None;
+        }
         chrome::toolbar(self, ui);
-        let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
         // Home has no layouts, coordinates or drafting toggles to show, only messages.
         if has_doc && self.ui.show_status_bar {
-            chrome::status_bar(self, ui);
+            chrome::status::show(self, ui);
         } else if !has_doc {
             chrome::home_message(self, ui);
         }
@@ -1236,10 +1249,10 @@ impl CadApp {
         }
         #[cfg(not(target_arch = "wasm32"))]
         assistant::panel(self, ui);
-        // The window frame around the Nodalia islands (the docked panels and the drawing): the same
-        // gap on every side, so the islands stand clear of the file tabs above them too.
+        // The docked islands stand the same gap from the ribbon, the window's edges and the status
+        // bar as from each other, with the drawing showing between them.
         let gap = nodalia_theme::component::WINDOW_GAP as i8;
-        let frame = egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::same(gap));
+        let frame = egui::Frame::NONE.inner_margin(egui::Margin::same(gap));
         // Home's islands start right under the title bar; the view adds the gap on the other sides.
         let home = egui::Frame::NONE.fill(t.chrome);
         egui::CentralPanel::default().frame(if has_doc { frame } else { home }).show(ui, |ui| {
