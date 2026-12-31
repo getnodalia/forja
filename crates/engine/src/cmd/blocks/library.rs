@@ -120,7 +120,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
 
 /// A drawing file by its extension.
 fn is_drawing(p: &Path) -> bool {
-    p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("dwg") || e.eq_ignore_ascii_case("dxf"))
+    p.extension().and_then(|e| e.to_str()).is_some_and(|e| ["dwg", "dxf", "for"].iter().any(|d| e.eq_ignore_ascii_case(d)))
 }
 
 /// The drawings in a folder, by name: `(block name, full path)`, and whether some were left out.

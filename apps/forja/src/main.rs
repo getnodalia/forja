@@ -215,7 +215,7 @@ fn services() -> Services {
 fn filters(pick: &Pick) -> Vec<(&'static str, Vec<&'static str>)> {
     match pick {
         Pick::Open => vec![
-            (i18n::t("Drawings (DWG, DXF)"), vec!["dwg", "dxf", "dwt"]),
+            (i18n::t("Drawings (DWG, DXF)"), vec!["dwg", "dxf", "dwt", "for"]),
             (i18n::t("SVG drawings (SVG, SVGZ)"), vec!["svg", "svgz"]),
             (i18n::t("GIS files (GeoJSON, SHP)"), vec!["geojson", "shp"]),
             (i18n::t("Plot files (PLT, HPGL)"), vec!["plt", "hpgl", "hgl"]),
@@ -241,9 +241,17 @@ fn file_dialog(pick: &Pick) -> rfd::FileDialog {
 /// filter's extension, and macOS accepts only listed extensions, replacing any other with the
 /// first one. DWG must be listed for a `.dwg` name to survive, and a drawing opened from DWG
 /// then defaults to DWG; other names keep DXF first.
-fn filters_for_save(name: &str) -> [(&'static str, &'static str); 6] {
-    let mut filters =
-        [("Drawing (DXF)", "dxf"), ("Drawing (DWG)", "dwg"), ("Drawing Template (DWT)", "dwt"), ("SVG", "svg"), ("PNG", "png"), ("PDF", "pdf")];
+fn filters_for_save(name: &str) -> [(&'static str, &'static str); 7] {
+    // `.for` is Forja's own extension for the DWG drawing; DXF stays first for new drawings.
+    let mut filters = [
+        ("Drawing (DXF)", "dxf"),
+        ("Drawing (DWG)", "dwg"),
+        ("Drawing (FOR)", "for"),
+        ("Drawing Template (DWT)", "dwt"),
+        ("SVG", "svg"),
+        ("PNG", "png"),
+        ("PDF", "pdf"),
+    ];
     let lower = name.to_ascii_lowercase();
     filters.sort_by_key(|(_, ext)| !lower.ends_with(&format!(".{ext}")));
     filters
@@ -676,6 +684,7 @@ mod tests {
         assert_eq!(first("Drawing1"), "dxf");
         assert_eq!(first("plan.pdf"), "pdf");
         assert_eq!(first("office.dwt"), "dwt");
+        assert_eq!(first("office.for"), "for");
         for name in ["a.dwg", "b.dxf", "c"] {
             let exts: Vec<_> = filters_for_save(name).iter().map(|(_, e)| *e).collect();
             assert!(exts.contains(&"dwg") && exts.contains(&"dxf"), "{name}");

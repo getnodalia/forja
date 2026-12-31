@@ -65,6 +65,8 @@
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\forja.exe\shell\open\command" Value="&quot;[#ForjaExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.dxf\OpenWithProgids" Name="Forja.Drawing" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\.dwg\OpenWithProgids" Name="Forja.Drawing" Value="" Type="string" />
+        <!-- .for: Forja's own extension, the same drawing as .dwg. -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\.for\OpenWithProgids" Name="Forja.Drawing" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Classes\Forja.Drawing\shell\open\command" Value="&quot;[#ForjaExe]&quot; &quot;%1&quot;" Type="string" />
       <RegistryValue Root="HKMU" Key="Software\Forja" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>

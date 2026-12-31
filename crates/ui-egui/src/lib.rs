@@ -201,7 +201,7 @@ impl SaveFormat {
         let Some(t) = title.map(str::trim).filter(|t| !t.is_empty()) else { return format!("Drawing.{}", self.as_str()) };
         let path = std::path::Path::new(t);
         match path.extension().and_then(|e| e.to_str()) {
-            Some(e) if ["dwg", "dxf", "dwt"].iter().any(|d| d.eq_ignore_ascii_case(e)) => {
+            Some(e) if ["dwg", "dxf", "dwt", "for"].iter().any(|d| d.eq_ignore_ascii_case(e)) => {
                 // the extension is ASCII, so this is a char boundary
                 let stem = t.get(..t.len().saturating_sub(e.len() + 1)).unwrap_or(t);
                 format!("{stem}.{}", self.as_str())

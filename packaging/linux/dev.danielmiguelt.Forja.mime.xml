@@ -9,4 +9,11 @@
     <magic priority="50"><match type="string" value="AC10" offset="0"/></magic>
     <glob pattern="*.dwg"/>
   </mime-type>
+  <!-- Forja's own drawing extension: the same file as .dwg. -->
+  <mime-type type="application/x-forja">
+    <comment>Forja drawing</comment>
+    <sub-class-of type="image/vnd.dwg"/>
+    <glob pattern="*.for"/>
+    <icon name="dev.danielmiguelt.Forja"/>
+  </mime-type>
 </mime-info>

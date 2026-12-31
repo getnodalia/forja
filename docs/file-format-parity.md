@@ -50,6 +50,8 @@ title/header suppression.
 | 2018–2027 | AC1032 | read, write (default) | via bridge; untested on real files | yes (default for new drawings) | `dwg_at_every_version_reads_back` (synthetic only) |
 | Web build | — | — | **no** (error: "save as DXF") | no | — |
 
+`.for` is Forja's own extension for the same DWG drawing: it opens by content and Save As offers it (the default stays DXF or DWG). Tested by `crates/io/tests/file_associations.rs`.
+
 Everything lost in the DXF read/write paths below is also lost through DWG, plus whatever
 `acadrust`'s own DXF output omits (proxy objects and custom objects: not measured; ACIS data of solids is kept, #781). User
 report #57: a 10 MB DWG failed after about two minutes; limits now stop runaway conversions

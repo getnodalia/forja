@@ -5,6 +5,7 @@
 - `-ATTEDIT`, atributo a atributo, cambia también la posición, la altura, el ángulo y el estilo de texto.
 - `-LAYER` guarda, restaura, renombra y borra estados de capa (opción stAte), y `-RENAME` renombra configuraciones de ventanas.
 - La interfaz usa las tipografías propias de Nodalia: Nodalia Arco Técnica, y Nodalia Arco Mono para el código y los valores. El coreano, el árabe, el persa, el kurdo y el armenio se ven con letras del mismo dibujo.
+- Puedes guardar también como `.for`, la extensión propia de Forja (es el mismo dibujo que un `.dwg`; el formato por defecto no cambia).
 
 ## English
 
@@ -13,3 +14,4 @@
 - `-ATTEDIT`, one attribute at a time, also changes the position, height, angle and text style.
 - `-LAYER` saves, restores, renames and deletes layer states (the stAte option), and `-RENAME` renames viewport configurations.
 - The interface uses Nodalia's own typefaces: Nodalia Arco Técnica, and Nodalia Arco Mono for code and values. Korean, Arabic, Persian, Kurdish and Armenian are drawn in the same style.
+- You can also save as `.for`, Forja's own extension (the same drawing as a `.dwg`; the default format does not change).
