@@ -379,17 +379,9 @@ fn layouts_and_paperspace() {
 }
 
 fn with_dimension_styles(cases: Vec<Case>) {
-    // Fixed-length extension lines (DIMFXL) were added in 2007. Older DWG records have no
-    // slot for the inactive default length, and the bridge supplies zero on read.
     for case in cases {
         for version in Version::ALL {
-            let mut expected = case.drawing.clone();
-            if version < Version::R2007 {
-                for style in &mut expected.dim_styles {
-                    style.fixed_ext_length = 0.0;
-                }
-            }
-            super::check_version(&case.name, &case.drawing, &expected, version);
+            super::check_version(&case.name, &case.drawing, &case.drawing, version);
         }
     }
 }

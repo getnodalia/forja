@@ -3,6 +3,7 @@
 //! variable-length codes the format builds on (BS, BL, BD, DD, handles, modular numbers).
 
 use crate::error::{Error, Result};
+use crate::version::Version;
 
 /// A cursor over a byte slice, counted in bits. Reads past the end fail with
 /// [`Error::Truncated`]; a reader built with [`Bits::limited`] stops earlier.
@@ -11,12 +12,129 @@ pub struct Bits<'a> {
     data: &'a [u8],
     pos: usize,
     end: usize,
+    codepage: u16,
+    version: Version,
+    /// Where the texts are, in bits, when they are apart from the data (2007 and later).
+    strings: Option<Span>,
+    /// Where the handles are, when the header variables have them apart.
+    handles: Option<Span>,
+}
+
+/// A run of bits being read apart from the data.
+#[derive(Clone, Copy)]
+struct Span {
+    pos: usize,
+    end: usize,
+}
+
+/// Longest text stream an object may declare, in bits.
+const MAX_STRINGS: usize = 1 << 31;
+
+/// A colour as the file has it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Color {
+    /// Colour index: 0 by block, 256 by layer. With `rgb`, whatever index the file gives.
+    pub index: u16,
+    /// The true colour (0xRRGGBB), which wins over the index.
+    pub rgb: Option<u32>,
+    /// The names of the colour and its colour book.
+    pub names: Option<Box<[String; 2]>>,
+}
+
+impl Color {
+    /// A colour from the long later versions have: the top byte says what the rest is.
+    fn from_long(index: u16, v: u32) -> Color {
+        let (index, rgb) = match v >> 24 {
+            0xC0 => (256, None),
+            0xC1 => (0, None),
+            0xC2 => (index, Some(v & 0xFF_FFFF)),
+            0xC3 => ((v & 0xFF) as u16, None),
+            0xC8 => (257, None), // none
+            _ => (index, None),
+        };
+        Color { index, rgb, names: None }
+    }
 }
 
 impl<'a> Bits<'a> {
     /// A reader over all of `data`, starting at the first bit.
     pub fn new(data: &'a [u8]) -> Self {
-        Bits { data, pos: 0, end: data.len().saturating_mul(8) }
+        Bits { data, pos: 0, end: data.len().saturating_mul(8), codepage: 0, version: Version::R2000, strings: None, handles: None }
+    }
+
+    /// The same reader, decoding [`Bits::string`] from the file's code page.
+    pub fn with_codepage(mut self, codepage: u16) -> Self {
+        self.codepage = codepage;
+        self
+    }
+
+    /// The same reader, for data of this version.
+    pub fn with_version(mut self, version: Version) -> Self {
+        self.version = version;
+        self
+    }
+
+    /// The version the data is of.
+    pub fn version(&self) -> Version {
+        self.version
+    }
+
+    /// True for data of `version` or later.
+    pub(crate) fn since(&self, version: Version) -> bool {
+        self.version >= version
+    }
+
+    /// Stop at bit `end` of the data.
+    pub(crate) fn end_at(&mut self, end: usize) {
+        self.end = end.min(self.end);
+    }
+
+    /// Take the texts out of the data, which ends at bit `end` of it: the last bit says whether
+    /// there are any, and before it comes how many bits they take. What is left of the data ends
+    /// where they start.
+    pub(crate) fn split_strings(&mut self, end: usize) -> Result<()> {
+        const WHAT: Error = Error::Invalid("text stream");
+        let mut tail = self.clone();
+        let flag = end.checked_sub(1).ok_or(WHAT)?;
+        tail.seek(flag)?;
+        self.end_at(flag);
+        if !tail.bit()? {
+            return Ok(());
+        }
+        let mut at = flag.checked_sub(16).ok_or(WHAT)?;
+        tail.seek(at)?;
+        let mut size = usize::from(tail.rs()?);
+        if size & 0x8000 != 0 {
+            at = at.checked_sub(16).ok_or(WHAT)?;
+            tail.seek(at)?;
+            size = (size & 0x7FFF) | (usize::from(tail.rs()?) << 15);
+        }
+        if size > MAX_STRINGS {
+            return Err(WHAT);
+        }
+        let start = at.checked_sub(size).filter(|s| *s >= self.pos).ok_or(WHAT)?;
+        self.strings = Some(Span { pos: start, end: at });
+        self.end_at(start);
+        Ok(())
+    }
+
+    /// Read the handles [`Bits::link`] gives from bit `start` on.
+    pub(crate) fn split_handles(&mut self, start: usize) {
+        self.handles = Some(Span { pos: start, end: self.data.len().saturating_mul(8) });
+    }
+
+    /// A handle that is with the others when they are apart from the data.
+    pub(crate) fn link(&mut self) -> Result<u64> {
+        let Some(span) = self.handles else { return Ok(self.handle()?.1) };
+        let mut apart = Bits { pos: span.pos, end: span.end, ..self.clone() };
+        let v = apart.handle()?.1;
+        self.handles = Some(Span { pos: apart.pos, ..span });
+        Ok(v)
+    }
+
+    /// The code page [`Bits::string`] decodes from.
+    pub fn codepage(&self) -> u16 {
+        self.codepage
     }
 
     /// Current position in bits.
@@ -80,6 +198,15 @@ impl<'a> Bits<'a> {
             return Err(Error::Truncated("some bytes"));
         }
         (0..n).map(|_| self.rc()).collect()
+    }
+
+    /// Skip `n` raw bytes.
+    pub fn skip_bytes(&mut self, n: usize) -> Result<()> {
+        if self.remaining() / 8 < n {
+            return Err(Error::Truncated("some bytes"));
+        }
+        self.pos += n * 8;
+        Ok(())
     }
 
     /// A raw little-endian short (RS).
@@ -240,9 +367,146 @@ impl<'a> Bits<'a> {
         Ok(b)
     }
 
+    /// `n` UTF-16 characters, up to the first zero.
+    pub(crate) fn wide(&mut self, n: usize) -> Result<String> {
+        if self.remaining() / 16 < n {
+            return Err(Error::Truncated("some text"));
+        }
+        let mut units = Vec::with_capacity(n);
+        for _ in 0..n {
+            units.push(self.rs()?);
+        }
+        Ok(crate::codepage::decode_wide(units.split(|u| *u == 0).next().unwrap_or_default()))
+    }
+
+    /// A text value (TV), decoded from the file's code page or, from 2007 on, read as UTF-16 where
+    /// the texts are.
+    pub fn string(&mut self) -> Result<String> {
+        if self.since(Version::R2007) {
+            // Without a text stream every text is empty.
+            let Some(span) = self.strings else { return Ok(String::new()) };
+            let mut apart = Bits { pos: span.pos, end: span.end, ..self.clone() };
+            let n = usize::from(apart.bs()?);
+            let text = apart.wide(n)?;
+            self.strings = Some(Span { pos: apart.pos, ..span });
+            return Ok(text);
+        }
+        Ok(crate::codepage::decode(&self.text()?, self.codepage))
+    }
+
+    /// A colour (CMC): an index or, from 2004 on, an index, a long and its names.
+    pub fn cmc(&mut self) -> Result<Color> {
+        let index = self.bs()?;
+        if !self.since(Version::R2004) {
+            return Ok(Color { index, rgb: None, names: None });
+        }
+        self.color_after(index)
+    }
+
+    /// A colour written as later versions do, which some objects have in every version (TC).
+    pub(crate) fn color_in_full(&mut self) -> Result<Color> {
+        let index = self.bs()?;
+        self.color_after(index)
+    }
+
+    /// A colour (CMC) as the long later versions have for it.
+    pub(crate) fn long_color(&mut self) -> Result<u32> {
+        if !self.since(Version::R2004) {
+            return Ok(match self.bs()? {
+                0 => 0xC100_0000,
+                256 => 0xC000_0000,
+                n => 0xC300_0000 | u32::from(n),
+            });
+        }
+        self.bs()?;
+        let v = self.bl()?;
+        if self.rc()? & 3 != 0 {
+            return Err(Error::Invalid("colour with a name"));
+        }
+        Ok(v)
+    }
+
+    /// What follows a colour's index: a long and its names.
+    fn color_after(&mut self, index: u16) -> Result<Color> {
+        let mut color = Color::from_long(index, self.bl()?);
+        let names = self.rc()?;
+        if names & 3 != 0 {
+            let color_name = if names & 1 != 0 { self.string()? } else { String::new() };
+            let book = if names & 2 != 0 { self.string()? } else { String::new() };
+            color.names = Some(Box::new([color_name, book]));
+        }
+        Ok(color)
+    }
+
+    /// An object's type: a bit-short or, from 2010 on, a byte or two after a tag.
+    pub(crate) fn object_type(&mut self) -> Result<u16> {
+        if !self.since(Version::R2010) {
+            return self.bs();
+        }
+        match self.bb()? {
+            0 => Ok(u16::from(self.rc()?)),
+            1 => Ok(u16::from(self.rc()?) + 0x1F0),
+            _ => self.rs(),
+        }
+    }
+
+    /// A bit-long-long (BLL): how many bytes in three bits, then those bytes, low ones first.
+    pub(crate) fn bll(&mut self) -> Result<u64> {
+        let n = self.bits(3)?;
+        (0..n).try_fold(0u64, |v, i| Ok(v | (u64::from(self.rc()?) << (8 * i))))
+    }
+
+    /// Two raw doubles (2RD).
+    pub fn rd2(&mut self) -> Result<[f64; 2]> {
+        Ok([self.rd()?, self.rd()?])
+    }
+
+    /// Two bit-doubles (2BD).
+    pub fn bd2(&mut self) -> Result<[f64; 2]> {
+        Ok([self.bd()?, self.bd()?])
+    }
+
+    /// Three bit-doubles with defaults (3DD).
+    pub fn dd3(&mut self, default: [f64; 3]) -> Result<[f64; 3]> {
+        Ok([self.dd(default[0])?, self.dd(default[1])?, self.dd(default[2])?])
+    }
+
+    /// Check a declared count of items that take at least `min_bits` each against the data left,
+    /// so a count that lies fails before anything is read or allocated for it.
+    pub fn count(&self, n: u32, min_bits: usize, what: &'static str) -> Result<usize> {
+        let n = n as usize;
+        if n > self.remaining() / min_bits.max(1) {
+            return Err(Error::TooLarge(what));
+        }
+        Ok(n)
+    }
+
+    /// True when every text that is apart from the data was read.
+    pub(crate) fn no_more_texts(&self) -> bool {
+        self.strings.is_none_or(|s| s.pos >= s.end)
+    }
+
+    /// The same for a count of texts, wherever they are.
+    pub(crate) fn count_texts(&self, n: u32, what: &'static str) -> Result<usize> {
+        match self.strings {
+            Some(s) => Bits { pos: s.pos, end: s.end, ..self.clone() }.count(n, 2, what),
+            None if self.since(Version::R2007) && n > 0 => Err(Error::TooLarge(what)),
+            None => self.count(n, 2, what),
+        }
+    }
+
+    /// Read `n` items (a count already checked with [`Bits::count`]).
+    pub fn list<T>(&mut self, n: usize, mut item: impl FnMut(&mut Self) -> Result<T>) -> Result<Vec<T>> {
+        let mut out = Vec::with_capacity(n.min(1024));
+        for _ in 0..n {
+            out.push(item(self)?);
+        }
+        Ok(out)
+    }
+
     /// A reader over the same data that stops `bits` after the current position.
     pub fn limited(&self, bits: usize) -> Bits<'a> {
-        Bits { data: self.data, pos: self.pos, end: self.pos.saturating_add(bits).min(self.end) }
+        Bits { end: self.pos.saturating_add(bits).min(self.end), strings: None, handles: None, ..self.clone() }
     }
 }
 

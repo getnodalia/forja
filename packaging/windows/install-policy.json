@@ -41,6 +41,12 @@
     ],
     [
       "-1",
+      "Software\\Classes\\.for\\OpenWithProgids",
+      "Forja.Drawing",
+      ""
+    ],
+    [
+      "-1",
       "Software\\Classes\\Forja.Drawing\\shell\\open\\command",
       "",
       "\"[#ForjaExe]\" \"%1\""

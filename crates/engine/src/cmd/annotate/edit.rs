@@ -215,9 +215,19 @@ pub(super) struct DimSpaceM {
     base: Option<Handle>,
     sel: SelectPhase,
     spacing_phase: bool,
+    /// DIM's aliGn: no spacing is asked, the dimension lines go onto the base one.
+    align: bool,
+    /// DIM's Distribute > Offset: the same steps as DIMSPACE, in DIM's words.
+    distribute: bool,
 }
 
 impl DimSpaceM {
+    pub(super) fn align() -> Self {
+        DimSpaceM { align: true, ..Default::default() }
+    }
+    pub(super) fn distribute() -> Self {
+        DimSpaceM { distribute: true, ..Default::default() }
+    }
     fn apply(&self, s: &mut Session, base: Handle, spacing: Option<f64>) -> Result<Step> {
         let mut p = serde_json::Map::new();
         p.insert("base".into(), json!(base.hex()));
@@ -242,12 +252,18 @@ impl Interactive for DimSpaceM {
     }
     fn prompt(&self, _s: &Session) -> Prompt {
         if self.spacing_phase {
-            return Prompt::new("Enter value", Accept::NUMBER).kw(&["Auto"]).default("Auto");
+            let ask = if self.distribute { "Specify offset distance" } else { "Enter value" };
+            return Prompt::new(ask, Accept::NUMBER).kw(&["Auto"]).default("Auto");
         }
         if self.base.is_none() {
             return Prompt::new("Select base dimension", Accept::SELECT);
         }
-        Prompt::new("Select dimensions to space", Accept::SELECT)
+        let what = match (self.align, self.distribute) {
+            (true, _) => "Select dimensions to align",
+            (_, true) => "Select dimensions to distribute",
+            _ => "Select dimensions to space",
+        };
+        Prompt::new(what, Accept::SELECT)
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
         if self.spacing_phase {
@@ -284,6 +300,11 @@ impl Interactive for DimSpaceM {
                     }
                 } else {
                     self.sel.picked = hs;
+                    if self.align
+                        && let Some(base) = self.base
+                    {
+                        return self.apply(s, base, Some(0.0));
+                    }
                     self.spacing_phase = true;
                 }
                 Ok(Step::Continue)

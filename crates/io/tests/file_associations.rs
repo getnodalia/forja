@@ -10,7 +10,7 @@ use forja_io::{read, write};
 
 /// What a double-click in the file manager is meant to open, with the MIME type the desktop
 /// entry declares for it.
-const ASSOCIATED: &[(&str, &str)] = &[("dxf", "image/vnd.dxf"), ("dwg", "image/vnd.dwg")];
+const ASSOCIATED: &[(&str, &str)] = &[("dxf", "image/vnd.dxf"), ("dwg", "image/vnd.dwg"), ("for", "application/x-forja")];
 
 fn packaging(path: &str) -> String {
     let full = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packaging").join(path);
@@ -43,7 +43,8 @@ fn every_associated_extension_is_one_forja_reads_and_writes() {
     for (ext, _) in ASSOCIATED {
         let name = format!("drawing.{ext}");
         let format = Format::from_path(&name).unwrap_or_else(|| panic!("{name}"));
-        assert_eq!(format.extension(), *ext);
+        // `.for` is another name for a DWG drawing.
+        assert_eq!(format.extension(), if *ext == "for" { "dwg" } else { *ext });
         assert!(Format::READ.contains(&format) && Format::WRITE.contains(&format), ".{ext}");
         // Whatever the case the file manager hands over.
         assert_eq!(Format::from_path(name.to_uppercase()), Some(format));

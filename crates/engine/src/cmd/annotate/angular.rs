@@ -98,6 +98,17 @@ pub(super) struct AngularM {
 }
 
 impl AngularM {
+    pub(super) fn with_lines(h1: Handle, first: (Vec2, Vec2), h2: Handle, second: (Vec2, Vec2)) -> Self {
+        AngularM { handles: vec![h1, h2], first: Some(first), second: Some(second), ..Default::default() }
+    }
+    /// The angle an arc spans.
+    pub(super) fn on_arc(arc: &forja_geom::Arc) -> Self {
+        AngularM { arc: Some((arc.center, arc.start_point(), arc.end_point())), ..Default::default() }
+    }
+    /// From the point picked on a circle round its centre; the second end is asked next.
+    pub(super) fn on_circle(center: Vec2, picked: Vec2) -> Self {
+        AngularM { vertex: true, vertex_mode: vec![center, picked], ..Default::default() }
+    }
     /// (vertex, p1, p2) of the angle being dimensioned.
     fn geometry(&self) -> Option<(Vec2, Vec2, Vec2)> {
         if let Some(a) = self.arc {
@@ -262,6 +273,12 @@ fn arc_part(arc: &forja_geom::Arc, p: Vec2, q: Vec2) -> Option<forja_geom::Arc> 
     let (t1, t2) = (along(p), along(q));
     let (lo, hi) = (t1.min(t2), t1.max(t2));
     (hi - lo > 1e-9).then(|| forja_geom::Arc::new(arc.center, arc.radius, arc.start + lo, arc.start + hi))
+}
+
+impl ArcLenM {
+    pub(super) fn on(arc: forja_geom::Arc) -> Self {
+        ArcLenM { arc: Some(arc), ..Default::default() }
+    }
 }
 
 impl Interactive for ArcLenM {

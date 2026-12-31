@@ -49,22 +49,37 @@ pub(super) fn add_dim(s: &mut Session, k: EntityKind) -> Result<Handle> {
     {
         dm.assoc = crate::assoc::reassociate(s.doc()?, &s.space(), dm);
     }
-    // The measurement is what the DXF/DWG writer computes from the geometry (group 42); filling it
-    // in now means queries show it before the drawing is saved and reopened (#2421).
     if let EntityKind::Dimension(dm) = &mut k
         && let Ok(d) = s.doc()
     {
-        let style = d.dim_style(&dm.style).cloned().unwrap_or_default();
-        let g = forja_render::dimension_geometry(dm, &style, d.header.f64("DIMSCALE", 1.0));
-        dm.measurement = g.measurement;
-        // The text position the writer puts in group 11 when the user has not placed the text.
-        if !dm.user_text_pos {
-            dm.text_mid = g.text_pos.to3(0.0);
-        }
+        crate::assoc::measure(d, dm);
     }
     let h = s.add_entity(k)?;
+    to_dim_layer(s, h)?;
     s.last_dim = Some(h);
     Ok(h)
+}
+
+/// Put a new dimension on DIMLAYER, when it names a layer of the drawing (else the current one stays).
+pub(in crate::cmd) fn to_dim_layer(s: &mut Session, h: Handle) -> Result<()> {
+    let d = s.doc()?;
+    let name = d.header.str("DIMLAYER", "");
+    let Some(layer) = d.layers.iter().find(|l| l.name.eq_ignore_ascii_case(&name)).map(|l| l.name.clone()) else { return Ok(()) };
+    s.doc_mut()?.modify_entity(h, |e| e.common.layer = layer)?;
+    Ok(())
+}
+
+/// "Dimension text = …" for the dimension just placed.
+pub(super) fn echo_value(s: &mut Session) {
+    let value = s.last_dim.and_then(|h| {
+        let d = s.doc().ok()?;
+        let EntityKind::Dimension(dm) = &d.entity(h)?.kind else { return None };
+        let style = d.dim_style(&dm.style).cloned().unwrap_or_default();
+        Some(forja_render::dimension_geometry(dm, &style, 1.0).value)
+    });
+    if let Some(v) = value {
+        s.echo(format!("Dimension text = {v}"));
+    }
 }
 
 pub(super) fn assoc_enabled(s: &Session) -> bool {
@@ -133,7 +148,7 @@ enum DimAsk {
 
 /// The Mtext / Text / Angle options of the dimension placement prompts: replace the measured text
 /// (`<>` stands for the measurement) and rotate the text.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct DimText {
     text: String,
     angle: f64,

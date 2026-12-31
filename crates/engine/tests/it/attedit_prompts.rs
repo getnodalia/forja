@@ -1,7 +1,8 @@
 //! ATTEDIT / -ATTEDIT typed at the command line, and attribute tags matched in any case.
 
-use forja_doc::{EntityKind, Handle};
+use forja_doc::{Attrib, EntityKind, HAlign, Handle};
 use forja_engine::Session;
+use forja_engine::geom::Vec3;
 use serde_json::{Value, json};
 
 /// Block B: a line from 0,0 to 10,0 with attributes T (default "one") and U (default "u").
@@ -83,14 +84,102 @@ fn dash_attedit_one_at_a_time_edits_the_selected_attributes() {
     let mut s = with_block();
     let h = handle(&insert(&mut s, 100.0, json!({"T": "abc"})));
     type_lines(&mut s, &["-attedit", "y", "", "T", "", "105,0", ""]);
-    assert!(s.prompt_text().contains("[Value/Layer/Color/Next] <N>"), "{}", s.prompt_text());
-    // Unsupported options say so and keep the prompt.
-    s.cmdline("p").unwrap();
-    assert!(s.log.iter().any(|l| l.contains("Position is not available yet")), "{:?}", s.log);
+    assert!(s.prompt_text().contains("[Value/Position/Height/Angle/Style/Layer/Color/Next] <N>"), "{}", s.prompt_text());
     type_lines(&mut s, &["v", "c", "b", "B", "v", "r", "replaced value", "n"]);
     assert!(s.running.is_none(), "{}", s.prompt_text());
     assert_eq!(value(&s, h, "T"), "replaced value");
     assert_eq!(value(&s, h, "U"), "u");
+}
+
+fn attrib(s: &Session, h: Handle, tag: &str) -> Attrib {
+    let EntityKind::Insert(i) = &s.doc().unwrap().entity(h).unwrap().kind else { panic!("not an insert") };
+    i.attribs.iter().find(|a| a.tag == tag).unwrap().clone()
+}
+
+/// -ATTEDIT one at a time on attribute T of the reference at (100,0), stopped at the option prompt.
+fn editing_t(s: &mut Session) {
+    type_lines(s, &["-attedit", "y", "", "T", "", "105,0", ""]);
+    assert!(s.prompt_text().contains("Enter an option"), "{}", s.prompt_text());
+}
+
+#[test]
+fn dash_attedit_moves_turns_resizes_and_restyles_an_attribute() {
+    let mut s = with_block();
+    s.execute("style", &json!({"name": "Notes"})).unwrap();
+    let h = handle(&insert(&mut s, 100.0, json!({})));
+    editing_t(&mut s);
+
+    s.cmdline("p").unwrap();
+    assert!(s.prompt_text().contains("Specify new text insertion point <no change>"), "{}", s.prompt_text());
+    type_lines(&mut s, &["120,5", "h"]);
+    assert!(s.prompt_text().contains("Specify new height"), "{}", s.prompt_text());
+    type_lines(&mut s, &["3", "a", "90", "s", "notes"]);
+    assert!(s.prompt_text().contains("Enter an option"), "{}", s.prompt_text());
+    let a = attrib(&s, h, "T");
+    assert_eq!((a.text.insert.x, a.text.insert.y), (120.0, 5.0));
+    assert_eq!(a.text.height, 3.0);
+    assert!((a.text.rotation - std::f64::consts::FRAC_PI_2).abs() < 1e-12, "{}", a.text.rotation);
+    assert_eq!(a.text.style, "Notes");
+    // The other attribute stays where it was.
+    assert_eq!(attrib(&s, h, "U").text.insert.y, 2.0);
+
+    // A height and an angle can be shown with a point; Enter keeps what there is.
+    type_lines(&mut s, &["h", "120,9", "a", "110,5", "h", "", "p", "", "s", "", "n"]);
+    assert!(s.running.is_none(), "{}", s.prompt_text());
+    let a = attrib(&s, h, "T");
+    assert_eq!(a.text.height, 4.0);
+    assert!((a.text.rotation - std::f64::consts::PI).abs() < 1e-12, "{}", a.text.rotation);
+    assert_eq!((a.text.insert.x, a.text.insert.y), (120.0, 5.0));
+    // One undo step for the whole command.
+    s.undo().unwrap();
+    assert_eq!(attrib(&s, h, "T").text.insert.x, 100.0);
+}
+
+#[test]
+fn dash_attedit_refuses_bad_heights_angles_and_styles() {
+    let mut s = with_block();
+    let h = handle(&insert(&mut s, 100.0, json!({})));
+    editing_t(&mut s);
+    let before = attrib(&s, h, "T");
+    for (option, bad) in [("h", "-2"), ("h", "tall"), ("a", "north-ish")] {
+        s.cmdline(option).unwrap();
+        assert!(s.cmdline(bad).is_err() || s.prompt_text().contains("Specify"), "{option} {bad}");
+        s.cmdline("").unwrap();
+        assert!(s.prompt_text().contains("Enter an option"), "{}", s.prompt_text());
+    }
+    type_lines(&mut s, &["s", "nowhere"]);
+    assert!(s.log.iter().any(|l| l == "Style \"nowhere\" not defined - use STYLE command."), "{:?}", s.log);
+    assert!(s.prompt_text().contains("Enter new text style"), "{}", s.prompt_text());
+    type_lines(&mut s, &["", "n"]);
+    assert_eq!(attrib(&s, h, "T"), before);
+}
+
+#[test]
+fn dash_attedit_says_when_alignment_or_the_style_sets_height_and_angle() {
+    let mut s = with_block();
+    s.execute("style", &json!({"name": "Fixed", "height": 5})).unwrap();
+    let h = handle(&insert(&mut s, 100.0, json!({})));
+    editing_t(&mut s);
+    type_lines(&mut s, &["s", "Fixed", "h"]);
+    assert!(s.log.iter().any(|l| l == "The height of this text is set by its style or alignment."), "{:?}", s.log);
+    assert!(s.prompt_text().contains("Enter an option"), "{}", s.prompt_text());
+
+    // Aligned text takes its height and angle from its two points.
+    s.doc_mut()
+        .unwrap()
+        .modify_entity(h, |e| {
+            if let EntityKind::Insert(i) = &mut e.kind {
+                i.attribs[0].text.halign = HAlign::Aligned;
+                i.attribs[0].text.align_pt = Some(i.attribs[0].text.insert + Vec3::new(10.0, 0.0, 0.0));
+            }
+        })
+        .unwrap();
+    s.cmdline("a").unwrap();
+    assert!(s.log.iter().any(|l| l == "The angle of this text is set by its alignment points."), "{:?}", s.log);
+    // Position moves both of them.
+    type_lines(&mut s, &["p", "100,20", "n"]);
+    let a = attrib(&s, h, "T");
+    assert_eq!((a.text.insert.y, a.text.align_pt.map(|p| p.y)), (20.0, Some(20.0)));
 }
 
 #[test]

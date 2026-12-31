@@ -25,7 +25,7 @@ Generated-in-code assets are original and have no file to list:
 
 | Asset | Author | Source | Licence | Notes |
 |---|---|---|---|---|
-| `nodalia_theme::engineering::PLEX_SANS`, `PLEX_MONO` (dependency font inputs) | IBM Corp. | [nodalia-design 8fe7239 packages/egui/crate/fonts](https://github.com/getnodalia/nodalia-design/tree/8fe723967b1895a96192171a1114f708cdcbc728/packages/egui/crate/fonts), from [google/fonts ofl/ibmplexsans, ofl/ibmplexmono](https://github.com/google/fonts/tree/main/ofl/ibmplexsans) | OFL-1.1 (Reserved Font Name "Plex"; licence text beside the files in nodalia-design) | IBM Plex Sans (variable) and Plex Mono Regular, the engineering suite's interface faces shared with Torno and Vortia. Embedded by the `nodalia-theme` dependency, unmodified; no font file copied into this repository. SHA-256 `3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3`, `6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46`. |
+| `nodalia_theme::engineering::ARCO_REGULAR`, `ARCO_MEDIUM`, `ARCO_SEMIBOLD`, `ARCO_BOLD`, `ARCO_MONO` (dependency font inputs) | Nodalia contributors | [nodalia-design 3d989de packages/egui/crate/fonts](https://github.com/getnodalia/nodalia-design/tree/9b0cbafc101ee15a931d1e24282c58ba44459e0b/packages/egui/crate/fonts), from [foundation `nodalia/fonts`](https://github.com/getnodalia/foundation/tree/nodalia/fonts) | OFL-1.1 (licence text beside the files in nodalia-design) | Nodalia Arco Técnica (four weights) and Arco Mono Regular, the engineering suite's interface faces shared with Torno and Vortia. Embedded by the `nodalia-theme` dependency, unmodified; no font file copied into this repository. SHA-256 `4c1f2797edae989769a31250d1b193fa8e182a943f4619681c1e0aebf0c38810`, `a90c68f035a7abd17524c6f9b926e2818188d9e632a001b418988b6e8e54b684`, `c23ec14fa0fb68b408606d7189f340311a24bbdabb40c8c0f193ea55afe050e1`, `31c54a1beb20f8b32c04d7b22b1c1039fd0e937ef9b43cab2fdfc37f6b1c76a3`, `ba55a4689fdd42424eb03a28911495af3dc92b80f859c50b9c47e32dd6a6bc17`. |
 | `licenses/jpeg-encoder-0.6.1/` | jpeg-encoder contributors and Independent JPEG Group | [jpeg-encoder 0.6.1](https://crates.io/crates/jpeg-encoder/0.6.1) | (MIT OR Apache-2.0) AND IJG | Dependency license and SIMD notices; source hashes in SOURCE.json. |
 | `epaint_default_fonts::EGUI_ICONS`, `epaint_default_fonts::EMOJI_ICON` (dependency font inputs) | John Slegers | [egui 173cc737](https://github.com/storytold/egui/tree/6d518fc799681571963842f95b55a6b68431b15a/crates/epaint_default_fonts/fonts), [emoji-icon-font](https://github.com/jslegers/emoji-icon-font) | MIT (Copyright (c) 2014 John Slegers; full upstream text in `NOTICE`) | egui-icons.ttf is the five-glyph subset; emoji-icon-font.ttf is the full monochrome fallback. Registered by the production default font definitions; dependency assets unmodified here, no font file copied into this repository. |
 | `krilla 0.8.2 / icc/sGrey-v2-magic.icc` (dependency-embedded) | Clinton Ingram | [craft-libs 9f89fe8 vendor/krilla/icc/sGrey-v2-magic.icc](https://github.com/storytold/craft-libs/blob/9f89fe8f6d72ab4db4cc06f186381a6a254463ab/vendor/krilla/icc/sGrey-v2-magic.icc) (Krilla 0.8.2 upstream 3ffdf0588cf98050aad6edba51ca70162e1fb5b5) | CC0-1.0 | Embedded by the pinned PDF writer (`craft-pdf` 0.1.0, Krilla 0.8.2); unmodified dependency asset, no file copied into this repository. SHA-256 `4110169287e5f1b5149ca9f1da1814d32943905bba8030e849d1a3b729a19481`. |
@@ -91,9 +91,9 @@ Generated-in-code assets are original and have no file to list:
 | `crates/ui-egui/src/i18n/vi.tsv` | @2ez4gcx with Claude Code (AI-assisted) | Original Vietnamese translations of Forja English strings | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | No proprietary localization resources copied; terminology chosen with a native speaker, full proofreading pending |
 | `crates/ui-egui/src/i18n/ka.tsv` | Davit Matchakhelidze (@devius), native speaker, with Claude Code | Original Georgian translations of Forja English strings | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | No proprietary localization resources copied; written from the English strings, no other catalog used as a source; terminology and doubtful strings decided by a native Georgian speaker; no font assets added (the Georgian face comes from craft-fonts) |
 
-## Nodalia Arco 1.250
+## Nodalia Arco 1.250, Arco Mono 1.320
 
-Interface typefaces by The Nodalia Project Authors. [Foundation](https://github.com/getnodalia/foundation/tree/230b07dc968cd1d6dcfa50edc93f8310b3ea815a/fonts) supplies the static UI and monospace fonts under SIL OFL 1.1. Include the following licence with redistributed application assets.
+Interface typefaces by The Nodalia Project Authors. [Foundation](https://github.com/getnodalia/foundation/tree/0c41421d1a217f16a18f9a32880b49d112cf9420/fonts) supplies the static UI and monospace fonts under SIL OFL 1.1. Include the following licence with redistributed application assets.
 
 Copyright 2026 The Nodalia Project Authors (https://github.com/getnodalia/foundation)
 
@@ -191,7 +191,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## Nodalia Emoji 1.0
 
-Nodalia Emoji 1.0 by The Nodalia Project Authors uses the same SIL OFL 1.1 licence as Arco. The [Nodalia Design adapter](https://github.com/getnodalia/nodalia-design/tree/48b31a2c56e357e1d02616ac48fe7f03220eba20/packages/gtk/crate/fonts/nodalia-emoji) bundles the Foundation colour font. Keep the OFL and Unicode data notices with the distributed fonts.
+Nodalia Emoji 1.0 by The Nodalia Project Authors uses the same SIL OFL 1.1 licence as Arco. The [Nodalia Design adapter](https://github.com/getnodalia/nodalia-design/tree/9b0cbafc101ee15a931d1e24282c58ba44459e0b/packages/gtk/crate/fonts/nodalia-emoji) bundles the Foundation colour font. Keep the OFL and Unicode data notices with the distributed fonts.
 
 UNICODE LICENSE V3
 

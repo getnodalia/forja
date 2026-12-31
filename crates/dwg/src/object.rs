@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Objects of a 2000-format file: the common header, the type table and the objects decoded so
-//! far (LINE, CIRCLE, ARC, POINT, TEXT, LWPOLYLINE and INSERT entities, layers and block headers).
+//! Objects: the frame every object has, the type table, the data and handles
+//! common to all entities and to all table records, and which decoder reads which type. The
+//! entities themselves are in [`crate::entity`], the table records in [`crate::table`].
 
 use crate::bits::Bits;
 use crate::crc::{SECTION_SEED, crc16};
 use crate::error::{Error, Result};
 use crate::file::{Class, ObjectRef};
+use crate::objects::{Object, Table};
+use crate::version::Version;
+use crate::xdata::{self, XData};
+
+pub use crate::entity::*;
+pub use crate::table::*;
 
 /// Largest object body accepted, in bytes.
 const MAX_OBJECT_BYTES: usize = 1 << 26;
@@ -112,13 +119,15 @@ pub struct Header {
     pub data_bits: usize,
 }
 
-/// The bytes of an object, after the size and with the checksum verified.
-pub fn body(data: &[u8], at: ObjectRef) -> Result<&[u8]> {
+/// An object's bytes with its checksum verified, and how many bits of handles they end with when
+/// the frame says so (2010 and later).
+pub fn body(data: &[u8], at: ObjectRef, version: Version) -> Result<(&[u8], Option<u64>)> {
     let mut head = Bits::new(data.get(at.offset..).ok_or(Error::Truncated("an object"))?);
     let size = usize::try_from(head.ms()?).map_err(|_| Error::TooLarge("object"))?;
     if size > MAX_OBJECT_BYTES {
         return Err(Error::TooLarge("object"));
     }
+    let handle_bits = if version >= Version::R2010 { Some(head.mc_unsigned()?) } else { None };
     let start = at.offset + head.pos() / 8;
     let end = start.checked_add(size).ok_or(Error::Invalid("object size"))?;
     let body = data.get(start..end).ok_or(Error::Truncated("an object"))?;
@@ -126,196 +135,37 @@ pub fn body(data: &[u8], at: ObjectRef) -> Result<&[u8]> {
     if crc16(data.get(at.offset..end).ok_or(Error::Truncated("an object"))?, SECTION_SEED) != u16::from_le_bytes([stored[0], stored[1]]) {
         return Err(Error::Checksum("an object"));
     }
-    Ok(body)
+    Ok((body, handle_bits))
 }
 
-/// Read an object's header from its body.
-pub fn header(body: &[u8], expected: u64) -> Result<(Header, Bits<'_>)> {
-    let mut bits = Bits::new(body);
-    let code = bits.bs()?;
-    let data_bits = bits.rl()? as usize;
+/// Read an object's header from its body, leaving the reader at its data with the texts set apart
+/// when the version has them so.
+pub fn header(body: &[u8], handle_bits: Option<u64>, expected: u64, format: Format) -> Result<(Header, Bits<'_>)> {
+    const SIZE: Error = Error::Invalid("object data size");
+    let mut bits = Bits::new(body).with_codepage(format.codepage).with_version(format.version);
+    let code = bits.object_type()?;
+    let all = body.len().saturating_mul(8);
+    let data_bits = match handle_bits {
+        Some(n) => usize::try_from(n).ok().and_then(|n| all.checked_sub(n)).ok_or(SIZE)?,
+        None => bits.rl()? as usize,
+    };
     let (_, handle) = bits.handle()?;
     if handle != expected {
         return Err(Error::Invalid("object handle does not match the object map"));
     }
-    if data_bits > body.len().saturating_mul(8) {
-        return Err(Error::Invalid("object data size"));
+    if data_bits > all || data_bits < bits.pos() {
+        return Err(SIZE);
     }
     Ok((Header { handle, code, data_bits }, bits))
 }
 
-/// Entity properties common to every kind.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Common {
-    /// The entity's handle.
-    pub handle: u64,
-    /// Handle of the layer it is on.
-    pub layer: Option<u64>,
-    /// Handle of the block definition that owns the entity, when it is not in model or paper
-    /// space.
-    pub owner: Option<u64>,
-    /// True when the entity is in paper space (false: model space or inside a block).
-    pub paper_space: bool,
-    /// Colour index (256 = by layer, 0 = by block).
-    pub color: u16,
-    /// Line type scale.
-    pub ltype_scale: f64,
-    /// True when the entity is invisible.
-    pub invisible: bool,
-    /// Line weight code.
-    pub lineweight: u8,
-}
-
-/// An entity this reader decodes.
-#[derive(Clone, Debug, PartialEq)]
-pub enum Entity {
-    /// A line segment.
-    Line { common: Common, start: [f64; 3], end: [f64; 3], thickness: f64, extrusion: [f64; 3] },
-    /// A circle.
-    Circle { common: Common, center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3] },
-    /// A circular arc (angles in radians, counter-clockwise).
-    Arc { common: Common, center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3], start_angle: f64, end_angle: f64 },
-    /// A point.
-    Point { common: Common, position: [f64; 3], thickness: f64, extrusion: [f64; 3], x_axis_angle: f64 },
-    /// A single line of text.
-    Text(Text),
-    /// A lightweight polyline.
-    LwPolyline(LwPolyline),
-    /// A reference to a block definition.
-    Insert(Insert),
-}
-
-/// A TEXT entity.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Text {
-    /// Common properties.
-    pub common: Common,
-    /// Insertion point (z is the elevation).
-    pub insertion: [f64; 3],
-    /// Second alignment point, when the text is aligned by one.
-    pub alignment: Option<[f64; 2]>,
-    /// Extrusion direction.
-    pub extrusion: [f64; 3],
-    /// Thickness.
-    pub thickness: f64,
-    /// Oblique angle, in radians.
-    pub oblique: f64,
-    /// Rotation, in radians.
-    pub rotation: f64,
-    /// Text height.
-    pub height: f64,
-    /// Width factor.
-    pub width_factor: f64,
-    /// The text. The file stores it in its code page; only UTF-8 and Latin-1 are recovered exactly.
-    pub value: String,
-    /// Generation flags (bit 0 backward, bit 1 upside down).
-    pub generation: u16,
-    /// Horizontal alignment code (0 left, 1 centre, 2 right, 3 aligned, 4 middle, 5 fit).
-    pub horizontal: u16,
-    /// Vertical alignment code (0 baseline, 1 bottom, 2 middle, 3 top).
-    pub vertical: u16,
-    /// Handle of the text style.
-    pub style: Option<u64>,
-}
-
-/// One vertex of a lightweight polyline.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct LwVertex {
-    /// Position in the polyline's plane.
-    pub point: [f64; 2],
-    /// Bulge of the segment that starts here (tangent of a quarter of its included angle).
-    pub bulge: f64,
-    /// Width at the start of that segment.
-    pub start_width: f64,
-    /// Width at its end.
-    pub end_width: f64,
-}
-
-/// An LWPOLYLINE entity.
-#[derive(Clone, Debug, PartialEq)]
-pub struct LwPolyline {
-    /// Common properties.
-    pub common: Common,
-    /// True when the last vertex joins the first.
-    pub closed: bool,
-    /// Width applied to every segment that has none of its own.
-    pub constant_width: f64,
-    /// Elevation of the polyline's plane.
-    pub elevation: f64,
-    /// Thickness.
-    pub thickness: f64,
-    /// Extrusion direction.
-    pub extrusion: [f64; 3],
-    /// The vertices.
-    pub vertices: Vec<LwVertex>,
-}
-
-/// An INSERT entity.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Insert {
-    /// Common properties.
-    pub common: Common,
-    /// Insertion point.
-    pub position: [f64; 3],
-    /// Scale factors.
-    pub scale: [f64; 3],
-    /// Rotation, in radians.
-    pub rotation: f64,
-    /// Extrusion direction.
-    pub extrusion: [f64; 3],
-    /// Handle of the block header it inserts.
-    pub block: Option<u64>,
-    /// True when the insert carries attributes.
-    pub has_attributes: bool,
-}
-
-/// A block definition (an entry of the block table).
-#[derive(Clone, Debug, PartialEq)]
-pub struct Block {
-    /// The block header's handle: what an [`Insert::block`] and an entity's owner refer to.
-    pub handle: u64,
-    /// The block's name.
-    pub name: String,
-    /// True for blocks the program made itself (dimensions, hatch patterns).
-    pub anonymous: bool,
-    /// True when the block is an external reference.
-    pub xref: bool,
-}
-
-/// A layer (an entry of the layer table).
-#[derive(Clone, Debug, PartialEq)]
-pub struct Layer {
-    /// The layer's handle: what an entity's [`Common::layer`] refers to.
-    pub handle: u64,
-    /// The layer's name. The file stores it in its code page; only UTF-8 and Latin-1 text is
-    /// recovered exactly so far.
-    pub name: String,
-    /// True when the layer is frozen.
-    pub frozen: bool,
-    /// True when the layer is turned off.
-    pub off: bool,
-    /// True when the layer is frozen in new viewports.
-    pub frozen_in_new: bool,
-    /// True when the layer is locked.
-    pub locked: bool,
-    /// True when the layer plots.
-    pub plot: bool,
-    /// Line weight code (31 = default).
-    pub lineweight: u8,
-    /// Colour index.
-    pub color: u16,
-}
-
-impl Entity {
-    /// The properties every entity has.
-    pub fn common(&self) -> &Common {
-        match self {
-            Entity::Line { common, .. } | Entity::Circle { common, .. } | Entity::Arc { common, .. } | Entity::Point { common, .. } => common,
-            Entity::Text(t) => &t.common,
-            Entity::LwPolyline(p) => &p.common,
-            Entity::Insert(i) => &i.common,
-        }
-    }
+/// How a file writes its objects.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Format {
+    /// The version of the format.
+    pub version: Version,
+    /// The code page of its text, before 2007.
+    pub codepage: u16,
 }
 
 /// What reading one object gave.
@@ -323,10 +173,32 @@ impl Entity {
 pub enum Decoded {
     /// A supported entity.
     Entity(Entity),
+    /// A part of another entity: a polyline's vertex or an insert's attribute.
+    Part(Part),
+    /// An entity that only marks the start or end of something (BLOCK, ENDBLK, SEQEND).
+    Marker(u16, Box<Common>),
     /// A layer table entry.
     Layer(Layer),
     /// A block table entry.
     Block(Block),
+    /// A line type table entry.
+    Linetype(Linetype),
+    /// A text style table entry.
+    TextStyle(TextStyle),
+    /// A dimension style table entry.
+    DimStyle(DimStyle),
+    /// A registered application's name.
+    AppId(AppId),
+    /// A viewport configuration tile.
+    Vport(Vport),
+    /// A named view.
+    View(View),
+    /// A named coordinate system.
+    Ucs(Ucs),
+    /// An object that is neither drawn nor in a table.
+    Object(Object),
+    /// A symbol table: the order of its records.
+    Table(Table),
     /// An entity or object this reader does not decode yet (its type code).
     Skipped(u16),
 }
@@ -342,341 +214,307 @@ fn resolve(code: u8, value: u64, own: u64) -> u64 {
     }
 }
 
-fn skip_extended_data(bits: &mut Bits<'_>) -> Result<()> {
-    for _ in 0..MAX_LISTED {
-        let size = usize::from(bits.bs()?);
-        if size == 0 {
-            return Ok(());
-        }
-        bits.handle()?;
-        bits.bytes(size)?;
-    }
-    Err(Error::TooLarge("extended data"))
+/// The handles that follow an object's data.
+pub(crate) struct Handles<'a> {
+    bits: Bits<'a>,
+    own: u64,
 }
 
-/// Decode the common entity data that precedes an entity's own fields, then the handle stream.
-/// `bits` is positioned just after the object handle; the entity-specific reader gets it next.
-struct Prefix {
-    entmode: u8,
-    reactors: u32,
-    nolinks: bool,
-    color: u16,
-    ltype_scale: f64,
-    invisible: bool,
-    lineweight: u8,
-    /// Line type flags: 3 means a line type handle is in the stream.
-    ltype_flags: u8,
-    /// Plot style flags: 3 means a plot style handle is in the stream.
-    plot_flags: u8,
+impl<'a> Handles<'a> {
+    /// The handles that follow the data `bits` reads.
+    fn of(bits: &Bits<'a>, body: &'a [u8], h: &Header) -> Result<Handles<'a>> {
+        let mut stream = Bits::new(body).with_version(bits.version());
+        stream.seek(h.data_bits)?;
+        Ok(Handles { bits: stream, own: h.handle })
+    }
+
+    /// No handles.
+    #[cfg(test)]
+    pub(crate) fn none() -> Handles<'static> {
+        Handles { bits: Bits::new(&[]), own: 0 }
+    }
+
+    /// The next handle, resolved against the object; `None` for a null one.
+    pub(crate) fn next(&mut self) -> Result<Option<u64>> {
+        let (code, value) = self.bits.handle()?;
+        Ok(Some(resolve(code, value, self.own)).filter(|h| *h != 0))
+    }
+
+    /// The next handle, or `None` when it is null or the stream ends early.
+    pub(crate) fn optional(&mut self) -> Option<u64> {
+        self.next().ok().flatten()
+    }
+
+    /// The next `n` handles that are not null.
+    fn some(&mut self, n: u32) -> Result<Vec<u64>> {
+        Ok(self.list(usize::try_from(n).unwrap_or(usize::MAX))?.into_iter().flatten().collect())
+    }
+
+    /// The next `n` handles. Each takes at least a byte, so a lying count fails first.
+    pub(crate) fn list(&mut self, n: usize) -> Result<Vec<Option<u64>>> {
+        let n = self.bits.count(u32::try_from(n).unwrap_or(u32::MAX), 8, "handle list")?;
+        (0..n).map(|_| self.next()).collect()
+    }
 }
 
-fn read_prefix(bits: &mut Bits<'_>) -> Result<Prefix> {
-    skip_extended_data(bits)?;
-    if bits.bit()? {
-        // A cached picture of the entity: skip its bytes.
-        let n = bits.rl()? as usize;
-        bits.bytes(n)?;
-    }
-    let entmode = bits.bb()?;
+fn reactor_count(bits: &mut Bits<'_>) -> Result<u32> {
     let reactors = bits.bl()?;
     if reactors > MAX_LISTED {
         return Err(Error::TooLarge("reactor list"));
     }
-    let nolinks = bits.bit()?;
-    let color = bits.bs()?;
+    Ok(reactors)
+}
+
+/// What every object says about itself after its reactors: true when it has an extension
+/// dictionary. The 2000 format always gives the dictionary's handle, null when there is none.
+fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
+    let missing = bits.since(Version::R2004) && bits.bit()?;
+    if bits.since(Version::R2013) {
+        bits.bit()?; // it has binary data in the section for solids
+    }
+    Ok(!missing)
+}
+
+/// Read the data every entity starts with and the handles its handle stream starts with. `bits`
+/// is just after the object handle and ends at the entity's own fields; the handles returned are
+/// at those that belong to the entity itself.
+///
+/// The handle stream runs: owner (only when the entity is not in model or paper space), reactors,
+/// the extended dictionary, the previous and next entity (2000 only, unless the entity has no
+/// links), the colour's record, then the layer, and the line type, material, plot style and visual
+/// styles that are set explicitly.
+fn read_common<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Common, Handles<'a>)> {
+    let xdata = xdata::read(bits)?;
+    if bits.bit()? {
+        // A cached picture of the entity: skip its bytes.
+        let n = if bits.since(Version::R2010) { bits.bll()? } else { u64::from(bits.rl()?) };
+        bits.skip_bytes(usize::try_from(n).map_err(|_| Error::TooLarge("entity picture"))?)?;
+    }
+    let mut handles = Handles::of(bits, body, h)?;
+    let common = read_common_from_mode(bits, &mut handles, xdata)?;
+    Ok((common, handles))
+}
+
+/// The part of the common data from the entity's mode on, which an attribute's own MTEXT has too.
+pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'_>, xdata: Vec<XData>) -> Result<Common> {
+    let handle = handles.own;
+    let entmode = bits.bb()?;
+    let reactors = reactor_count(bits)?;
+    let has_dictionary = has_dictionary(bits)?;
+    let no_links = !bits.since(Version::R2004) && bits.bit()?;
+    let color = entity_color(bits)?;
     let ltype_scale = bits.bd()?;
     let ltype_flags = bits.bb()?;
     let plot_flags = bits.bb()?;
+    let (mut material, mut shadows) = (false, 0);
+    let mut visual_styles = 0;
+    if bits.since(Version::R2007) {
+        material = bits.bb()? == 3;
+        shadows = bits.rc()?;
+    }
+    if bits.since(Version::R2010) {
+        for _ in 0..3 {
+            visual_styles += u32::from(bits.bit()?);
+        }
+    }
     let invisible = bits.bs()? & 1 == 1;
     let lineweight = bits.rc()?;
-    Ok(Prefix { entmode, reactors, nolinks, color, ltype_scale, invisible, lineweight, ltype_flags, plot_flags })
-}
 
-/// What the common part of an entity's handle stream held.
-struct Stream {
-    owner: Option<u64>,
-    layer: u64,
-}
-
-/// Read the common part of the handle stream that follows an entity's data, leaving `bits` at the
-/// handles that belong to the entity itself.
-///
-/// The stream runs: owner (only when the entity is not in model or paper space), reactors, the
-/// extended dictionary, the previous and next entity (unless the entity has no links), then the
-/// layer, and the line type and plot style when those are set explicitly.
-fn read_stream(bits: &mut Bits<'_>, h: &Header, p: &Prefix) -> Result<Stream> {
-    bits.seek(h.data_bits)?;
-    let owner = if p.entmode == 0 {
-        let (code, value) = bits.handle()?;
-        Some(resolve(code, value, h.handle))
-    } else {
-        None
+    let owner = if entmode == 0 { handles.next()? } else { None };
+    let reactors = handles.some(reactors)?;
+    let dictionary = if has_dictionary { handles.next()? } else { None };
+    // Later versions list a block's entities in the block, and [`crate::read`] fills these in.
+    let (previous, next) = match (bits.since(Version::R2004), no_links) {
+        (true, _) => (None, None),
+        (false, true) => (handle.checked_sub(1), handle.checked_add(1)),
+        (false, false) => (handles.next()?, handles.next()?),
     };
-    for _ in 0..p.reactors {
-        bits.handle()?;
-    }
-    bits.handle()?;
-    if !p.nolinks {
-        bits.handle()?;
-        bits.handle()?;
-    }
-    let (code, value) = bits.handle()?;
-    let layer = resolve(code, value, h.handle);
-    if p.ltype_flags == 3 {
-        bits.handle()?;
-    }
-    if p.plot_flags == 3 {
-        bits.handle()?;
-    }
-    Ok(Stream { owner, layer })
+    let color_record = if color.record { handles.next()? } else { None };
+    let layer = handles.next()?;
+    let linetype = match ltype_flags {
+        0 => EntityLinetype::ByLayer,
+        1 => EntityLinetype::ByBlock,
+        2 => EntityLinetype::Continuous,
+        _ => handles.next()?.map_or(EntityLinetype::ByLayer, EntityLinetype::Record),
+    };
+    let material = if material { handles.next()? } else { None };
+    let plot_style = match plot_flags {
+        0 => PlotStyle::ByLayer,
+        1 => PlotStyle::ByBlock,
+        2 => PlotStyle::Default,
+        _ => handles.next()?.map_or(PlotStyle::Default, PlotStyle::Record),
+    };
+    handles.some(visual_styles)?;
+    Ok(Common {
+        handle,
+        layer,
+        owner,
+        paper_space: entmode == 1,
+        color: color.index,
+        true_color: color.rgb,
+        color_record,
+        transparency: color.transparency,
+        linetype,
+        ltype_scale,
+        invisible,
+        lineweight,
+        plot_style,
+        material,
+        shadows,
+        reactors,
+        previous,
+        next,
+        dictionary,
+        xdata,
+    })
 }
 
-/// Text from a file, in UTF-8 when it is valid and Latin-1 otherwise.
-fn text_of(raw: Vec<u8>) -> String {
-    match String::from_utf8(raw) {
-        Ok(s) => s,
-        Err(e) => e.into_bytes().into_iter().map(char::from).collect(),
-    }
+/// An entity's colour.
+struct EntityColor {
+    index: u16,
+    rgb: Option<u32>,
+    transparency: Option<u32>,
+    /// It comes from a colour book: its record's handle is with the others.
+    record: bool,
 }
 
-/// A handle from the entity-specific part of the stream, resolved against the entity.
-fn entity_handle(bits: &mut Bits<'_>, own: u64) -> Result<u64> {
-    let (code, value) = bits.handle()?;
-    Ok(resolve(code, value, own))
+/// An entity's colour (ENC): the index with flags in the high bits that say what follows.
+fn entity_color(bits: &mut Bits<'_>) -> Result<EntityColor> {
+    let v = bits.bs()?;
+    if !bits.since(Version::R2004) {
+        return Ok(EntityColor { index: v, rgb: None, transparency: None, record: false });
+    }
+    let record = v & 0x4000 != 0;
+    // A colour from a book is only its record's handle.
+    let rgb = if v & 0x8000 != 0 && !record { Some(bits.bl()? & 0xFF_FFFF) } else { None };
+    let transparency = if v & 0x2000 != 0 { Some(bits.bl()?) } else { None };
+    Ok(EntityColor { index: v & 0x1FFF, rgb, transparency, record })
+}
+
+/// What ties a table record to the rest of the drawing.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Links {
+    /// Handle of the table it is in.
+    pub owner: Option<u64>,
+    /// Handles of the objects to tell when it changes.
+    pub reactors: Vec<u64>,
+    /// Handle of its extension dictionary.
+    pub dictionary: Option<u64>,
+    /// Its extended data.
+    pub xdata: Vec<XData>,
+}
+
+/// What every table record starts with.
+pub(crate) struct Record<'a> {
+    /// The record's handle.
+    pub(crate) handle: u64,
+    /// Its name.
+    pub(crate) name: String,
+    /// Its extended data.
+    pub(crate) xdata: Vec<XData>,
+    /// Handle of the table, the reactors and the extension dictionary.
+    pub(crate) links: Links,
+    /// The record's own handles: after the table, the reactors, the extended dictionary and the
+    /// external reference's block.
+    pub(crate) handles: Handles<'a>,
+}
+
+/// Read the data every table record starts with, leaving `bits` at the record's own fields.
+fn read_record<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<Record<'a>> {
+    let xdata = xdata::read(bits)?;
+    let reactors = reactor_count(bits)?;
+    let has_dictionary = has_dictionary(bits)?;
+    let name = bits.string()?;
+    // Whether something refers to the record, and which external reference it comes from. Later
+    // versions only have the second.
+    let flags = !bits.since(Version::R2007);
+    if flags {
+        bits.bit()?;
+    }
+    bits.bs()?;
+    if flags {
+        bits.bit()?;
+    }
+    let mut handles = Handles::of(bits, body, h)?;
+    let (owner, reactors) = (handles.next()?, handles.some(reactors)?);
+    let dictionary = if has_dictionary { handles.next()? } else { None };
+    handles.next()?;
+    let links = Links { owner, reactors, dictionary, xdata: xdata.clone() };
+    Ok(Record { handle: h.handle, name, xdata, links, handles })
 }
 
 /// Decode one object. Types this reader does not know are reported as [`Decoded::Skipped`].
-pub fn decode(data: &[u8], at: ObjectRef, _classes: &[Class]) -> Result<Decoded> {
-    let body = body(data, at)?;
-    let (h, mut bits) = header(body, at.handle)?;
-    if h.code == 51 {
-        return decode_layer(&h, bits).map(Decoded::Layer);
-    }
-    if h.code == 49 {
-        return decode_block(&h, bits).map(Decoded::Block);
-    }
-    if !matches!(h.code, 1 | 7 | 17 | 18 | 19 | 27 | 77) {
-        return Ok(Decoded::Skipped(h.code));
-    }
-    let p = read_prefix(&mut bits)?;
-    let mut fields = bits.clone();
-    let entity = match h.code {
-        19 => {
-            let z_zero = fields.bit()?;
-            let sx = fields.rd()?;
-            let ex = fields.dd(sx)?;
-            let sy = fields.rd()?;
-            let ey = fields.dd(sy)?;
-            let (sz, ez) = if z_zero {
-                (0.0, 0.0)
-            } else {
-                let sz = fields.rd()?;
-                (sz, fields.dd(sz)?)
-            };
-            let thickness = fields.bt()?;
-            let extrusion = fields.be()?;
-            Kind::Line { start: [sx, sy, sz], end: [ex, ey, ez], thickness, extrusion }
-        }
-        18 => Kind::Circle { center: fields.bd3()?, radius: fields.bd()?, thickness: fields.bt()?, extrusion: fields.be()? },
-        17 => Kind::Arc {
-            center: fields.bd3()?,
-            radius: fields.bd()?,
-            thickness: fields.bt()?,
-            extrusion: fields.be()?,
-            start_angle: fields.bd()?,
-            end_angle: fields.bd()?,
-        },
-        1 => Kind::Text(read_text(&mut fields)?),
-        7 => Kind::Insert(read_insert(&mut fields)?),
-        77 => Kind::LwPolyline(read_lwpolyline(&mut fields)?),
-        _ => Kind::Point { position: fields.bd3()?, thickness: fields.bt()?, extrusion: fields.be()?, x_axis_angle: fields.bd()? },
-    };
-    let mut stream = bits;
-    let common_stream = read_stream(&mut stream, &h, &p)?;
-    let common = Common {
-        handle: h.handle,
-        layer: Some(common_stream.layer),
-        owner: common_stream.owner,
-        paper_space: p.entmode == 1,
-        color: p.color,
-        ltype_scale: p.ltype_scale,
-        invisible: p.invisible,
-        lineweight: p.lineweight,
-    };
-    Ok(Decoded::Entity(match entity {
-        Kind::Text(t) => {
-            let style = entity_handle(&mut stream, h.handle).ok();
-            Entity::Text(Text { common, style, ..t })
-        }
-        Kind::Insert(i) => {
-            let block = entity_handle(&mut stream, h.handle).ok();
-            Entity::Insert(Insert { common, block, ..i })
-        }
-        Kind::LwPolyline(p) => Entity::LwPolyline(LwPolyline { common, ..p }),
-        Kind::Line { start, end, thickness, extrusion } => Entity::Line { common, start, end, thickness, extrusion },
-        Kind::Circle { center, radius, thickness, extrusion } => Entity::Circle { common, center, radius, thickness, extrusion },
-        Kind::Arc { center, radius, thickness, extrusion, start_angle, end_angle } => {
-            Entity::Arc { common, center, radius, thickness, extrusion, start_angle, end_angle }
-        }
-        Kind::Point { position, thickness, extrusion, x_axis_angle } => Entity::Point { common, position, thickness, extrusion, x_axis_angle },
-    }))
+pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<Decoded> {
+    decode_linked(data, at, classes, format).map(|(decoded, _)| decoded)
 }
 
-/// Decode a LAYER object: the common object data, the name, then a packed flags short (bit 0
-/// frozen, 1 off, 2 frozen in new viewports, 3 locked, 4 plots, 5-9 line weight) and the colour.
-fn decode_layer(h: &Header, mut bits: Bits<'_>) -> Result<Layer> {
-    skip_extended_data(&mut bits)?;
-    let reactors = bits.bl()?;
-    if reactors > MAX_LISTED {
-        return Err(Error::TooLarge("reactor list"));
-    }
-    let name = text_of(bits.text()?);
-    bits.bit()?; // the "64" flag: set when something refers to the layer
-    bits.bs()?; // external reference index
-    bits.bit()?; // depends on an external reference
-    let flags = bits.bs()?;
-    let color = bits.bs()?;
-    Ok(Layer {
-        handle: h.handle,
-        name,
-        frozen: flags & 1 != 0,
-        off: flags & 2 != 0,
-        frozen_in_new: flags & 4 != 0,
-        locked: flags & 8 != 0,
-        plot: flags & 16 != 0,
-        lineweight: ((flags >> 5) & 0x1F) as u8,
-        color,
-    })
-}
-
-/// The data of a TEXT entity: flags say which fields are present, the rest take their defaults.
-fn read_text(f: &mut Bits<'_>) -> Result<Text> {
-    let flags = f.rc()?;
-    let elevation = if flags & 0x01 == 0 { f.rd()? } else { 0.0 };
-    let (ix, iy) = (f.rd()?, f.rd()?);
-    let alignment = if flags & 0x02 == 0 {
-        let ax = f.dd(ix)?;
-        Some([ax, f.dd(iy)?])
+/// [`decode`], with what ties the object to the rest when it is a table record.
+pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<(Decoded, Option<Links>)> {
+    let (body, handle_bits) = body(data, at, format.version)?;
+    let (h, mut bits) = header(body, handle_bits, at.handle, format)?;
+    // Class numbers are given in order from 500.
+    let class = h.code.checked_sub(500).and_then(|i| classes.get(usize::from(i))).filter(|c| c.number == h.code);
+    let kind = class.map(|c| c.dxf_name.as_str()).or_else(|| type_name(h.code)).unwrap_or_default();
+    if format.version >= Version::R2007 {
+        bits.split_strings(h.data_bits)?;
     } else {
-        None
-    };
-    let extrusion = f.be()?;
-    let thickness = f.bt()?;
-    let oblique = if flags & 0x04 == 0 { f.rd()? } else { 0.0 };
-    let rotation = if flags & 0x08 == 0 { f.rd()? } else { 0.0 };
-    let height = f.rd()?;
-    let width_factor = if flags & 0x10 == 0 { f.rd()? } else { 1.0 };
-    let value = text_of(f.text()?);
-    let generation = if flags & 0x20 == 0 { f.bs()? } else { 0 };
-    let horizontal = if flags & 0x40 == 0 { f.bs()? } else { 0 };
-    let vertical = if flags & 0x80 == 0 { f.bs()? } else { 0 };
-    Ok(Text {
-        common: EMPTY_COMMON,
-        insertion: [ix, iy, elevation],
-        alignment,
-        extrusion,
-        thickness,
-        oblique,
-        rotation,
-        height,
-        width_factor,
-        value,
-        generation,
-        horizontal,
-        vertical,
-        style: None,
-    })
-}
-
-/// The data of an INSERT entity.
-fn read_insert(f: &mut Bits<'_>) -> Result<Insert> {
-    let position = f.bd3()?;
-    let scale = match f.bb()? {
-        0 => {
-            let x = f.rd()?;
-            [x, f.dd(x)?, f.dd(x)?]
-        }
-        1 => [1.0, f.dd(1.0)?, f.dd(1.0)?],
-        2 => {
-            let x = f.rd()?;
-            [x, x, x]
-        }
-        _ => [1.0, 1.0, 1.0],
-    };
-    let rotation = f.bd()?;
-    let extrusion = f.be()?;
-    let has_attributes = f.bit()?;
-    Ok(Insert { common: EMPTY_COMMON, position, scale, rotation, extrusion, block: None, has_attributes })
-}
-
-/// The data of an LWPOLYLINE entity.
-fn read_lwpolyline(f: &mut Bits<'_>) -> Result<LwPolyline> {
-    let flag = f.bs()?;
-    let constant_width = if flag & 4 != 0 { f.bd()? } else { 0.0 };
-    let elevation = if flag & 8 != 0 { f.bd()? } else { 0.0 };
-    let thickness = if flag & 2 != 0 { f.bd()? } else { 0.0 };
-    let extrusion = if flag & 1 != 0 { f.bd3()? } else { [0.0, 0.0, 1.0] };
-    let points = f.bl()? as usize;
-    let bulges = if flag & 16 != 0 { f.bl()? as usize } else { 0 };
-    let widths = if flag & 32 != 0 { f.bl()? as usize } else { 0 };
-    // Every vertex takes at least two bits, so a count above the bits left is a lie.
-    let room = f.remaining();
-    if points > room / 2 || bulges > room / 2 || widths > room / 2 {
-        return Err(Error::TooLarge("polyline vertex count"));
+        bits.end_at(h.data_bits);
     }
-    let mut vertices: Vec<LwVertex> = Vec::with_capacity(points);
-    for i in 0..points {
-        let point = match vertices.last() {
-            Some(prev) if i > 0 => {
-                let x = f.dd(prev.point[0])?;
-                [x, f.dd(prev.point[1])?]
-            }
-            _ => [f.rd()?, f.rd()?],
+    decode_data(kind, &mut bits, body, &h)
+}
+
+/// Decode an object from its data, with the reader after its header.
+fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Decoded, Option<Links>)> {
+    match h.code {
+        4..=6 => {
+            let (common, _) = read_common(bits, body, h)?;
+            return Ok((Decoded::Marker(h.code, Box::new(common)), None));
+        }
+        code if crate::objects::is_control(code) => {
+            let (reactors, has_dictionary) = {
+                xdata::read(bits)?;
+                (reactor_count(bits)?, has_dictionary(bits)?)
+            };
+            let mut handles = Handles::of(bits, body, h)?;
+            handles.next()?;
+            handles.some(reactors)?;
+            let dictionary = if has_dictionary { handles.next()? } else { None };
+            let entries = crate::objects::control(code, bits, &mut handles)?;
+            return Ok((Decoded::Table(Table { handle: h.handle, code, dictionary, entries }), None));
+        }
+        49 | 51 | 53 | 57 | 61 | 63 | 65 | 67 | 69 => {
+            let mut r = read_record(bits, body, h)?;
+            let links = std::mem::take(&mut r.links);
+            return Ok((crate::table::read(h.code, r, &links, bits)?, Some(links)));
+        }
+        _ => {}
+    }
+    if crate::entity::is_part(h.code) {
+        let (common, mut handles) = read_common(bits, body, h)?;
+        let part = crate::entity::read_part(h.code, bits, common, &mut handles)?;
+        return Ok((Decoded::Part(part), None));
+    }
+    let record = crate::records::kind(kind);
+    if record.is_some() || crate::objects::is_read(kind) {
+        let xdata = xdata::read(bits)?;
+        let reactors = reactor_count(bits)?;
+        let has_dictionary = has_dictionary(bits)?;
+        let mut handles = Handles::of(bits, body, h)?;
+        let owner = handles.next()?;
+        let reactors = handles.some(reactors)?;
+        let dictionary = if has_dictionary { handles.next()? } else { None };
+        let data = match record {
+            Some(kind) => match crate::records::read(kind, bits, &mut handles) {
+                Some(r) => crate::objects::ObjectData::Record(r),
+                None => return Ok((Decoded::Skipped(h.code), None)),
+            },
+            None => crate::objects::read(kind, bits, &mut handles)?,
         };
-        vertices.push(LwVertex { point, bulge: 0.0, start_width: constant_width, end_width: constant_width });
+        return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), None));
     }
-    for i in 0..bulges {
-        let b = f.bd()?;
-        if let Some(v) = vertices.get_mut(i) {
-            v.bulge = b;
-        }
+    if !crate::entity::is_read(kind) {
+        return Ok((Decoded::Skipped(h.code), None));
     }
-    for i in 0..widths {
-        let (s, e) = (f.bd()?, f.bd()?);
-        if let Some(v) = vertices.get_mut(i) {
-            v.start_width = s;
-            v.end_width = e;
-        }
-    }
-    Ok(LwPolyline { common: EMPTY_COMMON, closed: flag & 512 != 0, constant_width, elevation, thickness, extrusion, vertices })
-}
-
-const EMPTY_COMMON: Common =
-    Common { handle: 0, layer: None, owner: None, paper_space: false, color: 256, ltype_scale: 1.0, invisible: false, lineweight: 0 };
-
-/// Decode a BLOCK_HEADER object: the common object data, then the name and a few flags.
-fn decode_block(h: &Header, mut bits: Bits<'_>) -> Result<Block> {
-    skip_extended_data(&mut bits)?;
-    let reactors = bits.bl()?;
-    if reactors > MAX_LISTED {
-        return Err(Error::TooLarge("reactor list"));
-    }
-    let name = text_of(bits.text()?);
-    bits.bit()?; // the "64" flag
-    bits.bs()?; // external reference index
-    bits.bit()?; // depends on an external reference
-    let anonymous = bits.bit()?;
-    bits.bit()?; // has attribute definitions
-    let xref = bits.bit()?;
-    Ok(Block { handle: h.handle, name, anonymous, xref })
-}
-
-enum Kind {
-    Text(Text),
-    Insert(Insert),
-    LwPolyline(LwPolyline),
-    Line { start: [f64; 3], end: [f64; 3], thickness: f64, extrusion: [f64; 3] },
-    Circle { center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3] },
-    Arc { center: [f64; 3], radius: f64, thickness: f64, extrusion: [f64; 3], start_angle: f64, end_angle: f64 },
-    Point { position: [f64; 3], thickness: f64, extrusion: [f64; 3], x_axis_angle: f64 },
+    let (common, mut handles) = read_common(bits, body, h)?;
+    Ok((Decoded::Entity(crate::entity::read(kind, bits, common, &mut handles)?), None))
 }

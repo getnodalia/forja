@@ -82,3 +82,50 @@ fn signed_layout_plot_offsets_round_trip_through_dxf() {
     assert_eq!(layout.page.offset_mm, [3.0, -2.0]);
     assert_eq!(forja_render::sheet(&back, "SHEET").unwrap().origin, sheet.origin);
 }
+
+/// Group 72 of the first paper layout's plot settings.
+fn paper_units_group(text: &str) -> String {
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    let pairs: Vec<(&str, &str)> = lines.as_chunks::<2>().0.iter().map(|[a, b]| (*a, *b)).collect();
+    let at = pairs.iter().position(|p| *p == ("1", "SHEET") || *p == ("4", "ISO_A4")).expect("the SHEET layout");
+    pairs.iter().skip(at).find(|p| p.0 == "72").map(|p| p.1.to_string()).expect("group 72")
+}
+
+/// A layout AutoCAD stored in inches (72 = 0) inside a metric drawing keeps saying inches:
+/// writing 72 = 1 would make AutoCAD read its paper space 25.4 times smaller.
+#[test]
+fn inch_paper_units_of_another_program_survive_a_metric_save() {
+    let mut d = drawing();
+    d.header.set_i64("MEASUREMENT", 1);
+    d.layouts.iter_mut().find(|l| l.name == "SHEET").unwrap().page.paper_mm = false;
+    let ours = write_dxf(&d).replace("\r\n 72\r\n1\r\n", "\r\n 72\r\n0\r\n");
+    let foreign = ours.replace("FORJA_HANDSEED", "OTHER_HANDSEED");
+
+    let mut back = read(foreign.as_bytes(), "acad.dxf").unwrap();
+    assert_eq!(paper_units_group(&write_dxf(&back)), "0", "another program's inches are kept");
+
+    // Picking another paper size in Forja means the units Forja works in.
+    back.layouts.iter_mut().find(|l| l.name == "SHEET").unwrap().page.width_mm = 420.0;
+    assert_eq!(paper_units_group(&write_dxf(&back)), "1");
+
+    // Old Forja files wrote 0 for every layout: theirs become millimetres.
+    let old = read(ours.as_bytes(), "old.dxf").unwrap();
+    assert_eq!(paper_units_group(&write_dxf(&old)), "1");
+}
+
+/// A layout never activated is written without a paper size, and still in its file's inches.
+#[test]
+fn an_unsized_layout_keeps_its_inches_too() {
+    let mut d = Drawing::new_metric();
+    let mut l = Layout::new("SHEET", 3);
+    l.needs_initialization = true;
+    l.page.file_inches_for = Some((l.page.width_mm, l.page.height_mm));
+    d.layouts = vec![l];
+    let text = write_dxf(&d);
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    let pairs: Vec<(&str, &str)> = lines.as_chunks::<2>().0.iter().map(|[a, b]| (*a, *b)).collect();
+    // The paper layout's plot settings are the last ones.
+    let plot = pairs.iter().rposition(|p| p.1 == "AcDbPlotSettings").expect("plot settings");
+    let units = pairs.iter().skip(plot).find(|p| p.0 == "72").expect("group 72");
+    assert_eq!(units.1, "0");
+}

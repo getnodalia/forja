@@ -6,6 +6,10 @@ use forja_color::Color;
 use forja_doc::Lineweight;
 use serde_json::{Value, json};
 
+mod state;
+
+use state::StateStage;
+
 use super::super::find_command;
 use super::super::qselect::wildcard;
 use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
@@ -109,6 +113,8 @@ enum Stage {
     Plot,
     Description,
     Reconcile,
+    /// Layer states.
+    State(StateStage),
     Layers(Change),
     /// Turning the current layer off asks first.
     ConfirmOff(Vec<String>),
@@ -190,8 +196,9 @@ impl LayerM {
             "Unlock" => Stage::Layers(Change::Unlock),
             "Description" => Stage::Description,
             "rEconcile" => Stage::Reconcile,
+            "stAte" => Stage::State(StateStage::Option),
             other => {
-                // MATerial, stAte: report and stay at the option prompt.
+                // MATerial: report and stay at the option prompt.
                 s.echo(format!("-LAYER {other} is not available yet."));
                 Stage::Option
             }
@@ -402,6 +409,10 @@ impl LayerM {
                 });
                 Ok(Step::Continue)
             }
+            Stage::State(st) => {
+                self.stage = state::input(s, st, &i)?.map_or(Stage::Option, Stage::State);
+                Ok(Step::Continue)
+            }
             Stage::Layers(change) => self.layers(s, change, text.as_deref()),
             Stage::ConfirmOff(names) => {
                 let cur = current_layer(s);
@@ -441,6 +452,7 @@ impl Interactive for LayerM {
             Stage::Plot => Prompt::new("Enter a plotting preference", KW).kw(&["Plot", "No"]).default("Plot"),
             Stage::Description => Prompt::new("Enter layer description", Accept::TEXT),
             Stage::Reconcile => Prompt::new("Enter name list of layer(s) to reconcile", NAME).default("*"),
+            Stage::State(st) => state::prompt(st),
             Stage::Layers(c) => {
                 let (msg, enter_is_current) = c.prompt();
                 let p = Prompt::new(msg, NAME);

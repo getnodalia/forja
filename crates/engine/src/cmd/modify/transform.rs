@@ -60,6 +60,7 @@ pub(crate) fn at_elevation(s: &Session, p: Vec2) -> Vec3 {
 fn edit_entities(s: &mut Session, hs: &[Handle], copy: bool, edit: impl Fn(&mut Entity)) -> Result<Vec<Handle>> {
     let d = s.doc_mut()?;
     let mut out = Vec::new();
+    let mut copies = std::collections::HashMap::new();
     for h in hs {
         let Some(sp) = d.space_of(*h) else { continue };
         if copy {
@@ -67,9 +68,14 @@ fn edit_entities(s: &mut Session, hs: &[Handle], copy: bool, edit: impl Fn(&mut 
             let nh = d.new_handle();
             let mut ne = Entity { handle: nh, ..e };
             edit(&mut ne);
+            // A scaled copy has no earlier self for the dimension pass to compare with.
+            if let forja_doc::EntityKind::Dimension(dm) = &mut ne.kind {
+                crate::assoc::measure(d, dm);
+            }
             if let Some(st) = d.space_mut(&sp) {
                 st.push(ne);
                 out.push(nh);
+                copies.insert(*h, nh);
             }
         } else {
             let locked = d.entity(*h).and_then(|e| d.layer(&e.common.layer)).is_some_and(|l| l.locked);
@@ -80,6 +86,7 @@ fn edit_entities(s: &mut Session, hs: &[Handle], copy: bool, edit: impl Fn(&mut 
             out.push(*h);
         }
     }
+    super::relink::copies(d, &copies)?;
     Ok(out)
 }
 

@@ -80,7 +80,8 @@ fn a_save_that_loses_nothing_does_not_ask() {
     let (mut app, path) = opened("clean", &[]);
     menus::activate(&mut app, "qsave");
     assert!(app.save_loss.is_none());
-    assert_ne!(std::fs::read(&path).unwrap(), ORIGINAL);
+    app.settle_saves(None).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), b"0\nEOF\n");
     cleanup(&path);
 }
 

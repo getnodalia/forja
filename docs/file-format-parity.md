@@ -30,7 +30,9 @@ below, and ≈ 20–40 h for 3D exchange formats that wait for 3D modelling.
 ## DWG, version by version
 
 AutoCAD 2027 opens every DWG version from R2.0 onward and saves 2018 (AC1032, still the current
-DWG format), 2013, 2010, 2007, 2004, 2000 and R14. Forja reads DWG by converting it to DXF
+DWG format), 2013, 2010, 2007, 2004, 2000 and R14. Forja's own reader (`crates/dwg`) opens a DWG of 2000 to
+2018 when it reads everything in it that the older path would give (2026-12-30: 17 of 84 public real files; the
+[crate README](../crates/dwg/README.md) says when, why the rest do not, and how the two were compared). Any other file is converted to DXF
 with the `acadrust` 0.6.6 crate (failsafe mode since 0.6.4: an object record it can't decode is left out and a note says so, #859; if the file's header or section map can't be read, or it isn't a DWG, the file is rejected) and reading that DXF; it saves by writing its own R2000 DXF and
 converting it to a DWG of the chosen version (#421): SAVEAS `version`, else the drawing's own
 version (the file's `$ACADVER`, 2018 for a new drawing), at least 2004 unless 2000 is asked for.
@@ -42,13 +44,15 @@ title/header suppression.
 | R1.0–R2.6, R9, R10, R11/R12 | MC0.0–AC1009 | read | **no** (`is_dwg` accepts only `AC10xx` magic; acadrust doesn't target pre-R13) | no | — |
 | R13 | AC1012 | read | acadrust claims support; untested | no | none |
 | R14 | AC1014 | read, write | acadrust claims support; untested | **no** | none |
-| 2000–2002 | AC1015 | read, write | yes via bridge | yes, when asked for (no true colours, transparency or table styles: the format has none) | synthetic round trips (`dwg_at_every_version_reads_back`, `dwg_roundtrip_keeps_non_ascii_text`) |
-| 2004–2006 | AC1018 | read, write | via bridge | yes | `dwg_at_every_version_reads_back`, `dwg_roundtrip_keeps_extension_data` |
-| 2007–2009 | AC1021 | read, write | via bridge | yes | `dwg_at_every_version_reads_back` |
-| 2010–2012 | AC1024 | read, write | via bridge | yes | `dwg_at_every_version_reads_back`, `ac1024_dwg_with_many_entities_opens` |
-| 2013–2017 | AC1027 | read, write | via bridge | yes | `dwg_at_every_version_reads_back` |
-| 2018–2027 | AC1032 | read, write (default) | via bridge; untested on real files | yes (default for new drawings) | `dwg_at_every_version_reads_back` (synthetic only) |
+| 2000–2002 | AC1015 | read, write | own reader or bridge | yes, when asked for (no true colours, transparency or table styles: the format has none) | synthetic round trips (`dwg_at_every_version_reads_back`, `dwg_roundtrip_keeps_non_ascii_text`) |
+| 2004–2006 | AC1018 | read, write | own reader or bridge | yes | `dwg_at_every_version_reads_back`, `dwg_roundtrip_keeps_extension_data` |
+| 2007–2009 | AC1021 | read, write | own reader or bridge | yes | `dwg_at_every_version_reads_back` |
+| 2010–2012 | AC1024 | read, write | own reader or bridge | yes | `dwg_at_every_version_reads_back`, `ac1024_dwg_with_many_entities_opens` |
+| 2013–2017 | AC1027 | read, write | own reader or bridge | yes | `dwg_at_every_version_reads_back` |
+| 2018–2027 | AC1032 | read, write (default) | own reader or bridge | yes (default for new drawings) | `dwg_at_every_version_reads_back` (synthetic only) |
 | Web build | — | — | **no** (error: "save as DXF") | no | — |
+
+`.for` is Forja's own extension for the same DWG drawing: it opens by content and Save As offers it (the default stays DXF or DWG). Tested by `crates/io/tests/file_associations.rs`.
 
 Everything lost in the DXF read/write paths below is also lost through DWG, plus whatever
 `acadrust`'s own DXF output omits (proxy objects and custom objects: not measured; ACIS data of solids is kept, #781). User
@@ -142,6 +146,7 @@ our output in AutoCAD black-box.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-30 | minor | DWG files the own reader covers are opened with it, the rest through the bridge; both compared field by field for 2000 to 2018 |
 | 2026-12-23 | minor | Dynamic block data: more actions applied, blocks made dynamic in the Block Editor are written |
 | 2026-12-21 | minor | Raster images: pixels in PDF and SVG output, brightness, contrast and transparency applied, inverted clip boundaries, RASTERVARIABLES and WIPEOUTVARIABLES read and written |
 | 2026-12-03 | minor | 0.7.0: GeoJSON, Shapefile and HP-GL import; DWG save survives data tables the writer rejects; round-trip bench on 815 public-domain DWG/DXF files (no entity lost) |

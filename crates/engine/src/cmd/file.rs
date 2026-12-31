@@ -178,7 +178,7 @@ fn is_dxf(path: &str) -> bool {
 
 /// The drawing `d` written for `path` with `opts`: through [`IoHooks::write`] when no option is
 /// set, else through the [`write_as`] hook. Needs no session, so a worker thread can do it.
-fn write_bytes(d: &Drawing, cmd: &str, path: &str, opts: &SaveAs) -> Result<Vec<u8>> {
+pub(super) fn write_bytes(d: &Drawing, cmd: &str, path: &str, opts: &SaveAs) -> Result<Vec<u8>> {
     let hooks = io().ok_or_else(|| bad(cmd, "file formats are not available in this build"))?;
     if opts.binary && !is_dxf(path) {
         return Err(bad(cmd, "binary applies to DXF files only"));
@@ -452,7 +452,7 @@ fn run_closeall(s: &mut Session, _p: &Value) -> Result<Value> {
 /// beside it, renamed over it), so a crash leaves either the old file or the new one, never a
 /// truncated one. Saving over a drawing first keeps the previous file as `<name>.bak` (ISAVEBAK,
 /// #540).
-fn store(path: &str, bytes: &[u8]) -> Result<()> {
+pub(super) fn store(path: &str, bytes: &[u8]) -> Result<()> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         // A file in a folder still to be made has nothing to back up.
@@ -943,12 +943,12 @@ fn run_saveas_reporting(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// Encode bytes with the standard padded Base64 alphabet.
 pub fn base64_encode(data: &[u8]) -> String {
-    nodalia_mime::base64::STANDARD.encode(data)
+    nodalia_base64::encode(data)
 }
 
 /// Decode the legacy file/control Base64 form, retaining its permissive alphabet and padding.
 pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
-    nodalia_mime::base64_compat::decode(s).ok()
+    nodalia_base64::decode_legacy_file(s)
 }
 
 #[cfg(test)]

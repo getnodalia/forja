@@ -1,4 +1,4 @@
-use super::common::{DimText, add_dim, assoc_enabled, circle_of, dim, linear_kind, pick_at};
+use super::common::{DimText, add_dim, assoc_enabled, circle_of, dim, echo_value, linear_kind, pick_at, to_dim_layer};
 use super::{
     Accept, DimKind, Dimension, EngineError, EntityKind, Handle, Input, Interactive, Prim, Prompt, Result, Segment, Session, Step, Value, Vec2, bad,
     json, point_req, points_param, str_param, v3,
@@ -99,6 +99,7 @@ fn chain_run(s: &mut Session, p: &Value, baseline: bool) -> Result<Value> {
             dm.assoc = ix.auto_assoc(&[("p13", dm.p13.xy()), ("p14", dm.p14.xy())]);
         }
         let h = s.add_entity(k)?;
+        to_dim_layer(s, h)?;
         s.last_dim = Some(h);
         out.push(h.hex());
     }
@@ -218,11 +219,7 @@ impl Interactive for LinearM {
                 let (Some(&a), Some(&b)) = (self.pts.first(), self.pts.get(1)) else { return Ok(Step::Continue) };
                 let k = self.text.apply(dim(s, linear_kind(a, b, at, self.rotation, self.aligned), at, a, b, Vec2::ZERO, ""));
                 add_dim(s, k)?;
-                if let Some(EntityKind::Dimension(d)) = s.last_dim.and_then(|h| s.doc().ok()?.entity(h).map(|e| e.kind.clone())) {
-                    let st = s.doc()?.dim_style(&d.style).cloned().unwrap_or_default();
-                    let g = forja_render::dimension_geometry(&d, &st, 1.0);
-                    s.echo(format!("Dimension text = {}", g.value));
-                }
+                echo_value(s);
                 Ok(Step::Done)
             }
             (_, Input::Keyword(k)) => {
@@ -313,11 +310,33 @@ impl Interactive for OrdinateM {
 pub(super) struct ChainM {
     baseline: bool,
     created: Vec<Handle>,
+    /// Asking for the dimension to go on from (Select).
+    selecting: bool,
+    /// The dimension picked with Select, turned so the next one starts at the end that was picked.
+    from: Option<Dimension>,
 }
 
 impl ChainM {
     pub(super) fn new(_s: &Session, baseline: bool) -> Self {
-        ChainM { baseline, created: Vec::new() }
+        ChainM { baseline, created: Vec::new(), selecting: false, from: None }
+    }
+    fn previous(&self, s: &Session) -> Option<Dimension> {
+        self.from.clone().or_else(|| last_linear(s))
+    }
+    /// The linear or aligned dimension picked at `p`: DIMCONTINUE goes on from the extension line
+    /// nearest the pick, DIMBASELINE measures from it.
+    fn picked(&self, s: &Session, p: Vec2) -> Option<Dimension> {
+        let EntityKind::Dimension(mut d) = s.doc().ok()?.entity(pick_at(s, p)?)?.kind.clone() else { return None };
+        let along = match d.kind {
+            DimKind::Linear { rotation } => Vec2::from_angle(rotation),
+            DimKind::Aligned => (d.p14.xy() - d.p13.xy()).normalized(),
+            _ => return None,
+        };
+        let near_first = (p - d.p13.xy()).dot(along).abs() < (p - d.p14.xy()).dot(along).abs();
+        if near_first != self.baseline {
+            std::mem::swap(&mut d.p13, &mut d.p14);
+        }
+        Some(d)
     }
 }
 
@@ -327,37 +346,76 @@ impl Interactive for ChainM {
     }
     fn begin(&mut self, s: &mut Session) -> Result<Step> {
         if last_linear(s).is_none() {
-            s.echo("No linear dimension to continue. Create one with DIMLINEAR first.");
-            return Ok(Step::Done);
+            let space = s.space();
+            let any = s.doc()?.space(&space).is_some_and(|es| {
+                es.iter().any(|e| matches!(&e.kind, EntityKind::Dimension(d) if matches!(d.kind, DimKind::Linear { .. } | DimKind::Aligned)))
+            });
+            if !any {
+                s.echo("No linear dimension to continue. Create one with DIMLINEAR first.");
+                return Ok(Step::Done);
+            }
+            self.selecting = true;
         }
         Ok(Step::Continue)
     }
     fn prompt(&self, s: &Session) -> Prompt {
+        if self.selecting {
+            let what = if self.baseline { "Select base dimension" } else { "Select continued dimension" };
+            return Prompt::new(what, Accept::POINT);
+        }
         Prompt::new("Specify a second extension line origin", Accept::POINT)
             .kw(&["Select", "Undo"])
             .default("Select")
-            .base_opt(last_linear(s).map(|d| if self.baseline { d.p13.xy() } else { d.p14.xy() }))
+            .base_opt(self.previous(s).map(|d| if self.baseline { d.p13.xy() } else { d.p14.xy() }))
     }
     fn input(&mut self, s: &mut Session, i: Input) -> Result<Step> {
+        if self.selecting {
+            return Ok(match i {
+                Input::Point(p) => {
+                    match self.picked(s, p) {
+                        Some(d) => {
+                            self.from = Some(d);
+                            self.selecting = false;
+                        }
+                        None => s.echo("Select a linear dimension."),
+                    }
+                    Step::Continue
+                }
+                Input::Enter => Step::Done,
+                _ => Step::Continue,
+            });
+        }
         match i {
             Input::Point(p) => {
-                let prev = last_linear(s).ok_or_else(|| EngineError::Other("no linear dimension".into()))?;
+                let prev = self.previous(s).ok_or_else(|| EngineError::Other("no linear dimension".into()))?;
                 let k = chained(s, &prev, p, self.baseline);
                 self.created.push(add_dim(s, k)?);
+                self.from = None;
                 Ok(Step::Continue)
             }
             Input::Keyword(k) if k == "Undo" => {
                 if let Some(h) = self.created.pop() {
                     s.doc_mut()?.remove_entity(h);
                     s.last_dim = self.created.last().copied();
+                    self.from = None;
                 }
                 Ok(Step::Continue)
             }
-            Input::Enter => Ok(Step::Done),
+            Input::Enter => {
+                self.selecting = true;
+                Ok(Step::Continue)
+            }
+            Input::Keyword(k) if k == "Select" => {
+                self.selecting = true;
+                Ok(Step::Continue)
+            }
             _ => Ok(Step::Continue),
         }
     }
     fn preview(&self, s: &Session, c: Vec2) -> Vec<EntityKind> {
-        last_linear(s).map(|d| vec![chained(s, &d, c, self.baseline)]).unwrap_or_default()
+        if self.selecting {
+            return Vec::new();
+        }
+        self.previous(s).map(|d| vec![chained(s, &d, c, self.baseline)]).unwrap_or_default()
     }
 }

@@ -452,7 +452,8 @@ fn layout_obj(w: &mut W, context: LayoutWriteContext<'_>, data: LayoutWriteData<
     }
     w.i(70, plot_flags);
     // Plot paper units: 1 millimetres, 0 inches (#1058).
-    w.i(72, i64::from(forja_render::paper::page_unit_mm(d, page) == 1.0));
+    let file_inches = !page.paper_mm && page.file_inches_for == Some((page.width_mm, page.height_mm));
+    w.i(72, i64::from(!file_inches && forja_render::paper::page_unit_mm(d, page) == 1.0));
     w.i(73, rotation);
     w.i(74, plot_type);
     w.s(7, &page.plot_style_table);
@@ -553,6 +554,7 @@ fn write_layout_objects(w: &mut W, plan: &ObjectWritePlan<'_>) {
             page.paper.clear();
             page.width_mm = 0.0;
             page.height_mm = 0.0;
+            page.file_inches_for = page.file_inches_for.map(|_| (0.0, 0.0));
         }
         layout_obj(
             w,
@@ -970,6 +972,7 @@ pub(super) fn tags_for(d: &Drawing, version: Version, target: Version, dwg_bridg
     user_blocks.iter_mut().for_each(|b| b.1 = format!("{:X}", 0));
     let user_blocks: Vec<(String, String, &Block)> = user_blocks.into_iter().map(|(n, _, b)| (n, w.h(), b)).collect();
     let mut cx = Ctx { paper_views: paper_views(d), target, frozen_341: !dwg_bridge && version < Version::R2004, dwg_bridge, ..Ctx::default() };
+    cx.keep_mleaders = d.header.i64(dxf_ext::OLD_MLEADERS_KEY, 0) != 0;
     cx.block_records = user_blocks.iter().map(|(n, h, _)| (n.to_ascii_uppercase(), h.clone())).collect();
     let all_spaces: Vec<&EntityStore> = std::iter::once(&d.model).chain(d.layouts.iter().map(|l| &l.entities)).collect();
     let mut dim_defs = dimension_block_definitions(d, &all_spaces, &dim_plan, &mut w, &mut cx);

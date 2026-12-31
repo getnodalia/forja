@@ -32,7 +32,8 @@ impl Format {
         let ext = p.as_ref().extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
         Some(match ext.as_str() {
             "dxf" | "" => Format::Dxf,
-            "dwg" => Format::Dwg,
+            // `.for` is Forja's own name for the same DWG drawing.
+            "dwg" | "for" => Format::Dwg,
             "dwt" => Format::Dwt,
             "svg" => Format::Svg,
             "svgz" => Format::Svgz,
