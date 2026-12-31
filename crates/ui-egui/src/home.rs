@@ -1,4 +1,6 @@
-//! What Home draws beyond the shared Engineering page: the template gallery and the thumbnails of
+//! Home, the page Forja opens on: the drawings that can be started, the recent ones, the built-in
+//! templates and what the other Engineering apps opened. The page is the suite's
+//! (`nodalia_theme::engineering::home`); here is what Forja puts on it and the thumbnails of its
 //! templates and recent drawings. A thumbnail is the drawing itself, rasterised by Forja's own
 //! renderer on the canvas colour of the current theme, so a card shows what it will open.
 //!
@@ -10,20 +12,20 @@ use std::collections::HashMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::Path;
 
-use egui::{Color32, ColorImage, Context, Sense, TextureHandle, TextureId, Ui, vec2};
+use egui::{ColorImage, Context, TextureHandle, TextureId};
 use forja_color::Rgb;
 use forja_doc::{Drawing, Space};
-use forja_engine::templates::{self, Builtin};
+use forja_engine::templates::Builtin;
 use forja_render::raster::{RasterOptions, View};
-use nodalia_theme::engineering::{self as eng, Look};
 
-use crate::theme::{Tokens, ndl_color};
+use crate::theme::Tokens;
+
+mod page;
+pub use page::{Home, show};
 
 /// A thumbnail's size in pixels: twice the area a card shows it in, so it stays sharp on a
 /// high-density screen.
 const THUMB: (u32, u32) = (336, 208);
-/// A gallery card.
-const CARD: egui::Vec2 = egui::Vec2::new(178.0, 156.0);
 /// How many thumbnails are made at the same time.
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_JOBS: usize = 2;
@@ -177,66 +179,11 @@ pub fn template_text(id: &str) -> (&'static str, &'static str) {
     }
 }
 
-/// The template cards, in the shared cards' look but with the drawing itself on top. Returns the
-/// template clicked.
-pub fn template_gallery(ui: &mut Ui, look: &Look, thumbs: &mut Thumbs) -> Option<&'static Builtin> {
-    let p = &look.palette;
-    let ctx = ui.ctx().clone();
-    let ground = Tokens::get().canvas;
-    let mut picked = None;
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(12.0, 12.0);
-        for template in templates::BUILTIN {
-            let (name, detail) = template_text(template.id);
-            let (rect, resp) = ui.allocate_exact_size(CARD, Sense::click());
-            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
-            let hovered = resp.hovered();
-            let (fill, edge) = if hovered { (p.control_bg_hover, p.accent_default) } else { (p.surface_raised, p.border_subtle) };
-            let painter = ui.painter();
-            painter.rect(rect, eng::layout::ISLAND_RADIUS, ndl_color(fill), egui::Stroke::new(1.0, ndl_color(edge)), egui::StrokeKind::Inside);
-            // The drawing, on the canvas colour, in a window inset from the card's edge.
-            let window = egui::Rect::from_min_size(rect.min + vec2(8.0, 8.0), vec2(CARD.x - 16.0, (CARD.x - 16.0) * THUMB.1 as f32 / THUMB.0 as f32));
-            painter.rect_filled(window, 8.0, ground);
-            match thumbs.template(&ctx, template) {
-                Some(id) => {
-                    painter.image(id, window, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
-                }
-                None => {
-                    if let Some(glyph) = nodalia_theme::icons::get(template.icon) {
-                        let mark = egui::Rect::from_center_size(window.center(), vec2(32.0, 32.0));
-                        painter.rect_stroke(window, 8.0, egui::Stroke::new(1.0, ndl_color(p.border_subtle)), egui::StrokeKind::Inside);
-                        nodalia_theme::icons::suite::paint_color_tool(painter, mark, glyph, ndl_color(p.text_secondary), ndl_color(p.accent_default));
-                    }
-                }
-            }
-            painter.rect_stroke(window, 8.0, egui::Stroke::new(1.0, ndl_color(p.border_subtle)), egui::StrokeKind::Inside);
-            let width = rect.width() - 28.0;
-            let name_galley = single_line(ui, name, eng::label(), ndl_color(p.text_primary), width);
-            let detail_galley = single_line(ui, detail, eng::caption(), ndl_color(p.text_secondary), width);
-            let top = window.bottom() + 9.0;
-            let painter = ui.painter();
-            painter.galley(egui::pos2(rect.left() + 14.0, top), name_galley.clone(), ndl_color(p.text_primary));
-            painter.galley(egui::pos2(rect.left() + 14.0, top + name_galley.size().y + 2.0), detail_galley, ndl_color(p.text_secondary));
-            if hovered {
-                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-            }
-            if resp.clicked() {
-                picked = Some(template);
-            }
-        }
-    });
-    picked
-}
-
-/// `text` on one line that ends in "…" when `width` is too small for it.
-fn single_line(ui: &Ui, text: &str, font: egui::FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
-    let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), font, color);
-    job.wrap = egui::text::TextWrapping { max_width: width, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
-    ui.ctx().fonts_mut(|f| f.layout_job(job))
-}
-
 #[cfg(test)]
 mod tests {
+    use egui::Color32;
+    use forja_engine::templates;
+
     use super::*;
 
     #[test]

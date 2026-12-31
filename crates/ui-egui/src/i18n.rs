@@ -463,6 +463,56 @@ pub fn t(source: &str) -> &str {
     CURRENT.with(|l| tr(l.get(), source))
 }
 
+/// A line of the command history. Its numbers are values, so the catalogs hold the sentence with
+/// `{}` in each one's place (`{} found, {} total`), and they return in the same order. What an
+/// answer is about (`P1: flow 0.02`) is kept as it is.
+pub fn log_line(line: &str) -> std::borrow::Cow<'_, str> {
+    use std::borrow::Cow;
+    let exact = t(line);
+    if exact != line {
+        return Cow::Borrowed(exact);
+    }
+    let digits = |s: &str| s.chars().take_while(char::is_ascii_digit).count();
+    let (mut source, mut numbers, mut rest, mut inside_word) = (String::with_capacity(line.len()), Vec::new(), line, false);
+    while let Some(c) = rest.chars().next() {
+        let sign = usize::from(c == '-');
+        let whole = rest.get(sign..).map_or(0, digits);
+        if whole > 0 && !inside_word {
+            let mut end = sign + whole;
+            if let Some(decimals) = rest.get(end..).and_then(|r| r.strip_prefix('.')).map(digits).filter(|n| *n > 0) {
+                end += 1 + decimals;
+            }
+            let (number, after) = rest.split_at(end);
+            numbers.push(number);
+            source.push_str("{}");
+            rest = after;
+            continue;
+        }
+        source.push(c);
+        inside_word = c.is_alphanumeric();
+        rest = rest.get(c.len_utf8()..).unwrap_or_default();
+    }
+    let text = t(&source);
+    if text != source && text.matches("{}").count() == numbers.len() {
+        let mut out = String::with_capacity(line.len());
+        let mut numbers = numbers.into_iter();
+        for (i, part) in text.split("{}").enumerate() {
+            if i > 0 {
+                out.push_str(numbers.next().unwrap_or_default());
+            }
+            out.push_str(part);
+        }
+        return Cow::Owned(out);
+    }
+    match line.split_once(": ") {
+        Some((about, said)) => match log_line(said) {
+            same if same == said => Cow::Borrowed(line),
+            said => Cow::Owned(format!("{about}: {said}")),
+        },
+        None => Cow::Borrowed(line),
+    }
+}
+
 /// Menu headings can differ from command or object labels (e.g. Czech Kótování / Kóta).
 /// Catalogs without a `menu` entry retain their ordinary translation.
 pub fn tr_menu<'a>(language: &str, source: &'a str) -> &'a str {
@@ -624,6 +674,22 @@ fn name_sort_key(name: &str) -> String {
 #[cfg(test)]
 mod picker_order_tests {
     use super::*;
+
+    #[test]
+    fn history_lines_keep_their_numbers_and_names() {
+        let was = CURRENT.with(Cell::get);
+        CURRENT.with(|l| l.set("es"));
+        assert_eq!(log_line("Elevation -100.300, slope 2.24 %."), "Cota -100.300, pendiente 2.24 %.");
+        assert_eq!(log_line("Station 0+030.00, offset 5.000."), "P.K. 0+030.00, desplazamiento 5.000.");
+        assert_eq!(log_line("P1: flow 0.0194, 35 % of its capacity, velocity 1.20"), "P1: caudal 0.0194, 35 % de su capacidad, velocidad 1.20");
+        assert_eq!(log_line("Too many points."), "Demasiados puntos.");
+        for same in ["", "Command: LINE", "A name nobody wrote: 3 {} ñ5", "12", ": "] {
+            assert_eq!(log_line(same), same);
+        }
+        CURRENT.with(|l| l.set("en"));
+        assert_eq!(log_line("Elevation 1, slope 2 %."), "Elevation 1, slope 2 %.");
+        CURRENT.with(|l| l.set(was));
+    }
 
     #[test]
     fn picker_lists_auto_and_english_first_then_names_alphabetically() {

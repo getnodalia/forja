@@ -11,7 +11,7 @@ use forja_geom::{PolyVertex, Vec2};
 use serde_json::{Value, json};
 
 use super::{
-    CommandSpec, MAX_INPUT, Result, Session, add_on, bad, civil, format_station, layer_param, opt_f64, positive, scan, surface_param, vec2_json,
+    CommandSpec, MAX_INPUT, Result, Session, add_on, ask, bad, civil, format_station, layer_param, opt_f64, positive, scan, surface_param, vec2_json,
 };
 use crate::cmd::{f64_req, point_value, str_param};
 
@@ -23,22 +23,28 @@ const CHUNK: usize = 240;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("alignpi", "Alignment from PIs", run_alignpi)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::ALIGNPI))))
             .menu(&["Civil", "Alignment", "Create from Points of Intersection"])
             .params("{pis: [[x,y,radius?,spiral?]…] (radius 0: sharp corner; spiral: length of each transition), name?: \"Alignment\", station?: 0 (start station), layer?: C-ROAD-CNTR, tolerance?: 0.001 (drawing accuracy)} → {handle, length, endStation, elements}"),
         CommandSpec::new("alignpoly", "Alignment from Polyline", run_alignpoly)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::ALIGNPOLY))))
             .menu(&["Civil", "Alignment", "Create from Polyline"])
             .params("{handle? (else the selected polyline), name?, station?: 0} → {handle, length, endStation, elements}: lines and bulge arcs become the alignment"),
         CommandSpec::new("alignstations", "Station Labels", run_stations)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::ALIGNSTATIONS))))
             .menu(&["Civil", "Alignment", "Station Labels"])
             .params("{handle? (else the selected alignment), interval?: 20, textHeight?: 2.5, tick?: 1.5×text height, layer?: C-ROAD-TEXT} → {stations, handles}: a tick and a label like 1+250.00 at every interval and at both ends"),
         CommandSpec::new("alignlocate", "Alignment Station and Offset", run_locate)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::ALIGNLOCATE))))
             .menu(&["Civil", "Alignment", "Station and Offset"])
             .params("{handle?, station, offset?: 0} → {point, headingDegrees, curvature}  or  {handle?, point: [x,y]} → {station, offset, nearest}; offsets are positive to the right")
             .noundo(),
         CommandSpec::new("profileset", "Define Profile", run_profileset)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::PROFILESET))))
             .menu(&["Civil", "Profile", "Define Vertical Alignment"])
             .params("{handle?, name?: \"Profile\", pvis: [[station, elevation, curve?: \"parabola\"|\"circular\", length or radius?]…]} → {name, stations: [first, last], curves}: stored on the alignment; a profile with the same name is replaced"),
         CommandSpec::new("profileelev", "Profile Elevation", run_profileelev)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::PROFILEELEV))))
             .menu(&["Civil", "Profile", "Elevation at Station"])
             .params("{handle?, name?, station} or {handle?, name?, step: > 0} → {elevation, grade} or {samples: [{station, elevation, grade}]}; also lists the vertical curves and high and low points")
             .noundo(),
@@ -252,7 +258,7 @@ fn pi_param(v: &Value) -> Option<PiPoint> {
     }
 }
 
-fn run_alignpi(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_alignpi(s: &mut Session, p: &Value) -> Result<Value> {
     let list = p.get("pis").and_then(Value::as_array).ok_or_else(|| bad("alignpi", "`pis` ([[x, y, radius?, spiral?]…]) is required"))?;
     if list.len() > MAX_INPUT / 8 {
         return Err(bad("alignpi", "too many points"));
@@ -268,7 +274,7 @@ fn run_alignpi(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(summary(h, &a))
 }
 
-fn run_alignpoly(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_alignpoly(s: &mut Session, p: &Value) -> Result<Value> {
     let h = handle_param("alignpoly", s, p)?;
     let e = s.doc()?.entity(h).ok_or_else(|| bad("alignpoly", "that object does not exist"))?.clone();
     let EntityKind::LwPolyline(pl) = &e.kind else { return Err(bad("alignpoly", "select a polyline")) };
@@ -278,7 +284,7 @@ fn run_alignpoly(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(summary(h, &a))
 }
 
-fn run_stations(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_stations(s: &mut Session, p: &Value) -> Result<Value> {
     let h = handle_param("alignstations", s, p)?;
     let (a, _) = alignment_of("alignstations", s, h)?;
     let interval = if p.get("interval").is_some() { positive("alignstations", p, "interval")? } else { 20.0 };
@@ -322,7 +328,7 @@ fn normalize_text_angle(a: f64) -> f64 {
     }
 }
 
-fn run_locate(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_locate(s: &mut Session, p: &Value) -> Result<Value> {
     let h = handle_param("alignlocate", s, p)?;
     let (a, _) = alignment_of("alignlocate", s, h)?;
     if let Some(v) = p.get("point") {
@@ -376,7 +382,7 @@ fn one_pvi(v: &Value) -> Option<Pvi> {
     Some(Pvi { station: n(0)?, elevation: n(1)?, curve })
 }
 
-fn run_profileset(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_profileset(s: &mut Session, p: &Value) -> Result<Value> {
     let h = handle_param("profileset", s, p)?;
     let (a, mut profiles) = alignment_of("profileset", s, h)?;
     let name = str_param(p, "name").unwrap_or("Profile");
@@ -399,7 +405,7 @@ pub(super) fn profile_of(cmd: &str, s: &Session, p: &Value, h: Handle) -> Result
     }
 }
 
-fn run_profileelev(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_profileelev(s: &mut Session, p: &Value) -> Result<Value> {
     let h = handle_param("profileelev", s, p)?;
     let pr = profile_of("profileelev", s, p, h)?;
     let curves: Vec<Value> = pr

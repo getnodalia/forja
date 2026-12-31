@@ -44,6 +44,7 @@ zbus = { version = "=5.19.2", default-features = false, features = ["async-io", 
 nodalia-open = { workspace = true }
 nodalia-app-icon = { workspace = true }
 nodalia-splash = { workspace = true, features = ["boot"] }
+nodalia-suite = { workspace = true }
 # `forja --mcp`: the pipe between a person's agent and the open window.
 nodalia-assistant = { workspace = true }
 image = { workspace = true }

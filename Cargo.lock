@@ -791,7 +791,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
 dependencies = [
  "iana-time-zone",
+ "js-sys",
  "num-traits",
+ "wasm-bindgen",
  "windows-link",
 ]
 
@@ -1702,6 +1704,7 @@ dependencies = [
  "nodalia-open",
  "nodalia-region",
  "nodalia-splash",
+ "nodalia-suite",
  "nodalia-ui",
  "nodalia-window",
  "objc2-app-kit 0.3.2",
@@ -1942,6 +1945,7 @@ dependencies = [
  "nodalia-caption",
  "nodalia-image-codecs",
  "nodalia-splash",
+ "nodalia-suite",
  "nodalia-theme",
  "nodalia-ui",
  "nodalia-update",
@@ -3279,7 +3283,7 @@ dependencies = [
 [[package]]
 name = "nodalia-arco"
 version = "1.320.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=0022ea146ad1792f31aa10d91d5fe8cecd3a9567#0022ea146ad1792f31aa10d91d5fe8cecd3a9567"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
 
 [[package]]
 name = "nodalia-arco"
@@ -3292,7 +3296,7 @@ dependencies = [
 [[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=0022ea146ad1792f31aa10d91d5fe8cecd3a9567#0022ea146ad1792f31aa10d91d5fe8cecd3a9567"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
 dependencies = [
  "egui",
  "getrandom 0.4.3",
@@ -3501,7 +3505,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=0022ea146ad1792f31aa10d91d5fe8cecd3a9567#0022ea146ad1792f31aa10d91d5fe8cecd3a9567"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
 dependencies = [
  "security-framework",
 ]
@@ -3521,6 +3525,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nodalia-suite"
+version = "0.1.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "nodalia-svg"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=96066adbaa64667795f4a525a7551ea969137a88#96066adbaa64667795f4a525a7551ea969137a88"
@@ -3536,10 +3549,10 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=0022ea146ad1792f31aa10d91d5fe8cecd3a9567#0022ea146ad1792f31aa10d91d5fe8cecd3a9567"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
 dependencies = [
  "egui",
- "nodalia-arco 1.320.0 (git+https://github.com/getnodalia/nodalia-design?rev=0022ea146ad1792f31aa10d91d5fe8cecd3a9567)",
+ "nodalia-arco 1.320.0 (git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339)",
 ]
 
 [[package]]

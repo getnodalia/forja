@@ -2118,8 +2118,8 @@ menu	View	视图
 	Profile View	纵断面图
 	2D drafting and dimensions	二维绘图与标注
 	Solids and surfaces	实体与曲面
-	Walls, slabs, takeoff and budget	墙、板、算量与预算
-	Terrain, roads and pipe networks	地形、道路与管网
+	Walls, slabs and takeoff	墙、板与算量
+	Terrain, roads and pipes	地形、道路与管道
 	Drafting aids	绘图辅助
 	GRID	栅格
 	SNAP	捕捉
@@ -2130,3 +2130,80 @@ menu	View	视图
 	DYN	动态
 	LWT	线宽
 	Annotation	注释
+	A profile needs at least two stations.	纵断面至少需要两个桩号。
+	At least two points are needed.	至少需要两个点。
+	Each station must be past the one before.	每个桩号必须在前一个之后。
+	Requires a number above zero.	需要大于零的数字。
+	Requires a number that is zero or more.	需要大于或等于零的数字。
+	Requires a number.	需要一个数字。
+	Requires a point.	需要一个点。
+	Select a pipe or structure of the network	选择管网中的管道或构筑物
+	Select alignment	选择对齐线形
+	Select the structure where the profile starts	选择纵断面起点的构筑物
+	Specify a point beside the alignment	指定线形旁的点
+	Specify a point on the surface	指定曲面上的点
+	Specify area drained to each structure (ha)	指定每个构筑物的汇水面积 (ha)
+	Specify contour interval	指定等高距
+	Specify curve radius at the corners	指定交点处的曲线半径
+	Specify elevation at that station	指定该桩号的高程
+	Specify first station	指定第一个桩号
+	Specify full superelevation (%)	指定全超高 (%)
+	Specify invert elevation at the start	指定起点管内底高程
+	Specify lane width	指定车道宽度
+	Specify maximum grade (%), 0 for none	指定最大坡度 (%)，0 表示不限
+	Specify minimum curve radius, 0 for none	指定最小曲线半径，0 表示不限
+	Specify next point of intersection	指定下一个交点
+	Specify next station	指定下一个桩号
+	Specify next structure downstream	指定下游的下一个构筑物
+	Specify normal lane slope (%)	指定车道正常横坡 (%)
+	Specify pipe diameter	指定管道直径
+	Specify pipe slope (%)	指定管道坡度 (%)
+	Specify rainfall intensity (mm/h)	指定降雨强度 (mm/h)
+	Specify runoff length	指定超高缓和段长度
+	Specify shoulder width	指定路肩宽度
+	Specify side slope (horizontal for each 1 up)	指定边坡（每升高 1 的水平距离）
+	Specify start of the alignment	指定线形起点
+	Specify station	指定桩号
+	Specify station interval	指定桩号间距
+	Specify the elevation to level the ground to	指定场地平整高程
+	Specify the first structure, upstream	指定上游的第一个构筑物
+	Specify vertical curve length there	指定该处竖曲线长度
+	Specify where to draw the profile	指定纵断面的绘制位置
+	Specify where to draw the sections	指定横断面的绘制位置
+	That is not a polyline or an alignment.	所选对象不是多段线或线形。
+	That is not a structure of a pipe network: pick one of its circles.	所选对象不是管网构筑物：请选择其中一个圆。
+	That is not part of a pipe network.	所选对象不属于管网。
+	The alignment has no profile yet: define its elevations first.	该线形还没有纵断面：请先定义其高程。
+	There is no pipe network in the drawing yet: create one first.	图形中还没有管网：请先创建一个。
+	There is no surface in the drawing yet: create one from its points first.	图形中还没有曲面：请先由点创建一个。
+	Too many points.	点太多。
+	{} found, {} total	找到 {} 个，共 {} 个
+	Surface of {} triangles from {} points.	曲面含 {} 个三角形，由 {} 个点生成。
+	{} contour lines at {} levels.	{} 条等高线，{} 个高程。
+	Elevation {}, slope {} %.	高程 {}，坡度 {} %。
+	Elevation {}, grade {} %.	高程 {}，纵坡 {} %。
+	The point is outside the surface.	该点在曲面之外。
+	Cut {}, fill {}, net {} over an area of {}.	挖方 {}，填方 {}，净值 {}，面积 {}。
+	Alignment of {}, ends at station {}+{}.	线形长 {}，终点桩号 {}+{}。
+	Station {}+{}, offset {}.	桩号 {}+{}，偏距 {}。
+	Profile with {} vertical curves.	纵断面含 {} 条竖曲线。
+	Superelevation set for {} curves.	已为 {} 条曲线设置超高。
+	{} sections. Cut {}, fill {}, net {}.	{} 个横断面。挖方 {}，填方 {}，净值 {}。
+	{} sections do not reach the ground.	{} 个横断面未与地面相交。
+	{} section views.	{} 个横断面图。
+	The alignment meets the criteria.	该线形符合标准。
+	curve radius {} is below the minimum {}	曲线半径 {} 小于最小值 {}
+	grade {} % exceeds the maximum {} %	纵坡 {} % 超过最大值 {} %
+	{} structures and {} pipes.	{} 个构筑物，{} 条管道。
+	flow {}, {} % of its capacity, velocity {}	流量 {}，占其容量的 {} %，流速 {}
+	the design flow {} is more than the {} the pipe carries full	设计流量 {} 超过管道满流时的 {}
+	{} to {}	{} 改为 {}
+	Every pipe already has the size it needs.	所有管道都已是所需的尺寸。
+	Profile through {} structures, {} long.	纵断面经过 {} 个构筑物，长 {}。
+	Good morning	早上好
+	Good afternoon	下午好
+	Good evening	晚上好
+	From the Engineering suite	来自工程套件
+	Today, {time}	今天 {time}
+	Yesterday, {time}	昨天 {time}
+	Start a drawing or pick up where you left off.	开始一个图形，或从上次停下的地方继续。

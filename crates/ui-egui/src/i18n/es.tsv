@@ -2181,8 +2181,8 @@
 	Profile View	Perfil de la red
 	2D drafting and dimensions	Dibujo 2D y acotación
 	Solids and surfaces	Sólidos y superficies
-	Walls, slabs, takeoff and budget	Muros, losas, mediciones y presupuesto
-	Terrain, roads and pipe networks	Terreno, carreteras y redes de tuberías
+	Walls, slabs and takeoff	Muros, losas y mediciones
+	Terrain, roads and pipes	Terreno, viales y tuberías
 	Drafting aids	Ayudas al dibujo
 	GRID	REJILLA
 	SNAP	FORZC
@@ -2192,3 +2192,80 @@
 	OTRACK	RASTREO
 	DYN	DIN
 	LWT	GROSOR
+	A profile needs at least two stations.	Un perfil necesita al menos dos P.K.
+	At least two points are needed.	Hacen falta al menos dos puntos.
+	Each station must be past the one before.	Cada P.K. debe ir después del anterior.
+	Requires a number above zero.	Hace falta un número mayor que cero.
+	Requires a number that is zero or more.	Hace falta un número igual o mayor que cero.
+	Requires a number.	Hace falta un número.
+	Requires a point.	Hace falta un punto.
+	Select a pipe or structure of the network	Selecciona una tubería o un pozo de la red
+	Select alignment	Selecciona la alineación
+	Select the structure where the profile starts	Selecciona el pozo donde empieza el perfil
+	Specify a point beside the alignment	Indica un punto junto a la alineación
+	Specify a point on the surface	Indica un punto de la superficie
+	Specify area drained to each structure (ha)	Indica el área que drena a cada pozo (ha)
+	Specify contour interval	Indica la equidistancia de las curvas de nivel
+	Specify curve radius at the corners	Indica el radio de curva en los vértices
+	Specify elevation at that station	Indica la cota en ese P.K.
+	Specify first station	Indica el primer P.K.
+	Specify full superelevation (%)	Indica el peralte máximo (%)
+	Specify invert elevation at the start	Indica la cota de solera al inicio
+	Specify lane width	Indica el ancho de carril
+	Specify maximum grade (%), 0 for none	Indica la pendiente máxima (%), 0 para ninguna
+	Specify minimum curve radius, 0 for none	Indica el radio de curva mínimo, 0 para ninguno
+	Specify next point of intersection	Indica el siguiente vértice
+	Specify next station	Indica el siguiente P.K.
+	Specify next structure downstream	Indica el siguiente pozo aguas abajo
+	Specify normal lane slope (%)	Indica el bombeo del carril (%)
+	Specify pipe diameter	Indica el diámetro de la tubería
+	Specify pipe slope (%)	Indica la pendiente de la tubería (%)
+	Specify rainfall intensity (mm/h)	Indica la intensidad de lluvia (mm/h)
+	Specify runoff length	Indica la longitud de transición del peralte
+	Specify shoulder width	Indica el ancho del arcén
+	Specify side slope (horizontal for each 1 up)	Indica el talud (horizontal por cada 1 de altura)
+	Specify start of the alignment	Indica el inicio de la alineación
+	Specify station	Indica el P.K.
+	Specify station interval	Indica la distancia entre P.K.
+	Specify the elevation to level the ground to	Indica la cota a la que se explana el terreno
+	Specify the first structure, upstream	Indica el primer pozo, aguas arriba
+	Specify vertical curve length there	Indica la longitud del acuerdo vertical en ese punto
+	Specify where to draw the profile	Indica dónde dibujar el perfil
+	Specify where to draw the sections	Indica dónde dibujar las secciones
+	That is not a polyline or an alignment.	Eso no es una polilínea ni una alineación.
+	That is not a structure of a pipe network: pick one of its circles.	Eso no es un pozo de una red de tuberías: selecciona uno de sus círculos.
+	That is not part of a pipe network.	Eso no es parte de una red de tuberías.
+	The alignment has no profile yet: define its elevations first.	La alineación aún no tiene rasante: define antes sus cotas.
+	There is no pipe network in the drawing yet: create one first.	Aún no hay ninguna red de tuberías en el dibujo: crea antes una.
+	There is no surface in the drawing yet: create one from its points first.	Aún no hay ninguna superficie en el dibujo: crea antes una a partir de sus puntos.
+	Too many points.	Demasiados puntos.
+	{} found, {} total	{} encontrados, {} en total
+	Surface of {} triangles from {} points.	Superficie de {} triángulos a partir de {} puntos.
+	{} contour lines at {} levels.	{} curvas de nivel en {} cotas.
+	Elevation {}, slope {} %.	Cota {}, pendiente {} %.
+	Elevation {}, grade {} %.	Cota {}, pendiente {} %.
+	The point is outside the surface.	El punto queda fuera de la superficie.
+	Cut {}, fill {}, net {} over an area of {}.	Desmonte {}, terraplén {}, neto {} en un área de {}.
+	Alignment of {}, ends at station {}+{}.	Alineación de {}, termina en el P.K. {}+{}.
+	Station {}+{}, offset {}.	P.K. {}+{}, desplazamiento {}.
+	Profile with {} vertical curves.	Rasante con {} acuerdos verticales.
+	Superelevation set for {} curves.	Peralte definido en {} curvas.
+	{} sections. Cut {}, fill {}, net {}.	{} secciones. Desmonte {}, terraplén {}, neto {}.
+	{} sections do not reach the ground.	{} secciones no llegan al terreno.
+	{} section views.	{} vistas de sección.
+	The alignment meets the criteria.	La alineación cumple los criterios.
+	curve radius {} is below the minimum {}	el radio de curva {} es menor que el mínimo {}
+	grade {} % exceeds the maximum {} %	la pendiente {} % supera el máximo {} %
+	{} structures and {} pipes.	{} pozos y {} tuberías.
+	flow {}, {} % of its capacity, velocity {}	caudal {}, {} % de su capacidad, velocidad {}
+	the design flow {} is more than the {} the pipe carries full	el caudal de cálculo {} supera los {} que la tubería lleva llena
+	{} to {}	{} pasa a {}
+	Every pipe already has the size it needs.	Todas las tuberías tienen ya el tamaño que necesitan.
+	Profile through {} structures, {} long.	Perfil por {} pozos, de {} de longitud.
+	Good morning	Buenos días
+	Good afternoon	Buenas tardes
+	Good evening	Buenas noches
+	From the Engineering suite	De la suite de Ingeniería
+	Today, {time}	Hoy, {time}
+	Yesterday, {time}	Ayer, {time}
+	Start a drawing or pick up where you left off.	Empieza un dibujo o sigue donde lo dejaste.

@@ -84,8 +84,7 @@ const HOME_MODIFY: &[Tool] = &[
     (Icon::Join, "join", "Join"),
     (Icon::Lengthen, "lengthen", "Lengthen"),
 ];
-const HOME_ANNOTATE: &[Tool] =
-    &[(Icon::MText, "mtext", "Text"), (Icon::DimLinear, "dimlinear", "Dimension"), (Icon::MLeader, "mleader", "Leader")];
+const HOME_ANNOTATE: &[Tool] = &[(Icon::MText, "mtext", "Text"), (Icon::DimLinear, "dimlinear", "Dimension"), (Icon::MLeader, "mleader", "Leader")];
 const HOME_LAYERS: &[Tool] = &[(Icon::Layers, "ui.dialog.layers", "Layers"), (Icon::MatchProp, "matchprop", "Match")];
 const HOME_BLOCK: &[Tool] = &[(Icon::Insert, "insert", "Insert"), (Icon::BlockCreate, "block", "Create")];
 
@@ -153,7 +152,8 @@ const PIPES: &[Tool] = &[
 ];
 
 /// The Block Editor tab, after AutoCAD's: save, what makes the block dynamic, and close.
-const BLOCK_SAVE: &[Tool] = &[(Icon::Save, "bsave", "Save Block"), (Icon::SaveAs, "bsaveas", "Save Block As"), (Icon::BlockEdit, "bedit", "Block Editor")];
+const BLOCK_SAVE: &[Tool] =
+    &[(Icon::Save, "bsave", "Save Block"), (Icon::SaveAs, "bsaveas", "Save Block As"), (Icon::BlockEdit, "bedit", "Block Editor")];
 const BLOCK_VISIBILITY: &[Tool] =
     &[(Icon::LayerProps, "bvstate", "Visibility States"), (Icon::Bulb, "bvshow", "Make Visible"), (Icon::BulbOff, "bvhide", "Make Invisible")];
 const BLOCK_MANAGE: &[Tool] = &[

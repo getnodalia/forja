@@ -2024,8 +2024,8 @@
 	Profile View	縱斷面圖
 	2D drafting and dimensions	2D 繪圖與標註
 	Solids and surfaces	實體與曲面
-	Walls, slabs, takeoff and budget	牆、板、數量與預算
-	Terrain, roads and pipe networks	地形、道路與管網
+	Walls, slabs and takeoff	牆、板與數量
+	Terrain, roads and pipes	地形、道路與管道
 	Drafting aids	繪圖輔助
 	GRID	格線
 	SNAP	鎖點
@@ -2036,3 +2036,80 @@
 	DYN	動態
 	LWT	線粗
 	Annotation	註解
+	A profile needs at least two stations.	縱斷面至少需要兩個樁號。
+	At least two points are needed.	至少需要兩個點。
+	Each station must be past the one before.	每個樁號必須在前一個之後。
+	Requires a number above zero.	需要大於零的數字。
+	Requires a number that is zero or more.	需要大於或等於零的數字。
+	Requires a number.	需要一個數字。
+	Requires a point.	需要一個點。
+	Select a pipe or structure of the network	選取管網中的管線或構造物
+	Select alignment	選取線形
+	Select the structure where the profile starts	選取縱斷面起點的構造物
+	Specify a point beside the alignment	指定線形旁的點
+	Specify a point on the surface	指定曲面上的點
+	Specify area drained to each structure (ha)	指定每個構造物的集水面積 (ha)
+	Specify contour interval	指定等高距
+	Specify curve radius at the corners	指定交點處的曲線半徑
+	Specify elevation at that station	指定該樁號的高程
+	Specify first station	指定第一個樁號
+	Specify full superelevation (%)	指定全超高 (%)
+	Specify invert elevation at the start	指定起點管內底高程
+	Specify lane width	指定車道寬度
+	Specify maximum grade (%), 0 for none	指定最大坡度 (%)，0 表示不限
+	Specify minimum curve radius, 0 for none	指定最小曲線半徑，0 表示不限
+	Specify next point of intersection	指定下一個交點
+	Specify next station	指定下一個樁號
+	Specify next structure downstream	指定下游的下一個構造物
+	Specify normal lane slope (%)	指定車道正常橫坡 (%)
+	Specify pipe diameter	指定管線直徑
+	Specify pipe slope (%)	指定管線坡度 (%)
+	Specify rainfall intensity (mm/h)	指定降雨強度 (mm/h)
+	Specify runoff length	指定超高漸變段長度
+	Specify shoulder width	指定路肩寬度
+	Specify side slope (horizontal for each 1 up)	指定邊坡（每升高 1 的水平距離）
+	Specify start of the alignment	指定線形起點
+	Specify station	指定樁號
+	Specify station interval	指定樁號間距
+	Specify the elevation to level the ground to	指定整地高程
+	Specify the first structure, upstream	指定上游的第一個構造物
+	Specify vertical curve length there	指定該處豎曲線長度
+	Specify where to draw the profile	指定縱斷面的繪製位置
+	Specify where to draw the sections	指定橫斷面的繪製位置
+	That is not a polyline or an alignment.	所選物件不是聚合線或線形。
+	That is not a structure of a pipe network: pick one of its circles.	所選物件不是管網構造物：請選取其中一個圓。
+	That is not part of a pipe network.	所選物件不屬於管網。
+	The alignment has no profile yet: define its elevations first.	該線形還沒有縱斷面：請先定義其高程。
+	There is no pipe network in the drawing yet: create one first.	圖面中還沒有管網：請先建立一個。
+	There is no surface in the drawing yet: create one from its points first.	圖面中還沒有曲面：請先由點建立一個。
+	Too many points.	點太多。
+	{} found, {} total	找到 {} 個，共 {} 個
+	Surface of {} triangles from {} points.	曲面含 {} 個三角形，由 {} 個點產生。
+	{} contour lines at {} levels.	{} 條等高線，{} 個高程。
+	Elevation {}, slope {} %.	高程 {}，坡度 {} %。
+	Elevation {}, grade {} %.	高程 {}，縱坡 {} %。
+	The point is outside the surface.	該點在曲面之外。
+	Cut {}, fill {}, net {} over an area of {}.	挖方 {}，填方 {}，淨值 {}，面積 {}。
+	Alignment of {}, ends at station {}+{}.	線形長 {}，終點樁號 {}+{}。
+	Station {}+{}, offset {}.	樁號 {}+{}，偏距 {}。
+	Profile with {} vertical curves.	縱斷面含 {} 條豎曲線。
+	Superelevation set for {} curves.	已為 {} 條曲線設定超高。
+	{} sections. Cut {}, fill {}, net {}.	{} 個橫斷面。挖方 {}，填方 {}，淨值 {}。
+	{} sections do not reach the ground.	{} 個橫斷面未與地面相交。
+	{} section views.	{} 個橫斷面圖。
+	The alignment meets the criteria.	該線形符合準則。
+	curve radius {} is below the minimum {}	曲線半徑 {} 小於最小值 {}
+	grade {} % exceeds the maximum {} %	縱坡 {} % 超過最大值 {} %
+	{} structures and {} pipes.	{} 個構造物，{} 條管線。
+	flow {}, {} % of its capacity, velocity {}	流量 {}，佔其容量的 {} %，流速 {}
+	the design flow {} is more than the {} the pipe carries full	設計流量 {} 超過管線滿流時的 {}
+	{} to {}	{} 改為 {}
+	Every pipe already has the size it needs.	所有管線都已是所需的尺寸。
+	Profile through {} structures, {} long.	縱斷面經過 {} 個構造物，長 {}。
+	Good morning	早安
+	Good afternoon	午安
+	Good evening	晚安
+	From the Engineering suite	來自工程套件
+	Today, {time}	今天 {time}
+	Yesterday, {time}	昨天 {time}
+	Start a drawing or pick up where you left off.	開始一個圖面，或從上次停下的地方繼續。

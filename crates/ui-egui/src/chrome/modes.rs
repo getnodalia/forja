@@ -38,14 +38,14 @@ pub const MODES: &[Mode] = &[
         id: "building",
         icon: "module-building",
         name: "Building",
-        line: "Walls, slabs, takeoff and budget",
+        line: "Walls, slabs and takeoff",
         tabs: &[tab::BUILDING, tab::HOME, tab::ANNOTATE, tab::VIEW, tab::OUTPUT],
     },
     Mode {
         id: "civil",
         icon: "module-civil",
         name: "Civil Works",
-        line: "Terrain, roads and pipe networks",
+        line: "Terrain, roads and pipes",
         tabs: &[tab::TERRAIN, tab::ALIGNMENT, tab::PIPES, tab::HOME, tab::ANNOTATE, tab::VIEW, tab::OUTPUT],
     },
 ];

@@ -415,7 +415,14 @@ mod highlight_stability_tests {
         let rect = Rect::from_min_size(Pos2::ZERO, vec2(600.0, 400.0));
         let input = egui::RawInput { screen_rect: Some(rect), events: vec![egui::Event::PointerMoved(pointer)], ..Default::default() };
         let mut output = ctx.run_ui(input, |ui| {
-            draw_highlight(ui.painter(), &Xf { rect, clip: rect, center: Vec2::ZERO, scale: 11.0, twist: 0.0 }, list, &[0], Color32::LIGHT_BLUE, look);
+            draw_highlight(
+                ui.painter(),
+                &Xf { rect, clip: rect, center: Vec2::ZERO, scale: 11.0, twist: 0.0 },
+                list,
+                &[0],
+                Color32::LIGHT_BLUE,
+                look,
+            );
         });
         let shapes = std::mem::take(&mut output.shapes);
         output.textures_delta.clear();

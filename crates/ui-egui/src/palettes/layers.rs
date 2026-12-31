@@ -76,30 +76,28 @@ pub(crate) fn layers_actions(app: &mut CadApp, ui: &mut egui::Ui) {
     let look = crate::menus::look().with_drafting();
     let more = title_button(ui, "more-horizontal", "Layer Tools");
     let mut command = None;
-    menu::popup(egui::Popup::from_toggle_button_response(&more), &look)
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(|ui| {
-            ui.set_min_width(240.0);
-            for (icon, id, name) in [
-                (Icon::LayerProps, "ui.dialog.layers", "Layer Properties"),
-                (Icon::MakeCurrent, "laymcur", "Make Object's Layer Current"),
-                (Icon::LayerMatch, "laymch", "Match Layer"),
-                (Icon::LayerPrev, "layerp", "Previous Layer"),
-                (Icon::LayerIso, "layiso", "Isolate"),
-                (Icon::LayerOff, "layoff", "Turn Off Layer"),
-                (Icon::LayerFreeze, "layfrz", "Freeze Layer"),
-                (Icon::LayerLock, "laylck", "Lock Layer"),
-                (Icon::Unlock, "layulk", "Unlock Layer"),
-            ] {
-                if menu::item(ui, &look, &menu::Item::new(crate::i18n::t(name)).icon(crate::ndl_icons::tool_name(icon))).clicked() {
-                    command = Some(id);
-                    ui.close();
-                }
+    menu::popup(egui::Popup::from_toggle_button_response(&more), &look).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(240.0);
+        for (icon, id, name) in [
+            (Icon::LayerProps, "ui.dialog.layers", "Layer Properties"),
+            (Icon::MakeCurrent, "laymcur", "Make Object's Layer Current"),
+            (Icon::LayerMatch, "laymch", "Match Layer"),
+            (Icon::LayerPrev, "layerp", "Previous Layer"),
+            (Icon::LayerIso, "layiso", "Isolate"),
+            (Icon::LayerOff, "layoff", "Turn Off Layer"),
+            (Icon::LayerFreeze, "layfrz", "Freeze Layer"),
+            (Icon::LayerLock, "laylck", "Lock Layer"),
+            (Icon::Unlock, "layulk", "Unlock Layer"),
+        ] {
+            if menu::item(ui, &look, &menu::Item::new(crate::i18n::t(name)).icon(crate::ndl_icons::tool_name(icon))).clicked() {
+                command = Some(id);
+                ui.close();
             }
-            menu::separator(ui, &look);
-            menu::heading(ui, &look, crate::tl!("Layer States"));
-            states(app, ui, &look);
-        });
+        }
+        menu::separator(ui, &look);
+        menu::heading(ui, &look, crate::tl!("Layer States"));
+        states(app, ui, &look);
+    });
     match command {
         Some(id) if id.starts_with("ui.") => app.start(id),
         Some(id) => {
@@ -141,10 +139,7 @@ fn states(app: &mut CadApp, ui: &mut egui::Ui, look: &nodalia_theme::engineering
     let id = ui.scope_id().with("layer_state_name");
     let mut typed: String = ui.data_mut(|d| d.get_temp(id)).unwrap_or_default();
     let edit = ui.add(
-        egui::TextEdit::singleline(&mut typed)
-            .frame(crate::theme::field())
-            .hint_text(crate::tl!("Save the layers as…"))
-            .desired_width(f32::INFINITY),
+        egui::TextEdit::singleline(&mut typed).frame(crate::theme::field()).hint_text(crate::tl!("Save the layers as…")).desired_width(f32::INFINITY),
     );
     if edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !typed.trim().is_empty() {
         run = Some(("layerstate.save", typed.trim().to_string()));
@@ -299,5 +294,4 @@ fn layer_row(
         *run = Some(("layer.current", json!({ "name": row.name })));
     }
     crate::shortcut_menus::attach(app, &resp, |app| crate::shortcut_menus::layer_entries(app, &row.name));
-
 }

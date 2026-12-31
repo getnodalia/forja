@@ -482,6 +482,17 @@ fn input_bar(canvas: Rect) -> Rect {
     Rect::from_min_size(pos2(canvas.center().x - w / 2.0, canvas.bottom() - BAR_H - 2.0), vec2(w, BAR_H))
 }
 
+/// How much of the bottom of `canvas` the command line covers, history lines included. The opened
+/// history is a passing window: nothing makes room for it.
+pub fn covered(app: &CadApp, canvas: Rect) -> f32 {
+    if !app.ui.show_command_line {
+        return 0.0;
+    }
+    let bar = input_bar(canvas);
+    let lines = zones(app, canvas, bar).lines.map_or(bar.top(), |r| r.top());
+    canvas.bottom() - lines
+}
+
 /// Draw the command line over the bottom centre of `canvas`: one island with the last lines of the
 /// history (or the whole log, opened out), a rule, and the input line.
 pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
@@ -614,7 +625,13 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
                     p.rect_filled(r, 7.0, if resp.hovered() { t.cmd_keyword_hover } else { t.list_row });
                 }
                 p.text(Pos2::new(r.left() + 9.0, r.center().y), egui::Align2::LEFT_CENTER, &s.display, crate::theme::mono(), t.text);
-                p.text(Pos2::new(r.right() - 9.0, r.center().y), egui::Align2::RIGHT_CENTER, crate::i18n::t(s.label), crate::theme::body(), t.text_dim);
+                p.text(
+                    Pos2::new(r.right() - 9.0, r.center().y),
+                    egui::Align2::RIGHT_CENTER,
+                    crate::i18n::t(s.label),
+                    crate::theme::body(),
+                    t.text_dim,
+                );
                 if resp.clicked() {
                     app.cmd.buffer.clear();
                     app.start(&s.id.to_ascii_lowercase());
@@ -636,6 +653,7 @@ fn suggestion_list(island: Rect, rows: usize) -> Option<Rect> {
 fn history_line(p: &egui::Painter, at: Pos2, line: &str) {
     let t = Tokens::get();
     let font = crate::theme::mono();
+    let line = crate::i18n::log_line(line);
     let (asked, answer) = match line.split_once(": ") {
         Some((asked, answer)) if !answer.trim().is_empty() => (format!("{asked}: "), answer),
         _ => (line.to_string(), ""),

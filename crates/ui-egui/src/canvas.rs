@@ -12,6 +12,8 @@ use forja_render::{DisplayList, Kind};
 use crate::CadApp;
 
 /// The most points a lasso samples while it is drawn (one every 2 screen points).
+/// The strip the view's name takes at the top of the drawing area.
+const VIEW_NAME_H: f64 = 30.0;
 const LASSO_MAX_SAMPLES: usize = 16_384;
 use crate::theme::Tokens;
 
@@ -862,6 +864,8 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
     };
     app.canvas.rect = Some(rect);
     app.session.viewport_px = (f64::from(rect.width()).max(1.0), f64::from(rect.height()).max(1.0));
+    // ZOOM keeps drawings clear of the view's name and the command line; a tile is used whole.
+    app.session.covered_px = if tiles.len() < 2 { [VIEW_NAME_H, 0.0, f64::from(crate::cmdline::covered(app, rect)), 0.0] } else { [0.0; 4] };
     if app.canvas.zoom_pending {
         app.canvas.zoom_pending = false;
         let _ = app.session.zoom_extents();

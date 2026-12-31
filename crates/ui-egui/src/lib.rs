@@ -162,6 +162,8 @@ pub struct UiState {
     pub save_version: String,
     /// Drawings opened from a path, newest first (File ▸ Open Recent and the Start page).
     pub recent_files: Vec<String>,
+    /// Home shows the recent drawings as rows instead of cards.
+    pub recent_rows: bool,
     /// The folder the last APPLOAD file came from: the next pick starts there.
     pub last_lisp_dir: Option<String>,
     /// The folder the Command Aliases dialog last imported a `.pgp` file from.
@@ -249,6 +251,7 @@ impl Default for UiState {
             save_format: SaveFormat::default(),
             save_version: SaveVersion::default().year().to_string(),
             recent_files: Vec::new(),
+            recent_rows: false,
             last_lisp_dir: None,
             last_pgp_dir: None,
         }
@@ -336,7 +339,7 @@ pub struct CadApp {
     #[cfg(not(target_arch = "wasm32"))]
     pub importing: importing::Importing,
     /// The thumbnails Home shows for templates and recent drawings ([`home`]).
-    pub home_thumbs: home::Thumbs,
+    pub home: home::Home,
     pub integrated_titlebar: bool,
     /// The native host disabled decorations on the root viewport and needs NDL window chrome.
     pub ndl_window_chrome: bool,
@@ -448,7 +451,7 @@ impl CadApp {
             opening: opening::Opening::default(),
             #[cfg(not(target_arch = "wasm32"))]
             importing: importing::Importing::default(),
-            home_thumbs: home::Thumbs::default(),
+            home: home::Home::default(),
             integrated_titlebar: false,
             ndl_window_chrome: false,
             control_rx: None,
@@ -759,6 +762,9 @@ impl CadApp {
         if self.session.settings.plot_stamp != forja_doc::PlotStamp::default() {
             prefs["plotStamp"] = json!(self.session.settings.plot_stamp);
         }
+        if self.ui.recent_rows {
+            prefs["recentRows"] = json!(true);
+        }
         if !self.ui.recent_files.is_empty() {
             prefs["recentFiles"] = json!(self.ui.recent_files);
         }
@@ -807,6 +813,7 @@ impl CadApp {
         if let Some(v) = v.get("saveVersion").and_then(Value::as_str).and_then(SaveVersion::parse) {
             self.ui.save_version = v.year().to_string();
         }
+        self.ui.recent_rows = v.get("recentRows").and_then(Value::as_bool).unwrap_or(false);
         if let Some(files) = v.get("recentFiles").and_then(Value::as_array) {
             self.ui.recent_files = files.iter().filter_map(Value::as_str).filter(|p| !p.is_empty()).take(RECENT_FILES).map(str::to_string).collect();
         }
@@ -962,6 +969,7 @@ impl CadApp {
 
     /// Put `path` first in File ▸ Open Recent and on the Start page.
     fn remember_recent(&mut self, path: String) {
+        self.home.note(&path);
         let recent = &mut self.ui.recent_files;
         recent.retain(|p| *p != path);
         recent.insert(0, path);
@@ -1259,7 +1267,7 @@ impl CadApp {
             if has_doc {
                 docking::show(self, ui);
             } else {
-                chrome::start_page(self, ui);
+                home::show(self, ui);
             }
         });
         self.opening.show(ui.ctx());
