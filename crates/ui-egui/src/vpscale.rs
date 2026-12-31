@@ -166,8 +166,8 @@ pub fn status(app: &mut CadApp, ui: &mut egui::Ui, right: f32, cy: f32) -> f32 {
     let mut pick = None;
     if !vp.locked {
         let look = crate::menus::look();
-        menu::popup(egui::Popup::from_toggle_button_response(&sresp), &look).show(|ui| {
-            ui.set_min_width(menu::metric::MIN_WIDTH);
+        crate::chrome::status::list_popup(&sresp, &look).show(|ui| {
+            ui.set_width(crate::chrome::status::LIST_W);
             egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
                 for (name, v) in scales(metric) {
                     if menu::item(ui, &look, &menu::Item::new(name).checked(same(v, scale))).clicked() {

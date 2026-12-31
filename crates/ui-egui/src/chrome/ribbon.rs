@@ -212,6 +212,24 @@ fn groups(index: usize) -> Vec<Group> {
     }
 }
 
+/// Whether `id` does something: a tool whose command does not exist, or is only a placeholder that
+/// says so, has no place in the ribbon.
+fn runs(id: &str) -> bool {
+    id.starts_with("ui.") || forja_engine::cmd::find_command(id).is_some_and(|c| !c.params.starts_with("not available yet"))
+}
+
+/// Whether every tool of the tab runs.
+pub(super) fn all_run(index: usize) -> bool {
+    groups(index).iter().flat_map(|g| &g.tools).all(|t| runs(t.1))
+}
+
+/// The tools of the tables that do not run yet. Worked out once: it is the same for every drawing.
+fn waiting() -> &'static std::collections::HashSet<&'static str> {
+    static WAITING: std::sync::LazyLock<std::collections::HashSet<&'static str>> =
+        std::sync::LazyLock::new(|| (0..=TABS.len()).flat_map(groups).flat_map(|g| g.tools).map(|t| t.1).filter(|id| !runs(id)).collect());
+    &WAITING
+}
+
 fn slot_tool(slot: &Slot) -> &Tool {
     match slot {
         Slot::Plain(t) | Slot::Split(t, _) => t,
@@ -312,6 +330,10 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
         tabs.push(BLOCK);
     }
     let names: Vec<&str> = tabs.iter().map(|i| crate::i18n::t(super::modes::tab_name(mode, *i))).collect();
+    // A saved session can name a tab no offered mode has.
+    if !tabs.contains(&app.ui.ribbon_tab) {
+        app.ui.ribbon_tab = tabs.first().copied().unwrap_or_default();
+    }
     let selected = tabs.iter().position(|i| *i == app.ui.ribbon_tab);
     if let Some(i) = eng::ribbon_tabs(ui, &look, &names, selected, |_| {}).and_then(|i| tabs.get(i)) {
         app.ui.ribbon_tab = *i;
@@ -326,7 +348,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) -> Option<&'static str> {
     let groups: Vec<(&'static str, Vec<Slot>)> = groups(shown.ui.ribbon_tab)
         .into_iter()
         .map(|g| {
-            let tools: Vec<&Tool> = g.tools.into_iter().filter(|t| !hidden.iter().any(|h| h == t.1)).collect();
+            let tools: Vec<&Tool> = g.tools.into_iter().filter(|t| !waiting().contains(t.1) && !hidden.iter().any(|h| h == t.1)).collect();
             (g.name, ribbon_more::slots(&tools))
         })
         .filter(|(_, slots)| !slots.is_empty())

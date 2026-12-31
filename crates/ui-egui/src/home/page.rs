@@ -10,7 +10,7 @@ use serde_json::json;
 
 use super::{Thumbs, template_text};
 use crate::CadApp;
-use crate::chrome::modes::{self, MODES};
+use crate::chrome::modes;
 use crate::theme::ndl_color;
 
 /// How many recent drawings Home shows, each with its thumbnail.
@@ -123,8 +123,8 @@ fn app_icon(ctx: &Context, id: &str) -> Option<TextureId> {
 
 /// What was clicked.
 enum Go {
-    /// A new drawing in the mode at this index of [`MODES`].
-    New(usize),
+    /// A new drawing in the mode with this id.
+    New(&'static str),
     Sample,
     Template(&'static Builtin),
     Recent(usize),
@@ -232,8 +232,8 @@ fn starts(ui: &mut Ui, look: &Look, inches: &mut bool) -> Option<Go> {
             }
         }
     };
-    let arts: Vec<_> = MODES.iter().map(|m| m.icon).chain(["module-drawing"]).map(art).collect();
-    let words = MODES.iter().map(|m| (crate::i18n::t(m.name), crate::i18n::t(m.line)));
+    let arts: Vec<_> = modes::offered().iter().map(|m| m.icon).chain(["module-drawing"]).map(art).collect();
+    let words = modes::offered().iter().map(|m| (crate::i18n::t(m.name), crate::i18n::t(m.line)));
     let words = words.chain([(crate::tl!("Sample drawing"), crate::tl!("A bracket with its layouts"))]);
     let list: Vec<Start> = arts.iter().zip(words).map(|(art, (name, detail))| Start { art, name, detail }).collect();
     let mut units = None;
@@ -250,7 +250,7 @@ fn starts(ui: &mut Ui, look: &Look, inches: &mut bool) -> Option<Go> {
     if let Some(units) = units {
         *inches = units == "in";
     }
-    picked.map(|i| if i < MODES.len() { Go::New(i) } else { Go::Sample })
+    picked.map(|i| modes::offered().get(i).map_or(Go::Sample, |mode| Go::New(mode.id)))
 }
 
 /// The drawings opened last. Nothing at all before there is one: the page starts with what can be
@@ -352,7 +352,7 @@ mod tests {
 
     #[test]
     fn every_start_and_every_app_has_its_drawing() {
-        for name in MODES.iter().map(|m| m.icon).chain(["module-drawing"]) {
+        for name in modes::offered().iter().map(|m| m.icon).chain(["module-drawing"]) {
             assert!(icons::suite::get(name).is_some(), "{name}");
         }
         let ctx = Context::default();

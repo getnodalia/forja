@@ -181,7 +181,7 @@ fn aids_row(app: &mut CadApp, ui: &mut egui::Ui, r: Rect) -> f32 {
     icons::paint(&p, more.shrink(3.5), Icon::Gear, false);
     icons::describe_control(ui, &resp, "Drafting aids", None, false);
     let resp = resp.on_hover_text(crate::tl!("Drafting aids"));
-    menu::popup(egui::Popup::from_toggle_button_response(&resp), &look).show(|ui| {
+    list_popup(&resp, &look).show(|ui| {
         ui.set_min_width(menu::metric::MIN_WIDTH);
         for a in bar.iter().skip(shown).chain(&rest) {
             if menu::item(ui, &look, &menu::Item::new(crate::i18n::t(a.name)).checked(a.on)).clicked() {
@@ -207,6 +207,16 @@ fn aids_row(app: &mut CadApp, ui: &mut egui::Ui, r: Rect) -> f32 {
     } else {
         right
     }
+}
+
+/// How wide the lists of scales are: the longest imperial scale fits.
+pub(crate) const LIST_W: f32 = 168.0;
+
+/// The menu a value or button of the bar opens: over the bar's own island, one gap above it, with
+/// its right edge on the button's.
+pub(crate) fn list_popup<'a>(button: &'a egui::Response, look: &eng::Look) -> egui::Popup<'a> {
+    let above = (layout::STATUS_BAR - button.rect.height()).max(0.0) / 2.0 + nodalia_theme::component::WINDOW_GAP;
+    menu::popup(egui::Popup::from_toggle_button_response(button), look).align(egui::RectAlign::TOP_END).gap(above)
 }
 
 /// A value of the bar with the list it opens, ending at `right`: its text and an arrow.
@@ -322,7 +332,7 @@ fn layout_tabs(app: &mut CadApp, ui: &mut egui::Ui, r: Rect, right: f32) -> f32 
     });
     let look = eng::Look::new(crate::theme::ndl_palette());
     for button in [Some(list), more].into_iter().flatten() {
-        menu::popup(egui::Popup::from_toggle_button_response(&button), &look).show(|ui| {
+        list_popup(&button, &look).align(egui::RectAlign::TOP_START).show(|ui| {
             ui.set_min_width(menu::metric::MIN_WIDTH);
             egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                 for (i, name) in tabs.iter().enumerate() {

@@ -386,6 +386,7 @@ pub fn show(app: &mut crate::CadApp, ui: &mut egui::Ui) {
     let under = ui.painter().add(egui::Shape::Noop);
     let mut output = area.show_content(ui, &workspace.layout, &style, &mut Panels { app, bodies: &mut bodies, docked });
     ui.painter().set(under, islands(ui, &bodies, floor, style.tab_height, style.column_bar_height, t.panel));
+    rest_fold_arrows(ui, &workspace.layout, &bodies, floor, t.panel);
     underline_active_tabs(ui, &workspace.layout, &bodies, t.accent);
     headers(app, ui, &bodies, floor, style.tab_height);
     // Keys typed in a floating panel's own OS window run the main window's shortcuts and
@@ -497,6 +498,32 @@ fn column_top(groups: &[(Panel, egui::Rect)], panel: Panel, island: egui::Rect, 
 
 /// The height of the bar above a dock column, which moves and collapses it.
 const COLUMN_BAR: f32 = 10.0;
+
+/// How far around the top of a column the pointer brings its fold arrow out.
+const FOLD_REACH: f32 = 24.0;
+
+/// The arrow that folds a column to icons sits in the island's rounded corner, so it shows only
+/// while the pointer is by the column's top or the arrow has the keyboard: at rest the island's own
+/// surface goes over it. It keeps its place and its click either way.
+fn rest_fold_arrows(ui: &egui::Ui, layout: &Layout<Panel>, bodies: &[(Panel, egui::LayerId, egui::Rect)], floor: f32, fill: egui::Color32) {
+    let area = egui::Id::unique("forja-docking");
+    let pointer = ui.input(|i| i.pointer.hover_pos());
+    for panel in [Side::Start, Side::End].into_iter().flat_map(|side| dock_groups(layout, side)).flatten().flatten() {
+        let Some(arrow) = ui.ctx().read_response(area.with(("column-collapse", Some(panel)))) else { continue };
+        // An open column has a body under its arrow; a folded one is all arrow and icons.
+        let Some((_, _, body)) = bodies.iter().find(|(p, layer, b)| {
+            *layer == ui.layer_id() && *p != Panel::Canvas && b.x_range().contains(arrow.rect.center().x) && b.min.y > arrow.rect.min.y
+        }) else {
+            continue;
+        };
+        let top = egui::Rect::from_min_max(egui::pos2(body.min.x, arrow.rect.min.y), egui::pos2(body.max.x, arrow.rect.max.y + FOLD_REACH));
+        if arrow.has_focus() || pointer.is_some_and(|at| top.contains(at)) {
+            continue;
+        }
+        let island = egui::Rect::from_min_max(top.min, above_gap(*body, floor).max);
+        ui.painter().with_clip_rect(arrow.rect).rect_filled(island, nodalia_theme::component::PANEL_RADIUS, fill);
+    }
+}
 
 /// The rule under each docked panel's title, and the panel's own buttons at the title's right end.
 fn headers(app: &mut crate::CadApp, ui: &mut egui::Ui, bodies: &[(Panel, egui::LayerId, egui::Rect)], floor: f32, tab_height: f32) {

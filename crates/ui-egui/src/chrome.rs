@@ -62,11 +62,11 @@ pub fn toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
         let look = eng::Look::new(crate::theme::ndl_palette());
         let entries = modes::entries();
         let current = modes::current(&app.ui).id;
-        let selected = modes::MODES.iter().position(|m| m.id == current).unwrap_or_default();
+        let selected = modes::offered().iter().position(|m| m.id == current).unwrap_or_default();
         let at = Rect::from_min_size(row.min, vec2(mode::WIDTH, row.height()));
         let selector = mode::Selector { label: crate::i18n::t("Mode"), modes: &entries, selected };
-        if let Some(i) = mode::island(ui, &look, at, &selector) {
-            modes::open(&mut app.ui, i);
+        if let Some(i) = mode::island(ui, &look, at, &selector).and_then(|i| modes::offered().get(i)) {
+            modes::open(&mut app.ui, i.id);
         }
         let mut picked = None;
         let row = row.with_min_x(at.right() + GAP);

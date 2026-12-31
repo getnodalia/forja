@@ -3283,7 +3283,7 @@ dependencies = [
 [[package]]
 name = "nodalia-arco"
 version = "1.320.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
 
 [[package]]
 name = "nodalia-arco"
@@ -3296,7 +3296,7 @@ dependencies = [
 [[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
 dependencies = [
  "egui",
  "getrandom 0.4.3",
@@ -3505,7 +3505,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
 dependencies = [
  "security-framework",
 ]
@@ -3527,7 +3527,7 @@ dependencies = [
 [[package]]
 name = "nodalia-suite"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
 dependencies = [
  "serde",
  "serde_json",
@@ -3549,10 +3549,10 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339#22e98e9019d254b574320d0f773b91bceec74339"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
 dependencies = [
  "egui",
- "nodalia-arco 1.320.0 (git+https://github.com/getnodalia/nodalia-design?rev=22e98e9019d254b574320d0f773b91bceec74339)",
+ "nodalia-arco 1.320.0 (git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772)",
 ]
 
 [[package]]

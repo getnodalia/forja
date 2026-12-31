@@ -23,8 +23,8 @@ pub fn status(app: &mut CadApp, ui: &mut egui::Ui, right: f32, cy: f32) -> f32 {
     let mut pick: Option<String> = None;
     let mut edit = false;
     let look = crate::menus::look();
-    menu::popup(egui::Popup::from_toggle_button_response(&resp), &look).show(|ui| {
-        ui.set_min_width(menu::metric::MIN_WIDTH);
+    super::status::list_popup(&resp, &look).show(|ui| {
+        ui.set_width(super::status::LIST_W);
         egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
             for n in &names {
                 if menu::item(ui, &look, &menu::Item::new(n).checked(n.eq_ignore_ascii_case(&current))).clicked() {

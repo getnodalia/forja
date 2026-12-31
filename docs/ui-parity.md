@@ -169,7 +169,7 @@ dimensions are edited).
 | Status bar toggles | ~25 | most toggles: the common ones by name, the rest in a menu; Annotation Visibility and Workspace do nothing |
 | ViewCube | interactive 3D | clickable for 2D (Top/Home → extents); dragging does nothing (#7) |
 | Navigation bar, SteeringWheels | yes | no |
-| Workspaces | Drafting & Annotation, 3D Modeling | four fixed modes (Drawing, 3D modelling, Building, Civil works) that change the ribbon; no named workspaces of the person's own |
+| Workspaces | Drafting & Annotation, 3D Modeling | three fixed modes (Drawing, Building, Civil works) that change the ribbon; 3D modelling stays hidden until the engine has its commands; no named workspaces of the person's own |
 | Browser panel layout storage | not applicable | Versioned, validated panel placement and visibility saved through the browser host; floating palettes remain embedded. Requires available browser storage and a completed host save; named workspaces and drawing persistence are separate. |
 | Options / Preferences dialog | many tabs | yes: nine pages with pictures and live samples of the drawing area (0.19.0; looked at in light and dark on Linux, not compared with AutoCAD side by side); in the engineering suite's shared Preferences window since 2026-12-31; no named profiles |
 | Customisation (CUI, aliases editor, tool palettes) | yes | Command Aliases dialog (ALIASEDIT, #1381); no CUI or tool palettes |

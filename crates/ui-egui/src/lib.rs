@@ -790,8 +790,8 @@ impl CadApp {
         if let Some(stamp) = v.get("plotStamp").and_then(|p| serde_json::from_value::<forja_doc::PlotStamp>(p.clone()).ok()) {
             self.session.settings.plot_stamp = stamp.sane();
         }
-        if let Some(at) = v.get("mode").and_then(Value::as_str).and_then(|id| chrome::modes::MODES.iter().position(|m| m.id == id)) {
-            chrome::modes::open(&mut self.ui, at);
+        if let Some(id) = v.get("mode").and_then(Value::as_str) {
+            chrome::modes::open(&mut self.ui, id);
         }
         if let Some(b) = v.get("startOnHome").and_then(Value::as_bool) {
             self.ui.start_on_home = b;
