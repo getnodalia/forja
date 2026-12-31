@@ -840,6 +840,20 @@ pub fn open_ground(app: &mut CadApp, ctx: &egui::Context, ground: Rect) {
     app.canvas.ground = Some(ground);
 }
 
+/// A click while the Dynamic Input options menu is open: on a keyword it picks it, and says so;
+/// anywhere else it closes the menu.
+fn click_options_menu(app: &mut CadApp, hover_pos: Option<Pos2>) -> bool {
+    if app.cmd.options.is_none() {
+        return false;
+    }
+    let Some(keyword) = hover_pos.and_then(|h| app.cmd.option_at(h)) else {
+        app.cmd.options = None;
+        return false;
+    };
+    crate::cmdline::pick_option(app, keyword);
+    true
+}
+
 /// Draw the drawing area and handle its input (zoom and pan, picking, the crosshair) for this
 /// frame.
 ///
@@ -928,17 +942,7 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
 
     let (raw_world, dyn_frame) = update_canvas_cursor(app, ui, &xf, inside, hover_pos);
 
-    // A click on the Dynamic Input options menu picks the keyword; elsewhere it closes the menu.
-    let mut picked = false;
-    if pressed_primary && app.cmd.options.is_some() {
-        match hover_pos.and_then(|h| app.cmd.option_at(h)) {
-            Some(k) => {
-                crate::cmdline::pick_option(app, k);
-                picked = true;
-            }
-            None => app.cmd.options = None,
-        }
-    }
+    let picked = pressed_primary && click_options_menu(app, hover_pos);
     // A double-click with no command running (on a layout viewport, say) leaves no selection
     // window behind; while a command asks for points, every click still counts (#815).
     let idle_dbl = dbl_primary && app.session.running.is_none();
