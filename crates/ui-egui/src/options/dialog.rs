@@ -9,7 +9,7 @@
 
 mod pictures;
 
-use egui::{Color32, DragValue, RichText, Stroke, Ui, vec2};
+use egui::{Color32, DragValue, Ui, vec2};
 use serde_json::{Map, Value, json};
 
 use super::{CommandClick, IdleClick};
@@ -84,16 +84,14 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
     let look = crate::menus::look();
     let room = ctx.content_rect().size();
     // One size for every page: only a small window makes it smaller.
-    let width = (room.x - 80.0).clamp(560.0, 940.0);
-    let height = (room.y - 210.0).clamp(280.0, 600.0);
-    let frame = nodalia_theme::engineering::island(&look)
-        .inner_margin(16)
-        .stroke(Stroke::new(1.0, nodalia_theme::for_egui::color(look.palette.border_subtle)));
-    let heading = nodalia_theme::engineering::about_look(&look);
-    let response = crate::modal::instant(ctx, egui::Id::unique("cc_options")).frame(frame).show(ctx, |ui| {
-        ui.set_width(width.min(room.x - 40.0));
-        close = nodalia_theme::about::heading(ui, &heading, crate::tl!("Options"), egui::Id::NULL.with("forja.options.close")).closed;
-        ui.add_space(6.0);
+    let words = prefs::Window {
+        title: crate::tl!("Preferences"),
+        note: crate::tl!("Changes apply at once and are kept for next time."),
+        reset: "",
+        close_id: egui::Id::NULL.with("forja.options.close"),
+        size: vec2((room.x - 60.0).clamp(520.0, 1020.0), (room.y - 60.0).clamp(280.0, 720.0)),
+    };
+    let response = crate::modal::instant(ctx, egui::Id::unique("cc_options")).frame(prefs::frame(&look)).show(ctx, |ui| {
         let pages: Vec<prefs::Page> =
             TABS.iter().map(|(id, label, icon)| prefs::Page::new(id, crate::i18n::t(label), group(id)).icon(icon).about(about(id))).collect();
         let mut state = ui.data(|d| d.get_temp::<prefs::State>(egui::Id::NULL.with("forja_options_state"))).unwrap_or_default();
@@ -102,27 +100,24 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
         }
         let before = state.page.clone();
         let labels = prefs::Labels { search: crate::tl!("Search settings"), no_match: crate::tl!("No setting matches") };
-        ui.allocate_ui(vec2(ui.available_width(), height), |ui| {
-            prefs::show(ui, &look, &pages, &mut state, &labels, |ui, cx, id| match id {
-                "preferences" => page.preferences(ui, cx),
-                "mouse" => page.mouse(ui, cx),
-                "profiles" => page.profiles(ui, cx),
-                "canvas" => page.canvas(ui, cx),
-                "drafting" => page.drafting(ui, cx),
-                "selection" => page.selection(ui, cx),
-                "effects" => page.effects(ui, cx),
-                "files" => page.files(ui, cx),
-                #[cfg(not(target_arch = "wasm32"))]
-                "assistant" => crate::assistant::preferences(assistant.as_mut(), ui, cx),
-                _ => page.display(ui, cx),
-            });
-        });
+        close = prefs::window(ui, &look, &words, &pages, &mut state, &labels, |ui, cx, id| match id {
+            "preferences" => page.preferences(ui, cx),
+            "mouse" => page.mouse(ui, cx),
+            "profiles" => page.profiles(ui, cx),
+            "canvas" => page.canvas(ui, cx),
+            "drafting" => page.drafting(ui, cx),
+            "selection" => page.selection(ui, cx),
+            "effects" => page.effects(ui, cx),
+            "files" => page.files(ui, cx),
+            #[cfg(not(target_arch = "wasm32"))]
+            "assistant" => crate::assistant::preferences(assistant.as_mut(), ui, cx),
+            _ => page.display(ui, cx),
+        })
+        .closed;
         if state.page != before {
             next_tab = TABS.iter().find(|(id, ..)| *id == state.page).map(|(id, ..)| *id);
         }
         ui.data_mut(|d| d.insert_temp(egui::Id::NULL.with("forja_options_state"), state));
-        ui.add_space(6.0);
-        ui.label(RichText::new(crate::tl!("Changes apply at once and are kept for next time.")).small().color(Tokens::get().text_faint));
     });
     let Page { changes, toggles, start, .. } = page;
     #[cfg(not(target_arch = "wasm32"))]

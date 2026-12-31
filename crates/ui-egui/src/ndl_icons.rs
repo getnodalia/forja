@@ -1,7 +1,7 @@
 //! Forja draws its icons from Nodalia Design's icon set ([`nodalia_theme::icons`]), so a
-//! concept has the same icon in every Nodalia app. The generic interface icons (files, edit,
-//! view, navigation, chevrons) use NDL's bold style in one ink; the CAD tools use the regular,
-//! thinner stroke, with the geometry a tool creates in the accent colour.
+//! concept has the same icon in every Nodalia app. The interface (files, edit, view, navigation,
+//! the status bar, layer states) uses the suite's system icons; the CAD tools use the drafting
+//! ones, or the regular, thinner stroke with the geometry a tool creates in the accent colour.
 
 use egui::{Color32, Painter, Rect};
 use nodalia_theme::icons::{self as ndl, Style};
@@ -11,7 +11,7 @@ use crate::icons::Icon;
 /// How an icon is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    /// A generic interface icon: NDL's bold style, one ink.
+    /// An interface icon: the suite's system drawing.
     Interface,
     /// A CAD tool: NDL's regular stroke, the created geometry in the accent.
     Cad,
@@ -21,6 +21,8 @@ pub enum Kind {
 pub fn name(icon: Icon) -> (&'static str, Kind) {
     use Icon::*;
     let interface = match icon {
+        // Drawn by its own drafting icon; this is only what stands in for it.
+        Drafting(_) => "document",
         New => "new",
         Open => "open",
         Save => "save",
@@ -64,6 +66,27 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
         List => "list",
         Area => "area",
         Distance => "distance",
+        // The drawing aids of the status bar and the states of a layer or a viewport.
+        Bulb => "bulb",
+        BulbOff => "bulb-off",
+        Snowflake => "snowflake",
+        Grid => "grid",
+        Snap => "snap",
+        Ortho => "ortho",
+        Polar => "polar",
+        Osnap => "osnap",
+        OTrack => "o-track",
+        Lineweight => "lineweight",
+        Transparency => "transparency",
+        Isodraft => "isodraft",
+        DynInput => "dyn-input",
+        QuickProps => "quick-props",
+        Annotation => "annotation",
+        Workspace => "workspace",
+        Switcher => "switcher",
+        Lock => "lock",
+        Unlock => "unlock",
+        Sun => "sun",
         _ => "",
     };
     if !interface.is_empty() {
@@ -132,23 +155,6 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
         LayerMatch => "layer-match",
         MakeCurrent => "make-current",
         LayerPrev => "layer-prev",
-        Bulb => "bulb",
-        BulbOff => "bulb-off",
-        Snowflake => "snowflake",
-        Grid => "grid",
-        Snap => "snap",
-        Ortho => "ortho",
-        Polar => "polar",
-        Osnap => "osnap",
-        OTrack => "o-track",
-        Lineweight => "lineweight",
-        Transparency => "transparency",
-        Isodraft => "isodraft",
-        DynInput => "dyn-input",
-        QuickProps => "quick-props",
-        Annotation => "annotation",
-        Workspace => "workspace",
-        Switcher => "switcher",
         Constraint => "constraint",
         Coincident => "coincident",
         Parallel => "parallel",
@@ -173,10 +179,6 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
         MoveBottom => "move-bottom",
         TextStyle => "text-style",
         DimStyle => "dim-style",
-        // The state of a layer or a viewport reads next to the tools, so it is drawn like them.
-        Lock => "lock",
-        Unlock => "unlock",
-        Sun => "sun",
         // The 3D modelling tools: drawn in volume wherever there is room (`volumetric_name`),
         // with the nearest flat icon as the small fallback.
         Box => "cube",
@@ -204,6 +206,7 @@ pub fn name(icon: Icon) -> (&'static str, Kind) {
 pub fn drafting_name(icon: Icon) -> Option<&'static str> {
     use Icon::*;
     Some(match icon {
+        Drafting(name) => name,
         Line => "line",
         Polyline => "polyline",
         Circle => "circle",
@@ -374,7 +377,7 @@ pub fn paint_volumetric(p: &Painter, rect: Rect, icon: Icon, dim: bool) -> bool 
 }
 
 /// Paint `icon` into the square `rect`: a CAD icon in `ink` with its accented parts in `accent`, an
-/// interface one as the suite's coloured drawing (all `ink` when `accent` is the same colour). False when NDL has no such icon (nothing is painted).
+/// interface one as the system draws it, its node in `accent` (all `ink` when `accent` is the same colour). False when NDL has no such icon (nothing is painted).
 pub fn paint(p: &Painter, rect: Rect, icon: Icon, ink: Color32, accent: Color32) -> bool {
     let (_, kind) = name(icon);
     paint_kind(p, rect, icon, kind, ink, accent)
@@ -388,7 +391,7 @@ pub fn paint_kind(p: &Painter, rect: Rect, icon: Icon, kind: Kind, ink: Color32,
         return false;
     };
     match kind {
-        Kind::Interface => ndl::suite::paint_color_tool(p, rect, def, ink, accent),
+        Kind::Interface => ndl::suite::paint_tool(p, rect, def, ink, accent),
         Kind::Cad => {
             let style = Style { ink, accent: Some(accent), bold: false, stroke: Some(cad_stroke(rect.width())) };
             ndl::paint(p, rect, def, style)
@@ -452,10 +455,12 @@ mod tests {
     }
 
     #[test]
-    fn cad_tools_are_thin_and_two_tone_and_the_interface_is_bold() {
+    fn cad_tools_are_thin_and_two_tone_and_the_interface_draws_system_icons() {
         assert_eq!(name(Icon::Trim), ("trim", Kind::Cad));
         assert_eq!(name(Icon::Line), ("line", Kind::Cad));
-        assert_eq!(name(Icon::Save), ("save", Kind::Interface));
+        for (icon, drawn) in [(Icon::Save, "save"), (Icon::Osnap, "osnap"), (Icon::Snowflake, "snowflake"), (Icon::Lock, "lock")] {
+            assert_eq!(name(icon), (drawn, Kind::Interface));
+        }
         assert!(ndl::get("trim").is_some_and(|d| !d.accent.is_empty()));
         // The large Tool Sets buttons stay fine, unlike NDL's regular 1.75 stroke on the 24 grid.
         assert_eq!(cad_stroke(32.0), 1.4);

@@ -21,7 +21,7 @@ fn dragged_objects_keep_their_transparency() {
     let h = d.add(&forja_doc::Space::Model, common, forja_doc::EntityKind::Line(line)).unwrap();
     let drag = forja_engine::Drag { handles: vec![h], matrix: forja_geom::Mat3::IDENTITY, extra: Vec::new(), clipboard: false };
     let rect = Rect::from_min_size(Pos2::ZERO, vec2(200.0, 100.0));
-    let xf = Xf { rect, center: Vec2::new(5.0, 0.0), scale: 10.0, twist: 0.0 };
+    let xf = Xf { rect, clip: rect, center: Vec2::new(5.0, 0.0), scale: 10.0, twist: 0.0 };
     let painter = egui::Painter::new(egui::Context::default(), egui::LayerId::background(), rect);
     // One canvas across the toggle: the cached drag mesh must be rebuilt.
     let mut c = CanvasState::default();
@@ -217,7 +217,8 @@ fn dynamic_input_distance_follows_the_drawing_units() {
     painted_text(&mut app, &ctx, pos2(700.0, 450.0));
     app.session.cmdline("line").unwrap();
     app.session.input(Input::Point(Vec2::ZERO)).unwrap();
-    let at = app.canvas.xf.unwrap().to_screen(Vec2::ZERO) + vec2(130.0, -70.0);
+    // Above the command line, which covers the bottom of the drawing.
+    let at = app.canvas.xf.unwrap().to_screen(Vec2::ZERO) + vec2(130.0, -270.0);
     painted_text(&mut app, &ctx, at);
     let text = painted_text(&mut app, &ctx, at);
     let c = app.canvas.cursor.unwrap();
@@ -228,7 +229,7 @@ fn dynamic_input_distance_follows_the_drawing_units() {
     // Without the value boxes (a window corner pending) the tooltip shows the distance too.
     app.session.pending_window = Some(forja_engine::PendingWindow { corner: Vec2::ZERO, during_command: true });
     let text = painted_text(&mut app, &ctx, at);
-    assert!(text.contains(&format!("   {}  <", arch(c.len()))), "no {} in:\n{text}", arch(c.len()));
+    assert!(text.contains(&format!("{}  <", arch(c.len()))), "no {} in:\n{text}", arch(c.len()));
 }
 
 /// A hot grip whose object was hidden since (HIDEOBJECTS, a layer turned off) is no longer
@@ -305,7 +306,7 @@ fn clicking_a_hot_grip_leaves_out_objects_the_viewport_does_not_draw() {
 fn the_cursor_finds_no_grip_of_an_object_the_viewport_does_not_draw() {
     let (mut app, shown, hidden, a, b) = lines_in_two_viewports();
     let rect = Rect::from_min_size(Pos2::ZERO, vec2(400.0, 300.0));
-    let xf = Xf { rect, center: Vec2::new(50.0, 15.0), scale: 2.0, twist: 0.0 };
+    let xf = Xf { rect, clip: rect, center: Vec2::new(50.0, 15.0), scale: 2.0, twist: 0.0 };
     // The start of each line, where its first grip is.
     let (on_shown, on_hidden) = (Some(xf.to_screen(Vec2::new(0.0, 0.0))), Some(xf.to_screen(Vec2::new(0.0, 30.0))));
     app.session.execute("mspace", &serde_json::json!({ "handle": a })).unwrap();

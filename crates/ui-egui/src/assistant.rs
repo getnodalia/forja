@@ -185,11 +185,13 @@ pub fn panel(app: &mut CadApp, ui: &mut egui::Ui) {
 /// The Assistant page of the Options dialog.
 pub fn preferences(assistant: Option<&mut Assistant>, ui: &mut egui::Ui, cx: &nodalia_theme::engineering::preferences::Cx) {
     let words = format!("{} {}", crate::tl!("AI provider, model and API key"), crate::tl!("Your own agents over MCP"));
-    cx.block(ui, &words, |ui| match assistant {
-        Some(a) => nodalia_assistant::ui::preferences_page(ui, &look(), a, "Forja"),
-        None => {
-            ui.label(crate::tl!("The assistant is not available here."));
-        }
+    cx.section(ui, crate::tl!("Assistant"), |ui| {
+        cx.block(ui, &words, |ui| match assistant {
+            Some(a) => nodalia_assistant::ui::preferences_page(ui, &look(), a, "Forja"),
+            None => {
+                ui.label(crate::tl!("The assistant is not available here."));
+            }
+        });
     });
 }
 

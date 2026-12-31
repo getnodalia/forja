@@ -50,6 +50,8 @@ fn blockspalette_opens_the_palette_and_lists_the_blocks() {
 #[test]
 fn json_blockspalette_lists_and_never_opens_the_palette() {
     let mut app = drawing();
+    // The palette is part of the default arrangement; closed, a programmatic call leaves it so.
+    app.run("ui.dock", json!({ "operation": "close", "panel": "blocks" })).unwrap();
     app.run("insert", json!({ "name": "Door", "at": [5, 5] })).unwrap();
     let r = app.run("blockspalette", json!({})).unwrap();
     assert_eq!(
@@ -93,6 +95,7 @@ fn options_are_off_while_placing_and_the_block_is_placed_again_until_cancelled()
     app.cmdline("BLOCKSPALETTE");
     app.ui.in_window_menu = false;
     let mut h = harness(app);
+    unfold_options(&mut h);
     let inserts = |h: &Harness<'static, CadApp>| {
         h.state().session.doc().unwrap().model.iter().filter(|e| matches!(e.kind, forja_engine::doc::EntityKind::Insert(_))).count()
     };
@@ -395,6 +398,7 @@ fn repeat_placement_goes_on_when_the_block_is_placed_exploded() {
     app.cmdline("BLOCKSPALETTE");
     app.ui.in_window_menu = false;
     let mut h = harness(app);
+    unfold_options(&mut h);
     let count = |h: &Harness<'static, CadApp>, refs: bool| {
         h.state().session.doc().unwrap().model.iter().filter(|e| matches!(e.kind, forja_engine::doc::EntityKind::Insert(_)) == refs).count()
     };
@@ -465,6 +469,16 @@ fn repeat_placement_does_not_carry_over_to_another_drawing() {
     assert_eq!(h.state().session.prompt_text(), "Command:", "nothing is attached in the other drawing");
 }
 
+/// Show the insertion options, folded until asked for in the palette's own menu. The ribbon's
+/// View tab has the same name and is above it.
+fn unfold_options(h: &mut Harness<'static, CadApp>) {
+    let menus = h.query_all_by_role_and_label(egui::accesskit::Role::Button, "View");
+    menus.max_by(|a, b| a.rect().top().total_cmp(&b.rect().top())).expect("the palette's menu").click();
+    h.run_steps(3);
+    h.get_by_label("Options").click();
+    h.run_steps(3);
+}
+
 /// How many INSERT references model space holds.
 fn references(app: &CadApp) -> usize {
     app.session.doc().unwrap().model.iter().filter(|e| matches!(e.kind, forja_engine::doc::EntityKind::Insert(_))).count()
@@ -483,6 +497,7 @@ fn open_palette(mut app: CadApp) -> Harness<'static, CadApp> {
 #[test]
 fn escape_while_placing_places_nothing_and_frees_the_options() {
     let mut h = open_palette(drawing());
+    unfold_options(&mut h);
     h.get_by_label("Door").click();
     h.run_steps(3);
     assert!(h.state().session.prompt_text().starts_with("INSERT"));
@@ -499,6 +514,7 @@ fn escape_while_placing_places_nothing_and_frees_the_options() {
 #[test]
 fn a_placed_block_is_one_undo_step() {
     let mut h = open_palette(drawing());
+    unfold_options(&mut h);
     // Repeat off, so one click places one block.
     h.get_by_label("Repeat Placement").click();
     h.run_steps(2);

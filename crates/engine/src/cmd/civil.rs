@@ -17,6 +17,7 @@ use super::{CommandSpec, bad, f64_or, f64_req, point_req, str_param};
 use crate::{EngineError, Result, Session};
 
 mod align;
+mod ask;
 mod corridor;
 mod landxml;
 mod pipes;

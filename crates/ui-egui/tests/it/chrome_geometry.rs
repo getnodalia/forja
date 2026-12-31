@@ -56,7 +56,7 @@ fn check_status_labels_case(width: f32, height: f32, scale: f32, message: bool, 
     for shape in &h.output().shapes {
         visible_text(&shape.shape, shape.clip_rect, &mut texts);
     }
-    texts.retain(|(_, rect)| rect.center().y > height - 26.0);
+    texts.retain(|(_, rect)| rect.center().y > height - 44.0);
     // The current tab is always drawn; the others move to the layout list when the bar is narrow.
     assert!(texts.iter().any(|(text, _)| text == "Model"));
     if width >= 1200.0 {
@@ -129,7 +129,7 @@ fn layout_tabs_and_add_button_work_with_toolsets_shown_or_hidden() {
         assert_eq!(h.state().session.state().unwrap().space, forja_engine::doc::Space::Model);
         // There are two add buttons; exercise the one between Model and the paper-layout tabs.
         let model = h.get_by_role_and_label(egui::accesskit::Role::Tab, "Model").rect();
-        h.get_all_by_label("New layout").find(|node| node.rect().left() > model.right()).unwrap().click();
+        h.get_all_by_label("New layout").find(|node| node.rect().left() >= model.right() - 0.5).unwrap().click();
         h.run_steps(3);
         assert_eq!(h.state().session.state().unwrap().space, forja_engine::doc::Space::Paper("Layout3".into()));
         assert_eq!(h.state().session.doc().unwrap().layouts.len(), 3);
@@ -167,7 +167,8 @@ fn flat_rects(shape: &Shape, out: &mut Vec<egui::epaint::RectShape>) {
     }
 }
 
-/// The ribbon sits in a rounded island inset 8 px from the window frame, and holds the tabs.
+/// The ribbon sits in a rounded island between the mode selector and the window's edge, and holds
+/// the tabs.
 #[test]
 fn the_ribbon_is_drawn_inside_a_rounded_island_at_every_window_width() {
     for width in [1280.0_f32, 900.0] {
@@ -179,19 +180,23 @@ fn the_ribbon_is_drawn_inside_a_rounded_island_at_every_window_width() {
         let island = rects.iter().find(|r| {
             let rect = r.rect;
             r.corner_radius.nw > 0
-                && (rect.min.x - 16.0).abs() < 1.0
-                && (rect.width() - (width - 32.0)).abs() < 2.0
+                && (width - rect.max.x - 16.0).abs() < 1.0
+                && rect.min.x > 48.0
+                && rect.width() > width * 0.7
                 && rect.height() > 60.0
                 && rect.height() < 160.0
         });
-        let island = island.unwrap_or_else(|| panic!("no rounded ribbon island at width {width}"));
+        let island = island.unwrap_or_else(|| {
+            let near: Vec<Rect> = rects.iter().map(|r| r.rect).filter(|r| r.height() > 60.0 && r.width() > 300.0).collect();
+            panic!("no rounded ribbon island at width {width}: {near:?}")
+        });
         let home = h.get_by_label("Home").rect();
         assert!(island.rect.contains_rect(home), "the Home tab {home:?} is outside the island {:?}", island.rect);
         assert!(island.rect.min.y > 36.0, "the island overlaps the title bar: {:?}", island.rect);
     }
 }
 
-/// Stacked side islands (Layers over Properties) stand apart by the same gap as the columns,
+/// Stacked side islands (Layers over Blocks) stand apart by the same gap as the columns,
 /// and no panel content is painted into that gap.
 #[test]
 fn stacked_side_islands_keep_a_gap_between_them() {
@@ -203,12 +208,20 @@ fn stacked_side_islands_keep_a_gap_between_them() {
         for shape in &h.output().shapes {
             flat_rects(&shape.shape, &mut islands);
         }
-        islands
-            .retain(|r| r.corner_radius.nw > 0 && r.fill.a() > 0 && r.rect.min.x > width - 340.0 && r.rect.width() > 250.0 && r.rect.height() > 80.0);
+        let layers = h.get_by_role_and_label(egui::accesskit::Role::Tab, "Layers").rect();
+        let (column, below) = (egui::Rangef::new(layers.left(), layers.left() + 260.0), layers.top() - 40.0);
+        islands.retain(|r| {
+            r.corner_radius.nw > 0
+                && r.fill.a() > 0
+                && column.contains(r.rect.center().x)
+                && r.rect.width() > 250.0
+                && r.rect.height() > 80.0
+                && r.rect.min.y > below
+        });
         let mut islands: Vec<Rect> = islands.iter().map(|r| r.rect).collect();
         islands.sort_by(|a, b| a.min.y.total_cmp(&b.min.y));
         islands.dedup_by(|a, b| (a.min.y - b.min.y).abs() < 1.0);
-        assert!(islands.len() >= 2, "expected Layers and Properties islands at {height}: {islands:?}");
+        assert!(islands.len() >= 2, "expected Layers and Blocks islands at {height}: {islands:?}");
         let mut texts = Vec::new();
         for shape in &h.output().shapes {
             visible_text(&shape.shape, shape.clip_rect, &mut texts);

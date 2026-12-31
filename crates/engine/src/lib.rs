@@ -145,6 +145,9 @@ pub struct Session {
     pub tracking: snap::tracking::Tracker,
     /// Viewport size in pixels (from the UI; used for zoom and pick apertures).
     pub viewport_px: (f64, f64),
+    /// What the interface draws over the viewport's edges (top, right, bottom, left, in pixels):
+    /// ZOOM fits drawings into the rest. Not used inside a layout viewport, which has none.
+    pub covered_px: [f64; 4],
     pub clipboard: Vec<Entity>,
     pub clipboard_base: Vec2,
     /// Text another program put on the system clipboard (from the UI), for PASTESPEC.
@@ -219,6 +222,7 @@ impl Session {
             compare: None,
             tracking: snap::tracking::Tracker::default(),
             viewport_px: (1200.0, 800.0),
+            covered_px: [0.0; 4],
             clipboard: Vec::new(),
             clipboard_base: Vec2::ZERO,
             clipboard_text: None,

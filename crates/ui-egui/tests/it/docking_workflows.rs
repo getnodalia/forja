@@ -89,7 +89,7 @@ fn frames(layout: &Layout<Panel>) -> Vec<Vec<Panel>> {
 }
 
 #[test]
-fn default_layout_is_tool_sets_left_and_the_palettes_right_in_dock_columns() {
+fn default_layout_is_tools_layers_and_blocks_left_and_properties_right() {
     use forja_ui_egui::docking::{PALETTES_WIDTH, TOOL_SETS_WIDTH, default_workspace, validate};
     let workspace = default_workspace();
     validate(&workspace).unwrap();
@@ -97,25 +97,24 @@ fn default_layout_is_tool_sets_left_and_the_palettes_right_in_dock_columns() {
     assert_eq!(frames(&workspace.layout), [[Panel::Canvas]]);
     let start = columns(&workspace.layout, Side::Start);
     let end = columns(&workspace.layout, Side::End);
-    assert_eq!(dock_panels(&workspace.layout, Side::Start), [[[Panel::ToolSets]]]);
-    assert_eq!(dock_panels(&workspace.layout, Side::End), [vec![vec![Panel::Layers], vec![Panel::Properties]]]);
-    assert_eq!((start[0].width, end[0].width), (TOOL_SETS_WIDTH, PALETTES_WIDTH));
+    assert_eq!(dock_panels(&workspace.layout, Side::Start), [vec![vec![Panel::ToolSets]], vec![vec![Panel::Layers], vec![Panel::Blocks]]]);
+    assert_eq!(dock_panels(&workspace.layout, Side::End), [[[Panel::Properties]]]);
+    assert_eq!((start[0].width, start[1].width, end[0].width), (TOOL_SETS_WIDTH, PALETTES_WIDTH, PALETTES_WIDTH));
     assert!(start.iter().chain(&end).all(|column| !column.iconic));
     assert!(start.iter().chain(&end).flat_map(|column| &column.groups).all(|group| group.height.is_none() && !group.minimized));
     assert!(!workspace.layout.contains(&Panel::QuickCalc) && !workspace.layout.contains(&Panel::ExternalRefs));
 
-    // Drawn: Tool Sets left of the drawing, Layers above Properties right of it, Layers at its
-    // own height and Properties taking the rest of the column.
+    // Drawn: Tool Sets, then Layers above Blocks, left of the drawing, and Properties right of it.
     let h = harness(None, 1280.0, 1.0);
     let drawing = h.state().canvas.rect.expect("the drawing view is drawn");
     let tools = hit(&h, Hit::Tab(Panel::ToolSets));
     let layers = hit(&h, Hit::Tab(Panel::Layers));
+    let blocks = hit(&h, Hit::Tab(Panel::Blocks));
     let properties = hit(&h, Hit::Tab(Panel::Properties));
-    assert!(tools.right() <= drawing.left() + 1.0, "{tools:?} {drawing:?}");
-    assert!(layers.left() >= drawing.right() - 1.0 && properties.left() >= drawing.right() - 1.0, "{layers:?} {properties:?} {drawing:?}");
+    assert!(tools.right() <= layers.left() + 1.0 && layers.right() <= drawing.left() + 1.0, "{tools:?} {layers:?} {drawing:?}");
+    assert!(properties.left() >= drawing.right() - 1.0, "{properties:?} {drawing:?}");
     let seam = hit(&h, Hit::Divider(Divider::Group(Panel::Layers)));
-    assert!((seam.center().y - layers.bottom() - 280.0).abs() < 8.0, "{layers:?} {seam:?}");
-    assert!(properties.top() > seam.top());
+    assert!(layers.bottom() < seam.top() + 1.0 && blocks.top() > seam.top(), "{layers:?} {seam:?} {blocks:?}");
 }
 
 #[test]
@@ -148,8 +147,8 @@ fn palette_icons_are_painted_in_code_and_shown_in_an_iconic_column() {
     h.run_steps(4);
     let drawing = h.state().canvas.rect.unwrap();
     let layers = hit(&h, Hit::Icon(Panel::Layers));
-    let properties = hit(&h, Hit::Icon(Panel::Properties));
-    assert!(layers.left() >= drawing.right() - 1.0 && layers.top() < properties.top(), "{layers:?} {properties:?}");
+    let blocks = hit(&h, Hit::Icon(Panel::Blocks));
+    assert!(layers.right() <= drawing.left() + 1.0 && layers.top() < blocks.top(), "{layers:?} {blocks:?}");
 }
 
 #[test]
@@ -231,7 +230,7 @@ fn docking_renders_default_float_and_redocked_at_normal_and_narrow_sizes() {
                 harness.run_steps(5);
                 harness.state().ui.docking.validate().unwrap();
                 let content = harness.state().ui.docking.layout.panels();
-                assert_eq!(content.len(), 4);
+                assert_eq!(content.len(), 5);
                 assert!(content.contains(&&Panel::Canvas));
                 if let Ok(directory) = std::env::var("FORJA_UI_DOCKING_DIR") {
                     std::fs::create_dir_all(&directory).unwrap();
@@ -253,7 +252,7 @@ fn automation_reaches_column_and_group_resizes_tab_reorder_and_minimize_through_
     act(&mut h, Action::ResizeGroup { panel: Panel::Layers, height: Some(160.0) });
     let layout = &h.state().ui.docking.layout;
     assert_eq!(columns(layout, Side::Start)[0].width, 280.0);
-    assert_eq!(columns(layout, Side::End)[0].groups[0].height, Some(160.0));
+    assert_eq!(columns(layout, Side::Start)[1].groups[0].height, Some(160.0));
     h.state_mut().run("ui.dock", json!({"operation":"move","panel":"layers","target":"properties","zone":"center","before":null})).unwrap();
     assert_eq!(dock_panels(&h.state().ui.docking.layout, Side::End), [[[Panel::Properties, Panel::Layers]]]);
     act(&mut h, Action::SetMinimized { panel: Panel::Layers, minimized: true });
@@ -266,7 +265,7 @@ fn automation_reaches_column_and_group_resizes_tab_reorder_and_minimize_through_
 fn group_divider_resizes_by_pointer_and_keyboard_without_changing_the_drawing() {
     let mut h = harness(None, 1280.0, 1.0);
     let drawing = h.state().session.doc().unwrap().clone();
-    let layers_height = |h: &Harness<'_, CadApp>| columns(&h.state().ui.docking.layout, Side::End)[0].groups[0].height;
+    let layers_height = |h: &Harness<'_, CadApp>| columns(&h.state().ui.docking.layout, Side::Start)[1].groups[0].height;
     let center = hit(&h, Hit::Divider(Divider::Group(Panel::Layers))).center();
     drag(&mut h, center, center + vec2(0.0, -45.0));
     let height = layers_height(&h).expect("the drag sets the Layers group's height");
@@ -360,7 +359,7 @@ fn window_menu_reopens_closed_and_new_palettes_in_their_dock_groups() {
     h.run_steps(3);
     menus::activate(h.state_mut(), "ui.panel.layers");
     h.run_steps(3);
-    assert_eq!(dock_panels(&h.state().ui.docking.layout, Side::End), [vec![vec![Panel::Layers], vec![Panel::Properties]]]);
+    assert_eq!(dock_panels(&h.state().ui.docking.layout, Side::Start)[1], [[Panel::Layers], [Panel::Blocks]]);
     // Tool Sets turned off and on in the Window menu comes back in the left dock at its width.
     menus::activate(h.state_mut(), "ui.toggle.toolsets");
     h.run_steps(3);
@@ -368,16 +367,18 @@ fn window_menu_reopens_closed_and_new_palettes_in_their_dock_groups() {
     menus::activate(h.state_mut(), "ui.toggle.toolsets");
     h.run_steps(3);
     let layout = &h.state().ui.docking.layout;
-    assert_eq!(dock_panels(layout, Side::Start), [[[Panel::ToolSets]]]);
+    assert_eq!(dock_panels(layout, Side::Start)[0], [[Panel::ToolSets]]);
     assert_eq!(columns(layout, Side::Start)[0].width, TOOL_SETS_WIDTH);
     // After Reset nothing has a recorded place: External References opens below Properties.
     h.state_mut().run("ui.dock.reset", json!({})).unwrap();
     h.state_mut().run("xref", serde_json::Value::Null).unwrap();
     h.run_steps(3);
-    assert_eq!(dock_panels(&h.state().ui.docking.layout, Side::End), [vec![vec![Panel::Layers], vec![Panel::Properties], vec![Panel::ExternalRefs]]]);
+    assert_eq!(dock_panels(&h.state().ui.docking.layout, Side::End), [[[Panel::Properties], [Panel::ExternalRefs]]]);
     // Tool Sets with no recorded place and no left dock makes one at its width.
     let mut workspace = forja_ui_egui::docking::default_workspace();
-    workspace.apply(nodalia_ui::docking::Action::Close { panel: Panel::ToolSets }, forja_ui_egui::docking::permissions).unwrap();
+    for panel in [Panel::ToolSets, Panel::Layers, Panel::Blocks] {
+        workspace.apply(nodalia_ui::docking::Action::Close { panel }, forja_ui_egui::docking::permissions).unwrap();
+    }
     workspace.hidden.clear();
     h.state_mut().ui.docking = workspace;
     h.state_mut().ui.show_toolsets = false;
@@ -455,7 +456,7 @@ fn properties_typed_in_rendered_command_line_reopens_and_selects_actual_workspac
     let drawing = h.state().session.doc().unwrap().clone();
     let tools = h.state().ui.docking.layout.location(&Panel::ToolSets).unwrap();
     type_command(&mut h, "PROPERTIES");
-    assert_eq!(dock_panels(&h.state().ui.docking.layout, Side::End), [vec![vec![Panel::Layers], vec![Panel::Properties]]]);
+    assert_eq!(dock_panels(&h.state().ui.docking.layout, Side::End), [[[Panel::Properties]]]);
     assert_eq!(h.state().ui.docking.layout.location(&Panel::ToolSets).unwrap(), tools);
 
     h.state_mut().run("ui.dock", json!({"operation":"float","panel":"layers","rect":[400,250,300,350]})).unwrap();
@@ -573,18 +574,21 @@ fn palettes_dock_only_in_the_left_and_right_columns() {
     let from = hit(&h, Hit::Tab(Panel::Layers)).center();
     drag(&mut h, from, egui::pos2(column.left() + 3.0, drawing.center().y));
     let layout = &h.state().ui.docking.layout;
-    assert_eq!(dock_panels(layout, Side::Start), [[[Panel::Layers]], [[Panel::ToolSets]]], "{:?}", layout.root);
+    assert_eq!(dock_panels(layout, Side::Start), [[[Panel::Layers]], [[Panel::ToolSets]], [[Panel::Blocks]]], "{:?}", layout.root);
     assert_eq!(frames(layout), [[Panel::Canvas]]);
     // Without a left dock, the left window edge makes one.
     h.state_mut().run("ui.dock.reset", json!({})).unwrap();
     h.state_mut().run("ui.toggle.toolsets", json!({"on": false})).unwrap();
+    for panel in ["layers", "blocks"] {
+        h.state_mut().run("ui.dock", json!({"operation": "close", "panel": panel})).unwrap();
+    }
     h.run_steps(4);
     assert!(columns(&h.state().ui.docking.layout, Side::Start).iter().all(|column| column.groups.is_empty()));
     let drawing = h.state().canvas.rect.unwrap();
-    let from = hit(&h, Hit::Tab(Panel::Layers)).center();
+    let from = hit(&h, Hit::Tab(Panel::Properties)).center();
     drag(&mut h, from, egui::pos2(drawing.left() + 3.0, drawing.center().y));
     let layout = &h.state().ui.docking.layout;
-    assert_eq!(dock_panels(layout, Side::Start), [[[Panel::Layers]]], "{:?}", layout.root);
+    assert_eq!(dock_panels(layout, Side::Start), [[[Panel::Properties]]], "{:?}", layout.root);
     assert_eq!(frames(layout), [[Panel::Canvas]]);
     assert_eq!(h.state().session.doc().unwrap(), &document);
 }

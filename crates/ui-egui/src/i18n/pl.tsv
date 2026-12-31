@@ -2148,3 +2148,123 @@ menu	Dimension	Wymiarowanie
 	Importing {name}...	Importowanie {name}...
 	Opening {name}...	Otwieranie {name}...
 	Saving {name}...	Zapisywanie {name}...
+	Annotate	Opisz
+	Drawing	Rysunek
+	Match	Dopasuj
+	Building	Budynek
+	Terrain	Teren
+	Roads	Drogi
+	Pipe Networks	Sieci rurociągów
+	3D Modeling	Modelowanie 3D
+	Civil Works	Roboty ziemne i drogowe
+	Survey	Geodezja
+	Quantities	Przedmiar
+	Exchange	Wymiana
+	Structure	Konstrukcja
+	More tools	Więcej narzędzi
+	Import IFC	Importuj IFC
+	Export IFC	Eksportuj IFC
+	Budget	Kosztorys
+	Takeoff	Zestawienie
+	Stations	Pikiety
+	Import Points	Importuj punkty
+	Import LandXML	Importuj LandXML
+	Export LandXML	Eksportuj LandXML
+	Create Surface	Utwórz powierzchnię
+	By Points	Z punktów
+	From Polyline	Z polilinii
+	Check	Sprawdź
+	Create Network	Utwórz sieć
+	Analyze	Analizuj
+	Size Pipes	Dobierz średnice
+	Profile View	Widok profilu
+	2D drafting and dimensions	Rysunek 2D i wymiarowanie
+	Solids and surfaces	Bryły i powierzchnie
+	Walls, slabs and takeoff	Ściany, stropy i przedmiar
+	Terrain, roads and pipes	Teren, drogi i rury
+	Drafting aids	Pomoce rysunkowe
+	GRID	SIATKA
+	SNAP	SKOK
+	ORTHO	ORTO
+	POLAR	BIEGUN
+	OSNAP	OBIEKT
+	OTRACK	ŚLEDZ
+	DYN	DYN
+	LWT	SZER
+	A profile needs at least two stations.	Profil wymaga co najmniej dwóch pikiet.
+	At least two points are needed.	Potrzebne są co najmniej dwa punkty.
+	Each station must be past the one before.	Każda pikieta musi leżeć za poprzednią.
+	Requires a number above zero.	Wymagana jest liczba większa od zera.
+	Requires a number that is zero or more.	Wymagana jest liczba nieujemna.
+	Requires a number.	Wymagana jest liczba.
+	Requires a point.	Wymagany jest punkt.
+	Select a pipe or structure of the network	Wybierz rurę lub studnię sieci
+	Select alignment	Wybierz trasę
+	Select the structure where the profile starts	Wybierz studnię, od której zaczyna się profil
+	Specify a point beside the alignment	Wskaż punkt obok trasy
+	Specify a point on the surface	Wskaż punkt na powierzchni
+	Specify area drained to each structure (ha)	Podaj powierzchnię odwadnianą do każdej studni (ha)
+	Specify contour interval	Podaj odstęp warstwic
+	Specify curve radius at the corners	Podaj promień łuku w wierzchołkach
+	Specify elevation at that station	Podaj rzędną na tej pikiecie
+	Specify first station	Podaj pierwszą pikietę
+	Specify full superelevation (%)	Podaj pełną przechyłkę (%)
+	Specify invert elevation at the start	Podaj rzędną dna na początku
+	Specify lane width	Podaj szerokość pasa ruchu
+	Specify maximum grade (%), 0 for none	Podaj największe pochylenie (%), 0 oznacza brak
+	Specify minimum curve radius, 0 for none	Podaj najmniejszy promień łuku, 0 oznacza brak
+	Specify next point of intersection	Wskaż następny wierzchołek trasy
+	Specify next station	Podaj następną pikietę
+	Specify next structure downstream	Wskaż następną studnię w dół sieci
+	Specify normal lane slope (%)	Podaj zwykłe pochylenie pasa (%)
+	Specify pipe diameter	Podaj średnicę rury
+	Specify pipe slope (%)	Podaj spadek rury (%)
+	Specify rainfall intensity (mm/h)	Podaj natężenie deszczu (mm/h)
+	Specify runoff length	Podaj długość rampy przechyłkowej
+	Specify shoulder width	Podaj szerokość pobocza
+	Specify side slope (horizontal for each 1 up)	Podaj nachylenie skarpy (poziomo na 1 w pionie)
+	Specify start of the alignment	Wskaż początek trasy
+	Specify station	Podaj pikietę
+	Specify station interval	Podaj odstęp pikiet
+	Specify the elevation to level the ground to	Podaj rzędną, do której wyrównać teren
+	Specify the first structure, upstream	Wskaż pierwszą studnię, w górze sieci
+	Specify vertical curve length there	Podaj długość łuku pionowego w tym miejscu
+	Specify where to draw the profile	Wskaż, gdzie narysować profil
+	Specify where to draw the sections	Wskaż, gdzie narysować przekroje
+	That is not a polyline or an alignment.	To nie jest polilinia ani trasa.
+	That is not a structure of a pipe network: pick one of its circles.	To nie jest studnia sieci: wybierz jeden z jej okręgów.
+	That is not part of a pipe network.	To nie jest część sieci rurociągów.
+	The alignment has no profile yet: define its elevations first.	Trasa nie ma jeszcze profilu: najpierw określ jej rzędne.
+	There is no pipe network in the drawing yet: create one first.	W rysunku nie ma jeszcze sieci rurociągów: najpierw ją utwórz.
+	There is no surface in the drawing yet: create one from its points first.	W rysunku nie ma jeszcze powierzchni: najpierw utwórz ją z punktów.
+	Too many points.	Za dużo punktów.
+	{} found, {} total	Znaleziono {}, łącznie {}
+	Surface of {} triangles from {} points.	Powierzchnia z {} trójkątów na podstawie {} punktów.
+	{} contour lines at {} levels.	{} warstwic na {} poziomach.
+	Elevation {}, slope {} %.	Rzędna {}, spadek {} %.
+	Elevation {}, grade {} %.	Rzędna {}, pochylenie {} %.
+	The point is outside the surface.	Punkt leży poza powierzchnią.
+	Cut {}, fill {}, net {} over an area of {}.	Wykop {}, nasyp {}, bilans {} na powierzchni {}.
+	Alignment of {}, ends at station {}+{}.	Trasa o długości {}, kończy się na pikiecie {}+{}.
+	Station {}+{}, offset {}.	Pikieta {}+{}, odsunięcie {}.
+	Profile with {} vertical curves.	Profil z {} łukami pionowymi.
+	Superelevation set for {} curves.	Przechyłka ustawiona na {} łukach.
+	{} sections. Cut {}, fill {}, net {}.	{} przekrojów. Wykop {}, nasyp {}, bilans {}.
+	{} sections do not reach the ground.	{} przekrojów nie sięga terenu.
+	{} section views.	{} widoków przekrojów.
+	The alignment meets the criteria.	Trasa spełnia kryteria.
+	curve radius {} is below the minimum {}	promień łuku {} jest mniejszy od minimum {}
+	grade {} % exceeds the maximum {} %	pochylenie {} % przekracza maksimum {} %
+	{} structures and {} pipes.	{} studni i {} rur.
+	flow {}, {} % of its capacity, velocity {}	przepływ {}, {} % przepustowości, prędkość {}
+	the design flow {} is more than the {} the pipe carries full	przepływ obliczeniowy {} przekracza {}, które rura prowadzi przy pełnym wypełnieniu
+	{} to {}	{} na {}
+	Every pipe already has the size it needs.	Każda rura ma już potrzebny rozmiar.
+	Profile through {} structures, {} long.	Profil przez {} studni, długość {}.
+	Good morning	Dzień dobry
+	Good afternoon	Dzień dobry
+	Good evening	Dobry wieczór
+	From the Engineering suite	Z pakietu Inżynieria
+	Today, {time}	Dzisiaj, {time}
+	Yesterday, {time}	Wczoraj, {time}
+	Start a drawing or pick up where you left off.	Zacznij rysunek albo wróć do miejsca, w którym przerwałeś.

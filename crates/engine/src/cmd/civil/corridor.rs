@@ -12,7 +12,7 @@ use serde_json::{Map, Value, json};
 
 use super::align::{alignment_of, handle_param, profile_of, store_with, super_of};
 use super::{
-    CommandSpec, MAX_INPUT, Result, SURFACE_LAYER, Session, add_on, bad, civil, format_station, layer_param, opt_f64, positive, tin_on_layer,
+    CommandSpec, MAX_INPUT, Result, SURFACE_LAYER, Session, add_on, ask, bad, civil, format_station, layer_param, opt_f64, positive, tin_on_layer,
 };
 use crate::cmd::{bool_or, str_param};
 
@@ -24,15 +24,19 @@ const MAX_VIEWS: usize = 400;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("corridor", "Create Corridor", run_corridor)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::CORRIDOR))))
             .menu(&["Civil", "Corridor", "Create Corridor"])
             .params("{handle?, profile?, assembly: {left?: [part…], right?: [part…], subs?: [part…] (both sides)}, surface?: existing ground layer (default C-TOPO-TIN, needed by a daylight part), from?, to?, step?: 20, groundStep?: 0.5, superelevation?: true, draw?: [\"features\",\"surface\"], layer?: C-ROAD (feature lines go on <layer>-<code>), surfaceLayer?: C-ROAD-TIN} → {sections, stations, cut, fill, net, incomplete, incompleteStations, daylight, volumes, featureLines, faces}; a part is {type:\"lane\"|\"shoulder\"|\"slope\", code?, width, slope?: -0.02, follow?} (slope: rise over run going outward; follow: take the superelevation), {type:\"step\", code?, dx?: 0, dz} (a kerb) or {type:\"daylight\", code?, cut?: 3, fill?: 3, maxWidth?: 100} (last)"),
         CommandSpec::new("superelevation", "Superelevation", run_super)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::SUPERELEVATION))))
             .menu(&["Civil", "Corridor", "Superelevation"])
             .params("{handle?, normal?: 0.02, full: 0.06, runoff?: (default the spiral length), tangentFraction?: 0.7, flatRadius?: no limit} → {entries, curves}: lane slopes along the alignment for every circular curve, stored on the alignment; or {handle?, table: [[station, left, right]…]}; or {handle?, clear: true}"),
         CommandSpec::new("corridorsections", "Section Views", run_views)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::CORRIDORSECTIONS))))
             .menu(&["Civil", "Corridor", "Section Views"])
             .params("{same inputs as CORRIDOR, stations?: [station…] (else every section, at most 400), origin?: [x,y] (default below the alignment), columns?: 4, hScale?: 1, vScale?: 1, gap?: 8, textHeight?, layer?: C-ROAD-SECT} → {views, handles}: ground and finished-grade lines, the centre line and cut and fill areas, one frame per station"),
         CommandSpec::new("designcheck", "Check Design Criteria", run_check)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::DESIGNCHECK))))
             .menu(&["Civil", "Alignment", "Check Design Criteria"])
             .params("{handle?, profile?, minRadius?, minSpiral?, minTangent?, maxGrade? (0.08 is 8 %), minKCrest?, minKSag?, minCurveLength?} → {ok, issues: [{kind, station, value, limit, message}]}: only the limits you give are checked")
             .noundo(),
@@ -146,7 +150,7 @@ fn options(cmd: &str, p: &Value) -> Result<Options> {
 
 // ---------- CORRIDOR ----------
 
-fn run_corridor(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_corridor(s: &mut Session, p: &Value) -> Result<Value> {
     let i = inputs("corridor", s, p)?;
     let c = build(&i.alignment, &i.profile, &i.assembly, i.sup.as_ref(), i.ground.as_ref(), &options("corridor", p)?)
         .map_err(|e| civil("corridor", e))?;
@@ -199,7 +203,7 @@ fn run_corridor(s: &mut Session, p: &Value) -> Result<Value> {
 
 // ---------- SUPERELEVATION ----------
 
-fn run_super(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_super(s: &mut Session, p: &Value) -> Result<Value> {
     let h = handle_param("superelevation", s, p)?;
     let (a, profiles) = alignment_of("superelevation", s, h)?;
     if bool_or(p, "clear", false) {
@@ -240,7 +244,7 @@ fn run_super(s: &mut Session, p: &Value) -> Result<Value> {
 
 // ---------- CORRIDORSECTIONS ----------
 
-fn run_views(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_views(s: &mut Session, p: &Value) -> Result<Value> {
     let i = inputs("corridorsections", s, p)?;
     let c = build(&i.alignment, &i.profile, &i.assembly, i.sup.as_ref(), i.ground.as_ref(), &options("corridorsections", p)?)
         .map_err(|e| civil("corridorsections", e))?;
@@ -350,7 +354,7 @@ fn limit(cmd: &str, p: &Value, key: &str) -> Result<Option<f64>> {
     }
 }
 
-fn run_check(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_check(s: &mut Session, p: &Value) -> Result<Value> {
     let h = handle_param("designcheck", s, p)?;
     let (a, profiles) = alignment_of("designcheck", s, h)?;
     let (min_radius, min_spiral, min_tangent) =

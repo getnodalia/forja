@@ -7,7 +7,7 @@ use forja_geom::{PolyVertex, Vec2, Vec3};
 use serde_json::{Value, json};
 
 use super::{
-    CommandSpec, EntityKind, Result, SURFACE_LAYER, Session, add_on, at_param, bad, civil, layer_param, opt_f64, points3_param, positive,
+    CommandSpec, EntityKind, Result, SURFACE_LAYER, Session, add_on, ask, at_param, bad, civil, layer_param, opt_f64, points3_param, positive,
     surface_param,
 };
 use crate::cmd::{bool_or, str_param};
@@ -18,18 +18,22 @@ const MAX_CONTOURS: usize = 200_000;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("surfcreate", "Create TIN Surface", run_create)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::SURFCREATE))))
             .menu(&["Civil", "Surface", "Create TIN Surface"])
             .alias(&["tin"])
             .params("{points?: [[x,y,z]…] (else the selected points, 3D polylines, 3D faces and polylines with elevation), breaklines?: [[[x,y,z]…]…], selectionAsBreaklines?: bool (the selected 3D polylines and polylines are breaklines), maxEdge?: drop triangles with a longer side, layer?: default C-TOPO-TIN} → {handles, triangles, points}: draws one 3D face per triangle"),
         CommandSpec::new("surfcontour", "Surface Contours", run_contour)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::SURFCONTOUR))))
             .menu(&["Civil", "Surface", "Contours"])
             .alias(&["contours"])
             .params("{surface?: layer of the surface's 3D faces (default C-TOPO-TIN), interval: > 0, base?: 0, majorEvery?: 5 (0: none), layer?: C-TOPO-CONT-MINR, majorLayer?: C-TOPO-CONT-MAJR} → {lines, levels, handles}: polylines at their elevation"),
         CommandSpec::new("surfelev", "Surface Elevation", run_elev)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::SURFELEV))))
             .menu(&["Civil", "Surface", "Elevation at Point"])
             .params("{surface?, at: [x,y]} → {elevation|null, slope, aspectDegrees}")
             .noundo(),
         CommandSpec::new("surfvolume", "Surface Volume", run_volume)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::SURFVOLUME))))
             .menu(&["Civil", "Surface", "Volume"])
             .params("{surface?: the existing ground, datum: elevation} or {surface?, design: layer of the design surface, cell: grid size > 0} → {cut, fill, net, area}")
             .noundo(),
@@ -63,7 +67,7 @@ fn breaklines_param(p: &Value) -> Result<Vec<Vec<Vec3>>> {
     list.iter().map(|l| points3_param("surfcreate", &json!({ "b": l }), "b").map(Option::unwrap_or_default)).collect()
 }
 
-fn run_create(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_create(s: &mut Session, p: &Value) -> Result<Value> {
     let layer = layer_param("surfcreate", p, "layer", SURFACE_LAYER)?;
     let given = points3_param("surfcreate", p, "points")?;
     let mut breaklines = breaklines_param(p)?;
@@ -87,7 +91,7 @@ fn run_create(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({ "handles": handles, "triangles": tin.triangles.len(), "points": tin.points.len(), "layer": layer }))
 }
 
-fn run_contour(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_contour(s: &mut Session, p: &Value) -> Result<Value> {
     let tin = surface_param("surfcontour", s, p, "surface")?;
     let interval = positive("surfcontour", p, "interval")?;
     let base = opt_f64(p, "base", 0.0);
@@ -111,7 +115,7 @@ fn run_contour(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({ "lines": lines.len(), "levels": lv.len(), "handles": handles }))
 }
 
-fn run_elev(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_elev(s: &mut Session, p: &Value) -> Result<Value> {
     let tin = surface_param("surfelev", s, p, "surface")?;
     let at: Vec2 = at_param("surfelev", p)?;
     match (tin.elevation(at), tin.slope_aspect(at)) {
@@ -122,7 +126,7 @@ fn run_elev(s: &mut Session, p: &Value) -> Result<Value> {
     }
 }
 
-fn run_volume(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_volume(s: &mut Session, p: &Value) -> Result<Value> {
     let ground = surface_param("surfvolume", s, p, "surface")?;
     let v = if let Some(design) = str_param(p, "design") {
         let layer = layer_param("surfvolume", &json!({ "design": design }), "design", design)?;

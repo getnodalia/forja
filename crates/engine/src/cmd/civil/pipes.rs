@@ -14,7 +14,7 @@ use forja_doc::{EntityKind, HAlign, Handle, LwPolyline, RawTag, Text, VAlign};
 use forja_geom::{PolyVertex, Vec2, Vec3};
 use serde_json::{Value, json};
 
-use super::{CommandSpec, Result, Session, add_on, bad, civil, layer_param};
+use super::{CommandSpec, Result, Session, add_on, ask, bad, civil, layer_param};
 use crate::cmd::helpers::{circle, line};
 use crate::cmd::{bool_or, f64_or, str_param};
 
@@ -28,15 +28,19 @@ const MAX_PARTS: usize = 100_000;
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("pipenet", "Create Pipe Network...", run_net)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::PIPENET))))
             .menu(&["Civil", "Pipe Network", "Create Pipe Network..."])
             .params("{name, structures: [{name, at: [x, y], rim?, sump?, diameter?, loss? (0.5), kind?, catchments?: [[area, c, tc]…], flow?}…], pipes: [{name, from, to, diameter | width + height, inv_up, inv_down, n? (0.013), material?}…], replace?: bool, layer?} → {network, structures, pipes}: structures are circles and pipes lines carrying their definition; `from` to `to` is the direction of flow"),
         CommandSpec::new("pipeanalyze", "Analyze Pipe Network...", run_analyze)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::PIPEANALYZE))))
             .menu(&["Civil", "Pipe Network", "Analyze Pipe Network..."])
             .params("{network?, rain: intensity | {a, b, c} (i = a / (t + b)^c, t in minutes), units?: \"metric\" (mm/h, hectares, metres) | \"us\" (in/h, acres, feet), min_tc? (5), tailwater?, limits?: {min_cover, min_velocity, max_velocity, min_slope, max_slope, max_ratio}, mark?: bool (colour surcharged pipes and flooded structures red)} → {pipes: [{name, from, to, length, slope, flow, capacity, ratio, depth, velocity, froude, travel, condition, hglUp, hglDown, coverUp, coverDown}…], structures: [{name, flow, ca, tc, intensity, hgl, freeboard}…], issues: [{kind, item, message}…]}: rational method, Manning, hydraulic grade line"),
         CommandSpec::new("pipesize", "Size Pipes...", run_size)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::PIPESIZE))))
             .menu(&["Civil", "Pipe Network", "Size Pipes..."])
             .params("{network?, rain, units?, min_tc?, tailwater?, sizes?: [diameters] (standard sizes of the unit system), ratio?: (0.8) flow over full capacity allowed} → {resized: [{pipe, old, new}…]}: the smallest standard diameter that carries each pipe's flow and is not smaller than the pipes feeding it; inverts are kept"),
         CommandSpec::new("pipeprofile", "Pipe Profile View...", run_profile)
+            .interactive(|_| Ok(Box::new(ask::Talk::new(&ask::PIPEPROFILE))))
             .menu(&["Civil", "Pipe Network", "Pipe Profile View..."])
             .params("{network?, from: structure name (the run follows the flow to the outfall), at: [x, y], rain? (draws the grade line), units?, vscale? (vertical exaggeration, 5), layer? (prefix, default C-STRM-PROF)} → {structures, pipes, length}: structures as boxes from sump to rim, pipes as invert and crown lines, the water level when `rain` is given"),
     ]
@@ -56,6 +60,13 @@ fn decode(xdata: &[RawTag]) -> Option<Value> {
     let end = xdata.iter().skip(start + 1).position(|t| t.code == 1001).map_or(xdata.len(), |k| start + 1 + k);
     let text: String = xdata.get(start + 1..end)?.iter().filter(|t| t.code == 1000).map(|t| t.value.as_str()).collect();
     serde_json::from_str(&text).ok()
+}
+
+/// The network an object of the drawing belongs to and, for a structure, its name.
+pub(super) fn part_of(xdata: &[RawTag]) -> Option<(String, Option<String>)> {
+    let v = decode(xdata)?;
+    let text = |key: &str| v.get(key).and_then(Value::as_str).map(str::to_string);
+    Some((text("net")?, if text("k").as_deref() == Some("s") { text("name") } else { None }))
 }
 
 fn shape_json(s: Shape) -> Value {
@@ -283,7 +294,7 @@ fn options(cmd: &str, p: &Value) -> Result<Options> {
 
 // ---------- PIPENET ----------
 
-fn run_net(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_net(s: &mut Session, p: &Value) -> Result<Value> {
     let name = text("pipenet", p, "name")?;
     let list = |key: &str| -> Result<&Vec<Value>> {
         let a = p.get(key).and_then(Value::as_array).ok_or_else(|| bad("pipenet", format!("`{key}` (list) is required")))?;
@@ -337,7 +348,7 @@ fn report_json(net: &Network, r: &Report) -> Value {
     json!({ "pipes": pipes, "structures": structures, "issues": issues })
 }
 
-fn run_analyze(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_analyze(s: &mut Session, p: &Value) -> Result<Value> {
     let found = pick("pipeanalyze", s, p)?;
     let opts = options("pipeanalyze", p)?;
     let report = analyze(&found.net, &opts).map_err(|e| civil("pipeanalyze", e))?;
@@ -367,7 +378,7 @@ fn run_analyze(s: &mut Session, p: &Value) -> Result<Value> {
 const SIZES_METRIC: [f64; 18] = [0.15, 0.2, 0.25, 0.3, 0.375, 0.45, 0.525, 0.6, 0.675, 0.75, 0.9, 1.05, 1.2, 1.35, 1.5, 1.8, 2.1, 2.4];
 const SIZES_US_IN: [f64; 18] = [6.0, 8.0, 10.0, 12.0, 15.0, 18.0, 21.0, 24.0, 27.0, 30.0, 36.0, 42.0, 48.0, 54.0, 60.0, 72.0, 84.0, 96.0];
 
-fn run_size(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_size(s: &mut Session, p: &Value) -> Result<Value> {
     let Found { mut net, pipe_handles, .. } = pick("pipesize", s, p)?;
     let opts = options("pipesize", p)?;
     let sizes: Vec<f64> = match p.get("sizes").and_then(Value::as_array) {
@@ -402,7 +413,7 @@ fn poly(pts: Vec<Vec2>, closed: bool) -> EntityKind {
     })
 }
 
-fn run_profile(s: &mut Session, p: &Value) -> Result<Value> {
+pub(super) fn run_profile(s: &mut Session, p: &Value) -> Result<Value> {
     let found = pick("pipeprofile", s, p)?;
     let net = &found.net;
     let start = text("pipeprofile", p, "from")?;

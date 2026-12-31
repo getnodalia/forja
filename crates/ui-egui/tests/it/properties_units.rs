@@ -18,10 +18,10 @@ fn palettes(lunits: i64) -> Harness<'static, CadApp> {
     app.run("select", json!({ "handles": [h["handle"]] })).unwrap();
     // Install the production font chain before the first pass; the fixture draws palettes
     // directly and would otherwise fall back to egui's fonts instead of the app's chain.
-    let mut h = Harness::builder().with_size(vec2(400.0, 1400.0)).with_context_setup(|ctx| theme::install_fonts(ctx, "en")).build_ui_state(
+    let mut h = Harness::builder().with_size(vec2(1600.0, 1400.0)).with_context_setup(|ctx| theme::install_fonts(ctx, "en")).build_ui_state(
         |ui, app: &mut CadApp| {
             app.logic(&ui.ctx().clone());
-            forja_ui_egui::palettes::right_palettes(app, ui);
+            app.ui(ui);
         },
         app,
     );

@@ -586,6 +586,16 @@ impl CadApp {
         .to_string()
     }
 
+    /// The first start on this computer: new drawings are in millimetres, or in inches where
+    /// people work in them. Preferences and Home change it.
+    pub fn first_start(&mut self) {
+        let inches = self.system_languages.first().is_some_and(|l| {
+            let region = l.split(['.', '@']).next().unwrap_or(l);
+            region.split(['-', '_']).skip(1).any(|part| matches!(part, "US" | "LR"))
+        });
+        self.session.settings.measureinit = !inches;
+    }
+
     /// Restore a profile saved by [`Self::profile_json`]. Unknown, malformed or out-of-range
     /// entries are skipped; a profile from a newer version still restores what it can.
     pub fn load_profile(&mut self, json: &str) {
@@ -657,6 +667,16 @@ impl CadApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_first_start_picks_the_units_of_the_place() {
+        for (language, metric) in [("es-ES", true), ("es_ES.UTF-8", true), ("en-US", false), ("en_US.UTF-8", false), ("en-GB", true), ("C", true)] {
+            let mut app = CadApp::new(forja_engine::Session::empty(), crate::Services::default());
+            app.system_languages = vec![language.into()];
+            app.first_start();
+            assert_eq!(app.session.settings.measureinit, metric, "{language}");
+        }
+    }
 
     #[test]
     fn hex_colours_round_trip_and_bad_ones_are_refused() {

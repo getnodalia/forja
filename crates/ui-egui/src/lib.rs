@@ -117,6 +117,8 @@ pub struct UiState {
     pub ribbon_was_on: bool,
     /// The ribbon tab showing (an index into `chrome::ribbon::TABS`).
     pub ribbon_tab: usize,
+    /// The mode showing (an id of `chrome::modes::MODES`).
+    pub ribbon_mode: String,
     pub show_file_tabs: bool,
     pub show_status_bar: bool,
     pub show_command_line: bool,
@@ -127,7 +129,6 @@ pub struct UiState {
     pub ucs_icon_at_origin: bool,
     /// UCSICON size, 5 to 95 (50 is the standard arm length).
     pub ucs_icon_size: u32,
-    pub show_layer_list: bool,
     /// Keep the system cursor visible over the drawing area (a small crosshair at the centre of the
     /// drawn one) instead of hiding it. Screen magnifiers (Windows Magnifier "follow the mouse
     /// pointer"), screen readers, recorders and remote desktops track the system cursor and lose it
@@ -160,6 +161,8 @@ pub struct UiState {
     pub save_version: String,
     /// Drawings opened from a path, newest first (File ▸ Open Recent and the Start page).
     pub recent_files: Vec<String>,
+    /// Home shows the recent drawings as rows instead of cards.
+    pub recent_rows: bool,
     /// The folder the last APPLOAD file came from: the next pick starts there.
     pub last_lisp_dir: Option<String>,
     /// The folder the Command Aliases dialog last imported a `.pgp` file from.
@@ -223,6 +226,7 @@ impl Default for UiState {
             show_toolbar: true,
             ribbon_was_on: false,
             ribbon_tab: 0,
+            ribbon_mode: "drawing".into(),
             show_file_tabs: true,
             show_status_bar: true,
             show_command_line: true,
@@ -230,7 +234,6 @@ impl Default for UiState {
             show_ucs_icon: true,
             ucs_icon_at_origin: false,
             ucs_icon_size: 50,
-            show_layer_list: true,
             system_cursor: false,
             toolset_tab: "Drafting".into(),
             collapsed_groups: Vec::new(),
@@ -246,6 +249,7 @@ impl Default for UiState {
             save_format: SaveFormat::default(),
             save_version: SaveVersion::default().year().to_string(),
             recent_files: Vec::new(),
+            recent_rows: false,
             last_lisp_dir: None,
             last_pgp_dir: None,
         }
@@ -333,7 +337,7 @@ pub struct CadApp {
     #[cfg(not(target_arch = "wasm32"))]
     pub importing: importing::Importing,
     /// The thumbnails Home shows for templates and recent drawings ([`home`]).
-    pub home_thumbs: home::Thumbs,
+    pub home: home::Home,
     pub integrated_titlebar: bool,
     /// The native host disabled decorations on the root viewport and needs NDL window chrome.
     pub ndl_window_chrome: bool,
@@ -445,7 +449,7 @@ impl CadApp {
             opening: opening::Opening::default(),
             #[cfg(not(target_arch = "wasm32"))]
             importing: importing::Importing::default(),
-            home_thumbs: home::Thumbs::default(),
+            home: home::Home::default(),
             integrated_titlebar: false,
             ndl_window_chrome: false,
             control_rx: None,
@@ -749,11 +753,15 @@ impl CadApp {
             "quickcalc": self.quickcalc.prefs(),
             "startOnHome": self.ui.start_on_home,
         });
+        prefs["mode"] = json!(chrome::modes::current(&self.ui).id);
         if self.spacemouse.settings != spacemouse::Settings::default() {
             prefs["spacemouse"] = json!(self.spacemouse.settings);
         }
         if self.session.settings.plot_stamp != forja_doc::PlotStamp::default() {
             prefs["plotStamp"] = json!(self.session.settings.plot_stamp);
+        }
+        if self.ui.recent_rows {
+            prefs["recentRows"] = json!(true);
         }
         if !self.ui.recent_files.is_empty() {
             prefs["recentFiles"] = json!(self.ui.recent_files);
@@ -782,6 +790,9 @@ impl CadApp {
         if let Some(stamp) = v.get("plotStamp").and_then(|p| serde_json::from_value::<forja_doc::PlotStamp>(p.clone()).ok()) {
             self.session.settings.plot_stamp = stamp.sane();
         }
+        if let Some(id) = v.get("mode").and_then(Value::as_str) {
+            chrome::modes::open(&mut self.ui, id);
+        }
         if let Some(b) = v.get("startOnHome").and_then(Value::as_bool) {
             self.ui.start_on_home = b;
         }
@@ -800,6 +811,7 @@ impl CadApp {
         if let Some(v) = v.get("saveVersion").and_then(Value::as_str).and_then(SaveVersion::parse) {
             self.ui.save_version = v.year().to_string();
         }
+        self.ui.recent_rows = v.get("recentRows").and_then(Value::as_bool).unwrap_or(false);
         if let Some(files) = v.get("recentFiles").and_then(Value::as_array) {
             self.ui.recent_files = files.iter().filter_map(Value::as_str).filter(|p| !p.is_empty()).take(RECENT_FILES).map(str::to_string).collect();
         }
@@ -955,6 +967,7 @@ impl CadApp {
 
     /// Put `path` first in File ▸ Open Recent and on the Start page.
     fn remember_recent(&mut self, path: String) {
+        self.home.note(&path);
         let recent = &mut self.ui.recent_files;
         recent.retain(|p| *p != path);
         recent.insert(0, path);
@@ -1220,11 +1233,17 @@ impl CadApp {
         if self.ui.in_window_menu && !self.global_menu && !chrome::on_home(self) {
             menus::menu_bar(self, ui);
         }
+        let has_doc = !chrome::on_home(self);
+        // The drawing fills the window under the title bar; everything after this floats over it.
+        if has_doc {
+            canvas::open_ground(self, ui.ctx(), ui.available_rect_before_wrap());
+        } else {
+            self.canvas.ground = None;
+        }
         chrome::toolbar(self, ui);
-        let has_doc = !self.session.docs.is_empty() && !self.ui.start_tab;
         // Home has no layouts, coordinates or drafting toggles to show, only messages.
         if has_doc && self.ui.show_status_bar {
-            chrome::status_bar(self, ui);
+            chrome::status::show(self, ui);
         } else if !has_doc {
             chrome::home_message(self, ui);
         }
@@ -1236,17 +1255,17 @@ impl CadApp {
         }
         #[cfg(not(target_arch = "wasm32"))]
         assistant::panel(self, ui);
-        // The window frame around the Nodalia islands (the docked panels and the drawing): the same
-        // gap on every side, so the islands stand clear of the file tabs above them too.
+        // The docked islands stand the same gap from the ribbon, the window's edges and the status
+        // bar as from each other, with the drawing showing between them.
         let gap = nodalia_theme::component::WINDOW_GAP as i8;
-        let frame = egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::same(gap));
+        let frame = egui::Frame::NONE.inner_margin(egui::Margin::same(gap));
         // Home's islands start right under the title bar; the view adds the gap on the other sides.
         let home = egui::Frame::NONE.fill(t.chrome);
         egui::CentralPanel::default().frame(if has_doc { frame } else { home }).show(ui, |ui| {
             if has_doc {
                 docking::show(self, ui);
             } else {
-                chrome::start_page(self, ui);
+                home::show(self, ui);
             }
         });
         self.opening.show(ui.ctx());

@@ -384,7 +384,7 @@ fn draw_dimensional_constraints(frame: DimensionalContext<'_>) -> Option<Act> {
             _ => {}
         }
         let Some(at) = label_at else { continue };
-        if !xf.rect.expand(40.0).contains(at) {
+        if !xf.clip.expand(40.0).contains(at) {
             continue;
         }
         // The label: lock icon + `name=value`.
@@ -443,7 +443,7 @@ fn draw_geometric_constraints(app: &CadApp, ui: &mut egui::Ui, painter: &egui::P
     let alpha = 1.0 - f32::from(set.bar_transparency.min(90)) / 100.0 * 0.75;
     for a in &dots {
         let sp = xf.to_screen(*a);
-        if xf.rect.contains(sp) {
+        if xf.clip.contains(sp) {
             let r = Rect::from_center_size(sp, vec2(6.0, 6.0));
             painter.rect_filled(r, 0.0, Color32::from_rgb(0x3d, 0x8b, 0xfd).gamma_multiply(alpha.max(0.5)));
         }
@@ -452,7 +452,7 @@ fn draw_geometric_constraints(app: &CadApp, ui: &mut egui::Ui, painter: &egui::P
     let mut placed: Vec<Rect> = Vec::new();
     for (h, anchor, kinds) in &bars {
         let sp = xf.to_screen(*anchor);
-        if !xf.rect.contains(sp) {
+        if !xf.clip.contains(sp) {
             continue;
         }
         let n = kinds.len().min(16) as f32;

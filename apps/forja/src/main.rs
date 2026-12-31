@@ -478,6 +478,7 @@ fn main() -> eframe::Result {
             let build = move |_: &egui::Context, prepared: Prepared| -> App {
                 let mut app = CadApp::new(Session::empty(), services());
                 app.gpu_faults = build_faults;
+                app.home.with_suite(nodalia_suite::others::Others::new("forja"));
                 // File dialogs are sheets on macOS: a modal loop inside the event handler crashes the
                 // app when the dialog is resized (#1527).
                 #[cfg(target_os = "macos")]
@@ -497,6 +498,8 @@ fn main() -> eframe::Result {
                 // The user profile (Options): drafting settings, selection sizes, drawing-area colours.
                 if let Some(profile) = &profile {
                     app.load_profile(profile);
+                } else {
+                    app.first_start();
                 }
                 if let Some(prefs) = &prefs {
                     app.load_prefs(prefs);

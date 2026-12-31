@@ -45,8 +45,7 @@ fn marks(h: &Harness<'static, CadApp>) -> usize {
 
 #[test]
 fn the_palette_marks_new_layers_and_a_click_accepts_one() {
-    let mut app = app();
-    app.ui.show_layer_list = true;
+    let app = app();
     let mut h = harness(app);
     assert_eq!((marks(&h), new_layers(&h)), (2, vec!["Doors".to_string(), "Roof".into()]));
     h.query_all_by_role_and_label(Role::Button, MARK).next().unwrap().click();
@@ -57,7 +56,7 @@ fn the_palette_marks_new_layers_and_a_click_accepts_one() {
 #[test]
 fn the_manager_marks_filters_and_accepts_new_layers() {
     let mut app = app();
-    app.ui.show_layer_list = false;
+    app.run("ui.dock", json!({ "operation": "close", "panel": "layers" })).unwrap();
     menus::activate(&mut app, "ui.dialog.layers");
     let mut h = harness(app);
     assert_eq!(marks(&h), 2);
@@ -79,7 +78,6 @@ fn the_manager_marks_filters_and_accepts_new_layers() {
 fn a_drawing_without_a_baseline_has_no_marks() {
     let mut app = CadApp::new(Session::new(), Services::default());
     app.run("layer.new", json!({ "name": "Walls" })).unwrap();
-    app.ui.show_layer_list = true;
     let h = harness(app);
     assert_eq!((marks(&h), new_layers(&h).len()), (0, 0));
 }

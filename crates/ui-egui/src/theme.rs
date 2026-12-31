@@ -129,10 +129,22 @@ pub struct Tokens {
 /// The Nodalia Design Language palettes with Forja's accent: every interface colour below comes
 /// from them. Forja's dark palette is NDL's dark one lifted a few steps
 /// ([`nodalia_theme::engineering::lifted_dark`], shared by the whole engineering suite).
-const NDL_DARK: nodalia_theme::Palette = nodalia_theme::engineering::lifted_dark(muted_accent(
+const NDL_DARK: nodalia_theme::Palette = quiet_tint(nodalia_theme::engineering::lifted_dark(muted_accent(
     nodalia_theme::Mode::Dark.palette_with(nodalia_theme::Accent::Forja),
     nodalia_theme::Mode::Dark,
-));
+)));
+
+/// What is chosen, on the dark islands: a fifth of the accent over the island, so that a chosen row
+/// or tool reads as tinted glass and not as a second accent.
+const fn quiet_tint(mut p: nodalia_theme::Palette) -> nodalia_theme::Palette {
+    const fn fifth(under: u8, over: u8) -> u8 {
+        ((under as u16 * 4 + over as u16) / 5) as u8
+    }
+    let (under, over) = (p.surface_panel, p.accent_default);
+    p.accent_subtle = rgb(fifth(under.r, over.r), fifth(under.g, over.g), fifth(under.b, over.b));
+    p.selection_bg = p.accent_subtle;
+    p
+}
 const NDL_LIGHT: nodalia_theme::Palette =
     muted_accent(nodalia_theme::Mode::Light.palette_with(nodalia_theme::Accent::Forja), nodalia_theme::Mode::Light);
 
@@ -206,9 +218,10 @@ impl Tokens {
         control: ndl(NDL_DARK.control_bg),
         control_hover: ndl(NDL_DARK.control_bg_hover),
         border: ndl(NDL_DARK.border_subtle),
-        canvas: ndl(NDL_DARK.surface_panel),
-        grid_minor: Color32::from_rgb(0x2b, 0x2e, 0x38),
-        grid_major: Color32::from_rgb(0x35, 0x39, 0x45),
+        // Darker than every island over it.
+        canvas: Color32::from_rgb(0x0d, 0x0e, 0x11),
+        grid_minor: Color32::from_rgb(0x17, 0x19, 0x1f),
+        grid_major: Color32::from_rgb(0x22, 0x25, 0x2d),
         axis_x: Color32::from_rgb(0x5e, 0x32, 0x36),
         axis_y: Color32::from_rgb(0x32, 0x56, 0x3c),
         text: ndl(NDL_DARK.text_primary),
@@ -245,8 +258,8 @@ impl Tokens {
         paper: Color32::WHITE,
     };
 
-    /// The Nodalia light look: a grey frame with white islands. The drawing-area colours (canvas,
-    /// grid, axes, selection, grips, snap markers, selection windows) are the same as
+    /// The Nodalia light look: a grey frame with white islands. The drawing-area colours (axes,
+    /// selection, grips, snap markers, selection windows) are the same as
     /// [`Tokens::DARK`]'s.
     pub const LIGHT: Tokens = Tokens {
         chrome: ndl(NDL_LIGHT.surface_window),
@@ -274,6 +287,10 @@ impl Tokens {
         list_bg: ndl(NDL_LIGHT.surface_overlay),
         list_row: ndl(NDL_LIGHT.control_bg_hover),
         warn: ndl(NDL_LIGHT.status_warning_fg),
+        // White islands need less of a contrast than dark ones to stand out from it.
+        canvas: Color32::from_rgb(0x1b, 0x1d, 0x23),
+        grid_minor: Color32::from_rgb(0x23, 0x26, 0x2e),
+        grid_major: Color32::from_rgb(0x2d, 0x31, 0x3b),
         ..Tokens::DARK
     };
 

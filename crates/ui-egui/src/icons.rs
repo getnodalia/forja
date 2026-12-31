@@ -11,6 +11,9 @@ use crate::theme::Tokens;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Icon {
+    /// A drafting icon of Nodalia Design by its name: the building and civil tools, which have no
+    /// other drawing.
+    Drafting(&'static str),
     New,
     Open,
     Save,

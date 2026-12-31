@@ -330,21 +330,10 @@ fn every_section_keeps_the_window_where_it_was() {
             let search = forja_ui_egui::i18n::tr(language, "Search settings");
             let at = texts.iter().rev().find(|(text, ..)| *text == search).map(|(_, rect, _)| rect.min).unwrap();
             assert_eq!(*first.get_or_insert(at), at, "{language} {tab}: the window moved");
-            // The section's title is the first text of the scrolled column.
-            let label = match tab {
-                "display" => "Display",
-                "preferences" => "User Preferences",
-                "profiles" => "Profiles",
-                "files" => "Open and Save",
-                "drafting" => "Drafting",
-                "mouse" => "Mouse",
-                "canvas" => "Drawing Area",
-                "effects" => "Visual Effects",
-                _ => "Selection",
-            };
-            let label = forja_ui_egui::i18n::tr(language, label);
-            let column =
-                texts.iter().filter(|(text, rect, _)| *text == label && rect.left() > at.x + 200.0).map(|(.., clip)| *clip).next_back().unwrap();
+            // The page's own line is the first text of the scrolled column, under the search field.
+            let search_at = texts.iter().rposition(|(text, ..)| *text == search).unwrap();
+            let below = texts.iter().skip(search_at).filter(|(_, rect, _)| rect.top() > at.y + 20.0);
+            let column = below.map(|(.., clip)| *clip).find(|clip| clip.width() < 900.0).expect("the settings' column");
             for (text, rect, clip) in &texts {
                 if *clip == column {
                     assert!(rect.right() <= column.right(), "{language} {tab}: {text:?} runs past the column: {rect:?} in {column:?}");

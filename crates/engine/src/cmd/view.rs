@@ -123,15 +123,7 @@ fn fit(s: &mut Session, b: Bounds2) -> Result<()> {
     if b.is_empty() {
         return Ok(());
     }
-    let (w, h) = s.viewport_px;
-    let st = s.state_mut()?;
-    let aspect = st.zoom_aspect(w / h.max(1.0));
-    // A twisted view fits the box the bounds make on screen.
-    let twist = st.zoom_frame().twist;
-    let (center, bw, bh) = View::twisted_box(b, twist);
-    let height = bh.max(bw / aspect.max(1e-6)).max(1e-9);
-    st.set_zoom_frame(View { center, height, twist });
-    Ok(())
+    s.fit_box(b, 1.0, 1e-9)
 }
 
 pub(crate) fn zoom(s: &mut Session, p: &Value) -> Result<Value> {
