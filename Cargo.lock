@@ -3283,20 +3283,20 @@ dependencies = [
 [[package]]
 name = "nodalia-arco"
 version = "1.320.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
-
-[[package]]
-name = "nodalia-arco"
-version = "1.320.0"
 source = "git+https://github.com/getnodalia/nodalia-design?rev=9b0cbafc101ee15a931d1e24282c58ba44459e0b#9b0cbafc101ee15a931d1e24282c58ba44459e0b"
 dependencies = [
  "epaint",
 ]
 
 [[package]]
+name = "nodalia-arco"
+version = "1.320.0"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=c17f81f801eeaae0fdd0b8de8ca26af165690b5f#c17f81f801eeaae0fdd0b8de8ca26af165690b5f"
+
+[[package]]
 name = "nodalia-assistant"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=c17f81f801eeaae0fdd0b8de8ca26af165690b5f#c17f81f801eeaae0fdd0b8de8ca26af165690b5f"
 dependencies = [
  "egui",
  "getrandom 0.4.3",
@@ -3505,7 +3505,7 @@ dependencies = [
 [[package]]
 name = "nodalia-secrets"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=c17f81f801eeaae0fdd0b8de8ca26af165690b5f#c17f81f801eeaae0fdd0b8de8ca26af165690b5f"
 dependencies = [
  "security-framework",
 ]
@@ -3527,7 +3527,7 @@ dependencies = [
 [[package]]
 name = "nodalia-suite"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=c17f81f801eeaae0fdd0b8de8ca26af165690b5f#c17f81f801eeaae0fdd0b8de8ca26af165690b5f"
 dependencies = [
  "serde",
  "serde_json",
@@ -3549,10 +3549,10 @@ dependencies = [
 [[package]]
 name = "nodalia-theme"
 version = "0.1.0-alpha.1"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772#74367f8d27ba4227bf5b81f04d57201e6d739772"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=c17f81f801eeaae0fdd0b8de8ca26af165690b5f#c17f81f801eeaae0fdd0b8de8ca26af165690b5f"
 dependencies = [
  "egui",
- "nodalia-arco 1.320.0 (git+https://github.com/getnodalia/nodalia-design?rev=74367f8d27ba4227bf5b81f04d57201e6d739772)",
+ "nodalia-arco 1.320.0 (git+https://github.com/getnodalia/nodalia-design?rev=c17f81f801eeaae0fdd0b8de8ca26af165690b5f)",
 ]
 
 [[package]]

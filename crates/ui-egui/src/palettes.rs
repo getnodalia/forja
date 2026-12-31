@@ -342,10 +342,10 @@ const LABEL_W: f32 = 96.0;
 const FIELD_H: f32 = 26.0;
 const ROW_GAP: f32 = 5.0;
 
-/// A flat Nodalia icon in `ink`.
+/// One of Nodalia's system icons in `ink`.
 pub(crate) fn flat_icon(p: &egui::Painter, rect: Rect, name: &str, ink: Color32) {
     if let Some(def) = nodalia_theme::icons::get(name) {
-        nodalia_theme::icons::paint(p, rect, def, nodalia_theme::icons::Style { ink, accent: None, bold: false, stroke: None });
+        nodalia_theme::icons::suite::paint_tool(p, rect, def, ink, ink);
     }
 }
 
