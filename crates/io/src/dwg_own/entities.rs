@@ -2,7 +2,7 @@
 
 use forja_dwg::entity::{
     Attribute, Common, Dimension, DimensionKind, Entity, EntityLinetype, Hatch, HatchEdge, HatchShape, Helix, Image, Insert, InsertArray, Leader,
-    LwPolyline, MLine, MText, PlotStyle, PolyfaceMesh, Polyline2d, Spline, Text, Vertex3d, Viewport,
+    LwPolyline, MLine, MText, Ole2Frame, PlotStyle, PolyfaceMesh, Polyline2d, Shape, Spline, Text, Vertex3d, Viewport,
 };
 
 use super::groups::Groups;
@@ -160,16 +160,63 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
             g.p(10, t.insertion);
             g.p(210, t.extrusion);
             g.p(11, t.x_direction);
-            g.s(1, &t.value);
+            g.s(1, super::groups::paragraphs(&t.value));
         }
         Entity::MLine(m) => mline(g, names, m),
         Entity::Viewport(v) => viewport(g, v, sheet),
         Entity::Image(i) => image(g, i),
+        Entity::Proxy(p) => super::proxy::entity(g, names.drawing(), p),
+        Entity::Shape(s) => shape(g, s),
+        Entity::Ole2Frame(o) => ole_frame(g, o),
+        Entity::MultiLeader(m) => super::objects::record(g, names, &m.groups),
     }
     // Those with parts have it before them.
     if !matches!(e, Entity::Insert(_) | Entity::Polyline2d(_) | Entity::Polyline3d(_) | Entity::PolyfaceMesh(_) | Entity::PolygonMesh(_)) {
         super::xdata(g, names, &c.xdata);
     }
+}
+
+fn shape(g: &mut Groups, s: &Shape) {
+    g.class("AcDbShape");
+    g.unless(39, s.thickness, 0.0);
+    g.p(10, s.insertion);
+    g.n(40, s.scale);
+    // The name is in the shape file; the bridge leaves it empty.
+    g.s(2, "");
+    g.deg(50, s.rotation);
+    g.unless(41, s.width, 1.0);
+    if s.oblique != 0.0 {
+        g.deg(51, s.oblique);
+    }
+    if s.extrusion != [0.0, 0.0, 1.0] {
+        g.p(210, s.extrusion);
+    }
+}
+
+fn ole_frame(g: &mut Groups, o: &Ole2Frame) {
+    g.class("AcDbOle2Frame");
+    g.i(70, 2);
+    let (upper_left, lower_right) = ole_corners(&o.data);
+    g.p(10, upper_left);
+    g.p(11, lower_right);
+    g.i(71, o.kind);
+    g.i(72, o.mode);
+    g.i(73, o.quality);
+    g.i(90, i64::try_from(o.data.len()).unwrap_or(0));
+    super::binary(g, 310, &o.data);
+    g.s(1, "OLE");
+}
+
+/// The upper left and lower right corners of an OLE frame. Its data starts with two bytes and
+/// then the four corners, from the upper left clockwise. Data too short for the four, or a corner
+/// that is not a number, gives what the bridge does.
+fn ole_corners(data: &[u8]) -> ([f64; 3], [f64; 3]) {
+    let point = |at: usize| -> Option<[f64; 3]> {
+        let n = |i: usize| data.get(at + 8 * i..)?.first_chunk().map(|b| f64::from_le_bytes(*b)).filter(|v| v.is_finite());
+        Some([n(0)?, n(1)?, n(2)?])
+    };
+    let corners = (data.len() >= 98).then(|| point(2).zip(point(50))).flatten();
+    corners.unwrap_or(([1.0, 1.0, 0.0], [0.0; 3]))
 }
 
 /// The DXF name of an entity.
@@ -201,6 +248,10 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Viewport(_) => "VIEWPORT",
         Entity::Image(i) if i.wipeout => "WIPEOUT",
         Entity::Image(_) => "IMAGE",
+        Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
+        Entity::Shape(_) => "SHAPE",
+        Entity::Ole2Frame(_) => "OLE2FRAME",
+        Entity::MultiLeader(_) => "MULTILEADER",
     }
 }
 

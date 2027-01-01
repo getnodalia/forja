@@ -9,7 +9,7 @@ use forja_dwg::table::{Block, Camera, Dash, DimStyle, Layer, Linetype, TextStyle
 use forja_dwg::vars::{Value, lineweight};
 use forja_dwg::version::Version;
 
-use super::groups::{Groups, closest, hex};
+use super::groups::{Groups, closest, hex, paragraphs};
 use super::names::Names;
 
 /// The jog angle (DIMJOGANG, radians) of every style in a file the bridge wrote.
@@ -145,7 +145,6 @@ fn variable<'a>(d: &'a Drawing, name: &str) -> Option<&'a str> {
 /// The document's properties, those it has.
 fn summary(g: &mut Groups, d: &Drawing) {
     let s = &d.summary;
-    let line = |v: &str| v.replace("\r\n", "\\P").replace(['\n', '\r'], "\\P");
     let texts = [
         ("$TITLE", &s.title),
         ("$SUBJECT", &s.subject),
@@ -157,13 +156,13 @@ fn summary(g: &mut Groups, d: &Drawing) {
     ];
     for (name, v) in texts.into_iter().filter(|(_, v)| !v.is_empty()) {
         g.s(9, name);
-        g.s(1, line(v));
+        g.s(1, paragraphs(v));
     }
     for (name, v) in &s.custom {
         g.s(9, "$CUSTOMPROPERTYTAG");
-        g.s(1, line(name));
+        g.s(1, paragraphs(name));
         g.s(9, "$CUSTOMPROPERTY");
-        g.s(1, line(v));
+        g.s(1, paragraphs(v));
     }
 }
 
@@ -198,6 +197,7 @@ pub(super) fn tables(g: &mut Groups, names: &Names, d: &Drawing) {
         },
         names,
     );
+    let standard = d.text_styles.iter().find(|(_, s)| s.name.eq_ignore_ascii_case("Standard")).map(|(h, _)| *h);
     table(
         g,
         d,
@@ -206,7 +206,7 @@ pub(super) fn tables(g: &mut Groups, names: &Names, d: &Drawing) {
         d.linetypes.keys().copied(),
         |g, h| {
             if let Some(x) = d.linetypes.get(&h) {
-                linetype(g, x);
+                linetype(g, x, standard);
             }
         },
         names,
@@ -333,7 +333,12 @@ pub(super) fn in_order(d: &Drawing, code: u16, all: impl Iterator<Item = u64>) -
 }
 
 fn table(g: &mut Groups, d: &Drawing, kind: &str, code: u16, all: impl Iterator<Item = u64>, own: impl Fn(&mut Groups, u64), names: &Names) {
-    let order = in_order(d, code, all);
+    let mut order = in_order(d, code, all);
+    // The bridge lists the records people pick from by handle, whatever order the table's
+    // control has them in, and Forja's lists must not differ.
+    if matches!(kind, "LTYPE" | "LAYER" | "STYLE" | "DIMSTYLE") {
+        order.sort_unstable();
+    }
     g.s(0, "TABLE");
     g.s(2, kind);
     let control = d.tables.get(&code);
@@ -383,7 +388,7 @@ fn vport(g: &mut Groups, v: &Vport) {
     g.i(78, v.snap_isopair);
 }
 
-fn linetype(g: &mut Groups, x: &Linetype) {
+fn linetype(g: &mut Groups, x: &Linetype, standard: Option<u64>) {
     g.class("AcDbLinetypeTableRecord");
     g.s(2, &x.name);
     g.i(70, 0);
@@ -396,7 +401,8 @@ fn linetype(g: &mut Groups, x: &Linetype) {
         g.i(74, *flags);
         if flags & 6 != 0 {
             g.i(75, *shape);
-            g.h(340, *style);
+            // The bridge gives a shape or text with no style the standard one.
+            g.h(340, style.or(standard));
             g.n(46, *scale);
             g.deg(50, *rotation);
             g.n(44, offset[0]);

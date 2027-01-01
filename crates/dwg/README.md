@@ -9,26 +9,40 @@ opened, and every file still saved, through `nodalia-dwg` (acadrust), called the
 `forja_io::read_dwg` returns the drawing and a `DwgReader`: `Own`, or `Bridge` with the reason. The bridge
 opens the file when the version is not one below, it is encrypted, the header variables or any object
 are damaged, a vertex or attribute has no entity, or the file has an object of a kind this reader skips.
-The one exception are kinds neither reader gives Forja (the lists in `crates/io/src/dwg_own.rs`, mostly
-objects of applications built on AutoCAD): both leave them out, and the person is told so.
+The one exception are kinds neither reader gives Forja (the list in `crates/io/src/dwg_own.rs`): both leave
+them out, and the person is told so.
 
 What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through Forja's DXF reader, as the
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
-Of 84 readable drawings published with other projects, 17 (20 %) open with this reader and 67 with
-the bridge. Many are samples of one feature each or one drawing in several versions, so that says little about everyday
-drawings. What sends files to the bridge most: mechanical-toolset records (`ACMESCOPE`…, alone in 14 files), DIMASSOC,
-multileaders, dynamic blocks, fields, solids, shapes and OLE frames.
+Of 84 readable drawings published with other projects (70 once copies are counted once), 49 (58 %) open
+with this reader (39 of the 70) and 35 with the bridge. Many are samples of one feature each or one drawing in
+several versions, so that says little about everyday drawings. What sends files to the bridge, by how many of
+the 35 have it (a file usually has several):
 
-Best of three in a release build, reading to a finished drawing (the largest file, then all 17):
+| Not read | Files |
+|---|---|
+| Dynamic blocks (`ACAD_EVALUATION_GRAPH`, their parameters, grips and actions) | 22 |
+| Associativity records of entity parts (`ACDBPERSSUBENTMANAGER` and `ACDBASSOCPERSSUBENTMANAGER`) | 12 |
+| 3D solids and their history (`3DSOLID`, `ACSH_…`) | 9 |
+| Meshes (alone in 2) | 9 |
+| Tables, regions, PDF underlays | 7 |
+| Annotative text context data (alone in 1) | 5 |
+
+Also alone in one file each: geographic data, a table style laid out in a way not known, and the versions
+AC1009 and AC1014.
+
+Best of three in a release build on a shared machine, reading to a finished drawing (the largest files the own
+reader opens, then all 49):
 
 | File | Own | Bridge |
 |---|---|---|
-| 1.97 MB, the largest of them | 398 ms | 519 ms |
-| 675 KB | 54 ms | 78 ms |
-| 520 KB | 68 ms | 72 ms |
-| The 17 files | 623 ms | 797 ms |
+| 1.97 MB | 348 ms | 439 ms |
+| 688 KB | 45 ms | 61 ms |
+| 675 KB | 41 ms | 61 ms |
+| 520 KB | 55 ms | 59 ms |
+| The 49 files | 1.39 s | 1.82 s |
 
 A file that falls back is read by both, so it opens slower than before.
 
@@ -47,15 +61,20 @@ A file that falls back is read by both, so it opens slower than before.
   variables, blocks, viewport configurations, views, coordinate systems and applications.
 - **Entities**: LINE, CIRCLE, ARC, POINT, TEXT, MTEXT, ATTDEF, ELLIPSE, SPLINE (control and fit
   points), HELIX, LWPOLYLINE, POLYLINE (plane, space, polyface and polygon meshes), SOLID, TRACE, 3DFACE, RAY,
-  XLINE, INSERT (arrays and ATTRIBs too), HATCH (polylines and line, arc, ellipse and spline edges, pattern
+  XLINE, SHAPE, OLE2FRAME, MULTILEADER, INSERT (arrays and ATTRIBs too), HATCH (polylines and line, arc, ellipse and spline edges, pattern
   lines, seeds), the seven DIMENSION kinds, LEADER, TOLERANCE, MLINE, VIEWPORT, IMAGE and WIPEOUT, with their
   layer, colour, line type and its scale, line weight, visibility and extended data. Since R2004 also true
   colours, transparency and gradient fills; later, multiline attributes, text frames, backgrounds and columns.
+- **Proxies**: proxy entities and objects, and the objects of applications built on AutoCAD (architecture,
+  building services, civil and mechanical engineering), which come through as the proxies the bridge makes
+  of them: their data bit by bit, their pictures and the objects they refer to, written back on saving. Of
+  `ACMESCOPE`, `ACMESTATEMGR` and `ACMECOMMANDHISTORY` only the class is kept, as the bridge does.
 - **Objects**: dictionaries, extension records, dictionary variables (`CANNOSCALE`…), groups, multiline
   styles, layouts with their plot settings, image definitions, drawing order, annotation scales, block
   reference clips, the wipeout and raster variables, table and cell styles, multileader styles, visual
-  styles, materials, suns, section and detail view styles, and book colours. One of these that is not
-  laid out as known counts as not read.
+  styles, materials, suns, section and detail view styles, book colours, the ties of associative dimensions
+  (DIMASSOC), fields, and mental ray and RapidRT render settings. One of these that is not laid out as known
+  counts as not read; so does a field with a value that is a point, an object, a buffer or of the general kind.
 - The document's properties.
 - Text goes through the file's **code page** and its `\U+XXXX` and `\M+NXXXX` escapes, decoded by
   `nodalia-dxf`, the workspace's DXF crate and this crate's only dependency.
@@ -63,10 +82,10 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Of what Forja uses: tables (ACAD_TABLE), multileaders, associative dimension links (DIMASSOC), the
-parameters and actions of dynamic blocks, and fields. Solids, regions, meshes, shapes, OLE frames, underlays,
-geographic data and proxies are not read either. The unit settings of newer extension records, the
-coordinate systems of views and viewports, and the preview of blocks are left out.
+Of what Forja uses: tables (ACAD_TABLE), the parameters and actions of dynamic blocks, and annotative text
+context data. Solids, regions, meshes, underlays, geographic data and the associativity records of entity parts
+are not read either. The unit settings of newer extension records, the coordinate systems of views and
+viewports, and the preview of blocks are left out.
 
 Versions before R2000 and writing are not started. Until those land the bridge stays.
 
@@ -86,6 +105,9 @@ what the bridge reads from the same file.
 - `tests/oracle.rs`: 25 kinds of entity, alone and mixed.
 - `tests/tables.rs`: header variables, tables, extended data, code pages, MLINE, VIEWPORT, IMAGE, WIPEOUT.
 - `tests/objects.rs`: dictionaries, layouts and the other objects.
+- `crates/io/src/dwg_own/tests.rs`: drawings written by the bridge and read both ways, multileaders, shapes, OLE
+  frames, associative dimensions, proxies and render settings among them. The bridge writes no fields, so the
+  field decoder is tested with bits written by hand.
 - Unit tests of the container: decompression bombs, random compressed data (both compressions)
   and hostile page and section maps with good checksums.
 - `tests/hostile.rs` and the `damaged_*` tests: truncations, thousands of random mutations, and
@@ -111,6 +133,10 @@ documents. These differences are left, and the own reader has what the file says
 - In metric files with an imperial style `Standard`, the bridge gives that style metric values (an
   extension line offset of 0.625 for the file's 0.0625).
 - It gives the angles of elliptic hatch edges in radians where DXF has degrees.
+- It keeps only some of the reactors of a dimension style, and spells the standard text style of a table style
+  `Standard` whatever the file calls it.
+- It writes the compound file in an OLE frame anew (the same streams); this reader keeps the file's bytes.
+- It drops a dimension style's suffix `<>`, which means the same as none.
 - Notes: this reader also tells of the application objects neither gives.
 
 ## Checked on files from other programs
@@ -145,6 +171,8 @@ the DXF writes in another way or anew.
 
 Where those files (and the bridge) differ from the specification:
 
+- From R2007, a stored proxy's texts start with the name of its class, which is not one of the object's.
+  Data in a format before R2007 has no texts apart.
 - An entity has no "nolinks" bit since R2004.
 - A true colour's value is there only without a book colour (`0x4000`); with one, only its handle is.
 - Table records have no "64" flag and no "dependent on an external reference" bit from R2007, only the index.
@@ -155,6 +183,16 @@ Where those files (and the bridge) differ from the specification:
 - `MENU` is still among the header variables in R2007 and later.
 - The class and header sections have an extra size word from R2018, and in R2010 and R2013 files whose
   maintenance version is over 3.
+
+Layouts the specification lacks or has differently, worked out later from files and the bridge:
+
+- DIMASSOC and the render settings are not in it.
+- MULTILEADER has its block attribute values in every version, not only the older ones.
+- A field value that is a text has a long size and then the bytes, among the data even from R2007; the text
+  that shows it is an ordinary one. The two read the same only up to 255 bytes.
+- Before R2010 a visual style that keeps what a newer program said of it (`ACAD_XREC_ROUNDTRIP` in its
+  dictionary) can have a positive face opacity or specular amount that is switched off by its face modifiers;
+  DXF has it negative, as the bridge gives it.
 
 HELIX and polygon meshes were not in any of these files, so for the newer versions they rest on the bridge.
 

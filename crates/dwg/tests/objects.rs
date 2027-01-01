@@ -347,7 +347,7 @@ fn groups(o: &Object) -> (&'static str, Groups) {
             }
             x.kind
         }
-        ObjectData::PlotSettings(..) => panic!("not in this drawing"),
+        ObjectData::PlotSettings(..) | ObjectData::Proxy(_) => panic!("not in this drawing"),
     };
     (kind, g)
 }

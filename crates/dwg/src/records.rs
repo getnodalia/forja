@@ -13,6 +13,9 @@ use crate::object::Handles;
 use crate::objects::XValue;
 use crate::version::Version;
 
+mod mleader;
+pub(crate) use mleader::multileader;
+
 /// An object as the groups a DXF file has for it, from its first subclass marker on.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record {
@@ -36,6 +39,10 @@ const KINDS: &[&str] = &[
     "CELLSTYLEMAP",
     "ACDBDETAILVIEWSTYLE",
     "ACDBSECTIONVIEWSTYLE",
+    "DIMASSOC",
+    "FIELD",
+    "MENTALRAYRENDERSETTINGS",
+    "RAPIDRTRENDERSETTINGS",
 ];
 
 /// The kind with this DXF name, when [`read`] knows it.
@@ -61,6 +68,10 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "CELLSTYLEMAP" => cell_styles(&mut r),
         "ACDBDETAILVIEWSTYLE" => detail_view_style(&mut r),
         "ACDBSECTIONVIEWSTYLE" => section_view_style(&mut r),
+        "DIMASSOC" => dim_assoc(&mut r),
+        "FIELD" => field(&mut r),
+        "MENTALRAYRENDERSETTINGS" => mental_ray_settings(&mut r),
+        "RAPIDRTRENDERSETTINGS" => rapid_settings(&mut r),
         _ => return None,
     };
     let groups = std::mem::take(&mut r.out);
@@ -133,6 +144,13 @@ impl Reader<'_, '_, '_> {
         codes.into_iter().try_for_each(|c| self.bd(c).map(|_| ()))
     }
 
+    /// A point: three reals, whose groups are ten apart.
+    fn point(&mut self, code: u16) -> Result<()> {
+        let [x, y, z] = self.f.bd3()?;
+        self.out.extend([(code, XValue::Real(x)), (code + 10, XValue::Real(y)), (code + 20, XValue::Real(z))]);
+        Ok(())
+    }
+
     /// A text.
     fn tv(&mut self, code: u16) -> Result<()> {
         let v = self.f.string()?;
@@ -195,6 +213,40 @@ impl Reader<'_, '_, '_> {
     }
 }
 
+/// Values whose kind their group code tells: 1 a text, 40 a real, 70 a short, 90 a long and
+/// 290 a flag.
+fn by_code(r: &mut Reader<'_, '_, '_>, codes: &[u16]) -> Result<()> {
+    for &code in codes {
+        match code {
+            1 => r.tv(code)?,
+            40 => r.bd(code).map(|_| ())?,
+            70 => r.bs(code).map(|_| ())?,
+            90 => r.bl(code).map(|_| ())?,
+            _ => r.b(code).map(|_| ())?,
+        }
+    }
+    Ok(())
+}
+
+/// What the settings of every renderer start with.
+fn render_settings(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbRenderSettings");
+    by_code(r, &[90, 1, 290, 290, 290, 290, 1, 1, 90])
+}
+
+fn mental_ray_settings(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    render_settings(r)?;
+    r.class("AcDbMentalRayRenderSettings");
+    by_code(r, &[90, 90, 90, 70, 40, 40, 40, 40, 40, 40, 70, 290, 290, 90, 90, 90, 290, 90, 290, 40, 90, 90, 90, 90, 290, 90])?;
+    by_code(r, &[290, 290, 290, 40, 40, 40, 70, 70, 40, 70, 70, 290, 1, 90, 70, 90, 290, 40])
+}
+
+fn rapid_settings(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    render_settings(r)?;
+    r.class("AcDbRapidRTRenderSettings");
+    by_code(r, &[90, 70, 90, 90, 70, 70, 40, 40, 290])
+}
+
 fn sun(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.class("AcDbSun");
     r.bl(90)?;
@@ -231,6 +283,137 @@ fn field_list(r: &mut Reader<'_, '_, '_>) -> Result<()> {
         r.out.push((330, XValue::Handle(h.unwrap_or(0))));
     }
     r.class("AcDbFieldList");
+    Ok(())
+}
+
+/// A field (specification, 20.4.76). A DXF file has its value after the values it is made from,
+/// under a name of its own.
+fn field(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbField");
+    r.tv(1)?;
+    r.tv(2)?;
+    let children = r.bl(90)? as usize;
+    handles(r, 360, children)?;
+    let objects = r.bl(97)? as usize;
+    handles(r, 331, objects)?;
+    if !r.since(Version::R2007) {
+        r.tv(4)?;
+    }
+    for code in [91, 92, 94, 95, 96] {
+        r.bl(code)?;
+    }
+    r.tv(300)?;
+    let from = r.out.len();
+    value(r)?;
+    r.tv(301)?;
+    r.bl(98)?;
+    let own = r.out.split_off(from);
+    // Each takes bits of the data, so a count that lies runs out of them.
+    for _ in 0..r.bl(93)? {
+        r.tv(6)?;
+        value(r)?;
+    }
+    r.text(7, "ACFD_FIELD_VALUE");
+    r.out.extend(own);
+    Ok(())
+}
+
+/// A value of a field (specification, 20.4.99).
+fn value(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    let late = r.since(Version::R2007);
+    // Bit 0: there is no data.
+    let flags = if late { r.bl(93)? } else { 0 };
+    let kind = r.bl(90)?;
+    if flags & 1 == 0 {
+        match kind {
+            0 | 1 => {
+                r.bl(91)?;
+            }
+            2 => {
+                r.bd(140)?;
+            }
+            // A text value is among the data in every version.
+            4 => {
+                let text = r.f.sized_string()?;
+                r.text(1, text);
+            }
+            8 => {
+                let size = r.bl(92)? as usize;
+                let data = r.f.bytes(size)?;
+                r.out.push((310, XValue::Binary(data)));
+            }
+            // The other kinds are in no file that shows how DXF writes them.
+            _ => return Err(UNKNOWN),
+        }
+    }
+    if late {
+        r.bl(94)?;
+        r.tv(300)?;
+        r.tv(302)?;
+        r.text(304, "ACVALUE_END");
+    }
+    Ok(())
+}
+
+/// What ties a dimension to the entities it measures: not in the specification.
+fn dim_assoc(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbDimAssoc");
+    r.h(330)?;
+    // Which of the four points are tied, one bit each.
+    let tied = r.bl(90)?;
+    if tied > 0xF {
+        return Err(UNKNOWN);
+    }
+    r.b(70)?;
+    r.rc(71)?;
+    let mut left = tied.count_ones();
+    // A point can be followed by one more for the same bit, which it says with its last flag.
+    let mut another = false;
+    while left > 0 || another {
+        if !another {
+            left -= 1;
+        }
+        another = point_ref(r)?;
+    }
+    Ok(())
+}
+
+/// One tie of a dimension's point: the object snap and what it snaps to.
+fn point_ref(r: &mut Reader<'_, '_, '_>) -> Result<bool> {
+    r.tv(1)?;
+    let snap = r.rc(72)?;
+    let objects = r.f.bl()? as usize;
+    handles(r, 331, objects)?;
+    r.bs(73)?;
+    r.bl(91)?;
+    paths(r, 301)?;
+    r.reals([40, 10, 20, 30])?;
+    // An intersection has the other object too.
+    if matches!(snap, 6 | 11) {
+        let objects = r.f.bl()? as usize;
+        handles(r, 332, objects)?;
+        if objects > 0 {
+            r.bs(74)?;
+            r.bl(92)?;
+            paths(r, 302)?;
+        }
+    }
+    r.b(75)
+}
+
+/// The paths of an object that is in an external reference, after their number.
+fn paths(r: &mut Reader<'_, '_, '_>, code: u16) -> Result<()> {
+    let n = r.f.bs()?;
+    // An empty one takes two bits, so the count is checked before any is read.
+    let n = r.f.count_texts(n.into(), "reference paths")?;
+    (0..n).try_for_each(|_| r.tv(code))
+}
+
+/// The next `n` handles, each with the same code.
+fn handles(r: &mut Reader<'_, '_, '_>, code: u16, n: usize) -> Result<()> {
+    for h in r.handles.list(n)? {
+        r.out.push((code, XValue::Handle(h.unwrap_or(0))));
+    }
     Ok(())
 }
 
@@ -891,5 +1074,149 @@ mod tests {
             }
         }
         assert_eq!(kind("ACAD_TABLE"), None);
+    }
+
+    /// Bits written most significant first, with texts among them or apart from them.
+    #[derive(Default)]
+    struct Written {
+        data: Vec<bool>,
+        texts: Vec<bool>,
+        apart: bool,
+    }
+
+    fn push(to: &mut Vec<bool>, value: u64, n: u32) {
+        to.extend((0..n).rev().map(|i| value >> i & 1 == 1));
+    }
+
+    impl Written {
+        /// A BL or BS that fits a byte.
+        fn small(&mut self, v: u8) {
+            push(&mut self.data, 1, 2);
+            push(&mut self.data, u64::from(v), 8);
+        }
+
+        fn bytes(&mut self, bytes: &[u8]) {
+            bytes.iter().for_each(|b| push(&mut self.data, u64::from(*b), 8));
+        }
+
+        fn text(&mut self, t: &str) {
+            let to = if self.apart { &mut self.texts } else { &mut self.data };
+            push(to, 1, 2);
+            push(to, t.len() as u64, 8);
+            if self.apart {
+                t.encode_utf16().flat_map(u16::to_le_bytes).for_each(|b| push(to, u64::from(b), 8));
+            } else {
+                t.bytes().for_each(|b| push(to, u64::from(b), 8));
+            }
+        }
+
+        /// The groups read from what was written.
+        fn read(mut self, kind: &'static str) -> Option<Record> {
+            let version = if self.apart { Version::R2007 } else { Version::R2000 };
+            if self.apart {
+                let size = self.texts.len() as u16;
+                self.data.append(&mut self.texts);
+                size.to_le_bytes().iter().for_each(|b| push(&mut self.data, u64::from(*b), 8));
+                self.data.push(true);
+            }
+            let bytes: Vec<u8> = self.data.chunks(8).map(|c| (0..8).fold(0, |b, i| b << 1 | u8::from(c.get(i) == Some(&true)))).collect();
+            let mut bits = Bits::new(&bytes).with_version(version);
+            if self.apart {
+                bits.split_strings(self.data.len()).ok()?;
+            } else {
+                bits.end_at(self.data.len());
+            }
+            read(kind, &mut bits, &mut Handles::none())
+        }
+    }
+
+    /// A value's size is a long and a TV's a short: they read the same only below 256.
+    #[test]
+    fn a_long_field_text_before_2007() {
+        let long = "a".repeat(300);
+        let bytes: Vec<u8> = long.bytes().chain([0]).collect();
+        let mut w = Written::default();
+        w.text("AcVar");
+        w.text("code");
+        w.small(0);
+        w.small(0);
+        w.text("");
+        for v in [63, 0, 59, 2, 0] {
+            w.small(v);
+        }
+        w.text("");
+        w.small(4); // the value is a text
+        push(&mut w.data, 0, 2);
+        w.bytes(&(bytes.len() as u32).to_le_bytes());
+        w.bytes(&bytes);
+        // The text that shows it.
+        push(&mut w.data, 0, 2);
+        w.bytes(&(bytes.len() as u16).to_le_bytes());
+        w.bytes(&bytes);
+        w.small(44); // length
+        w.small(0); // values
+        let record = w.read("FIELD").unwrap();
+        for code in [1, 301] {
+            assert!(record.groups.contains(&(code, XValue::Text(long.clone()))), "{code}");
+        }
+    }
+
+    /// A field whose own value is a text, made from one other value: a number, or bytes.
+    fn field(apart: bool, size_of_bytes: u8) -> Written {
+        let mut w = Written { apart, ..Written::default() };
+        w.text("AcVar");
+        w.text("\\AcVar Title");
+        w.small(0); // child fields
+        w.small(0); // objects
+        if !apart {
+            w.text(""); // format
+        }
+        for v in [63, 0, 59, 2, 0] {
+            w.small(v);
+        }
+        w.text("");
+        if apart {
+            w.small(4); // flags
+        }
+        w.small(4);
+        if apart {
+            w.small(6);
+            w.bytes(&[b'H', 0, b'i', 0, 0, 0]);
+            w.small(0); // unit
+            w.text("");
+            w.text("Hi");
+        } else {
+            w.text("Hi");
+        }
+        w.text("Hi");
+        w.small(2); // length
+        w.small(1); // values
+        w.text("Date");
+        if apart {
+            w.small(4);
+        }
+        w.small(8);
+        w.small(size_of_bytes);
+        w.bytes(&[0xD6, 0x07]);
+        if apart {
+            w.small(0);
+            w.text("");
+            w.text("");
+        }
+        w
+    }
+
+    #[test]
+    fn a_field_has_its_own_value_after_those_it_is_made_from() {
+        for apart in [false, true] {
+            let record = field(apart, 2).read("FIELD").unwrap();
+            let at = |code: u16| record.groups.iter().position(|g| g.0 == code).unwrap();
+            assert!(at(6) < at(7), "{apart}");
+            let own = &record.groups[at(7)..];
+            assert!(own.contains(&(1, XValue::Text("Hi".into()))), "{apart}: {own:?}");
+            assert!(record.groups.contains(&(310, XValue::Binary(vec![0xD6, 0x07]))), "{apart}");
+            // A size past the end of the data is refused before anything is made for it.
+            assert_eq!(field(apart, 200).read("FIELD"), None, "{apart}");
+        }
     }
 }

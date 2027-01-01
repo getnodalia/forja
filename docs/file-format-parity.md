@@ -31,7 +31,7 @@ below, and ≈ 20–40 h for 3D exchange formats that wait for 3D modelling.
 
 AutoCAD 2027 opens every DWG version from R2.0 onward and saves 2018 (AC1032, still the current
 DWG format), 2013, 2010, 2007, 2004, 2000 and R14. Forja's own reader (`crates/dwg`) opens a DWG of 2000 to
-2018 when it reads everything in it that the older path would give (2026-12-30: 17 of 84 public real files; the
+2018 when it reads everything in it that the older path would give (2027-01-01: 49 of 84 public real files; the
 [crate README](../crates/dwg/README.md) says when, why the rest do not, and how the two were compared). Any other file is converted to DXF
 with the `acadrust` 0.6.6 crate (failsafe mode since 0.6.4: an object record it can't decode is left out and a note says so, #859; if the file's header or section map can't be read, or it isn't a DWG, the file is rejected) and reading that DXF; it saves by writing its own R2000 DXF and
 converting it to a DWG of the chosen version (#421): SAVEAS `version`, else the drawing's own
@@ -146,6 +146,7 @@ our output in AutoCAD black-box.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2027-01-01 | minor | The own DWG reader reads proxies, shapes, OLE frames, multileaders, DIMASSOC, fields and render settings: 49 of 84 public files, from 17 |
 | 2026-12-30 | minor | DWG files the own reader covers are opened with it, the rest through the bridge; both compared field by field for 2000 to 2018 |
 | 2026-12-23 | minor | Dynamic block data: more actions applied, blocks made dynamic in the Block Editor are written |
 | 2026-12-21 | minor | Raster images: pixels in PDF and SVG output, brightness, contrast and transparency applied, inverted clip boundaries, RASTERVARIABLES and WIPEOUTVARIABLES read and written |

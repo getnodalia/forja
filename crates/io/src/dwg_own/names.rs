@@ -16,6 +16,10 @@ impl<'a> Names<'a> {
         Self { d, blocks: block_names(d) }
     }
 
+    pub(super) fn drawing(&self) -> &'a Drawing {
+        self.d
+    }
+
     pub(super) fn layer(&self, h: Option<u64>) -> &str {
         h.and_then(|h| self.d.layers.get(&h)).map_or("0", |l| &l.name)
     }
@@ -106,6 +110,15 @@ fn block_names(d: &Drawing) -> BTreeMap<u64, String> {
     let mut sheets = 0;
     for (h, b) in &blocks {
         if out.contains_key(h) {
+            continue;
+        }
+        // A paper space can have its number in its BLOCK entity alone, which is the one the
+        // bridge gives it.
+        let own = b.begin.and_then(|h| d.begin_names.get(&h));
+        if let Some(own) = own.filter(|own| sheet(&b.name) && numbered(own) && own.get(..b.name.len()).is_some_and(sheet))
+            && taken.insert(own.to_ascii_uppercase())
+        {
+            out.insert(*h, own.clone());
             continue;
         }
         let mut place = place.get(h).copied().unwrap_or(0);

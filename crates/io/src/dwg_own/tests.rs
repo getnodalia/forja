@@ -100,12 +100,23 @@ fn alike(mut own: Drawing, mut bridge: Drawing) -> (Drawing, Drawing) {
             // DIMFXL is not in a 2000 file, for which the bridge gives 0.
             s.fixed_ext_length = 0.0;
         }
+        // The two spell the standard text style of a table style differently; names match whatever
+        // the case.
+        for s in &mut d.table_styles {
+            for c in &mut s.cell_styles {
+                c.text_style.make_ascii_uppercase();
+            }
+        }
         let foreign = Arc::make_mut(&mut d.foreign);
         for o in &mut foreign.objects {
             o.tags = without_reactors(&o.tags);
         }
         // The bridge drops the material of a layer.
         foreign.records.retain(|(table, _), x| {
+            // The bridge drops some reactors of dimension styles.
+            if table == "DIMSTYLE" {
+                x.reactors.clear();
+            }
             if table == "LAYER" {
                 x.props.retain(|t| t.code != 347);
             }
@@ -176,6 +187,21 @@ fn anonymous_blocks_have_names_of_their_own() {
     }
 }
 
+#[test]
+fn a_paper_space_takes_the_number_its_block_entity_has() {
+    let mut d = forja_dwg::read(&dwg(&sample(), Version::R2010)).unwrap();
+    // A second paper space, as its block record names it and as its BLOCK entity does.
+    let sheet = d.blocks.values().find(|b| b.name.eq_ignore_ascii_case("*Paper_Space")).unwrap().clone();
+    let (record, begin) = (0xF000, 0xF001);
+    d.blocks.insert(record, forja_dwg::table::Block { handle: record, begin: Some(begin), ..sheet });
+    d.begin_names.insert(begin, "*Paper_Space38".into());
+    let names = |d: &forja_dwg::Drawing| super::names::Names::new(d).block(Some(record)).to_string();
+    assert_eq!(names(&d), "*Paper_Space38");
+    // A name that is not a numbered paper space is not taken.
+    d.begin_names.insert(begin, "Detail7".into());
+    assert_eq!(names(&d), "*Paper_Space1");
+}
+
 /// Which reader opened it, and that it is the bridge's drawing when that one did.
 fn fell_back(bytes: &[u8]) -> String {
     let (d, reader) = read_dwg(bytes).unwrap();
@@ -189,9 +215,88 @@ fn fell_back(bytes: &[u8]) -> String {
 #[test]
 fn what_the_own_reader_leaves_out_sends_the_file_to_the_bridge() {
     for version in VERSIONS {
-        // Associative dimensions and tables are not read yet.
+        // Tables are not read yet.
         let why = fell_back(&dwg(&extension_sample(), version));
-        assert!(why.starts_with("does not read ") && why.contains("ACAD_TABLE") && why.contains("DIMASSOC"), "{why}");
+        assert!(why.starts_with("does not read ") && why.contains("ACAD_TABLE"), "{why}");
+    }
+}
+
+#[test]
+fn associative_dimensions_are_read() {
+    let mut d = extension_sample();
+    let table = d.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap().handle;
+    d.remove_entity(table).unwrap();
+    for version in VERSIONS {
+        let bytes = dwg(&d, version);
+        let (own, reader) = read_dwg(&bytes).unwrap();
+        assert_eq!(reader, DwgReader::Own, "{version:?}");
+        // Two dimensions, each tied at two points; one point to where two objects cross.
+        let tied: Vec<&DimAssoc> =
+            own.model.iter().flat_map(|e| if let EntityKind::Dimension(x) = &e.kind { x.assoc.as_slice() } else { &[] }).collect();
+        assert_eq!(tied.len(), 4, "{version:?}: {tied:?}");
+        assert!(tied.iter().any(|a| matches!(a.snap, AssocSnap::Intersection { .. })), "{version:?}: {tied:?}");
+        assert_alike(&format!("associative dimensions, {version:?}"), &bytes);
+    }
+}
+
+/// A drawing with a multileader of each kind of content.
+fn multileaders() -> Drawing {
+    let mut d = sample();
+    let text = MText {
+        insert: Vec3::new(12.0, 5.0, 0.0),
+        height: 2.5,
+        width: 20.0,
+        attach: 1,
+        rotation: 0.0,
+        contents: "Note".into(),
+        style: "Standard".into(),
+        line_spacing: 1.0,
+        line_spacing_exact: false,
+        columns: None,
+    };
+    let note = MLeader {
+        leaders: vec![vec![Vec3::new(0.0, 0.0, 0.0), Vec3::new(4.0, 4.0, 0.0)], vec![Vec3::new(1.0, -3.0, 0.0)]],
+        landing: Vec3::new(10.0, 5.0, 0.0),
+        dogleg: 2.0,
+        text: Some(text),
+        style: "Standard".into(),
+        arrow_size: 2.5,
+        spline: false,
+        block: None,
+    };
+    let block = d.blocks.values().find(|b| !b.name.starts_with('*')).unwrap().name.clone();
+    let symbol = MLeader {
+        leaders: vec![vec![Vec3::new(20.0, 0.0, 0.0)]],
+        text: None,
+        spline: true,
+        block: Some(Insert {
+            block,
+            insert: Vec3::new(30.0, 8.0, 0.0),
+            scale: Vec3::new(2.0, 2.0, 2.0),
+            rotation: 0.5,
+            attribs: Vec::new(),
+            cols: 1,
+            rows: 1,
+            col_spacing: 0.0,
+            row_spacing: 0.0,
+            clip: None,
+        }),
+        ..note.clone()
+    };
+    for m in [note, symbol] {
+        d.add(&Space::Model, Default::default(), EntityKind::MLeader(m)).unwrap();
+    }
+    d
+}
+
+#[test]
+fn multileaders_are_read() {
+    // R2000 and R2004 files get a LEADER and an MTEXT instead.
+    for version in [Version::R2007, Version::R2010, Version::R2013, Version::R2018] {
+        let bytes = dwg(&multileaders(), version);
+        assert_alike(&format!("multileaders, {version:?}"), &bytes);
+        let (d, _) = read_dwg(&bytes).unwrap();
+        assert_eq!(d.model.iter().filter(|e| matches!(e.kind, EntityKind::MLeader(_))).count(), 2, "{version:?}");
     }
 }
 
@@ -231,14 +336,216 @@ fn kinds_neither_reader_gives_are_told_and_do_not_matter() {
     d.skipped.insert(71, 2); // VP_ENT_HDR, which saving writes anew
     assert_eq!((super::why_not(&d), super::left_out(&d)), (None, None));
     let class = |number: u16, name: &str| forja_dwg::file::Class { number, dxf_name: name.into(), ..d.classes[0].clone() };
-    d.classes.extend([class(900, "AEC_WALL_STYLE"), class(901, "ACMESCOPE")]);
+    d.classes.extend([class(900, "TABLETEMPLATE"), class(901, "ACAD_EVALUATION_GRAPH")]);
     d.skipped.insert(900, 3);
     assert_eq!(super::why_not(&d), None);
     let note = super::left_out(&d).unwrap();
-    assert!(note.contains("3 objects") && note.contains("AEC_WALL_STYLE × 3"), "{note}");
+    assert!(note.contains("3 objects") && note.contains("TABLETEMPLATE × 3"), "{note}");
     // One the bridge does give Forja.
     d.skipped.insert(901, 1);
-    assert_eq!(super::why_not(&d).as_deref(), Some("does not read ACMESCOPE"));
+    assert_eq!(super::why_not(&d).as_deref(), Some("does not read ACAD_EVALUATION_GRAPH"));
+}
+
+/// The sample with a proxy object and a proxy entity, as the bridge writes it.
+fn with_proxies(version: &str) -> Vec<u8> {
+    let object = "  0\nACAD_PROXY_OBJECT\n  5\nF001\n330\nC\n100\nAcDbProxyObject\n 90\n499\n 91\n500\n 95\n23\n 70\n0\n 93\n24\n310\nABCDEF\n330\nC\n 94\n0\n";
+    let entity = "  0\nACAD_PROXY_ENTITY\n  5\nF002\n100\nAcDbEntity\n  8\n0\n100\nAcDbProxyEntity\n 90\n498\n 91\n501\n 95\n23\n 70\n0\n 92\n4\n310\n01020304\n 93\n16\n310\nBEEF\n 94\n0\n";
+    with_records(version, object, entity)
+}
+
+/// The sample with more records, as the bridge writes it: `object` in the last section, which is
+/// OBJECTS, and `entity` first in model space.
+fn with_records(version: &str, object: &str, entity: &str) -> Vec<u8> {
+    let mut dxf = crate::write_dxf(&sample()).replace("\r\n", "\n");
+    let at = dxf.rfind("  0\nENDSEC").unwrap();
+    dxf.insert_str(at, object);
+    let at = dxf.find("  2\nENTITIES\n").unwrap() + "  2\nENTITIES\n".len();
+    dxf.insert_str(at, entity);
+    nodalia_dwg::dxf_to_dwg_as(dxf.as_bytes(), version).unwrap()
+}
+
+#[test]
+fn shapes_are_read() {
+    let shape = "  0\nSHAPE\n  5\nF001\n100\nAcDbEntity\n  8\n0\n100\nAcDbShape\n 39\n2.5\n 10\n1.0\n 20\n2.0\n 30\n3.0\n 40\n4.0\n  2\nTRACK1\n 50\n30.0\n 41\n0.5\n 51\n15.0\n210\n0.0\n220\n1.0\n230\n0.0\n";
+    for version in ["AC1015", "AC1018", "AC1021", "AC1024", "AC1027", "AC1032"] {
+        let bytes = with_records(version, "", shape);
+        let file = forja_dwg::read(&bytes).unwrap();
+        assert_eq!(super::why_not(&file), None, "{version}");
+        let read = file.entities.iter().find_map(|e| match e {
+            forja_dwg::entity::Entity::Shape(s) => Some(s),
+            _ => None,
+        });
+        let read = read.unwrap();
+        assert_eq!((read.insertion, read.scale, read.width, read.thickness), ([1.0, 2.0, 3.0], 4.0, 0.5, 2.5), "{version}");
+        assert_eq!(read.extrusion, [0.0, 1.0, 0.0], "{version}");
+        assert_alike(&format!("shape, {version}"), &bytes);
+    }
+}
+
+/// An OLE2FRAME of `n` bytes which start as the object does: a mark and the four corners.
+fn ole_frame(n: usize) -> String {
+    let mut data = vec![0x80, 0x55];
+    for corner in [[10.0, 20.0, 0.0], [30.0, 20.0, 0.0], [30.0, 5.0, 0.0], [10.0, 5.0, 0.0f64]] {
+        data.extend(corner.iter().flat_map(|v| v.to_le_bytes()));
+    }
+    data.resize(n, 7);
+    let chunks: String = data.chunks(127).map(|c| format!("310\n{}\n", c.iter().map(|b| format!("{b:02X}")).collect::<String>())).collect();
+    let groups = " 70\n2\n 10\n10.0\n 20\n20.0\n 30\n0.0\n 11\n30.0\n 21\n5.0\n 31\n0.0\n 71\n2\n 72\n1\n 73\n1\n";
+    format!("  0\nOLE2FRAME\n  5\nF001\n100\nAcDbEntity\n  8\n0\n100\nAcDbOle2Frame\n{groups} 90\n{n}\n{chunks}  1\nOLE\n")
+}
+
+#[test]
+fn ole_frames_are_read() {
+    for version in ["AC1015", "AC1018", "AC1021", "AC1024", "AC1027", "AC1032"] {
+        // With all four corners, and too short for them.
+        for n in [300, 98, 97] {
+            let bytes = with_records(version, "", &ole_frame(n));
+            let file = forja_dwg::read(&bytes).unwrap();
+            assert_eq!(super::why_not(&file), None, "{version}, {n}");
+            let read = file.entities.iter().find_map(|e| match e {
+                forja_dwg::entity::Entity::Ole2Frame(o) => Some(o),
+                _ => None,
+            });
+            let read = read.unwrap();
+            assert_eq!((read.kind, read.mode, read.data.len()), (2, 1, n), "{version}, {n}");
+            assert_alike(&format!("OLE frame of {n} bytes, {version}"), &bytes);
+        }
+    }
+}
+
+#[test]
+fn proxy_objects_and_entities_are_read() {
+    // The bridge writes proxies into these versions only.
+    for version in ["AC1027", "AC1032"] {
+        let bytes = with_proxies(version);
+        let file = forja_dwg::read(&bytes).unwrap();
+        assert_eq!(super::why_not(&file), None, "{version}");
+        let object = file.objects.values().find_map(|o| match &o.data {
+            forja_dwg::objects::ObjectData::Proxy(p) => Some(p),
+            _ => None,
+        });
+        let object = object.unwrap();
+        assert_eq!((object.class, object.data.bits, object.data.bytes.as_slice()), (500, 24, [0xAB, 0xCD, 0xEF].as_slice()), "{version}");
+        let entity = file.entities.iter().find_map(|e| match e {
+            forja_dwg::entity::Entity::Proxy(p) => Some(p),
+            _ => None,
+        });
+        let entity = entity.unwrap();
+        assert_eq!((entity.proxy.class, entity.graphics.as_slice()), (501, [1, 2, 3, 4].as_slice()), "{version}");
+        assert_eq!((entity.proxy.data.bits, entity.proxy.data.bytes.as_slice()), (16, [0xBE, 0xEF].as_slice()), "{version}");
+        assert_alike(&format!("proxies, {version}"), &bytes);
+        // The class name the file keeps beside the data is not part of it.
+        assert_eq!((object.text.bits, entity.proxy.text.bits), (0, 0), "{version}");
+        let dxf = crate::write_dxf(&read_dwg(&bytes).unwrap().0).replace("\r\n", "\n");
+        assert!(dxf.contains("161\n16\n310\nBEEF\n 94\n"), "{version}");
+    }
+}
+
+#[test]
+fn line_types_are_listed_by_handle_and_a_shape_with_no_style_has_the_standard_one() {
+    let mut drawing = sample();
+    for name in ["FIRST", "SECOND"] {
+        drawing.linetypes.push(Linetype { name: name.into(), description: String::new(), pattern: Vec::new() });
+    }
+    let mut file = forja_dwg::read(&dwg(&drawing, Version::R2010)).unwrap();
+    let names = |d: &Drawing| d.linetypes.iter().map(|l| l.name.clone()).collect::<Vec<_>>();
+    let listed = names(&crate::read_own(&file).unwrap());
+    // A control that has them the other way round, and a shape that names no style.
+    file.tables.get_mut(&56).unwrap().entries.reverse();
+    let shape =
+        forja_dwg::table::Dash { length: 1.0, flags: 4, shape: 135, text: String::new(), offset: [0.0; 2], scale: 1.0, rotation: 0.0, style: None };
+    file.linetypes.values_mut().find(|l| l.name == "SECOND").unwrap().dashes = vec![shape];
+    let d = crate::read_own(&file).unwrap();
+    assert_eq!(names(&d), listed);
+    let dash = d.linetypes.iter().find(|l| l.name == "SECOND").and_then(|l| l.pattern.first()).unwrap();
+    assert!(dash.style.as_deref().is_some_and(|s| s.eq_ignore_ascii_case("Standard")), "{dash:?}");
+}
+
+#[test]
+fn a_line_break_in_a_tolerance_is_a_paragraph_break() {
+    let tolerance = "  0\nTOLERANCE\n  5\nF001\n100\nAcDbEntity\n  8\n0\n100\nAcDbFcf\n  3\nStandard\n 10\n1.0\n 20\n2.0\n 30\n0.0\n  1\n25^JAQ^M^J7\n 11\n1.0\n 21\n0.0\n 31\n0.0\n";
+    for version in ["AC1015", "AC1032"] {
+        assert_alike(&format!("tolerance, {version}"), &with_records(version, "", tolerance));
+    }
+}
+
+#[test]
+fn render_settings_are_read() {
+    let objects = concat!(
+        "  0\nMENTALRAYRENDERSETTINGS\n  5\nF001\n330\nC\n100\nAcDbRenderSettings\n 90\n2\n  1\nMedium\n290\n1\n290\n0\n290\n1\n290\n1\n  1\n\n  1\nFive levels\n 90\n3\n100\nAcDbMentalRayRenderSettings\n 90\n2\n 90\n0\n 90\n1\n 70\n2\n 40\n3.0\n 40\n3.0\n 40\n0.05\n 40\n0.05\n 40\n0.05\n 40\n0.05\n 70\n0\n290\n0\n290\n1\n 90\n5\n 90\n5\n 90\n5\n290\n0\n 90\n500\n290\n0\n 40\n1.0\n 90\n10000\n 90\n5\n 90\n5\n 90\n5\n290\n0\n 90\n200\n290\n0\n290\n0\n290\n0\n 40\n0.1\n 40\n1.0\n 40\n1500.0\n 70\n0\n 70\n0\n 40\n10.0\n 70\n0\n 70\n0\n290\n0\n  1\n\n 90\n128\n 70\n0\n 90\n1048\n290\n0\n 40\n1.0\n",
+        "  0\nRAPIDRTRENDERSETTINGS\n  5\nF002\n330\nC\n100\nAcDbRenderSettings\n 90\n2\n  1\nMedium\n290\n1\n290\n0\n290\n1\n290\n1\n  1\n\n  1\nFive levels\n 90\n3\n100\nAcDbRapidRTRenderSettings\n 90\n3\n 70\n0\n 90\n5\n 90\n1\n 70\n1\n 70\n2\n 40\n3.0\n 40\n3.0\n290\n1\n"
+    );
+    for version in ["AC1021", "AC1032"] {
+        let bytes = with_records(version, objects, "");
+        assert_alike(&format!("render settings, {version}"), &bytes);
+        let read = forja_dwg::read(&bytes).unwrap();
+        let mut kinds: Vec<_> = read
+            .objects
+            .values()
+            .filter_map(|o| match &o.data {
+                forja_dwg::objects::ObjectData::Record(r) if r.kind.ends_with("RENDERSETTINGS") => Some(r.kind),
+                _ => None,
+            })
+            .collect();
+        kinds.sort_unstable();
+        assert_eq!(kinds, ["MENTALRAYRENDERSETTINGS", "RAPIDRTRENDERSETTINGS"], "{version}");
+    }
+}
+
+/// A visual style as a drawing older than 2010 has it when a newer program saved it: what is
+/// off (face modifiers 0) has no sign in the file, and the record beside it says to give one.
+#[test]
+fn a_kept_visual_style_has_what_is_off_negative() {
+    use forja_dwg::objects::{ObjectData, XValue};
+    for (modifiers, values) in [(0, [-0.6, -30.0]), (1, [0.6, -30.0]), (2, [-0.6, 30.0])] {
+        let style = concat!(
+            "  0\nVISUALSTYLE\n  5\nF001\n102\n{ACAD_XDICTIONARY\n360\nF002\n102\n}\n330\nC\n100\nAcDbVisualStyle\n  2\nDim\n 70\n11\n 71\n2\n 72\n2\n 73\n0\n 90\n@\n 74\n1\n 91\n4\n 40\n0.6\n 41\n30.0\n 63\n7\n 64\n7\n 65\n257\n 75\n1\n 42\n1.75\n 92\n8\n 66\n7\n 43\n1.0\n 76\n1\n 77\n6\n 78\n2\n 67\n7\n 79\n5\n170\n0\n171\n0\n290\n0\n174\n0\n175\n1\n 93\n1\n 44\n0.0\n173\n0\n 45\n0.0\n291\n1\n",
+            "  0\nDICTIONARY\n  5\nF002\n330\nF001\n100\nAcDbDictionary\n280\n1\n281\n1\n  3\nACAD_XREC_ROUNDTRIP\n360\nF003\n",
+            "  0\nXRECORD\n  5\nF003\n330\nF002\n100\nAcDbXrecord\n280\n1\n102\nRTVSPropertyOp0\n 70\n1\n"
+        )
+        .replace('@', &modifiers.to_string());
+        for version in ["AC1015", "AC1021"] {
+            let bytes = with_records(version, &style, "");
+            assert_alike(&format!("visual style {modifiers}, {version}"), &bytes);
+            // Nothing refers to the style, so name it for Forja to keep it.
+            let mut file = forja_dwg::read(&bytes).unwrap();
+            let named = file.objects.values().find(|o| matches!(&o.data, ObjectData::Record(r) if r.kind == "VISUALSTYLE")).unwrap().handle;
+            let root = file.objects.values_mut().find(|o| matches!(&o.data, ObjectData::Dictionary(x) if x.get("ACAD_GROUP").is_some())).unwrap();
+            let owner = root.handle;
+            if let ObjectData::Dictionary(x) = &mut root.data {
+                x.entries.push(("ACME_STYLE".into(), Some(named)));
+            }
+            if let Some(style) = file.objects.get_mut(&named) {
+                style.owner = Some(owner);
+                // As AutoCAD writes them: the bridge, which wrote this file, stores the sign.
+                if let ObjectData::Record(r) = &mut style.data {
+                    for (code, v) in &mut r.groups {
+                        match (*code, v) {
+                            (40, XValue::Real(x)) => *x = 0.6,
+                            (41, XValue::Real(x)) => *x = 30.0,
+                            _ => {}
+                        }
+                    }
+                }
+            }
+            let d = crate::read_own(&file).unwrap();
+            let found = d.foreign.objects.iter().filter(|o| o.kind == "VISUALSTYLE").flat_map(|o| &o.tags).filter(|t| t.code == 40 || t.code == 41);
+            assert_eq!(found.map(|t| t.value.parse::<f64>().unwrap()).collect::<Vec<_>>(), values, "{modifiers} {version}");
+        }
+    }
+}
+
+#[test]
+fn a_dictionary_entry_with_no_name_and_no_object_is_left_out() {
+    use forja_dwg::objects::ObjectData;
+    let mut file = forja_dwg::read(&dwg(&sample(), Version::R2010)).unwrap();
+    let plain = crate::read_own(&file).unwrap();
+    for o in file.objects.values_mut() {
+        if let ObjectData::Dictionary(x) = &mut o.data {
+            x.entries.insert(0, (String::new(), None));
+        }
+    }
+    assert!(crate::read_own(&file).unwrap() == plain);
 }
 
 #[test]
@@ -284,7 +591,8 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// Real drawings, in the folder `FORJA_DWG_FILES` names: which reader opens each, why, and how
-/// long each reader takes. Those the own reader opens are compared with the bridge's drawing.
+/// long each reader takes. Those the own reader opens are compared with the bridge's drawing;
+/// for those that differ, both are written to the folder `FORJA_DWG_DIFF` names.
 #[test]
 #[ignore = "needs a folder of drawings in FORJA_DWG_FILES"]
 fn real_files() {
@@ -334,6 +642,11 @@ fn real_files() {
         }
         if a != b {
             println!("    differs");
+            if let Some(out) = std::env::var_os("FORJA_DWG_DIFF") {
+                let name = f.file_name().unwrap().to_string_lossy();
+                std::fs::write(Path::new(&out).join(format!("{name}.own")), format!("{a:#?}")).unwrap();
+                std::fs::write(Path::new(&out).join(format!("{name}.bridge")), format!("{b:#?}")).unwrap();
+            }
         }
     }
     println!("{own_files} of {opened} with the own reader");

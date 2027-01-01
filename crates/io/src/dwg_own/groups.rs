@@ -16,6 +16,12 @@ pub(super) fn closest(rgb: u32) -> u8 {
     forja_color::nearest_aci(forja_color::Rgb::from_u32(rgb))
 }
 
+/// Line breaks as paragraph breaks, which is what the bridge makes of them in the texts that have
+/// them.
+pub(super) fn paragraphs(s: &str) -> String {
+    s.replace("\r\n", "\\P").replace(['\n', '\r'], "\\P")
+}
+
 /// Text on one line, as DXF has it: control characters as a caret and a letter, and so a caret
 /// of the text as a caret and a space.
 fn one_line(s: &str) -> String {

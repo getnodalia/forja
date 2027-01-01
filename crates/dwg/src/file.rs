@@ -130,6 +130,8 @@ pub struct Contents<'a> {
     pub version: Version,
     /// The code page number from the header.
     pub codepage: u16,
+    /// The maintenance version of the program that wrote the file.
+    pub maintenance: u8,
     /// The class definitions.
     pub classes: Vec<Class>,
     /// The header variables, between the section's size and its checksum.
@@ -164,12 +166,14 @@ impl<'a> Contents<'a> {
     pub fn parse(data: &'a [u8]) -> Result<Contents<'a>> {
         let code = crate::version(data).ok_or(Error::NotDwg)?;
         let version = Version::from_code(code).ok_or_else(|| Error::UnsupportedVersion(code.to_string()))?;
+        let maintenance = data.get(0x0B).copied().unwrap_or(0);
         if version == Version::R2000 {
             let c = Container::parse(data)?;
             let variables = data.get(c.variables).ok_or(Error::Truncated("header variables"))?;
             return Ok(Contents {
                 version,
                 codepage: c.codepage,
+                maintenance,
                 classes: c.classes,
                 variables: Cow::Borrowed(variables),
                 measurement: c.measurement,
@@ -194,7 +198,17 @@ impl<'a> Contents<'a> {
         let measurement = pages.section("AcDb:Template", Damage::Fail).ok().flatten().and_then(|s| template_measurement(&s, version).ok());
         let summary =
             pages.section("AcDb:SummaryInfo", Damage::Fail).ok().flatten().and_then(|s| read_summary(&s, version, codepage).ok()).unwrap_or_default();
-        Ok(Contents { version, codepage, classes, variables: Cow::Owned(variables), measurement, summary, objects, data: Cow::Owned(objects_data) })
+        Ok(Contents {
+            version,
+            codepage,
+            maintenance,
+            classes,
+            variables: Cow::Owned(variables),
+            measurement,
+            summary,
+            objects,
+            data: Cow::Owned(objects_data),
+        })
     }
 }
 

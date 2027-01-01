@@ -85,6 +85,8 @@ pub enum PlotStyle {
 /// An entity this reader decodes.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Entity {
+    /// An entity of an application this reader does not know.
+    Proxy(Box<crate::proxy::ProxyEntity>),
     /// A line segment.
     Line { common: Common, start: [f64; 3], end: [f64; 3], thickness: f64, extrusion: [f64; 3] },
     /// A circle.
@@ -135,6 +137,12 @@ pub enum Entity {
     Tolerance(Tolerance),
     /// A multiline.
     MLine(MLine),
+    /// A shape of a shape file.
+    Shape(Shape),
+    /// An object of another program.
+    Ole2Frame(Ole2Frame),
+    /// A leader with its content.
+    MultiLeader(Box<MultiLeader>),
     /// A paper space viewport.
     Viewport(Viewport),
     /// A raster image, or a wipeout when `wipeout`.
@@ -756,6 +764,55 @@ pub struct Tolerance {
     pub style: Option<u64>,
 }
 
+/// A SHAPE entity: one shape of a shape file, placed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Shape {
+    /// Common properties.
+    pub common: Common,
+    /// Insertion point.
+    pub insertion: [f64; 3],
+    /// Size.
+    pub scale: f64,
+    /// Rotation, in radians.
+    pub rotation: f64,
+    /// Width factor.
+    pub width: f64,
+    /// Slant, in radians.
+    pub oblique: f64,
+    /// Thickness.
+    pub thickness: f64,
+    /// The shape's number in its file.
+    pub number: u16,
+    /// Extrusion direction.
+    pub extrusion: [f64; 3],
+    /// Handle of the text style that names the shape file.
+    pub style: Option<u64>,
+}
+
+/// An OLE2FRAME entity: an object of another program, embedded or linked.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Ole2Frame {
+    /// Common properties.
+    pub common: Common,
+    /// As DXF group 71: 1 a link, 2 embedded, 3 a static picture.
+    pub kind: u16,
+    /// As DXF group 72: 1 in paper space.
+    pub mode: u16,
+    /// The object: its corners, then what the other program keeps of it.
+    pub data: Vec<u8>,
+    /// As DXF group 73 (2000 and later).
+    pub quality: u8,
+}
+
+/// A MULTILEADER entity.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MultiLeader {
+    /// Common properties.
+    pub common: Common,
+    /// The groups a DXF file has from its `AcDbMLeader` marker on.
+    pub groups: Vec<(u16, crate::objects::XValue)>,
+}
+
 /// An MLINE entity.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MLine {
@@ -924,6 +981,10 @@ impl Entity {
             Entity::MLine(e) => &e.common,
             Entity::Viewport(e) => &e.common,
             Entity::Image(e) => &e.common,
+            Entity::Proxy(e) => &e.common,
+            Entity::Shape(e) => &e.common,
+            Entity::Ole2Frame(e) => &e.common,
+            Entity::MultiLeader(e) => &e.common,
         }
     }
 
@@ -956,6 +1017,10 @@ impl Entity {
             Entity::MLine(e) => &mut e.common,
             Entity::Viewport(e) => &mut e.common,
             Entity::Image(e) => &mut e.common,
+            Entity::Proxy(e) => &mut e.common,
+            Entity::Shape(e) => &mut e.common,
+            Entity::Ole2Frame(e) => &mut e.common,
+            Entity::MultiLeader(e) => &mut e.common,
         }
     }
 
@@ -1055,6 +1120,8 @@ pub(crate) fn is_read(kind: &str) -> bool {
             | "HATCH"
             | "IMAGE"
             | "WIPEOUT"
+            | "SHAPE"
+            | "OLE2FRAME"
     )
 }
 
@@ -1169,8 +1236,34 @@ pub(crate) fn read(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut H
         "MLINE" => Entity::MLine(read_mline(f, common, handles)?),
         "VIEWPORT" => Entity::Viewport(read_viewport(f, common, handles)?),
         "IMAGE" | "WIPEOUT" => Entity::Image(read_image(f, common, handles, kind == "WIPEOUT")?),
+        "SHAPE" => Entity::Shape(Shape {
+            common,
+            insertion: f.bd3()?,
+            scale: f.bd()?,
+            rotation: f.bd()?,
+            width: f.bd()?,
+            oblique: f.bd()?,
+            thickness: f.bd()?,
+            number: f.bs()?,
+            extrusion: f.bd3()?,
+            style: handles.optional(),
+        }),
+        "OLE2FRAME" => {
+            let (kind, mode, data, quality) = ole_object(f)?;
+            Entity::Ole2Frame(Ole2Frame { common, kind, mode, data, quality })
+        }
         _ => Entity::Dimension(read_dimension(kind, f, common, handles)?),
     })
+}
+
+/// The own data of an OLE2FRAME (specification, 20.4.88, which calls groups 71 and 72 the flags
+/// and the mode): those two, the object and the quality. The size is checked against what is left
+/// before the object is allocated.
+fn ole_object(f: &mut Bits<'_>) -> Result<(u16, u16, Vec<u8>, u8)> {
+    let (kind, mode) = (f.bs()?, f.bs()?);
+    let size = usize::try_from(f.bl()?).map_err(|_| Error::TooLarge("OLE object"))?;
+    let data = f.bytes(size)?;
+    Ok((kind, mode, data, f.rc()?))
 }
 
 /// The handles of the entities that belong to this one: the first and last or, from 2004 on, all
@@ -1753,4 +1846,27 @@ fn read_image(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>, wipeo
         clip_inside,
         definition: handles.optional(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_ole_object_longer_than_its_record_is_refused() {
+        // Two bit shorts of 2 and 0, a bit long of 0x7FFF_FFFF, and no bytes to go with it.
+        let mut bits = Vec::new();
+        let mut push = |value: u64, n: u32| bits.extend((0..n).rev().map(|i| value >> i & 1 == 1));
+        push(0b00, 2);
+        push(2, 8);
+        push(0, 8);
+        push(0b10, 2);
+        push(0b00, 2);
+        for byte in 0x7FFF_FFFFu32.to_le_bytes() {
+            push(u64::from(byte), 8);
+        }
+        let data: Vec<u8> = bits.chunks(8).map(|c| (0..8).fold(0, |b, i| b << 1 | u8::from(c.get(i) == Some(&true)))).collect();
+        let mut f = Bits::new(&data);
+        assert_eq!(ole_object(&mut f), Err(Error::Truncated("some bytes")));
+    }
 }
