@@ -141,6 +141,8 @@ pub enum Entity {
     Shape(Shape),
     /// An object of another program.
     Ole2Frame(Ole2Frame),
+    /// A leader with its content.
+    MultiLeader(Box<MultiLeader>),
     /// A paper space viewport.
     Viewport(Viewport),
     /// A raster image, or a wipeout when `wipeout`.
@@ -802,6 +804,15 @@ pub struct Ole2Frame {
     pub quality: u8,
 }
 
+/// A MULTILEADER entity.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MultiLeader {
+    /// Common properties.
+    pub common: Common,
+    /// The groups a DXF file has from its `AcDbMLeader` marker on.
+    pub groups: Vec<(u16, crate::objects::XValue)>,
+}
+
 /// An MLINE entity.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MLine {
@@ -973,6 +984,7 @@ impl Entity {
             Entity::Proxy(e) => &e.common,
             Entity::Shape(e) => &e.common,
             Entity::Ole2Frame(e) => &e.common,
+            Entity::MultiLeader(e) => &e.common,
         }
     }
 
@@ -1008,6 +1020,7 @@ impl Entity {
             Entity::Proxy(e) => &mut e.common,
             Entity::Shape(e) => &mut e.common,
             Entity::Ole2Frame(e) => &mut e.common,
+            Entity::MultiLeader(e) => &mut e.common,
         }
     }
 

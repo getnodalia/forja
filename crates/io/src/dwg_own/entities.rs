@@ -168,6 +168,7 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
         Entity::Proxy(p) => super::proxy::entity(g, names.drawing(), p),
         Entity::Shape(s) => shape(g, s),
         Entity::Ole2Frame(o) => ole_frame(g, o),
+        Entity::MultiLeader(m) => super::objects::record(g, names, &m.groups),
     }
     // Those with parts have it before them.
     if !matches!(e, Entity::Insert(_) | Entity::Polyline2d(_) | Entity::Polyline3d(_) | Entity::PolyfaceMesh(_) | Entity::PolygonMesh(_)) {
@@ -250,6 +251,7 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
         Entity::Shape(_) => "SHAPE",
         Entity::Ole2Frame(_) => "OLE2FRAME",
+        Entity::MultiLeader(_) => "MULTILEADER",
     }
 }
 

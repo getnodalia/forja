@@ -239,6 +239,67 @@ fn associative_dimensions_are_read() {
     }
 }
 
+/// A drawing with a multileader of each kind of content.
+fn multileaders() -> Drawing {
+    let mut d = sample();
+    let text = MText {
+        insert: Vec3::new(12.0, 5.0, 0.0),
+        height: 2.5,
+        width: 20.0,
+        attach: 1,
+        rotation: 0.0,
+        contents: "Note".into(),
+        style: "Standard".into(),
+        line_spacing: 1.0,
+        line_spacing_exact: false,
+        columns: None,
+    };
+    let note = MLeader {
+        leaders: vec![vec![Vec3::new(0.0, 0.0, 0.0), Vec3::new(4.0, 4.0, 0.0)], vec![Vec3::new(1.0, -3.0, 0.0)]],
+        landing: Vec3::new(10.0, 5.0, 0.0),
+        dogleg: 2.0,
+        text: Some(text),
+        style: "Standard".into(),
+        arrow_size: 2.5,
+        spline: false,
+        block: None,
+    };
+    let block = d.blocks.values().find(|b| !b.name.starts_with('*')).unwrap().name.clone();
+    let symbol = MLeader {
+        leaders: vec![vec![Vec3::new(20.0, 0.0, 0.0)]],
+        text: None,
+        spline: true,
+        block: Some(Insert {
+            block,
+            insert: Vec3::new(30.0, 8.0, 0.0),
+            scale: Vec3::new(2.0, 2.0, 2.0),
+            rotation: 0.5,
+            attribs: Vec::new(),
+            cols: 1,
+            rows: 1,
+            col_spacing: 0.0,
+            row_spacing: 0.0,
+            clip: None,
+        }),
+        ..note.clone()
+    };
+    for m in [note, symbol] {
+        d.add(&Space::Model, Default::default(), EntityKind::MLeader(m)).unwrap();
+    }
+    d
+}
+
+#[test]
+fn multileaders_are_read() {
+    // R2000 and R2004 files get a LEADER and an MTEXT instead.
+    for version in [Version::R2007, Version::R2010, Version::R2013, Version::R2018] {
+        let bytes = dwg(&multileaders(), version);
+        assert_alike(&format!("multileaders, {version:?}"), &bytes);
+        let (d, _) = read_dwg(&bytes).unwrap();
+        assert_eq!(d.model.iter().filter(|e| matches!(e.kind, EntityKind::MLeader(_))).count(), 2, "{version:?}");
+    }
+}
+
 #[test]
 fn a_damaged_object_sends_the_file_to_the_bridge() {
     let good = dwg(&sample(), Version::R2000);

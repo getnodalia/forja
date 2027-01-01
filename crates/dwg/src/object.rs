@@ -525,6 +525,13 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         };
         return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), None));
     }
+    if kind == "MULTILEADER" {
+        let (common, mut handles) = read_common(bits, body, h)?;
+        return Ok(match crate::records::multileader(bits, &mut handles) {
+            Some(groups) => (Decoded::Entity(Entity::MultiLeader(Box::new(MultiLeader { common, groups }))), None),
+            None => (Decoded::Skipped(h.code), None),
+        });
+    }
     if !crate::entity::is_read(kind) {
         return Ok((Decoded::Skipped(h.code), None));
     }

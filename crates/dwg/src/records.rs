@@ -13,6 +13,9 @@ use crate::object::Handles;
 use crate::objects::XValue;
 use crate::version::Version;
 
+mod mleader;
+pub(crate) use mleader::multileader;
+
 /// An object as the groups a DXF file has for it, from its first subclass marker on.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record {
@@ -135,6 +138,13 @@ impl Reader<'_, '_, '_> {
     /// Reals.
     fn reals(&mut self, codes: impl IntoIterator<Item = u16>) -> Result<()> {
         codes.into_iter().try_for_each(|c| self.bd(c).map(|_| ()))
+    }
+
+    /// A point: three reals, whose groups are ten apart.
+    fn point(&mut self, code: u16) -> Result<()> {
+        let [x, y, z] = self.f.bd3()?;
+        self.out.extend([(code, XValue::Real(x)), (code + 10, XValue::Real(y)), (code + 20, XValue::Real(z))]);
+        Ok(())
     }
 
     /// A text.
