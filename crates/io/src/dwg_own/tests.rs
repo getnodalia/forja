@@ -271,6 +271,55 @@ fn with_records(version: &str, object: &str, entity: &str) -> Vec<u8> {
 }
 
 #[test]
+fn shapes_are_read() {
+    let shape = "  0\nSHAPE\n  5\nF001\n100\nAcDbEntity\n  8\n0\n100\nAcDbShape\n 39\n2.5\n 10\n1.0\n 20\n2.0\n 30\n3.0\n 40\n4.0\n  2\nTRACK1\n 50\n30.0\n 41\n0.5\n 51\n15.0\n210\n0.0\n220\n1.0\n230\n0.0\n";
+    for version in ["AC1015", "AC1018", "AC1021", "AC1024", "AC1027", "AC1032"] {
+        let bytes = with_records(version, "", shape);
+        let file = forja_dwg::read(&bytes).unwrap();
+        assert_eq!(super::why_not(&file), None, "{version}");
+        let read = file.entities.iter().find_map(|e| match e {
+            forja_dwg::entity::Entity::Shape(s) => Some(s),
+            _ => None,
+        });
+        let read = read.unwrap();
+        assert_eq!((read.insertion, read.scale, read.width, read.thickness), ([1.0, 2.0, 3.0], 4.0, 0.5, 2.5), "{version}");
+        assert_eq!(read.extrusion, [0.0, 1.0, 0.0], "{version}");
+        assert_alike(&format!("shape, {version}"), &bytes);
+    }
+}
+
+/// An OLE2FRAME of `n` bytes which start as the object does: a mark and the four corners.
+fn ole_frame(n: usize) -> String {
+    let mut data = vec![0x80, 0x55];
+    for corner in [[10.0, 20.0, 0.0], [30.0, 20.0, 0.0], [30.0, 5.0, 0.0], [10.0, 5.0, 0.0f64]] {
+        data.extend(corner.iter().flat_map(|v| v.to_le_bytes()));
+    }
+    data.resize(n, 7);
+    let chunks: String = data.chunks(127).map(|c| format!("310\n{}\n", c.iter().map(|b| format!("{b:02X}")).collect::<String>())).collect();
+    let groups = " 70\n2\n 10\n10.0\n 20\n20.0\n 30\n0.0\n 11\n30.0\n 21\n5.0\n 31\n0.0\n 71\n2\n 72\n1\n 73\n1\n";
+    format!("  0\nOLE2FRAME\n  5\nF001\n100\nAcDbEntity\n  8\n0\n100\nAcDbOle2Frame\n{groups} 90\n{n}\n{chunks}  1\nOLE\n")
+}
+
+#[test]
+fn ole_frames_are_read() {
+    for version in ["AC1015", "AC1018", "AC1021", "AC1024", "AC1027", "AC1032"] {
+        // With all four corners, and too short for them.
+        for n in [300, 98, 97] {
+            let bytes = with_records(version, "", &ole_frame(n));
+            let file = forja_dwg::read(&bytes).unwrap();
+            assert_eq!(super::why_not(&file), None, "{version}, {n}");
+            let read = file.entities.iter().find_map(|e| match e {
+                forja_dwg::entity::Entity::Ole2Frame(o) => Some(o),
+                _ => None,
+            });
+            let read = read.unwrap();
+            assert_eq!((read.kind, read.mode, read.data.len()), (2, 1, n), "{version}, {n}");
+            assert_alike(&format!("OLE frame of {n} bytes, {version}"), &bytes);
+        }
+    }
+}
+
+#[test]
 fn proxy_objects_and_entities_are_read() {
     // The bridge writes proxies into these versions only.
     for version in ["AC1027", "AC1032"] {
