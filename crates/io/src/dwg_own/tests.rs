@@ -242,6 +242,26 @@ fn kinds_neither_reader_gives_are_told_and_do_not_matter() {
 }
 
 #[test]
+fn line_types_are_listed_by_handle_and_a_shape_with_no_style_has_the_standard_one() {
+    let mut drawing = sample();
+    for name in ["FIRST", "SECOND"] {
+        drawing.linetypes.push(Linetype { name: name.into(), description: String::new(), pattern: Vec::new() });
+    }
+    let mut file = forja_dwg::read(&dwg(&drawing, Version::R2010)).unwrap();
+    let names = |d: &Drawing| d.linetypes.iter().map(|l| l.name.clone()).collect::<Vec<_>>();
+    let listed = names(&crate::read_own(&file).unwrap());
+    // A control that has them the other way round, and a shape that names no style.
+    file.tables.get_mut(&56).unwrap().entries.reverse();
+    let shape =
+        forja_dwg::table::Dash { length: 1.0, flags: 4, shape: 135, text: String::new(), offset: [0.0; 2], scale: 1.0, rotation: 0.0, style: None };
+    file.linetypes.values_mut().find(|l| l.name == "SECOND").unwrap().dashes = vec![shape];
+    let d = crate::read_own(&file).unwrap();
+    assert_eq!(names(&d), listed);
+    let dash = d.linetypes.iter().find(|l| l.name == "SECOND").and_then(|l| l.pattern.first()).unwrap();
+    assert!(dash.style.as_deref().is_some_and(|s| s.eq_ignore_ascii_case("Standard")), "{dash:?}");
+}
+
+#[test]
 fn a_colour_from_a_book_is_the_one_its_record_has() {
     use forja_color::{Color, Rgb};
     use forja_dwg::entity::Entity;
