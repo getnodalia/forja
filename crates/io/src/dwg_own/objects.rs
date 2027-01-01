@@ -2,6 +2,7 @@
 
 use forja_dwg::Drawing;
 use forja_dwg::objects::{Dictionary, Layout, MLineStyle, Object, ObjectData, PlotSettings, SpatialFilter, XValue};
+use forja_dwg::version::Version;
 
 use super::groups::Groups;
 use super::names::Names;
@@ -111,10 +112,30 @@ fn object(g: &mut Groups, names: &Names, d: &Drawing, o: &Object) {
             };
             record(g, names, &r.groups.iter().map(|(code, v)| (*code, lines(v))).collect::<Vec<_>>());
         }
+        ObjectData::Record(r) if r.kind == "VISUALSTYLE" && kept_for_round_trip(d, o) => record(g, names, &switched_off(&r.groups)),
         ObjectData::Record(r) => record(g, names, &r.groups),
         ObjectData::Proxy(p) => super::proxy::object(g, d, p),
     }
     super::xdata(g, names, &o.xdata);
+}
+
+/// Whether a visual style is one of a file older than 2010 with what a newer program keeps
+/// for when it is saved as a newer version again.
+fn kept_for_round_trip(d: &Drawing, o: &Object) -> bool {
+    d.version < Version::R2010 && o.dictionary.and_then(|h| d.dictionary(h)).is_some_and(|x| x.get("ACAD_XREC_ROUNDTRIP").is_some())
+}
+
+/// Such a style's face opacity and specular amount are negative while the face modifier that
+/// turns them on is not set, which the file does not always say with the sign. The bridge gives
+/// them so.
+fn switched_off(groups: &[(u16, XValue)]) -> Vec<(u16, XValue)> {
+    let modifiers = groups.iter().find_map(|g| if let (90, XValue::Int(m)) = g { Some(*m) } else { None }).unwrap_or(0);
+    let signed = |(code, v): &(u16, XValue)| match (code, v) {
+        (40, XValue::Real(x)) if modifiers & 1 == 0 => (40, XValue::Real(-x.abs())),
+        (41, XValue::Real(x)) if modifiers & 2 == 0 => (41, XValue::Real(-x.abs())),
+        _ => (*code, v.clone()),
+    };
+    groups.iter().map(signed).collect()
 }
 
 /// The groups of a record that DXF has as the file does.
@@ -135,7 +156,8 @@ fn dictionary(g: &mut Groups, x: &Dictionary) {
     g.class("AcDbDictionary");
     g.b(280, x.hard_owner);
     g.i(281, x.cloning);
-    for (name, h) in &x.entries {
+    // An entry with neither a name nor an object is nothing; the bridge leaves it out.
+    for (name, h) in x.entries.iter().filter(|(name, h)| !(name.is_empty() && h.is_none())) {
         g.s(3, name);
         g.h(if x.hard_owner { 360 } else { 350 }, *h);
     }

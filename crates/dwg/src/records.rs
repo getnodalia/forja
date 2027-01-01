@@ -41,6 +41,8 @@ const KINDS: &[&str] = &[
     "ACDBSECTIONVIEWSTYLE",
     "DIMASSOC",
     "FIELD",
+    "MENTALRAYRENDERSETTINGS",
+    "RAPIDRTRENDERSETTINGS",
 ];
 
 /// The kind with this DXF name, when [`read`] knows it.
@@ -68,6 +70,8 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "ACDBSECTIONVIEWSTYLE" => section_view_style(&mut r),
         "DIMASSOC" => dim_assoc(&mut r),
         "FIELD" => field(&mut r),
+        "MENTALRAYRENDERSETTINGS" => mental_ray_settings(&mut r),
+        "RAPIDRTRENDERSETTINGS" => rapid_settings(&mut r),
         _ => return None,
     };
     let groups = std::mem::take(&mut r.out);
@@ -207,6 +211,40 @@ impl Reader<'_, '_, '_> {
         }
         self.out.append(&mut left);
     }
+}
+
+/// Values whose kind their group code tells: 1 a text, 40 a real, 70 a short, 90 a long and
+/// 290 a flag.
+fn by_code(r: &mut Reader<'_, '_, '_>, codes: &[u16]) -> Result<()> {
+    for &code in codes {
+        match code {
+            1 => r.tv(code)?,
+            40 => r.bd(code).map(|_| ())?,
+            70 => r.bs(code).map(|_| ())?,
+            90 => r.bl(code).map(|_| ())?,
+            _ => r.b(code).map(|_| ())?,
+        }
+    }
+    Ok(())
+}
+
+/// What the settings of every renderer start with.
+fn render_settings(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbRenderSettings");
+    by_code(r, &[90, 1, 290, 290, 290, 290, 1, 1, 90])
+}
+
+fn mental_ray_settings(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    render_settings(r)?;
+    r.class("AcDbMentalRayRenderSettings");
+    by_code(r, &[90, 90, 90, 70, 40, 40, 40, 40, 40, 40, 70, 290, 290, 90, 90, 90, 290, 90, 290, 40, 90, 90, 90, 90, 290, 90])?;
+    by_code(r, &[290, 290, 290, 40, 40, 40, 70, 70, 40, 70, 70, 290, 1, 90, 70, 90, 290, 40])
+}
+
+fn rapid_settings(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    render_settings(r)?;
+    r.class("AcDbRapidRTRenderSettings");
+    by_code(r, &[90, 70, 90, 90, 70, 70, 40, 40, 290])
 }
 
 fn sun(r: &mut Reader<'_, '_, '_>) -> Result<()> {

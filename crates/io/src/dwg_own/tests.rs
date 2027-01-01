@@ -470,6 +470,85 @@ fn a_line_break_in_a_tolerance_is_a_paragraph_break() {
 }
 
 #[test]
+fn render_settings_are_read() {
+    let objects = concat!(
+        "  0\nMENTALRAYRENDERSETTINGS\n  5\nF001\n330\nC\n100\nAcDbRenderSettings\n 90\n2\n  1\nMedium\n290\n1\n290\n0\n290\n1\n290\n1\n  1\n\n  1\nFive levels\n 90\n3\n100\nAcDbMentalRayRenderSettings\n 90\n2\n 90\n0\n 90\n1\n 70\n2\n 40\n3.0\n 40\n3.0\n 40\n0.05\n 40\n0.05\n 40\n0.05\n 40\n0.05\n 70\n0\n290\n0\n290\n1\n 90\n5\n 90\n5\n 90\n5\n290\n0\n 90\n500\n290\n0\n 40\n1.0\n 90\n10000\n 90\n5\n 90\n5\n 90\n5\n290\n0\n 90\n200\n290\n0\n290\n0\n290\n0\n 40\n0.1\n 40\n1.0\n 40\n1500.0\n 70\n0\n 70\n0\n 40\n10.0\n 70\n0\n 70\n0\n290\n0\n  1\n\n 90\n128\n 70\n0\n 90\n1048\n290\n0\n 40\n1.0\n",
+        "  0\nRAPIDRTRENDERSETTINGS\n  5\nF002\n330\nC\n100\nAcDbRenderSettings\n 90\n2\n  1\nMedium\n290\n1\n290\n0\n290\n1\n290\n1\n  1\n\n  1\nFive levels\n 90\n3\n100\nAcDbRapidRTRenderSettings\n 90\n3\n 70\n0\n 90\n5\n 90\n1\n 70\n1\n 70\n2\n 40\n3.0\n 40\n3.0\n290\n1\n"
+    );
+    for version in ["AC1021", "AC1032"] {
+        let bytes = with_records(version, objects, "");
+        assert_alike(&format!("render settings, {version}"), &bytes);
+        let read = forja_dwg::read(&bytes).unwrap();
+        let mut kinds: Vec<_> = read
+            .objects
+            .values()
+            .filter_map(|o| match &o.data {
+                forja_dwg::objects::ObjectData::Record(r) if r.kind.ends_with("RENDERSETTINGS") => Some(r.kind),
+                _ => None,
+            })
+            .collect();
+        kinds.sort_unstable();
+        assert_eq!(kinds, ["MENTALRAYRENDERSETTINGS", "RAPIDRTRENDERSETTINGS"], "{version}");
+    }
+}
+
+/// A visual style as a drawing older than 2010 has it when a newer program saved it: what is
+/// off (face modifiers 0) has no sign in the file, and the record beside it says to give one.
+#[test]
+fn a_kept_visual_style_has_what_is_off_negative() {
+    use forja_dwg::objects::{ObjectData, XValue};
+    for (modifiers, values) in [(0, [-0.6, -30.0]), (1, [0.6, -30.0]), (2, [-0.6, 30.0])] {
+        let style = concat!(
+            "  0\nVISUALSTYLE\n  5\nF001\n102\n{ACAD_XDICTIONARY\n360\nF002\n102\n}\n330\nC\n100\nAcDbVisualStyle\n  2\nDim\n 70\n11\n 71\n2\n 72\n2\n 73\n0\n 90\n@\n 74\n1\n 91\n4\n 40\n0.6\n 41\n30.0\n 63\n7\n 64\n7\n 65\n257\n 75\n1\n 42\n1.75\n 92\n8\n 66\n7\n 43\n1.0\n 76\n1\n 77\n6\n 78\n2\n 67\n7\n 79\n5\n170\n0\n171\n0\n290\n0\n174\n0\n175\n1\n 93\n1\n 44\n0.0\n173\n0\n 45\n0.0\n291\n1\n",
+            "  0\nDICTIONARY\n  5\nF002\n330\nF001\n100\nAcDbDictionary\n280\n1\n281\n1\n  3\nACAD_XREC_ROUNDTRIP\n360\nF003\n",
+            "  0\nXRECORD\n  5\nF003\n330\nF002\n100\nAcDbXrecord\n280\n1\n102\nRTVSPropertyOp0\n 70\n1\n"
+        )
+        .replace('@', &modifiers.to_string());
+        for version in ["AC1015", "AC1021"] {
+            let bytes = with_records(version, &style, "");
+            assert_alike(&format!("visual style {modifiers}, {version}"), &bytes);
+            // Nothing refers to the style, so name it for Forja to keep it.
+            let mut file = forja_dwg::read(&bytes).unwrap();
+            let named = file.objects.values().find(|o| matches!(&o.data, ObjectData::Record(r) if r.kind == "VISUALSTYLE")).unwrap().handle;
+            let root = file.objects.values_mut().find(|o| matches!(&o.data, ObjectData::Dictionary(x) if x.get("ACAD_GROUP").is_some())).unwrap();
+            let owner = root.handle;
+            if let ObjectData::Dictionary(x) = &mut root.data {
+                x.entries.push(("ACME_STYLE".into(), Some(named)));
+            }
+            if let Some(style) = file.objects.get_mut(&named) {
+                style.owner = Some(owner);
+                // As AutoCAD writes them: the bridge, which wrote this file, stores the sign.
+                if let ObjectData::Record(r) = &mut style.data {
+                    for (code, v) in &mut r.groups {
+                        match (*code, v) {
+                            (40, XValue::Real(x)) => *x = 0.6,
+                            (41, XValue::Real(x)) => *x = 30.0,
+                            _ => {}
+                        }
+                    }
+                }
+            }
+            let d = crate::read_own(&file).unwrap();
+            let found = d.foreign.objects.iter().filter(|o| o.kind == "VISUALSTYLE").flat_map(|o| &o.tags).filter(|t| t.code == 40 || t.code == 41);
+            assert_eq!(found.map(|t| t.value.parse::<f64>().unwrap()).collect::<Vec<_>>(), values, "{modifiers} {version}");
+        }
+    }
+}
+
+#[test]
+fn a_dictionary_entry_with_no_name_and_no_object_is_left_out() {
+    use forja_dwg::objects::ObjectData;
+    let mut file = forja_dwg::read(&dwg(&sample(), Version::R2010)).unwrap();
+    let plain = crate::read_own(&file).unwrap();
+    for o in file.objects.values_mut() {
+        if let ObjectData::Dictionary(x) = &mut o.data {
+            x.entries.insert(0, (String::new(), None));
+        }
+    }
+    assert!(crate::read_own(&file).unwrap() == plain);
+}
+
+#[test]
 fn a_colour_from_a_book_is_the_one_its_record_has() {
     use forja_color::{Color, Rgb};
     use forja_dwg::entity::Entity;
