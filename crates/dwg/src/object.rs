@@ -176,7 +176,7 @@ pub enum Decoded {
     /// A part of another entity: a polyline's vertex or an insert's attribute.
     Part(Part),
     /// An entity that only marks the start or end of something (BLOCK, ENDBLK, SEQEND).
-    Marker(u16, Box<Common>),
+    Marker(u16, Box<Common>, Option<String>),
     /// A layer table entry.
     Layer(Layer),
     /// A block table entry.
@@ -479,7 +479,9 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
     match h.code {
         4..=6 => {
             let (common, _) = read_common(bits, body, h)?;
-            return Ok((Decoded::Marker(h.code, Box::new(common)), None));
+            // A BLOCK has its name after what every entity has.
+            let name = (h.code == 4).then(|| bits.string().ok()).flatten().filter(|name| !name.is_empty());
+            return Ok((Decoded::Marker(h.code, Box::new(common), name), None));
         }
         code if crate::objects::is_control(code) => {
             let (reactors, has_dictionary) = {

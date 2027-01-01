@@ -93,6 +93,9 @@ pub struct Drawing {
     pub links: BTreeMap<u64, Links>,
     /// The BLOCK, ENDBLK and SEQEND entities, by handle: their type code and common properties.
     pub markers: BTreeMap<u64, (u16, Common)>,
+    /// The name each BLOCK entity has, by its handle. A paper space can have its number here and
+    /// not in its block record.
+    pub begin_names: BTreeMap<u64, String>,
     /// The highest handle in the file.
     pub last_handle: u64,
     /// Objects of types not decoded yet, counted by type code.
@@ -227,8 +230,11 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
             Ok(Decoded::Part(p)) => {
                 parts.insert(at.handle, p);
             }
-            Ok(Decoded::Marker(code, common)) => {
+            Ok(Decoded::Marker(code, common, name)) => {
                 d.markers.insert(at.handle, (code, *common));
+                if let Some(name) = name {
+                    d.begin_names.insert(at.handle, name);
+                }
             }
             Ok(Decoded::Table(t)) => {
                 d.tables.insert(t.code, t);

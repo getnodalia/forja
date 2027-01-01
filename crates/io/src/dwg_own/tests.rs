@@ -187,6 +187,21 @@ fn anonymous_blocks_have_names_of_their_own() {
     }
 }
 
+#[test]
+fn a_paper_space_takes_the_number_its_block_entity_has() {
+    let mut d = forja_dwg::read(&dwg(&sample(), Version::R2010)).unwrap();
+    // A second paper space, as its block record names it and as its BLOCK entity does.
+    let sheet = d.blocks.values().find(|b| b.name.eq_ignore_ascii_case("*Paper_Space")).unwrap().clone();
+    let (record, begin) = (0xF000, 0xF001);
+    d.blocks.insert(record, forja_dwg::table::Block { handle: record, begin: Some(begin), ..sheet });
+    d.begin_names.insert(begin, "*Paper_Space38".into());
+    let names = |d: &forja_dwg::Drawing| super::names::Names::new(d).block(Some(record)).to_string();
+    assert_eq!(names(&d), "*Paper_Space38");
+    // A name that is not a numbered paper space is not taken.
+    d.begin_names.insert(begin, "Detail7".into());
+    assert_eq!(names(&d), "*Paper_Space1");
+}
+
 /// Which reader opened it, and that it is the bridge's drawing when that one did.
 fn fell_back(bytes: &[u8]) -> String {
     let (d, reader) = read_dwg(bytes).unwrap();
