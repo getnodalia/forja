@@ -100,12 +100,23 @@ fn alike(mut own: Drawing, mut bridge: Drawing) -> (Drawing, Drawing) {
             // DIMFXL is not in a 2000 file, for which the bridge gives 0.
             s.fixed_ext_length = 0.0;
         }
+        // The two spell the standard text style of a table style differently; names match whatever
+        // the case.
+        for s in &mut d.table_styles {
+            for c in &mut s.cell_styles {
+                c.text_style.make_ascii_uppercase();
+            }
+        }
         let foreign = Arc::make_mut(&mut d.foreign);
         for o in &mut foreign.objects {
             o.tags = without_reactors(&o.tags);
         }
         // The bridge drops the material of a layer.
         foreign.records.retain(|(table, _), x| {
+            // The bridge drops some reactors of dimension styles.
+            if table == "DIMSTYLE" {
+                x.reactors.clear();
+            }
             if table == "LAYER" {
                 x.props.retain(|t| t.code != 347);
             }
@@ -231,14 +242,54 @@ fn kinds_neither_reader_gives_are_told_and_do_not_matter() {
     d.skipped.insert(71, 2); // VP_ENT_HDR, which saving writes anew
     assert_eq!((super::why_not(&d), super::left_out(&d)), (None, None));
     let class = |number: u16, name: &str| forja_dwg::file::Class { number, dxf_name: name.into(), ..d.classes[0].clone() };
-    d.classes.extend([class(900, "AEC_WALL_STYLE"), class(901, "ACMESCOPE")]);
+    d.classes.extend([class(900, "TABLETEMPLATE"), class(901, "ACAD_EVALUATION_GRAPH")]);
     d.skipped.insert(900, 3);
     assert_eq!(super::why_not(&d), None);
     let note = super::left_out(&d).unwrap();
-    assert!(note.contains("3 objects") && note.contains("AEC_WALL_STYLE × 3"), "{note}");
+    assert!(note.contains("3 objects") && note.contains("TABLETEMPLATE × 3"), "{note}");
     // One the bridge does give Forja.
     d.skipped.insert(901, 1);
-    assert_eq!(super::why_not(&d).as_deref(), Some("does not read ACMESCOPE"));
+    assert_eq!(super::why_not(&d).as_deref(), Some("does not read ACAD_EVALUATION_GRAPH"));
+}
+
+/// The sample with a proxy object and a proxy entity, as the bridge writes it.
+fn with_proxies(version: &str) -> Vec<u8> {
+    let object = "  0\nACAD_PROXY_OBJECT\n  5\nF001\n330\nC\n100\nAcDbProxyObject\n 90\n499\n 91\n500\n 95\n23\n 70\n0\n 93\n24\n310\nABCDEF\n330\nC\n 94\n0\n";
+    let entity = "  0\nACAD_PROXY_ENTITY\n  5\nF002\n100\nAcDbEntity\n  8\n0\n100\nAcDbProxyEntity\n 90\n498\n 91\n501\n 95\n23\n 70\n0\n 92\n4\n310\n01020304\n 93\n16\n310\nBEEF\n 94\n0\n";
+    let mut dxf = crate::write_dxf(&sample()).replace("\r\n", "\n");
+    let at = dxf.rfind("  0\nENDSEC").unwrap();
+    dxf.insert_str(at, object);
+    let at = dxf.find("  2\nENTITIES\n").unwrap() + "  2\nENTITIES\n".len();
+    dxf.insert_str(at, entity);
+    nodalia_dwg::dxf_to_dwg_as(dxf.as_bytes(), version).unwrap()
+}
+
+#[test]
+fn proxy_objects_and_entities_are_read() {
+    // The bridge writes proxies into these versions only.
+    for version in ["AC1027", "AC1032"] {
+        let bytes = with_proxies(version);
+        let file = forja_dwg::read(&bytes).unwrap();
+        assert_eq!(super::why_not(&file), None, "{version}");
+        let object = file.objects.values().find_map(|o| match &o.data {
+            forja_dwg::objects::ObjectData::Proxy(p) => Some(p),
+            _ => None,
+        });
+        let object = object.unwrap();
+        assert_eq!((object.class, object.data.bits, object.data.bytes.as_slice()), (500, 24, [0xAB, 0xCD, 0xEF].as_slice()), "{version}");
+        let entity = file.entities.iter().find_map(|e| match e {
+            forja_dwg::entity::Entity::Proxy(p) => Some(p),
+            _ => None,
+        });
+        let entity = entity.unwrap();
+        assert_eq!((entity.proxy.class, entity.graphics.as_slice()), (501, [1, 2, 3, 4].as_slice()), "{version}");
+        assert_eq!((entity.proxy.data.bits, entity.proxy.data.bytes.as_slice()), (16, [0xBE, 0xEF].as_slice()), "{version}");
+        assert_alike(&format!("proxies, {version}"), &bytes);
+        // The class name the file keeps beside the data is not part of it.
+        assert_eq!((object.text.bits, entity.proxy.text.bits), (0, 0), "{version}");
+        let dxf = crate::write_dxf(&read_dwg(&bytes).unwrap().0).replace("\r\n", "\n");
+        assert!(dxf.contains("161\n16\n310\nBEEF\n 94\n"), "{version}");
+    }
 }
 
 #[test]
@@ -304,7 +355,8 @@ fn files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// Real drawings, in the folder `FORJA_DWG_FILES` names: which reader opens each, why, and how
-/// long each reader takes. Those the own reader opens are compared with the bridge's drawing.
+/// long each reader takes. Those the own reader opens are compared with the bridge's drawing;
+/// for those that differ, both are written to the folder `FORJA_DWG_DIFF` names.
 #[test]
 #[ignore = "needs a folder of drawings in FORJA_DWG_FILES"]
 fn real_files() {
@@ -354,6 +406,11 @@ fn real_files() {
         }
         if a != b {
             println!("    differs");
+            if let Some(out) = std::env::var_os("FORJA_DWG_DIFF") {
+                let name = f.file_name().unwrap().to_string_lossy();
+                std::fs::write(Path::new(&out).join(format!("{name}.own")), format!("{a:#?}")).unwrap();
+                std::fs::write(Path::new(&out).join(format!("{name}.bridge")), format!("{b:#?}")).unwrap();
+            }
         }
     }
     println!("{own_files} of {opened} with the own reader");

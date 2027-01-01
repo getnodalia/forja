@@ -10,6 +10,7 @@ mod entities;
 mod groups;
 mod names;
 mod objects;
+mod proxy;
 mod tables;
 #[cfg(test)]
 #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
@@ -44,37 +45,16 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Drawing, String> {
 }
 
 /// Kinds the own reader leaves out and the bridge does not give Forja either: opening the file
-/// with one or the other makes no difference to them. Found by comparing both over real files;
-/// anything not here sends the file to the bridge.
+/// with one or the other makes no difference to them. Each was found in real files to have no
+/// record at all in what the bridge makes of them; anything not here sends the file to the bridge.
 const NOT_GIVEN: &[&str] = &[
     "VP_ENT_HDR",
     "ACDB_DYNAMICBLOCKPURGEPREVENTER_VERSION",
     "ACSH_SUBENT_MATERIAL_CLASS",
     "SPATIAL_INDEX",
     "TABLETEMPLATE",
-    "BINRECORD",
     "AcDbAssocActionBodyTestDXF",
-    "AecDbPropertySet",
-    "STDPART2D",
-    "CAMSSTRUCTBTNSTATE",
-    "MAPIAMMOUDLE",
-    "ACCMCONTEXT",
-    "AMCONTEXTMGR",
-    "AMIMASTER",
 ];
-
-/// The same for whole families: objects of the applications built on AutoCAD (architecture,
-/// building services, civil and mechanical engineering).
-const NOT_GIVEN_FAMILIES: &[&str] =
-    &["AEC_", "AECB_", "AECC_", "AECS_", "ABST_DISP", "ACAM", "ACIM", "ACGREF", "ACRF", "AC_AM_", "AM_", "AMDT", "AMG", "ACM"];
-
-/// Of those families, the ones the bridge does give.
-const GIVEN: &[&str] = &["ACMECOMMANDHISTORY", "ACMESCOPE", "ACMESTATEMGR"];
-
-/// True for a kind that can be left out: see [`NOT_GIVEN`].
-fn left_out_by_both(kind: &str) -> bool {
-    NOT_GIVEN.contains(&kind) || (NOT_GIVEN_FAMILIES.iter().any(|f| kind.starts_with(f)) && !GIVEN.contains(&kind))
-}
 
 /// What of the drawing the own reader did not read that the other one could have, if anything.
 fn why_not(d: &Drawing) -> Option<String> {
@@ -87,7 +67,7 @@ fn why_not(d: &Drawing) -> Option<String> {
     if !d.orphans.is_empty() {
         return Some(format!("{} vertices or attributes without their entity", d.orphans.len()));
     }
-    let mut left: Vec<&str> = d.skipped.keys().map(|c| kind_name(d, *c)).filter(|kind| !left_out_by_both(kind)).collect();
+    let mut left: Vec<&str> = d.skipped.keys().map(|c| kind_name(d, *c)).filter(|kind| !NOT_GIVEN.contains(kind)).collect();
     left.sort_unstable();
     left.dedup();
     if !left.is_empty() {

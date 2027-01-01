@@ -16,6 +16,10 @@ impl<'a> Names<'a> {
         Self { d, blocks: block_names(d) }
     }
 
+    pub(super) fn drawing(&self) -> &'a Drawing {
+        self.d
+    }
+
     pub(super) fn layer(&self, h: Option<u64>) -> &str {
         h.and_then(|h| self.d.layers.get(&h)).map_or("0", |l| &l.name)
     }

@@ -165,6 +165,7 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
         Entity::MLine(m) => mline(g, names, m),
         Entity::Viewport(v) => viewport(g, v, sheet),
         Entity::Image(i) => image(g, i),
+        Entity::Proxy(p) => super::proxy::entity(g, names.drawing(), p),
     }
     // Those with parts have it before them.
     if !matches!(e, Entity::Insert(_) | Entity::Polyline2d(_) | Entity::Polyline3d(_) | Entity::PolyfaceMesh(_) | Entity::PolygonMesh(_)) {
@@ -201,6 +202,7 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Viewport(_) => "VIEWPORT",
         Entity::Image(i) if i.wipeout => "WIPEOUT",
         Entity::Image(_) => "IMAGE",
+        Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
     }
 }
 

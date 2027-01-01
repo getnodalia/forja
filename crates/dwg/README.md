@@ -9,8 +9,8 @@ opened, and every file still saved, through `nodalia-dwg` (acadrust), called the
 `forja_io::read_dwg` returns the drawing and a `DwgReader`: `Own`, or `Bridge` with the reason. The bridge
 opens the file when the version is not one below, it is encrypted, the header variables or any object
 are damaged, a vertex or attribute has no entity, or the file has an object of a kind this reader skips.
-The one exception are kinds neither reader gives Forja (the lists in `crates/io/src/dwg_own.rs`, mostly
-objects of applications built on AutoCAD): both leave them out, and the person is told so.
+The one exception are kinds neither reader gives Forja (the list in `crates/io/src/dwg_own.rs`): both leave
+them out, and the person is told so.
 
 What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through Forja's DXF reader, as the
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
@@ -51,6 +51,10 @@ A file that falls back is read by both, so it opens slower than before.
   lines, seeds), the seven DIMENSION kinds, LEADER, TOLERANCE, MLINE, VIEWPORT, IMAGE and WIPEOUT, with their
   layer, colour, line type and its scale, line weight, visibility and extended data. Since R2004 also true
   colours, transparency and gradient fills; later, multiline attributes, text frames, backgrounds and columns.
+- **Proxies**: proxy entities and objects, and the objects of applications built on AutoCAD (architecture,
+  building services, civil and mechanical engineering), which come through as the proxies the bridge makes
+  of them: their data bit by bit, their pictures and the objects they refer to, written back on saving. Of
+  `ACMESCOPE`, `ACMESTATEMGR` and `ACMECOMMANDHISTORY` only the class is kept, as the bridge does.
 - **Objects**: dictionaries, extension records, dictionary variables (`CANNOSCALE`…), groups, multiline
   styles, layouts with their plot settings, image definitions, drawing order, annotation scales, block
   reference clips, the wipeout and raster variables, table and cell styles, multileader styles, visual
@@ -64,8 +68,8 @@ A file that falls back is read by both, so it opens slower than before.
 ## What it does not read yet
 
 Of what Forja uses: tables (ACAD_TABLE), multileaders, associative dimension links (DIMASSOC), the
-parameters and actions of dynamic blocks, and fields. Solids, regions, meshes, shapes, OLE frames, underlays,
-geographic data and proxies are not read either. The unit settings of newer extension records, the
+parameters and actions of dynamic blocks, and fields. Solids, regions, meshes, shapes, OLE frames, underlays
+and geographic data are not read either. The unit settings of newer extension records, the
 coordinate systems of views and viewports, and the preview of blocks are left out.
 
 Versions before R2000 and writing are not started. Until those land the bridge stays.
@@ -111,6 +115,8 @@ documents. These differences are left, and the own reader has what the file says
 - In metric files with an imperial style `Standard`, the bridge gives that style metric values (an
   extension line offset of 0.625 for the file's 0.0625).
 - It gives the angles of elliptic hatch edges in radians where DXF has degrees.
+- It keeps only some of the reactors of a dimension style, and spells the standard text style of a table style
+  `Standard` whatever the file calls it.
 - Notes: this reader also tells of the application objects neither gives.
 
 ## Checked on files from other programs
@@ -145,6 +151,8 @@ the DXF writes in another way or anew.
 
 Where those files (and the bridge) differ from the specification:
 
+- From R2007, a stored proxy's texts start with the name of its class, which is not one of the object's.
+  Data in a format before R2007 has no texts apart.
 - An entity has no "nolinks" bit since R2004.
 - A true colour's value is there only without a book colour (`0x4000`); with one, only its handle is.
 - Table records have no "64" flag and no "dependent on an external reference" bit from R2007, only the index.

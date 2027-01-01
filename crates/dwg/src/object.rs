@@ -222,7 +222,7 @@ pub(crate) struct Handles<'a> {
 
 impl<'a> Handles<'a> {
     /// The handles that follow the data `bits` reads.
-    fn of(bits: &Bits<'a>, body: &'a [u8], h: &Header) -> Result<Handles<'a>> {
+    pub(crate) fn of(bits: &Bits<'a>, body: &'a [u8], h: &Header) -> Result<Handles<'a>> {
         let mut stream = Bits::new(body).with_version(bits.version());
         stream.seek(h.data_bits)?;
         Ok(Handles { bits: stream, own: h.handle })
@@ -240,13 +240,21 @@ impl<'a> Handles<'a> {
         Ok(Some(resolve(code, value, self.own)).filter(|h| *h != 0))
     }
 
+    /// Every handle left, each with the code that says what kind of reference it is.
+    pub(crate) fn rest(&mut self) -> Vec<(u8, u64)> {
+        // Each takes at least a byte, and what follows the last is less than one.
+        std::iter::from_fn(|| (self.bits.remaining() >= 8).then(|| self.bits.handle().ok()).flatten())
+            .map(|(code, value)| (code, resolve(code, value, self.own)))
+            .collect()
+    }
+
     /// The next handle, or `None` when it is null or the stream ends early.
     pub(crate) fn optional(&mut self) -> Option<u64> {
         self.next().ok().flatten()
     }
 
     /// The next `n` handles that are not null.
-    fn some(&mut self, n: u32) -> Result<Vec<u64>> {
+    pub(crate) fn some(&mut self, n: u32) -> Result<Vec<u64>> {
         Ok(self.list(usize::try_from(n).unwrap_or(usize::MAX))?.into_iter().flatten().collect())
     }
 
@@ -257,7 +265,7 @@ impl<'a> Handles<'a> {
     }
 }
 
-fn reactor_count(bits: &mut Bits<'_>) -> Result<u32> {
+pub(crate) fn reactor_count(bits: &mut Bits<'_>) -> Result<u32> {
     let reactors = bits.bl()?;
     if reactors > MAX_LISTED {
         return Err(Error::TooLarge("reactor list"));
@@ -267,7 +275,7 @@ fn reactor_count(bits: &mut Bits<'_>) -> Result<u32> {
 
 /// What every object says about itself after its reactors: true when it has an extension
 /// dictionary. The 2000 format always gives the dictionary's handle, null when there is none.
-fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
+pub(crate) fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
     let missing = bits.since(Version::R2004) && bits.bit()?;
     if bits.since(Version::R2013) {
         bits.bit()?; // it has binary data in the section for solids
@@ -283,7 +291,7 @@ fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
 /// the extended dictionary, the previous and next entity (2000 only, unless the entity has no
 /// links), the colour's record, then the layer, and the line type, material, plot style and visual
 /// styles that are set explicitly.
-fn read_common<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Common, Handles<'a>)> {
+pub(crate) fn read_common<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Common, Handles<'a>)> {
     let xdata = xdata::read(bits)?;
     if bits.bit()? {
         // A cached picture of the entity: skip its bytes.
@@ -459,6 +467,9 @@ pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], forma
         bits.split_strings(h.data_bits)?;
     } else {
         bits.end_at(h.data_bits);
+    }
+    if let Some(found) = crate::proxy::decode(class, &mut bits, body, &h)? {
+        return Ok((found, None));
     }
     decode_data(kind, &mut bits, body, &h)
 }

@@ -20,6 +20,7 @@ pub mod object;
 pub mod objects;
 mod pages;
 mod pages21;
+pub mod proxy;
 pub mod records;
 pub mod table;
 pub mod vars;
@@ -53,6 +54,8 @@ pub struct Drawing {
     pub version: Version,
     /// The code page number the file declares.
     pub codepage: u16,
+    /// The maintenance version of the program that wrote the file.
+    pub maintenance: u8,
     /// The header variables, by name without the `$`.
     pub header: Vars,
     /// Why the header variables stop short, when they do: `header` has those before the damage.
@@ -201,6 +204,7 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
     let mut d = Drawing {
         version: format.version,
         codepage: format.codepage,
+        maintenance: contents.maintenance,
         classes: contents.classes.clone(),
         summary: contents.summary.clone(),
         ..Drawing::default()

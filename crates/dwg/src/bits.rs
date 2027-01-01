@@ -3,6 +3,7 @@
 //! variable-length codes the format builds on (BS, BL, BD, DD, handles, modular numbers).
 
 use crate::error::{Error, Result};
+use crate::proxy::Packed;
 use crate::version::Version;
 
 /// A cursor over a byte slice, counted in bits. Reads past the end fail with
@@ -502,6 +503,28 @@ impl<'a> Bits<'a> {
             out.push(item(self)?);
         }
         Ok(out)
+    }
+
+    /// Everything left to read, as it is: the data, then the texts when they are apart.
+    pub(crate) fn rest(&mut self) -> Result<(Packed, Packed)> {
+        fn pack(bits: &mut Bits<'_>) -> Result<Packed> {
+            let n = bits.remaining();
+            let mut bytes = Vec::with_capacity(n.div_ceil(8));
+            while bits.remaining() > 0 {
+                let take = bits.remaining().min(8) as u32;
+                bytes.push((bits.bits(take)? << (8 - take)) as u8);
+            }
+            Ok(Packed { bits: u32::try_from(n).map_err(|_| Error::TooLarge("object data"))?, bytes })
+        }
+        let text = match self.strings {
+            Some(s) => {
+                let mut apart = Bits { pos: s.pos, end: s.end, strings: None, handles: None, ..self.clone() };
+                self.strings = Some(Span { pos: s.end, end: s.end });
+                pack(&mut apart)?
+            }
+            None => Packed::default(),
+        };
+        Ok((pack(self)?, text))
     }
 
     /// A reader over the same data that stops `bits` after the current position.

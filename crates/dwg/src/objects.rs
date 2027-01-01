@@ -58,6 +58,8 @@ pub enum ObjectData {
     PlotSettings(Box<PlotSettings>, Option<u64>),
     /// A style or another object, as the groups DXF has for it.
     Record(Record),
+    /// An object of an application this reader does not know, its data as it is.
+    Proxy(Box<crate::proxy::Proxy>),
 }
 
 /// Names and the objects they stand for.

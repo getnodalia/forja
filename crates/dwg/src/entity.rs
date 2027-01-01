@@ -85,6 +85,8 @@ pub enum PlotStyle {
 /// An entity this reader decodes.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Entity {
+    /// An entity of an application this reader does not know.
+    Proxy(Box<crate::proxy::ProxyEntity>),
     /// A line segment.
     Line { common: Common, start: [f64; 3], end: [f64; 3], thickness: f64, extrusion: [f64; 3] },
     /// A circle.
@@ -924,6 +926,7 @@ impl Entity {
             Entity::MLine(e) => &e.common,
             Entity::Viewport(e) => &e.common,
             Entity::Image(e) => &e.common,
+            Entity::Proxy(e) => &e.common,
         }
     }
 
@@ -956,6 +959,7 @@ impl Entity {
             Entity::MLine(e) => &mut e.common,
             Entity::Viewport(e) => &mut e.common,
             Entity::Image(e) => &mut e.common,
+            Entity::Proxy(e) => &mut e.common,
         }
     }
 

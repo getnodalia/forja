@@ -32,6 +32,7 @@ fn kind(data: &ObjectData) -> &'static str {
         ObjectData::WipeoutFrame(_) => "WIPEOUTVARIABLES",
         ObjectData::PlotSettings(..) => "PLOTSETTINGS",
         ObjectData::Record(r) => r.kind,
+        ObjectData::Proxy(_) => "ACAD_PROXY_OBJECT",
     }
 }
 
@@ -103,6 +104,7 @@ fn object(g: &mut Groups, names: &Names, d: &Drawing, o: &Object) {
         }
         ObjectData::PlotSettings(p, view) => plot_settings(g, d, p, *view),
         ObjectData::Record(r) => record(g, names, &r.groups),
+        ObjectData::Proxy(p) => super::proxy::object(g, d, p),
     }
     super::xdata(g, names, &o.xdata);
 }

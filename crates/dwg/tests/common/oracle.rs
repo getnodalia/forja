@@ -182,6 +182,7 @@ pub fn attribute_groups(d: &Drawing, a: &Attribute) -> Groups {
 pub fn entity_groups(d: &Drawing, e: &Entity) -> (&'static str, Groups) {
     let mut g = Groups::default();
     let kind = match e {
+        Entity::Proxy(_) => panic!("proxies are not compared with the DXF they were made from"),
         Entity::Line { start, end, thickness, extrusion, .. } => {
             g.p(10, *start);
             g.p(11, *end);
