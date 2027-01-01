@@ -256,6 +256,12 @@ fn kinds_neither_reader_gives_are_told_and_do_not_matter() {
 fn with_proxies(version: &str) -> Vec<u8> {
     let object = "  0\nACAD_PROXY_OBJECT\n  5\nF001\n330\nC\n100\nAcDbProxyObject\n 90\n499\n 91\n500\n 95\n23\n 70\n0\n 93\n24\n310\nABCDEF\n330\nC\n 94\n0\n";
     let entity = "  0\nACAD_PROXY_ENTITY\n  5\nF002\n100\nAcDbEntity\n  8\n0\n100\nAcDbProxyEntity\n 90\n498\n 91\n501\n 95\n23\n 70\n0\n 92\n4\n310\n01020304\n 93\n16\n310\nBEEF\n 94\n0\n";
+    with_records(version, object, entity)
+}
+
+/// The sample with more records, as the bridge writes it: `object` in the last section, which is
+/// OBJECTS, and `entity` first in model space.
+fn with_records(version: &str, object: &str, entity: &str) -> Vec<u8> {
     let mut dxf = crate::write_dxf(&sample()).replace("\r\n", "\n");
     let at = dxf.rfind("  0\nENDSEC").unwrap();
     dxf.insert_str(at, object);
@@ -310,6 +316,14 @@ fn line_types_are_listed_by_handle_and_a_shape_with_no_style_has_the_standard_on
     assert_eq!(names(&d), listed);
     let dash = d.linetypes.iter().find(|l| l.name == "SECOND").and_then(|l| l.pattern.first()).unwrap();
     assert!(dash.style.as_deref().is_some_and(|s| s.eq_ignore_ascii_case("Standard")), "{dash:?}");
+}
+
+#[test]
+fn a_line_break_in_a_tolerance_is_a_paragraph_break() {
+    let tolerance = "  0\nTOLERANCE\n  5\nF001\n100\nAcDbEntity\n  8\n0\n100\nAcDbFcf\n  3\nStandard\n 10\n1.0\n 20\n2.0\n 30\n0.0\n  1\n25^JAQ^M^J7\n 11\n1.0\n 21\n0.0\n 31\n0.0\n";
+    for version in ["AC1015", "AC1032"] {
+        assert_alike(&format!("tolerance, {version}"), &with_records(version, "", tolerance));
+    }
 }
 
 #[test]

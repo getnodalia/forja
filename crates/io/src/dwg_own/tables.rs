@@ -9,7 +9,7 @@ use forja_dwg::table::{Block, Camera, Dash, DimStyle, Layer, Linetype, TextStyle
 use forja_dwg::vars::{Value, lineweight};
 use forja_dwg::version::Version;
 
-use super::groups::{Groups, closest, hex};
+use super::groups::{Groups, closest, hex, paragraphs};
 use super::names::Names;
 
 /// The jog angle (DIMJOGANG, radians) of every style in a file the bridge wrote.
@@ -145,7 +145,6 @@ fn variable<'a>(d: &'a Drawing, name: &str) -> Option<&'a str> {
 /// The document's properties, those it has.
 fn summary(g: &mut Groups, d: &Drawing) {
     let s = &d.summary;
-    let line = |v: &str| v.replace("\r\n", "\\P").replace(['\n', '\r'], "\\P");
     let texts = [
         ("$TITLE", &s.title),
         ("$SUBJECT", &s.subject),
@@ -157,13 +156,13 @@ fn summary(g: &mut Groups, d: &Drawing) {
     ];
     for (name, v) in texts.into_iter().filter(|(_, v)| !v.is_empty()) {
         g.s(9, name);
-        g.s(1, line(v));
+        g.s(1, paragraphs(v));
     }
     for (name, v) in &s.custom {
         g.s(9, "$CUSTOMPROPERTYTAG");
-        g.s(1, line(name));
+        g.s(1, paragraphs(name));
         g.s(9, "$CUSTOMPROPERTY");
-        g.s(1, line(v));
+        g.s(1, paragraphs(v));
     }
 }
 

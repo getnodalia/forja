@@ -160,7 +160,7 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
             g.p(10, t.insertion);
             g.p(210, t.extrusion);
             g.p(11, t.x_direction);
-            g.s(1, &t.value);
+            g.s(1, super::groups::paragraphs(&t.value));
         }
         Entity::MLine(m) => mline(g, names, m),
         Entity::Viewport(v) => viewport(g, v, sheet),
