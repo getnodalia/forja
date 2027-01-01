@@ -36,6 +36,7 @@ const KINDS: &[&str] = &[
     "CELLSTYLEMAP",
     "ACDBDETAILVIEWSTYLE",
     "ACDBSECTIONVIEWSTYLE",
+    "DIMASSOC",
 ];
 
 /// The kind with this DXF name, when [`read`] knows it.
@@ -61,6 +62,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "CELLSTYLEMAP" => cell_styles(&mut r),
         "ACDBDETAILVIEWSTYLE" => detail_view_style(&mut r),
         "ACDBSECTIONVIEWSTYLE" => section_view_style(&mut r),
+        "DIMASSOC" => dim_assoc(&mut r),
         _ => return None,
     };
     let groups = std::mem::take(&mut r.out);
@@ -231,6 +233,68 @@ fn field_list(r: &mut Reader<'_, '_, '_>) -> Result<()> {
         r.out.push((330, XValue::Handle(h.unwrap_or(0))));
     }
     r.class("AcDbFieldList");
+    Ok(())
+}
+
+/// What ties a dimension to the entities it measures: not in the specification.
+fn dim_assoc(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbDimAssoc");
+    r.h(330)?;
+    // Which of the four points are tied, one bit each.
+    let tied = r.bl(90)?;
+    if tied > 0xF {
+        return Err(UNKNOWN);
+    }
+    r.b(70)?;
+    r.rc(71)?;
+    let mut left = tied.count_ones();
+    // A point can be followed by one more for the same bit, which it says with its last flag.
+    let mut another = false;
+    while left > 0 || another {
+        if !another {
+            left -= 1;
+        }
+        another = point_ref(r)?;
+    }
+    Ok(())
+}
+
+/// One tie of a dimension's point: the object snap and what it snaps to.
+fn point_ref(r: &mut Reader<'_, '_, '_>) -> Result<bool> {
+    r.tv(1)?;
+    let snap = r.rc(72)?;
+    let objects = r.f.bl()? as usize;
+    handles(r, 331, objects)?;
+    r.bs(73)?;
+    r.bl(91)?;
+    paths(r, 301)?;
+    r.reals([40, 10, 20, 30])?;
+    // An intersection has the other object too.
+    if matches!(snap, 6 | 11) {
+        let objects = r.f.bl()? as usize;
+        handles(r, 332, objects)?;
+        if objects > 0 {
+            r.bs(74)?;
+            r.bl(92)?;
+            paths(r, 302)?;
+        }
+    }
+    r.b(75)
+}
+
+/// The paths of an object that is in an external reference, after their number.
+fn paths(r: &mut Reader<'_, '_, '_>, code: u16) -> Result<()> {
+    let n = r.f.bs()?;
+    // An empty one takes two bits, so the count is checked before any is read.
+    let n = r.f.count_texts(n.into(), "reference paths")?;
+    (0..n).try_for_each(|_| r.tv(code))
+}
+
+/// The next `n` handles, each with the same code.
+fn handles(r: &mut Reader<'_, '_, '_>, code: u16, n: usize) -> Result<()> {
+    for h in r.handles.list(n)? {
+        r.out.push((code, XValue::Handle(h.unwrap_or(0))));
+    }
     Ok(())
 }
 

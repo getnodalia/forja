@@ -200,9 +200,27 @@ fn fell_back(bytes: &[u8]) -> String {
 #[test]
 fn what_the_own_reader_leaves_out_sends_the_file_to_the_bridge() {
     for version in VERSIONS {
-        // Associative dimensions and tables are not read yet.
+        // Tables are not read yet.
         let why = fell_back(&dwg(&extension_sample(), version));
-        assert!(why.starts_with("does not read ") && why.contains("ACAD_TABLE") && why.contains("DIMASSOC"), "{why}");
+        assert!(why.starts_with("does not read ") && why.contains("ACAD_TABLE"), "{why}");
+    }
+}
+
+#[test]
+fn associative_dimensions_are_read() {
+    let mut d = extension_sample();
+    let table = d.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap().handle;
+    d.remove_entity(table).unwrap();
+    for version in VERSIONS {
+        let bytes = dwg(&d, version);
+        let (own, reader) = read_dwg(&bytes).unwrap();
+        assert_eq!(reader, DwgReader::Own, "{version:?}");
+        // Two dimensions, each tied at two points; one point to where two objects cross.
+        let tied: Vec<&DimAssoc> =
+            own.model.iter().flat_map(|e| if let EntityKind::Dimension(x) = &e.kind { x.assoc.as_slice() } else { &[] }).collect();
+        assert_eq!(tied.len(), 4, "{version:?}: {tied:?}");
+        assert!(tied.iter().any(|a| matches!(a.snap, AssocSnap::Intersection { .. })), "{version:?}: {tied:?}");
+        assert_alike(&format!("associative dimensions, {version:?}"), &bytes);
     }
 }
 
