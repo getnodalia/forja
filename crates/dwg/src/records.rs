@@ -37,6 +37,7 @@ const KINDS: &[&str] = &[
     "ACDBDETAILVIEWSTYLE",
     "ACDBSECTIONVIEWSTYLE",
     "DIMASSOC",
+    "FIELD",
 ];
 
 /// The kind with this DXF name, when [`read`] knows it.
@@ -63,6 +64,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "ACDBDETAILVIEWSTYLE" => detail_view_style(&mut r),
         "ACDBSECTIONVIEWSTYLE" => section_view_style(&mut r),
         "DIMASSOC" => dim_assoc(&mut r),
+        "FIELD" => field(&mut r),
         _ => return None,
     };
     let groups = std::mem::take(&mut r.out);
@@ -233,6 +235,75 @@ fn field_list(r: &mut Reader<'_, '_, '_>) -> Result<()> {
         r.out.push((330, XValue::Handle(h.unwrap_or(0))));
     }
     r.class("AcDbFieldList");
+    Ok(())
+}
+
+/// A field (specification, 20.4.76). A DXF file has its value after the values it is made from,
+/// under a name of its own.
+fn field(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbField");
+    r.tv(1)?;
+    r.tv(2)?;
+    let children = r.bl(90)? as usize;
+    handles(r, 360, children)?;
+    let objects = r.bl(97)? as usize;
+    handles(r, 331, objects)?;
+    if !r.since(Version::R2007) {
+        r.tv(4)?;
+    }
+    for code in [91, 92, 94, 95, 96] {
+        r.bl(code)?;
+    }
+    r.tv(300)?;
+    let from = r.out.len();
+    value(r)?;
+    r.tv(301)?;
+    r.bl(98)?;
+    let own = r.out.split_off(from);
+    // Each takes bits of the data, so a count that lies runs out of them.
+    for _ in 0..r.bl(93)? {
+        r.tv(6)?;
+        value(r)?;
+    }
+    r.text(7, "ACFD_FIELD_VALUE");
+    r.out.extend(own);
+    Ok(())
+}
+
+/// A value of a field (specification, 20.4.99).
+fn value(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    let late = r.since(Version::R2007);
+    // Bit 0: there is no data.
+    let flags = if late { r.bl(93)? } else { 0 };
+    let kind = r.bl(90)?;
+    if flags & 1 == 0 {
+        match kind {
+            0 | 1 => {
+                r.bl(91)?;
+            }
+            2 => {
+                r.bd(140)?;
+            }
+            // A text value is among the data in every version.
+            4 => {
+                let text = r.f.sized_string()?;
+                r.text(1, text);
+            }
+            8 => {
+                let size = r.bl(92)? as usize;
+                let data = r.f.bytes(size)?;
+                r.out.push((310, XValue::Binary(data)));
+            }
+            // The other kinds are in no file that shows how DXF writes them.
+            _ => return Err(UNKNOWN),
+        }
+    }
+    if late {
+        r.bl(94)?;
+        r.tv(300)?;
+        r.tv(302)?;
+        r.text(304, "ACVALUE_END");
+    }
     Ok(())
 }
 
@@ -955,5 +1026,149 @@ mod tests {
             }
         }
         assert_eq!(kind("ACAD_TABLE"), None);
+    }
+
+    /// Bits written most significant first, with texts among them or apart from them.
+    #[derive(Default)]
+    struct Written {
+        data: Vec<bool>,
+        texts: Vec<bool>,
+        apart: bool,
+    }
+
+    fn push(to: &mut Vec<bool>, value: u64, n: u32) {
+        to.extend((0..n).rev().map(|i| value >> i & 1 == 1));
+    }
+
+    impl Written {
+        /// A BL or BS that fits a byte.
+        fn small(&mut self, v: u8) {
+            push(&mut self.data, 1, 2);
+            push(&mut self.data, u64::from(v), 8);
+        }
+
+        fn bytes(&mut self, bytes: &[u8]) {
+            bytes.iter().for_each(|b| push(&mut self.data, u64::from(*b), 8));
+        }
+
+        fn text(&mut self, t: &str) {
+            let to = if self.apart { &mut self.texts } else { &mut self.data };
+            push(to, 1, 2);
+            push(to, t.len() as u64, 8);
+            if self.apart {
+                t.encode_utf16().flat_map(u16::to_le_bytes).for_each(|b| push(to, u64::from(b), 8));
+            } else {
+                t.bytes().for_each(|b| push(to, u64::from(b), 8));
+            }
+        }
+
+        /// The groups read from what was written.
+        fn read(mut self, kind: &'static str) -> Option<Record> {
+            let version = if self.apart { Version::R2007 } else { Version::R2000 };
+            if self.apart {
+                let size = self.texts.len() as u16;
+                self.data.append(&mut self.texts);
+                size.to_le_bytes().iter().for_each(|b| push(&mut self.data, u64::from(*b), 8));
+                self.data.push(true);
+            }
+            let bytes: Vec<u8> = self.data.chunks(8).map(|c| (0..8).fold(0, |b, i| b << 1 | u8::from(c.get(i) == Some(&true)))).collect();
+            let mut bits = Bits::new(&bytes).with_version(version);
+            if self.apart {
+                bits.split_strings(self.data.len()).ok()?;
+            } else {
+                bits.end_at(self.data.len());
+            }
+            read(kind, &mut bits, &mut Handles::none())
+        }
+    }
+
+    /// A value's size is a long and a TV's a short: they read the same only below 256.
+    #[test]
+    fn a_long_field_text_before_2007() {
+        let long = "a".repeat(300);
+        let bytes: Vec<u8> = long.bytes().chain([0]).collect();
+        let mut w = Written::default();
+        w.text("AcVar");
+        w.text("code");
+        w.small(0);
+        w.small(0);
+        w.text("");
+        for v in [63, 0, 59, 2, 0] {
+            w.small(v);
+        }
+        w.text("");
+        w.small(4); // the value is a text
+        push(&mut w.data, 0, 2);
+        w.bytes(&(bytes.len() as u32).to_le_bytes());
+        w.bytes(&bytes);
+        // The text that shows it.
+        push(&mut w.data, 0, 2);
+        w.bytes(&(bytes.len() as u16).to_le_bytes());
+        w.bytes(&bytes);
+        w.small(44); // length
+        w.small(0); // values
+        let record = w.read("FIELD").unwrap();
+        for code in [1, 301] {
+            assert!(record.groups.contains(&(code, XValue::Text(long.clone()))), "{code}");
+        }
+    }
+
+    /// A field whose own value is a text, made from one other value: a number, or bytes.
+    fn field(apart: bool, size_of_bytes: u8) -> Written {
+        let mut w = Written { apart, ..Written::default() };
+        w.text("AcVar");
+        w.text("\\AcVar Title");
+        w.small(0); // child fields
+        w.small(0); // objects
+        if !apart {
+            w.text(""); // format
+        }
+        for v in [63, 0, 59, 2, 0] {
+            w.small(v);
+        }
+        w.text("");
+        if apart {
+            w.small(4); // flags
+        }
+        w.small(4);
+        if apart {
+            w.small(6);
+            w.bytes(&[b'H', 0, b'i', 0, 0, 0]);
+            w.small(0); // unit
+            w.text("");
+            w.text("Hi");
+        } else {
+            w.text("Hi");
+        }
+        w.text("Hi");
+        w.small(2); // length
+        w.small(1); // values
+        w.text("Date");
+        if apart {
+            w.small(4);
+        }
+        w.small(8);
+        w.small(size_of_bytes);
+        w.bytes(&[0xD6, 0x07]);
+        if apart {
+            w.small(0);
+            w.text("");
+            w.text("");
+        }
+        w
+    }
+
+    #[test]
+    fn a_field_has_its_own_value_after_those_it_is_made_from() {
+        for apart in [false, true] {
+            let record = field(apart, 2).read("FIELD").unwrap();
+            let at = |code: u16| record.groups.iter().position(|g| g.0 == code).unwrap();
+            assert!(at(6) < at(7), "{apart}");
+            let own = &record.groups[at(7)..];
+            assert!(own.contains(&(1, XValue::Text("Hi".into()))), "{apart}: {own:?}");
+            assert!(record.groups.contains(&(310, XValue::Binary(vec![0xD6, 0x07]))), "{apart}");
+            // A size past the end of the data is refused before anything is made for it.
+            assert_eq!(field(apart, 200).read("FIELD"), None, "{apart}");
+        }
     }
 }

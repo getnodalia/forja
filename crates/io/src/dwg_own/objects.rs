@@ -103,6 +103,14 @@ fn object(g: &mut Groups, names: &Names, d: &Drawing, o: &Object) {
             g.i(70, *v);
         }
         ObjectData::PlotSettings(p, view) => plot_settings(g, d, p, *view),
+        // The texts of a field can have line breaks.
+        ObjectData::Record(r) if r.kind == "FIELD" => {
+            let lines = |v: &XValue| match v {
+                XValue::Text(s) => XValue::Text(super::groups::paragraphs(s)),
+                v => v.clone(),
+            };
+            record(g, names, &r.groups.iter().map(|(code, v)| (*code, lines(v))).collect::<Vec<_>>());
+        }
         ObjectData::Record(r) => record(g, names, &r.groups),
         ObjectData::Proxy(p) => super::proxy::object(g, d, p),
     }

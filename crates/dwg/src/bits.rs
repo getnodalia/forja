@@ -395,6 +395,18 @@ impl<'a> Bits<'a> {
         Ok(crate::codepage::decode(&self.text()?, self.codepage))
     }
 
+    /// A text among the data as its size in bytes, a long, then its bytes: in the code page or,
+    /// from 2007 on, in UTF-16. Below 256 bytes the size reads as a TV's length does.
+    pub(crate) fn sized_string(&mut self) -> Result<String> {
+        let size = usize::try_from(self.bl()?).map_err(|_| Error::TooLarge("text"))?;
+        let bytes = self.bytes(size)?;
+        if !self.since(Version::R2007) {
+            return Ok(crate::codepage::decode(bytes.split(|b| *b == 0).next().unwrap_or_default(), self.codepage));
+        }
+        let units: Vec<u16> = bytes.chunks_exact(2).map(|c| c.first_chunk().map_or(0, |c| u16::from_le_bytes(*c))).collect();
+        Ok(crate::codepage::decode_wide(units.split(|u| *u == 0).next().unwrap_or_default()))
+    }
+
     /// A colour (CMC): an index or, from 2004 on, an index, a long and its names.
     pub fn cmc(&mut self) -> Result<Color> {
         let index = self.bs()?;
