@@ -6,6 +6,7 @@
 //! The own reader opens a file only when it lost nothing the other one (`nodalia-dwg`) would
 //! give Forja; [`why_not`] says what is missing otherwise, and that file goes the other way.
 
+mod dynamic;
 mod entities;
 mod groups;
 mod names;
@@ -47,14 +48,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Drawing, String> {
 /// Kinds the own reader leaves out and the bridge does not give Forja either: opening the file
 /// with one or the other makes no difference to them. Each was found in real files to have no
 /// record at all in what the bridge makes of them; anything not here sends the file to the bridge.
-const NOT_GIVEN: &[&str] = &[
-    "VP_ENT_HDR",
-    "ACDB_DYNAMICBLOCKPURGEPREVENTER_VERSION",
-    "ACSH_SUBENT_MATERIAL_CLASS",
-    "SPATIAL_INDEX",
-    "TABLETEMPLATE",
-    "AcDbAssocActionBodyTestDXF",
-];
+const NOT_GIVEN: &[&str] = &["VP_ENT_HDR", "ACSH_SUBENT_MATERIAL_CLASS", "SPATIAL_INDEX", "TABLETEMPLATE", "AcDbAssocActionBodyTestDXF"];
 
 /// What of the drawing the own reader did not read that the other one could have, if anything.
 fn why_not(d: &Drawing) -> Option<String> {
@@ -72,6 +66,9 @@ fn why_not(d: &Drawing) -> Option<String> {
     left.dedup();
     if !left.is_empty() {
         return Some(format!("does not read {}", left.join(", ")));
+    }
+    if let Some(reason) = dynamic::unresolved(d) {
+        return Some(reason);
     }
     d.named_objects().is_none().then(|| "no dictionary of named objects".to_string())
 }

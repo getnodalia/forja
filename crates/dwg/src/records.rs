@@ -13,6 +13,7 @@ use crate::object::Handles;
 use crate::objects::XValue;
 use crate::version::Version;
 
+mod dynamic;
 mod geodata;
 mod mleader;
 pub(crate) use mleader::multileader;
@@ -51,7 +52,7 @@ const KINDS: &[&str] = &[
 
 /// The kind with this DXF name, when [`read`] knows it.
 pub(crate) fn kind(name: &str) -> Option<&'static str> {
-    KINDS.iter().find(|k| **k == name).copied()
+    KINDS.iter().chain(dynamic::KINDS).find(|k| **k == name).copied()
 }
 
 /// A value this reader does not know the meaning of: the object is left unread.
@@ -79,7 +80,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "FIELD" => field(&mut r),
         "MENTALRAYRENDERSETTINGS" => mental_ray_settings(&mut r),
         "RAPIDRTRENDERSETTINGS" => rapid_settings(&mut r),
-        _ => return None,
+        _ => dynamic::read(kind, &mut r),
     };
     let groups = std::mem::take(&mut r.out);
     let whole = r.f.remaining() == 0 && r.f.no_more_texts();

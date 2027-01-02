@@ -16,7 +16,42 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
-### DWG and DXF comparison, 2027-01-02
+### Dynamic blocks, 2027-01-02
+
+The reader now preserves evaluation graphs, parameters, grips, actions, block representation
+links and purge markers in the tested R2007 through R2018 layouts. It emits the DXF records
+that Forja already reads. Loading the graph does not execute its actions. Changing a parameter
+and writing DWG are separate operations.
+
+Graph node indices and expression IDs are different. IDs can have gaps. Each node must refer
+to an expression with the right ID and owner, and edges must stay within the graph. The reader
+also checks the membership of visibility states and their references to other expressions.
+Counts are bounded at 32,767 nodes, edges or lookup cells per list. Unexpected fields, revisions
+or extra handles send the drawing to the bridge. Grip expressions have two special finite real
+values that the paired DXF represents differently. Only those exact values are translated.
+
+- Nine of the ten [ACadSharp dynamic block samples](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2/samples/dynamic-blocks)
+  now pass native selection. These cover alignment, base point, flip, linear, lookup, point,
+  rotation, visibility and XY. All 3,018 groups from 102 objects matched the paired DXF records
+  by handle, including group order and the text of lookup cells. Real values use a relative
+  or absolute tolerance of 1e-14.
+- The four mixed drawings in AC1021, AC1024, AC1027 and AC1032 each matched another 555 groups
+  from 18 objects. These include visibility states that refer to other expressions. Solids and
+  tables in the same drawings still require the bridge.
+- The R2007 architectural annotation drawing in Apache Tika and the R2013 floor plan in GDAL
+  also pass native selection. They exercise revisions 27/25 and 31/125 of the expression data.
+  These two drawings have no paired DXF in this check. Their supported layouts are restricted
+  to the kinds observed in each revision.
+- Across the same 70 distinct DWGs described below, 53 now pass native selection, up from 42
+  at `ab09eba9`. The original 42 retained their entity counts and identical sequences of group
+  codes and values. This sample measures the reader and group conversion, not how common a
+  feature is in production drawings.
+
+The polar sample still requires the bridge. Its two graphs do not correspond to the single
+graph in the companion DXF. Other unverified layouts, including explicit lists of allowed
+distances and angles, also stay with the bridge.
+
+### DWG and DXF comparison before dynamic blocks, 2027-01-02
 
 For R2010, R2013 and R2018 the reader now keeps these records as DXF groups:
 
@@ -40,7 +75,7 @@ definition and both annotation contexts matched the corresponding ASCII DXF grou
 file, excluding cached pictures, absolute or relative tolerance 1e-14 for real values). Other
 records in these drawings still require the bridge.
 
-A separate check compared the native reader at `3c8cc293` with this change. Of 70 distinct
+A separate check compared the native reader at `3c8cc293` with `ab09eba9`. Of 70 distinct
 public drawings (AC1009 through AC1032 from ACadSharp, Aspose.CAD Java and .NET, GDAL, ezdxf
 and Apache Tika), 42 passed native selection, up from 39. The three additions are `geoloc.dwg`,
 `meshes.dwg` and `export_sample.dwg`. The original 39 kept their entity counts and the same
@@ -119,7 +154,7 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Tables (ACAD_TABLE), dynamic block parameters and actions, solids, regions and persistent subentity
+Tables (ACAD_TABLE), polar stretch actions, solids, regions and persistent subentity
 managers still use the bridge. So do mesh property overrides, other annotation contexts, older geographic
 records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.
@@ -141,6 +176,8 @@ what the bridge reads from the same file.
 
 - `tests/exchange.rs`: synthetic frames with separate text and handle streams, mesh truncations,
   annotation scale, PDF placement and a geographic mesh with a Unicode coordinate system.
+- `tests/exchange/dynamic.rs`: sparse graphs, typed and untyped grip values, visibility,
+  parameter connections, lookup tables, action geometry, truncated records and invalid counts.
 - `tests/oracle.rs`: 25 kinds of entity, alone and mixed.
 - `tests/tables.rs`: header variables, tables, extended data, code pages, MLINE, VIEWPORT, IMAGE, WIPEOUT.
 - `tests/objects.rs`: dictionaries, layouts and the other objects.

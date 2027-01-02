@@ -223,3 +223,6 @@ fn geodata_preserves_the_projection_and_checks_face_indices() {
     assert_eq!(geo(3).decode("GEODATA", &texts, &[31]), Decoded::Skipped(500));
     assert_eq!(geo(2).decode("GEODATA", &texts, &[31, 32]), Decoded::Skipped(500));
 }
+
+#[path = "exchange/dynamic.rs"]
+mod dynamic;
