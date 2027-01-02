@@ -17,7 +17,7 @@ pub(super) fn unresolved(d: &Drawing) -> Option<String> {
 
 fn is_linked(kind: &str) -> bool {
     let graph = matches!(kind, "ACAD_EVALUATION_GRAPH" | "ACDB_BLOCKREPRESENTATION_DATA");
-    graph || kind.starts_with("BLOCK") || matches!(kind, "ACSH_HISTORY_CLASS" | "ACSH_BOX_CLASS")
+    graph || kind.starts_with("BLOCK") || matches!(kind, "ACSH_HISTORY_CLASS" | "ACSH_BOX_CLASS" | "ACSH_EXTRUSION_CLASS")
 }
 
 fn check_links(d: &Drawing) -> Option<String> {
@@ -79,7 +79,7 @@ fn check_graphs(d: &Drawing, histories: &HashSet<u64>) -> Option<String> {
                     }
                 }
             }
-            "ACSH_BOX_CLASS" => expressions += 1,
+            "ACSH_BOX_CLASS" | "ACSH_EXTRUSION_CLASS" => expressions += 1,
             _ if record.kind.starts_with("BLOCK") => {
                 expressions += 1;
                 if record.kind == "BLOCKVISIBILITYPARAMETER" {
@@ -103,7 +103,7 @@ fn check_graphs(d: &Drawing, histories: &HashSet<u64>) -> Option<String> {
 fn expression_id(d: &Drawing, handle: u64, owner: Option<u64>, shape: bool) -> Option<i64> {
     let o = d.objects.get(&handle)?;
     let ObjectData::Record(record) = &o.data else { return None };
-    let allowed = if shape { record.kind == "ACSH_BOX_CLASS" } else { record.kind.starts_with("BLOCK") };
+    let allowed = if shape { matches!(record.kind, "ACSH_BOX_CLASS" | "ACSH_EXTRUSION_CLASS") } else { record.kind.starts_with("BLOCK") };
     if o.owner != owner || !allowed {
         return None;
     }
@@ -164,7 +164,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_solid_history_graph_can_reference_a_box() {
+    fn only_a_solid_history_graph_can_reference_a_shape() {
         let mut d = Drawing::default();
         let link = [(360, XValue::Handle(9))];
         let graph = vec![(95, XValue::Int(1)), (360, XValue::Handle(42))];
@@ -175,6 +175,9 @@ mod tests {
         assert_eq!(super::history_graph(&d, 2, &link), Some(9));
         assert!(check_links(&d).is_some());
         let histories = super::HashSet::from([9]);
+        assert_eq!(super::check_graphs(&d, &histories), None);
+        d.objects.insert(42, object(42, 9, "ACSH_EXTRUSION_CLASS", node.clone()));
+        assert!(check_links(&d).is_some());
         assert_eq!(super::check_graphs(&d, &histories), None);
         d.objects.insert(42, object(42, 9, "BLOCKPOINTPARAMETER", node));
         assert!(super::check_graphs(&d, &histories).is_some());

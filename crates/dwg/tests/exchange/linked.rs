@@ -267,7 +267,7 @@ fn solid_history_requires_a_graph_and_known_flags() {
     assert_eq!(flagged.decode(name, &[], &[12]), Decoded::Skipped(500));
 }
 
-fn box_node(height: f64, z: f64) -> Stream {
+fn primitive(z: f64) -> Stream {
     let mut s = Stream::default();
     s.bits(0, 2);
     s.bytes(&u32::MAX.to_le_bytes());
@@ -285,6 +285,11 @@ fn box_node(height: f64, z: f64) -> Stream {
     s.bytes(&[0]);
     s.small(3);
     revision(&mut s);
+    s
+}
+
+fn box_node(height: f64, z: f64) -> Stream {
+    let mut s = primitive(z);
     for v in [2.0, 3.0, height] {
         s.real(v);
     }
@@ -304,4 +309,49 @@ fn box_history_preserves_the_transform_material_and_lengths() {
     for bad in [box_node(0.0, 1.0), box_node(1.0, f64::MAX), box_node(f64::NAN, 1.0)] {
         assert_eq!(bad.decode(name, &[], &[23]), Decoded::Skipped(500));
     }
+}
+
+fn extrusion(length: f64, translation: f64, bits: u32) -> Stream {
+    let mut s = primitive(2.0);
+    for v in [0.0, 0.0, length, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0] {
+        s.real(v);
+    }
+    s.bits(1, 1);
+    s.small(0);
+    s.small(2);
+    s.bits(0b10010, 5);
+    s.bits(0b101010, 6);
+    for x in [translation, 0.0] {
+        for v in [1.0, 0.0, 0.0, x, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] {
+            s.real(v);
+        }
+    }
+    s.small(77);
+    s.bits(0, 2);
+    s.bytes(&bits.to_le_bytes());
+    s.bytes(&[0x5a; 84]);
+    s.small(0);
+    s
+}
+
+#[test]
+fn extrusion_keeps_exactly_the_declared_profile_and_both_matrices() {
+    let name = "ACSH_EXTRUSION_CLASS";
+    let s = extrusion(4.5, -12.0, 672);
+    let g = s.groups(name, &[], &[23]);
+    assert_eq!(g.len(), 87);
+    assert_eq!(g[32], (30, XValue::Real(4.5)));
+    assert_eq!(g[33..37], [(92, XValue::Int(77)), (90, XValue::Int(672)), (310, XValue::Binary(vec![0x5a; 84])), (93, XValue::Int(0))]);
+    assert_eq!(g[46], (46, XValue::Real(-12.0)));
+    assert_eq!(g[62], (47, XValue::Real(0.0)));
+    assert_eq!(g[75], (290, XValue::Int(1)));
+    assert_eq!(g[86], (100, XValue::Text("AcDbShExtrusion".into())));
+    let mut short = s.clone();
+    short.0.truncate(short.0.len() - 24);
+    let mut extra = s.clone();
+    extra.bytes(&[0xcc]);
+    for bad in [short, extra, extrusion(0.0, 0.0, 672), extrusion(4.0, f64::NAN, 672), extrusion(4.0, 0.0, 673)] {
+        assert_eq!(bad.decode(name, &[], &[23]), Decoded::Skipped(500));
+    }
+    assert_eq!(s.decode(name, &[], &[23, 24]), Decoded::Skipped(500));
 }

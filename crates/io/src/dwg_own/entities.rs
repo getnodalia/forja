@@ -167,6 +167,11 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
         Entity::Image(i) => image(g, i),
         Entity::Proxy(p) => super::proxy::entity(g, names.drawing(), p),
         Entity::Mesh { mesh, .. } => subdivision_mesh(g, mesh),
+        Entity::Table { block, groups, .. } => {
+            g.class("AcDbBlockReference");
+            g.s(2, names.block(Some(*block)));
+            super::objects::record(g, names, groups);
+        }
         Entity::Modeler { text, .. } => modeler(g, text),
         Entity::Underlay(u) => {
             g.class("AcDbUnderlayReference");
@@ -297,6 +302,7 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Image(_) => "IMAGE",
         Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
         Entity::Mesh { .. } => "MESH",
+        Entity::Table { .. } => "ACAD_TABLE",
         Entity::Modeler { kind, .. } => kind,
         Entity::Underlay(u) => match u.kind {
             UnderlayKind::Pdf => "PDFUNDERLAY",

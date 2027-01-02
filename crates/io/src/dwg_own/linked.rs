@@ -15,6 +15,11 @@ struct Dimensions {
 }
 
 pub(super) fn unresolved(d: &Drawing) -> Option<String> {
+    if d.classes.iter().any(|c| c.dxf_name == "ACAD_TABLE")
+        && let Some(reason) = tables(d)
+    {
+        return Some(reason);
+    }
     let breaks = d.classes.iter().any(|c| c.dxf_name == "BREAKDATA");
     if !breaks && !d.classes.iter().any(|c| c.dxf_name == "DATATABLE") {
         return None;
@@ -30,6 +35,29 @@ pub(super) fn unresolved(d: &Drawing) -> Option<String> {
         }
     }
     check_links(d, &dimensions)
+}
+
+pub(super) fn tables(d: &Drawing) -> Option<String> {
+    for entity in &d.entities {
+        let Entity::Table { block, groups, .. } = entity else { continue };
+        if !d.blocks.contains_key(block) {
+            return Some(format!("missing ACAD_TABLE block {block:X}"));
+        }
+        for group in groups {
+            match group {
+                (342, XValue::Handle(style)) => {
+                    let data = d.objects.get(style).map(|o| &o.data);
+                    if !matches!(data, Some(ObjectData::Record(record)) if record.kind == "TABLESTYLE") {
+                        return Some(format!("missing ACAD_TABLE style {style:X}"));
+                    }
+                }
+                // The editable table model cannot represent block cells yet.
+                (340, XValue::Handle(h)) => return Some(format!("ACAD_TABLE block cell {h:X}")),
+                _ => {}
+            }
+        }
+    }
+    None
 }
 
 fn check_links(d: &Drawing, dimensions: &Dimensions) -> Option<String> {

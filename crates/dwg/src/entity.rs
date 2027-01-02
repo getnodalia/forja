@@ -145,6 +145,8 @@ pub enum Entity {
     PolygonMesh(PolygonMesh),
     /// A subdivision surface, stored at level zero.
     Mesh { common: Common, mesh: Mesh },
+    /// An inline ACAD_TABLE and its anonymous block. Groups start at the insertion point.
+    Table { common: Common, block: u64, groups: Vec<(u16, crate::objects::XValue)> },
     /// Opaque R2000 SAT lines, including spaces and CRLF, for DXF exchange.
     Modeler { common: Common, kind: &'static str, text: String },
     /// A PDF page or DGN model.
@@ -1009,7 +1011,7 @@ macro_rules! common_accessors {
 
 impl Entity {
     common_accessors! {
-        inline: Line, Circle, Arc, Point, Mesh, Modeler, Face3d, Ray, XLine;
+        inline: Line, Circle, Arc, Point, Mesh, Table, Modeler, Face3d, Ray, XLine;
         wrapped: Text, LwPolyline, Insert, MText, Ellipse, Spline, Polyline2d, Polyline3d, PolyfaceMesh,
         PolygonMesh, Solid, Hatch, Dimension, Leader, Tolerance, MLine, Viewport, Image, Underlay, Proxy, Shape, Ole2Frame, MultiLeader,
     }

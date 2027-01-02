@@ -18,7 +18,9 @@ mod geodata;
 mod history;
 mod linked;
 mod mleader;
+mod table_entity;
 pub(crate) use mleader::multileader;
+pub(crate) use table_entity::table_entity;
 
 /// An object as the groups a DXF file has for it, from its first subclass marker on.
 #[derive(Clone, Debug, PartialEq)]
@@ -39,6 +41,7 @@ const KINDS: &[&str] = &[
     "TABLEGEOMETRY",
     "ACSH_HISTORY_CLASS",
     "ACSH_BOX_CLASS",
+    "ACSH_EXTRUSION_CLASS",
     "BREAKDATA",
     "ACDBPERSSUBENTMANAGER",
     "ACDBASSOCPERSSUBENTMANAGER",
@@ -83,6 +86,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "TABLEGEOMETRY" => linked::table_geometry(&mut r),
         "ACSH_HISTORY_CLASS" => history::history(&mut r),
         "ACSH_BOX_CLASS" => history::box_node(&mut r),
+        "ACSH_EXTRUSION_CLASS" => history::extrusion(&mut r),
         "BREAKDATA" => linked::break_data(&mut r),
         "ACDBPERSSUBENTMANAGER" | "ACDBASSOCPERSSUBENTMANAGER" => linked::persistent(kind, &mut r),
         "ACDBASSOCACTION" | "ACDBASSOCNETWORK" | "ACDBASSOCDEPENDENCY" => linked::association(kind, &mut r),

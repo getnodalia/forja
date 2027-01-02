@@ -215,7 +215,7 @@ fn fell_back(bytes: &[u8]) -> String {
 #[test]
 fn what_the_own_reader_leaves_out_sends_the_file_to_the_bridge() {
     for version in VERSIONS {
-        // Tables are not read yet.
+        // This fixture includes table features beyond the inline layout.
         let why = fell_back(&dwg(&extension_sample(), version));
         assert!(why.starts_with("does not read ") && why.contains("ACAD_TABLE"), "{why}");
     }
@@ -679,4 +679,69 @@ fn r2000_modeler_lines_survive_an_edit_and_both_dxf_encodings() {
         let lines: Vec<_> = solid.unwrap().tags.iter().filter(|t| t.code == 1).map(|t| t.value.as_str()).collect();
         assert_eq!(lines, ["header  ", "A^ B"]);
     }
+}
+
+#[test]
+fn legacy_table_edits_keep_the_text_height_and_merged_title_in_both_dxf_encodings() {
+    use forja_dwg::entity::Entity as DwgEntity;
+    use forja_dwg::objects::XValue::{Handle, Int, Real, Text};
+
+    let mut source = Drawing::new_metric();
+    let line = Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) };
+    source.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
+    let mut file = super::read(&dwg(&source, Version::R2000)).unwrap();
+    let block = *file.blocks.keys().next().unwrap();
+    let index = file.entities.iter().position(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
+    let common = file.entities[index].common().clone();
+    let groups = vec![
+        (10, Real(5.0)),
+        (20, Real(7.0)),
+        (30, Real(0.0)),
+        (100, Text("AcDbTable".into())),
+        (343, Handle(block)),
+        (91, Int(1)),
+        (92, Int(2)),
+        (141, Real(2.5)),
+        (142, Real(6.0)),
+        (142, Real(8.0)),
+        (171, Int(1)),
+        (175, Int(2)),
+        (176, Int(1)),
+        (1, Text("Schedule".into())),
+        (140, Real(0.75)),
+        (171, Int(1)),
+        (173, Int(1)),
+        (175, Int(1)),
+        (176, Int(1)),
+        (1, Text(String::new())),
+    ];
+    file.entities[index] = DwgEntity::Table { common, block, groups };
+    let mut d = crate::read_own(&file).unwrap();
+    let handle = d.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap().handle;
+    d.modify_entity(handle, |e| {
+        let EntityKind::Table(t) = &mut e.kind else { panic!("missing table") };
+        assert_eq!(t.cells[0][0].text, "Schedule");
+        t.cells[0][0].text = "Revised".into();
+    })
+    .unwrap();
+    for binary in [false, true] {
+        let bytes = write_with(&d, "table.dxf", &SaveOptions { version: Some(Version::R2000), binary }).unwrap();
+        let back = crate::read_dxf(&bytes).unwrap();
+        let entity = back.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap();
+        let EntityKind::Table(t) = &entity.kind else { panic!("missing table") };
+        assert_eq!(t.insert, Vec3::new(5.0, 7.0, 0.0));
+        assert_eq!(t.col_widths, [6.0, 8.0]);
+        assert_eq!(t.row_heights, [2.5]);
+        assert_eq!(t.cells[0][0].text, "Revised");
+        assert_eq!(t.cells[0][0].text_height, Some(0.75));
+        assert_eq!(t.cells[0][0].merged, Some((1, 2)));
+        assert!(t.title);
+    }
+    for (code, reason) in [(342, "missing ACAD_TABLE style"), (340, "ACAD_TABLE block cell")] {
+        let DwgEntity::Table { groups, .. } = &mut file.entities[index] else { panic!("missing table") };
+        groups.insert(0, (code, Handle(0xFFFF)));
+        assert!(super::linked::tables(&file).unwrap().starts_with(reason));
+    }
+    file.blocks.remove(&block);
+    assert!(super::linked::tables(&file).unwrap().starts_with("missing ACAD_TABLE block"));
 }

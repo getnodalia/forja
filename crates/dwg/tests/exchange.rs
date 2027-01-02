@@ -101,7 +101,7 @@ impl Stream {
 }
 
 fn class(number: u16, name: &str) -> Class {
-    let entity = matches!(name, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY");
+    let entity = matches!(name, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY" | "ACAD_TABLE");
     Class {
         number,
         proxy_flags: 0,

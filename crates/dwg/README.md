@@ -16,6 +16,34 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
+### Inline tables and extrusion history, 2027-01-02
+
+R2000 and R2004 ACAD_TABLE entities with an unrotated unit-scale insertion,
+horizontal direction and inline text now feed the editable table mapping.
+It takes the insertion point, row and column sizes, merged spans, text and
+cell text heights. The reader keeps the verified border and colour overrides
+as groups. The editable model does not retain every appearance override.
+A field link, a block cell, an unresolved block or style, or an unsupported
+layout sends the drawing to the bridge. The grid is limited to 32,767 cells.
+Overlapping merges, extra handles and trailing data are rejected.
+
+The 33/329 extrusion history node keeps its direction, sweep parameters,
+two transforms, material and opaque profile. Only the tested 77/672 layout
+with no second profile is accepted. A node must belong to its solid's graph.
+This does not add a solid modeller or a DWG writer.
+
+Independent field checks used the [same public pairs](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2/samples).
+
+- In both AC1015 and AC1018, all 296 groups from insertion onward agreed
+  for the 7 × 3 text table. In each 4 × 5 mixed table, 230 of 231 agreed.
+  The second block cell has a different handle in the paired DXF. The
+  reader keeps the DWG handle. Both mixed drawings still need the bridge.
+- In AC1024, AC1027 and AC1032, all 258 nonbinary extrusion groups agreed.
+  All 84 profile bytes in each DWG matched the first 672 bits in its DXF.
+  Each DXF has an extra CC byte beyond the declared length. The reader
+  never appends it. The AC1015 and AC1018 DWGs had the same layout but
+  their paired DXFs did not include that node.
+
 ### R2000 solids and cached table geometry, 2027-01-02
 
 The reader can carry text modeler data from R2000 REGION, 3DSOLID and BODY entities
@@ -28,8 +56,8 @@ cannot be edited as solid geometry.
 The tested shape history layout stores a graph and a box node with a transform,
 material link and three dimensions. A box must belong to a solid's own graph.
 Cached TABLEGEOMETRY records retain cell sizes, per-cell links and the positions
-and sizes of individual contents. TABLECONTENT and the visible ACAD_TABLE entity
-are separate records that still require the bridge.
+and sizes of individual contents. TABLECONTENT is a separate record and still
+requires the bridge.
 
 A field check used the [public sample pairs](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2/samples)
 and an independent local probe of the layouts. These counts describe the fields,
@@ -42,7 +70,7 @@ not a new measurement of whole-file selection.
   3,090 numeric and handle groups in row order. The table object IDs can differ.
 - In AC1024, AC1027 and AC1032 the two history headers and one box per drawing
   matched 141 groups from the first subclass onward. The tolerance for reals was
-  1e-14 absolute or relative. The extrusion node is still unsupported.
+  1e-14 absolute or relative. See the separate extrusion check above.
 - The mixed samples still need the bridge. The 60-of-70 result below predates
   this change. Saving a DWG still uses the bridge.
 
@@ -233,8 +261,8 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Visible tables (ACAD_TABLE), binary modeler bodies, extrusion history and complex persistent
-subentity mappings still use the bridge. Table templates remain omitted with a warning. So do mesh property overrides, other annotation contexts, older geographic
+Tables outside the inline subset, binary modeler bodies, other history layouts and complex
+persistent subentity mappings still use the bridge. Table templates remain omitted with a warning. So do mesh property overrides, other annotation contexts, older geographic
 records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.
 

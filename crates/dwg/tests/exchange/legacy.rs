@@ -2,7 +2,7 @@
 //! R2000 has inline TV strings, a data size in the header and a mandatory
 //! dictionary handle. The outer frame does not contain a handle stream size.
 
-use super::{Decoded, Format, ObjectData, ObjectRef, Stream, Version, XValue, class, decode};
+use super::{Class, Decoded, Entity, Format, ObjectData, ObjectRef, Stream, Version, XValue, class, decode};
 
 fn legacy(payload: &Stream, kind: &str, handles: &[u8]) -> Decoded {
     let mut body = Stream::default();
@@ -168,26 +168,34 @@ fn scale_action_reads_interleaved_names_and_emits_ids_first() {
     assert_eq!(tail[3..], [(303, XValue::Text("Width".into())), (304, XValue::Text("Height".into())), (305, XValue::Text("Depth".into()))]);
 }
 
-fn modeler(code: u8, payload: &Stream, extra_handle: bool) -> Decoded {
+fn entity(version: Version, code: u16, payload: &Stream, handles: &[u8], classes: &[Class]) -> Decoded {
     let mut fields = Stream::default();
     fields.bytes(&[1, 42]);
     fields.bits(0b10010, 5); // no XDATA or preview, model space
-    fields.bits(0b101, 3); // no reactors, implicit previous and next
+    fields.bits(0b101, 3); // no reactors, implicit neighbours (R2000) or no dictionary (R2004)
     fields.bits(0b1101, 4); // by layer, line type scale 1
     fields.bits(0b000010, 6); // line type, plot style, visible
     fields.bytes(&[29]);
     fields.0.extend(&payload.0);
     let mut body = Stream::default();
-    body.small(code);
-    let data_bits = 10 + 32 + fields.0.len();
+    body.bits(0, 2);
+    body.bytes(&code.to_le_bytes());
+    let data_bits = 18 + 32 + fields.0.len();
     body.bytes(&(data_bits as u32).to_le_bytes());
     body.0.extend(fields.0);
-    body.bytes(&[0, 0x51, 7]); // null dictionary and layer
-    if extra_handle {
-        body.bytes(&[0x51, 8]);
+    if version == Version::R2000 {
+        body.bytes(&[0]); // null dictionary
+    }
+    body.bytes(&[0x51, 7]); // layer
+    for &h in handles {
+        body.bytes(&[0x51, h]);
     }
     let frame = body.finish(None);
-    decode(&frame, ObjectRef { handle: 42, offset: 0 }, &[], Format { version: Version::R2000, codepage: 0 }).unwrap()
+    decode(&frame, ObjectRef { handle: 42, offset: 0 }, classes, Format { version, codepage: 0 }).unwrap()
+}
+
+fn modeler(code: u8, payload: &Stream, extra_handle: bool) -> Decoded {
+    entity(Version::R2000, code.into(), payload, if extra_handle { &[8] } else { &[] }, &[])
 }
 
 fn sat(blocks: &[&[u8]], wires: u8) -> Stream {
@@ -242,4 +250,101 @@ fn incomplete_or_unsupported_sat_cannot_select_native_reading() {
         assert_eq!(modeler(38, &payload, false), Decoded::Skipped(38));
     }
     assert_eq!(modeler(38, &good, true), Decoded::Skipped(38));
+}
+
+fn inline_table(cols: u8, width: f64, span: u8, block: bool) -> Stream {
+    let mut s = Stream::default();
+    s.bits(0b101010, 6);
+    s.bits(0b11101010010, 11); // unit scale, zero rotation, +Z, no attributes
+    s.small(22);
+    s.bits(0b011010, 6);
+    s.small(cols);
+    s.small(1);
+    for v in [width, 8.0, 2.5] {
+        s.real(v);
+    }
+    for i in 0..2 {
+        s.small(if block && i == 1 { 2 } else { 1 });
+        s.bytes(&[0]);
+        s.0.push(i == 1 && span > 1);
+        s.0.push(false);
+        s.small(if i == 0 { span } else { 1 });
+        s.small(1);
+        s.bits(2, 2);
+        if i == 0 {
+            tv(&mut s, "Schedule");
+            s.bits(1, 1);
+            s.bits(0, 2);
+            s.bytes(&0x0004_4461u32.to_le_bytes());
+            s.bytes(&[0]);
+            s.small(5);
+            s.real(0.75);
+            s.small(0);
+            s.bits(0, 2);
+            s.bytes(&0xC300_003Fu32.to_le_bytes());
+            s.bytes(&[0]);
+            s.small(40);
+            s.small(0);
+        } else {
+            if block {
+                s.real(1.5);
+                s.0.push(false);
+            } else {
+                s.small(0);
+            }
+            s.0.push(false);
+        }
+    }
+    s.bits(1, 1);
+    s.bits(0, 2);
+    s.bytes(&0x0070_0018u32.to_le_bytes());
+    for v in [0.1, 0.2, 0.5, 0.4, 0.3] {
+        s.real(v);
+    }
+    s.bits(0, 3);
+    s
+}
+
+#[test]
+fn legacy_tables_keep_merges_overrides_and_block_cells_in_dxf_order() {
+    let classes = [class(500, "ACAD_TABLE")];
+    for version in [Version::R2000, Version::R2004] {
+        let s = inline_table(2, 6.0, 2, false);
+        let decoded = entity(version, 500, &s, &[17, 18, 0, 0], &classes);
+        let Decoded::Entity(Entity::Table { block, groups: g, .. }) = decoded else { panic!("missing table") };
+        assert_eq!(block, 17);
+        assert_eq!(g[4..6], [(342, XValue::Handle(18)), (343, XValue::Handle(17))]);
+        let heights: Vec<_> = g.iter().filter(|(c, _)| *c == 140).map(|(_, v)| v.clone()).collect();
+        assert_eq!(heights, [0.3, 0.5, 0.4, 0.75].map(XValue::Real));
+        assert_eq!(g[21..24], [(141, XValue::Real(2.5)), (142, XValue::Real(6.0)), (142, XValue::Real(8.0))]);
+        assert!(g.contains(&(175, XValue::Int(2))));
+        assert!(g.contains(&(173, XValue::Int(1))));
+        assert!(g.contains(&(1, XValue::Text("Schedule".into()))));
+        assert!(g.windows(2).any(|p| p == [(279, XValue::Int(40)), (69, XValue::Int(63))]));
+        let s = inline_table(2, 6.0, 1, true);
+        let decoded = entity(version, 500, &s, &[17, 18, 0, 21], &classes);
+        let Decoded::Entity(Entity::Table { groups, .. }) = decoded else { panic!("missing block cell") };
+        assert_eq!(groups[groups.len() - 3..], [(340, XValue::Handle(21)), (144, XValue::Real(1.5)), (179, XValue::Int(0))]);
+    }
+}
+
+#[test]
+fn bad_table_extents_fields_and_unconsumed_streams_defer() {
+    let decode = |s: &Stream, handles: &[u8]| entity(Version::R2000, 500, s, handles, &[class(500, "ACAD_TABLE")]);
+    let good = inline_table(2, 6.0, 2, false);
+    let links = [17, 18, 0, 0];
+    for bad in [&links[..3], &[17, 18, 0, 0, 0], &[17, 18, 9, 0], &[17, 0, 0, 0], &[0, 18, 0, 0]] {
+        assert_eq!(decode(&good, bad), Decoded::Skipped(500));
+    }
+    for (cols, width, span) in [(0, 1.0, 1), (255, 1.0, 1), (2, f64::NAN, 1), (2, 0.0, 1), (2, 1.0, 3)] {
+        assert_eq!(decode(&inline_table(cols, width, span, false), &links), Decoded::Skipped(500));
+    }
+    let mut bad = good.clone();
+    bad.0.pop();
+    assert_eq!(decode(&bad, &links), Decoded::Skipped(500));
+    bad.0.push(true);
+    assert_eq!(decode(&bad, &links), Decoded::Skipped(500));
+    let mut extra = good;
+    extra.0.push(false);
+    assert_eq!(decode(&extra, &links), Decoded::Skipped(500));
 }
