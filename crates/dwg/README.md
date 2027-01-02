@@ -38,8 +38,18 @@ in ODA section 20.4.78.
 In `sample_AC1024`, `sample_AC1027` and `sample_AC1032`, the two meshes, the PDF reference and
 definition and both annotation contexts matched the corresponding ASCII DXF groups (1,901 per
 file, excluding cached pictures, absolute or relative tolerance 1e-14 for real values). Other
-records in these drawings still require the bridge. These are checks of the decoded groups,
-not a new measurement of the full corpus or of saving.
+records in these drawings still require the bridge.
+
+A separate check compared the native reader at `3c8cc293` with this change. Of 70 distinct
+public drawings (AC1009 through AC1032 from ACadSharp, Aspose.CAD Java and .NET, GDAL, ezdxf
+and Apache Tika), 42 passed native selection, up from 39. The three additions are `geoloc.dwg`,
+`meshes.dwg` and `export_sample.dwg`. The original 39 kept their entity counts and the same
+sequence of DXF codes and values. The test excluded a seven-byte signature and an AC1006 file.
+This measures reader selection and group conversion only. It does not test saving DWG.
+
+Across the four paired files and the two other additions, all 12,164 selected groups survived
+writing and reading both ASCII and binary DXF. Handles are hexadecimal strings. Treating them
+as binary chunks used to append a zero to odd-length identifiers in ASCII output.
 
 ### Baseline on 2027-01-01, before these additions
 

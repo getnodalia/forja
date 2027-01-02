@@ -63,7 +63,9 @@ impl Groups {
 
     /// A handle; the null one as `0`.
     pub(super) fn h(&mut self, code: i32, v: Option<u64>) {
-        self.0.push(Tag::new(code, Value::Hex(hex(v.unwrap_or(0)))));
+        // DXF handles are strings of hex digits. A binary chunk would pad an
+        // odd digit count with a trailing zero, changing the reference.
+        self.0.push(Tag::s(code, hex(v.unwrap_or(0))));
     }
 
     /// A handle, when there is one.
@@ -107,5 +109,24 @@ impl Groups {
     /// A subclass marker.
     pub(super) fn class(&mut self, name: &str) {
         self.s(100, name);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Groups;
+    use nodalia_dxf::{Tag, parse, write_ascii, write_binary};
+
+    #[test]
+    fn dxf_keeps_handles_with_an_odd_number_of_digits() {
+        let mut g = Groups::default();
+        g.h(5, Some(0x241));
+        g.h(330, None);
+        g.link(340, Some(0xD06));
+        g.h(1005, Some(0xFF));
+        let expected = [Tag::s(5, "241"), Tag::s(330, "0"), Tag::s(340, "D06"), Tag::s(1005, "FF")];
+        for bytes in [write_ascii(&g.0).into_bytes(), write_binary(&g.0, true)] {
+            assert_eq!(parse(&bytes).unwrap(), expected);
+        }
     }
 }
