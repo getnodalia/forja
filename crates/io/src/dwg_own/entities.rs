@@ -172,7 +172,13 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
             g.s(2, names.block(Some(*block)));
             super::objects::record(g, names, groups);
         }
-        Entity::Modeler { text, .. } => modeler(g, text),
+        Entity::Modeler { text, history, .. } => {
+            modeler(g, text);
+            if history.is_some() {
+                g.class("AcDb3dSolid");
+                g.h(350, *history);
+            }
+        }
         Entity::StoredModeler { revision, history, .. } => {
             g.class("AcDbModelerGeometry");
             g.b(290, true);

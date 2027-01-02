@@ -16,6 +16,34 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
+### Planar inline solids and regions, 2027-01-02
+
+The macOS reader retest now covers **67 of 70** distinct public files.
+The 64 in the previous check kept their entity counts and ordered group
+hashes. The new set has 158,982 entities. ASCII and binary DXF group
+round trips each retained 3,914,260 groups, including 540,418 handles
+or references, with no differences at absolute or relative tolerance
+1e-14 for real values. The R2004 and R2000 documents each kept two
+DATATABLE objects omitted by the worker. An isolated document and table
+layout check verified all 14 symbol placements across the seven additions.
+The remaining files are AC1009, AC1014 and the R2010 conference room.
+The worker still warns about omitted records in the last two.
+
+For the three R2004, R2007 and R2010 mixed drawings the low-level reader
+retains the original binary modeler payloads. Before selecting the native
+route, the DXF mapping converts supported planar topology, straight edges,
+transforms and persistent subentity attributes to SAT lines. It validates
+record names, typed fields, finite numbers, references and the final record.
+A missing or mismatched target, unsupported layout, line longer than 255
+bytes after caret escaping, body over 8 MiB or combined text over 64 MiB
+defers the whole drawing. No history operation is executed.
+
+All 843 text lines from the nine bodies matched the installed worker
+exactly by handle and in order, as did their subclass markers, group 70
+and the four history references. This verifies exchange of those records.
+There is no solid modelling kernel here. Other surface types, the two
+old formats and native DWG writing are still open.
+
 ### Separate modeler data and table symbols, 2027-01-02
 
 For R2013 and R2018, the reader follows the active segment and data indexes
@@ -97,10 +125,8 @@ For REGION and 3DSOLID in the tested R2004, R2007 and R2010 layouts,
 display point and the history reference when present. The reader checks
 the header, the trailer at the frame boundary and the history owner.
 An embedded end marker cannot cut the body short. A body is limited
-to 8 MiB. The binary payload remains opaque. Forja sends the whole
-drawing to the bridge because the editable DXF mapping needs text.
-Separate solid data sections, wire lists and geometry evaluation are
-outside this reader.
+to 8 MiB. The planar subset can now be converted to text as described above.
+Wire lists and geometry evaluation are outside this reader.
 
 ### Linked table contents and modern tables, 2027-01-02
 
@@ -377,7 +403,7 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Tables outside the subsets above, binary modeler conversion, other history layouts and complex
+Tables outside the subsets above, other binary modeler layouts, unverified history layouts and complex
 persistent subentity mappings still use the bridge. Table templates remain omitted with a warning. So do mesh property overrides, other annotation contexts, older geographic
 records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.

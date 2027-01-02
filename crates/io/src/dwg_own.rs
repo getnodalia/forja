@@ -40,7 +40,18 @@ pub enum DwgReader {
 
 /// What the own reader read, or why the bridge has to open the file.
 pub(crate) fn read(bytes: &[u8]) -> Result<Drawing, String> {
-    let d = forja_dwg::read(bytes).map_err(|e| e.to_string())?;
+    let mut d = forja_dwg::read(bytes).map_err(|e| e.to_string())?;
+    if !d.binary_modelers.is_empty() {
+        // Keep the low-level reader lossless. Only the DXF projection needs
+        // text. Abandon the entire projection on any unsupported record.
+        let mut budget = 64 * 1024 * 1024usize;
+        for body in std::mem::take(&mut d.binary_modelers) {
+            let text = body.sat_text(d.version).ok_or_else(|| format!("unsupported inline {} {:X}", body.kind, body.common.handle))?;
+            budget = budget.checked_sub(text.len()).ok_or("modeler text budget exceeded")?;
+            d.entities.push(Entity::Modeler { common: body.common, kind: body.kind, text, history: body.history });
+        }
+        d.entities.sort_by_key(|e| e.common().handle);
+    }
     match why_not(&d) {
         Some(why) => Err(why),
         None => Ok(d),

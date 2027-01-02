@@ -9,6 +9,7 @@ use crate::xdata::XData;
 
 mod mesh;
 mod modeler;
+mod sat;
 pub use mesh::Mesh;
 pub use modeler::BinaryModeler;
 pub(crate) use modeler::{binary_modeler, stored_modeler};
@@ -150,8 +151,8 @@ pub enum Entity {
     /// ACAD_TABLE with its anonymous block, editable groups from insertion
     /// onward and, from R2010, the embedded linked data and formatting.
     Table { common: Common, block: u64, groups: Vec<(u16, crate::objects::XValue)>, content: Option<Box<crate::records::Record>> },
-    /// Opaque R2000 SAT lines, including spaces and CRLF, for DXF exchange.
-    Modeler { common: Common, kind: &'static str, text: String },
+    /// SAT lines for DXF exchange, including spaces, CRLF and any shape history link.
+    Modeler { common: Common, kind: &'static str, text: String, history: Option<u64> },
     /// A solid or region whose binary geometry is indexed by handle in Drawing::modeler_data.
     StoredModeler { common: Common, kind: &'static str, point: [f64; 3], revision: String, history: Option<u64> },
     /// A PDF page or DGN model.
@@ -1115,7 +1116,7 @@ pub(crate) fn exchange(kind: &str, f: &mut Bits<'_>, common: Common, handles: &m
 pub(crate) fn modeler(code: u16, f: &mut Bits<'_>, common: Common, handles: &Handles<'_>) -> Option<Entity> {
     let kind = crate::object::type_name(code)?;
     let text = modeler::read(f).ok()?;
-    (f.remaining() == 0 && handles.at_end()).then_some(Entity::Modeler { common, kind, text })
+    (f.remaining() == 0 && handles.at_end()).then_some(Entity::Modeler { common, kind, text, history: None })
 }
 
 /// True for the DXF names of the entities [`read`] decodes.

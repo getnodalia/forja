@@ -222,7 +222,7 @@ fn modeler_lines_cross_blocks_and_keep_spaces() {
     let s = sat(&[b"first  \r", b"\n x", b"^z\r\n"], 0);
     for (code, name) in [(37, "REGION"), (38, "3DSOLID"), (39, "BODY")] {
         let decoded = modeler(code, &s, false);
-        let Decoded::Entity(super::Entity::Modeler { common, kind, text }) = decoded else { panic!("missing {name}") };
+        let Decoded::Entity(super::Entity::Modeler { common, kind, text, history: None }) = decoded else { panic!("missing {name}") };
         assert_eq!((common.handle, common.layer, kind), (42, Some(7), name));
         assert_eq!(text, "first  \r\n x^z\r\n");
     }

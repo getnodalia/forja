@@ -68,7 +68,7 @@ pub struct Drawing {
     /// The entities this reader decodes, in object-map (handle) order; polylines and inserts hold
     /// their vertices and attributes.
     pub entities: Vec<Entity>,
-    /// Inline SAB bodies, in object-map order. These cannot yet be emitted as editable DXF entities.
+    /// Inline SAB bodies, in object-map order. Use `BinaryModeler::sat_text` for supported DXF layouts.
     pub binary_modelers: Vec<entity::BinaryModeler>,
     /// R2013+ geometry by owning entity. Populated by [`read`] from the separate data store.
     pub modeler_data: BTreeMap<u64, Vec<u8>>,

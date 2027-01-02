@@ -682,7 +682,7 @@ fn r2000_modeler_lines_survive_an_edit_and_both_dxf_encodings() {
     let mut file = super::read(&dwg(&source, Version::R2000)).unwrap();
     let entity = file.entities.iter_mut().find(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
     let common = entity.common().clone();
-    *entity = DwgEntity::Modeler { common, kind: "3DSOLID", text: "header  \r\nA^B\r\n".into() };
+    *entity = DwgEntity::Modeler { common, kind: "3DSOLID", text: "header  \r\nA^B\r\n".into(), history: None };
     let mut d = crate::read_own(&file).unwrap();
     d.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
     for binary in [false, true] {

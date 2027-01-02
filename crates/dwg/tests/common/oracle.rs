@@ -193,10 +193,21 @@ pub fn entity_groups(d: &Drawing, e: &Entity) -> (&'static str, Groups) {
             g.ext(*extrusion);
             "LINE"
         }
-        Entity::Modeler { kind, text, .. } => {
+        Entity::StoredModeler { kind, revision, history, .. } => {
+            g.b(290, true);
+            g.s(2, revision);
+            if let Some(h) = history {
+                g.s(350, &format!("{h:X}"));
+            }
+            kind
+        }
+        Entity::Modeler { kind, text, history, .. } => {
             g.n(70, 1);
             for line in text.lines() {
                 g.s(1, &line.replace('^', "^ "));
+            }
+            if let Some(h) = history {
+                g.s(350, &format!("{h:X}"));
             }
             kind
         }
