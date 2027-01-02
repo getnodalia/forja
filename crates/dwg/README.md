@@ -16,6 +16,32 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
+### R2010 shape history and whole-file retest, 2027-01-02
+
+The R2010 conference room sample stores shape history revision 29/37.
+The reader keeps the graph link, the positive group 92 value and flags
+0 and 1. This revision applies only to the history record. The individual
+modelling operations have their own revisions. All 297 groups of the 33
+histories matched the installed Forja worker's DXF in order by handle.
+
+The reader used to report eight solids as damaged when it skipped their
+history. A deferred history with a matching owner now stays in the skipped
+count without a second error on the solid. A missing target or a different
+owner still triggers an error.
+
+A fresh isolated build of the reader and DXF mapping on macOS selected the
+same 60 of 70 distinct public drawings as before. The 156,595 decoded
+entities and hashes of the ordered groups were unchanged. ASCII and binary
+DXF each preserved 3,604,377 groups, including 518,467 handles or references,
+with absolute or relative tolerance 1e-14 for real values. The nine binary
+bodies in the R2004, R2007 and R2010 sample set matched all 53,401 bytes
+and nine display points from a separate extraction.
+
+The installed worker produced parseable DXF for the other ten drawings.
+It warned of 70 omitted subentity material records in the conference room
+and two DATATABLE objects in each of the R14, R2000 and R2004 samples.
+The test did not edit or overwrite the DWGs or check rendering.
+
 ### R2007 tables and inline binary modeler data, 2027-01-02
 
 R2007 ACAD_TABLE uses the older grid layout with a full-width mask and
@@ -71,8 +97,7 @@ An independent field probe used the [public sample pairs](https://github.com/Dom
   of all 117 non-block cells. These include 21 cached formatted values.
   All six block scales agreed. Three anonymous block IDs differed. The
   reader retains the DWG links and defers those mixed tables to the bridge.
-- These checks concern individual records. Whole-file coverage has not been
-  measured again since the 60-of-70 run below.
+- These checks concern individual records. The whole-file retest appears above.
 
 ### Inline tables and extrusion history, 2027-01-02
 
@@ -128,8 +153,7 @@ not a new measurement of whole-file selection.
 - In AC1024, AC1027 and AC1032 the two history headers and one box per drawing
   matched 141 groups from the first subclass onward. The tolerance for reals was
   1e-14 absolute or relative. See the separate extrusion check above.
-- The mixed samples still need the bridge. The 60-of-70 result below predates
-  this change. Saving a DWG still uses the bridge.
+- The mixed samples still need the bridge. Saving a DWG still uses the bridge.
 
 ### R2000–R2007 records and table styles, 2027-01-02
 

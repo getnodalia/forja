@@ -16,10 +16,16 @@ fn revision(r: &mut Reader<'_, '_, '_>) -> Result<()> {
 
 pub(super) fn history(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.class("AcDbShHistory");
-    revision(r)?;
+    // The R2010 history header can use 29/37 even though the graph
+    // and its individual operations have independent revisions.
+    let revision = (r.bl(90)?, r.bl(91)?);
     r.required_handle(360)?;
-    if r.bl(92)? != 1 || r.b(280)? || r.b(281)? {
-        return Err(UNKNOWN);
+    let value = r.bl(92)?;
+    let flags = (r.b(280)?, r.b(281)?);
+    match (revision, value, flags) {
+        ((33, 329), 1, (false, false)) => {}
+        ((29, 37), 1..=0x7fff_ffff, (false, true)) if r.f.version() == Version::R2010 => {}
+        _ => return Err(UNKNOWN),
     }
     r.end_of_links()
 }

@@ -221,6 +221,7 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
     d.last_handle = contents.objects.iter().map(|o| o.handle).max().unwrap_or(0);
     let template_code = d.classes.iter().find(|c| !c.is_entity && c.dxf_name == "TABLETEMPLATE").map(|c| c.number);
     let mut templates = BTreeSet::new();
+    let mut deferred_histories = BTreeMap::new();
     let mut styles = Vec::new();
     let mut parts = BTreeMap::new();
     for at in &contents.objects {
@@ -230,6 +231,9 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
                     d.links.insert(at.handle, links);
                 }
                 Some(Attachment::Template(target)) => styles.push((at.handle, target)),
+                Some(Attachment::DeferredHistory(owner)) => {
+                    deferred_histories.insert(at.handle, owner);
+                }
                 None => {}
             }
             decoded
@@ -294,7 +298,9 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
         let resolved = d.objects.get(&history).is_some_and(|o| {
             o.owner == Some(body.common.handle) && matches!(&o.data, ObjectData::Record(record) if record.kind == "ACSH_HISTORY_CLASS")
         });
-        if !resolved {
+        // An unsupported history still sends the drawing to the bridge.
+        // Its framed handle and owner distinguish it from a broken link.
+        if !resolved && deferred_histories.get(&history) != Some(&body.common.handle) {
             d.damaged.push((body.common.handle, Error::Invalid("unresolved solid history")));
         }
     }

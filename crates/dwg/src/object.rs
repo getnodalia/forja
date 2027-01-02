@@ -467,6 +467,7 @@ pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> 
 pub(crate) enum Attachment {
     Symbol(Links),
     Template(u64),
+    DeferredHistory(u64),
 }
 
 /// [`decode`], including links checked or stored at drawing scope.
@@ -536,6 +537,7 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
                     attachment = template.map(Attachment::Template);
                     crate::objects::ObjectData::Record(r)
                 }
+                None if kind == "ACSH_HISTORY_CLASS" => return Ok((Decoded::Skipped(h.code), owner.map(Attachment::DeferredHistory))),
                 None => return Ok((Decoded::Skipped(h.code), None)),
             },
             None => crate::objects::read(kind, bits, &mut handles)?,

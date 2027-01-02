@@ -498,13 +498,30 @@ fn incomplete_binary_bodies_and_wrong_links_defer() {
     assert_eq!(binary(Version::R2013, 38, &valid, &[8]), Decoded::Skipped(38));
 }
 
-#[test]
-fn solid_history_requires_a_matching_owner_in_the_same_drawing() {
+fn linked_solid(handle: u8, target: u8, node: &Stream) -> forja_dwg::Drawing {
     use forja_dwg::file::Contents;
 
     let version = Version::R2010;
     let solid = binary_payload(&sab(21_500), true, &[0.5]);
     let history = class(500, "ACSH_HISTORY_CLASS");
+    let mut data = solid.versioned_frame(&class(38, "3DSOLID"), handle, &[], &[target], version);
+    let offset = data.len();
+    data.extend(node.versioned_frame(&history, 8, &[], &[10], version));
+    forja_dwg::read_contents(&Contents {
+        version,
+        codepage: 0,
+        maintenance: 0,
+        classes: vec![history],
+        variables: Default::default(),
+        measurement: None,
+        summary: Default::default(),
+        objects: vec![ObjectRef { handle: handle.into(), offset: 0 }, ObjectRef { handle: 8, offset }],
+        data: data.into(),
+    })
+}
+
+#[test]
+fn solid_history_requires_a_matching_owner_in_the_same_drawing() {
     let mut node = Stream::default();
     node.small(33);
     node.bits(0, 2);
@@ -513,22 +530,59 @@ fn solid_history_requires_a_matching_owner_in_the_same_drawing() {
     node.bits(0, 2);
     // The fixture writes 7 as the owner of the history object.
     for handle in [7, 9] {
-        let mut data = solid.versioned_frame(&class(38, "3DSOLID"), handle, &[], &[8], version);
-        let offset = data.len();
-        data.extend(node.versioned_frame(&history, 8, &[], &[10], version));
-        let drawing = forja_dwg::read_contents(&Contents {
-            version,
-            codepage: 0,
-            maintenance: 0,
-            classes: vec![history.clone()],
-            variables: Default::default(),
-            measurement: None,
-            summary: Default::default(),
-            objects: vec![ObjectRef { handle: handle.into(), offset: 0 }, ObjectRef { handle: 8, offset }],
-            data: data.into(),
-        });
+        let drawing = linked_solid(handle, 8, &node);
         assert!(drawing.skipped.is_empty());
         assert_eq!(drawing.binary_modelers.len(), 1);
         assert_eq!(drawing.damaged.is_empty(), handle == 7);
+    }
+}
+
+fn history_2010(minor: u8, value: u8, flags: u32) -> Stream {
+    let mut node = Stream::default();
+    node.small(29);
+    node.small(minor);
+    node.small(value);
+    node.bits(flags, 2);
+    node
+}
+
+#[test]
+fn r2010_solid_history_preserves_the_graph_link_value_and_flags() {
+    for value in [1, 9, 85] {
+        let node = history_2010(37, value, 1);
+        let drawing = linked_solid(7, 8, &node);
+        assert!(drawing.skipped.is_empty());
+        assert!(drawing.damaged.is_empty());
+        let object = drawing.objects.get(&8).unwrap();
+        assert_eq!(object.owner, Some(7));
+        let ObjectData::Record(record) = &object.data else { panic!("missing history") };
+        assert_eq!(record.kind, "ACSH_HISTORY_CLASS");
+        assert_eq!(
+            record.groups,
+            [
+                (100, XValue::Text("AcDbShHistory".into())),
+                (90, XValue::Int(29)),
+                (91, XValue::Int(37)),
+                (360, XValue::Handle(10)),
+                (92, XValue::Int(i64::from(value))),
+                (280, XValue::Int(0)),
+                (281, XValue::Int(1)),
+            ]
+        );
+        assert!(!linked_solid(9, 8, &node).damaged.is_empty());
+        assert!(!linked_solid(7, 11, &node).damaged.is_empty());
+        // The layout is verified only in R2010, not this R2018 frame.
+        assert_eq!(node.decode("ACSH_HISTORY_CLASS", &[], &[10]), Decoded::Skipped(500));
+    }
+}
+
+#[test]
+fn deferred_history_is_distinct_from_a_missing_history_link() {
+    for node in [history_2010(38, 1, 1), history_2010(37, 0, 1), history_2010(37, 1, 0), history_2010(37, 1, 3)] {
+        let drawing = linked_solid(7, 8, &node);
+        assert_eq!(drawing.skipped.get(&500), Some(&1));
+        assert!(drawing.damaged.is_empty());
+        assert!(!linked_solid(9, 8, &node).damaged.is_empty());
+        assert!(!linked_solid(7, 11, &node).damaged.is_empty());
     }
 }
