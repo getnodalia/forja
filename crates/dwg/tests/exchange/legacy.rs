@@ -167,3 +167,79 @@ fn scale_action_reads_interleaved_names_and_emits_ids_first() {
     assert_eq!(tail[..3], [(94, XValue::Int(3)), (95, XValue::Int(4)), (96, XValue::Int(5))]);
     assert_eq!(tail[3..], [(303, XValue::Text("Width".into())), (304, XValue::Text("Height".into())), (305, XValue::Text("Depth".into()))]);
 }
+
+fn modeler(code: u8, payload: &Stream, extra_handle: bool) -> Decoded {
+    let mut fields = Stream::default();
+    fields.bytes(&[1, 42]);
+    fields.bits(0b10010, 5); // no XDATA or preview, model space
+    fields.bits(0b101, 3); // no reactors, implicit previous and next
+    fields.bits(0b1101, 4); // by layer, line type scale 1
+    fields.bits(0b000010, 6); // line type, plot style, visible
+    fields.bytes(&[29]);
+    fields.0.extend(&payload.0);
+    let mut body = Stream::default();
+    body.small(code);
+    let data_bits = 10 + 32 + fields.0.len();
+    body.bytes(&(data_bits as u32).to_le_bytes());
+    body.0.extend(fields.0);
+    body.bytes(&[0, 0x51, 7]); // null dictionary and layer
+    if extra_handle {
+        body.bytes(&[0x51, 8]);
+    }
+    let frame = body.finish(None);
+    decode(&frame, ObjectRef { handle: 42, offset: 0 }, &[], Format { version: Version::R2000, codepage: 0 }).unwrap()
+}
+
+fn sat(blocks: &[&[u8]], wires: u8) -> Stream {
+    let mut s = Stream::default();
+    s.bits(1, 2);
+    s.small(1);
+    for block in blocks {
+        s.bits(0, 2);
+        s.bytes(&(block.len() as u32).to_le_bytes());
+        s.bytes(block);
+    }
+    s.small(0);
+    s.bits(0b11101010, 8); // wireframe, point at origin
+    s.small(4);
+    s.bits(1, 1);
+    s.small(wires);
+    s.small(0);
+    s.bits(1, 1);
+    s
+}
+
+#[test]
+fn modeler_lines_cross_blocks_and_keep_spaces() {
+    let s = sat(&[b"first  \r", b"\n x", b"^z\r\n"], 0);
+    for (code, name) in [(37, "REGION"), (38, "3DSOLID"), (39, "BODY")] {
+        let decoded = modeler(code, &s, false);
+        let Decoded::Entity(super::Entity::Modeler { common, kind, text }) = decoded else { panic!("missing {name}") };
+        assert_eq!((common.handle, common.layer, kind), (42, Some(7), name));
+        assert_eq!(text, "first  \r\n x^z\r\n");
+    }
+}
+
+#[test]
+fn incomplete_or_unsupported_sat_cannot_select_native_reading() {
+    let mut excessive = Stream::default();
+    excessive.bits(1, 2);
+    excessive.small(1);
+    excessive.bits(0, 2);
+    excessive.bytes(&u32::MAX.to_le_bytes());
+    let good = sat(&[b"line\r\n"], 0);
+    let mut truncated = good.clone();
+    truncated.0.pop();
+    let mut binary = good.clone();
+    binary.0[10] = true;
+    binary.0[11] = false;
+    let mut long = vec![b'^'; 128];
+    long.extend(b"\r\n");
+    for payload in [excessive, truncated, binary, sat(&[], 0)] {
+        assert_eq!(modeler(38, &payload, false), Decoded::Skipped(38));
+    }
+    for payload in [sat(&[b"line"], 0), sat(&[b"NUL\0\r\n"], 0), sat(&[&long], 0), sat(&[b"x\r\n"], 1)] {
+        assert_eq!(modeler(38, &payload, false), Decoded::Skipped(38));
+    }
+    assert_eq!(modeler(38, &good, true), Decoded::Skipped(38));
+}

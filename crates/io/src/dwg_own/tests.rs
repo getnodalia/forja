@@ -654,3 +654,29 @@ fn real_files() {
         println!("{n}  {why}");
     }
 }
+
+#[test]
+fn r2000_modeler_lines_survive_an_edit_and_both_dxf_encodings() {
+    use forja_dwg::entity::Entity as DwgEntity;
+
+    let mut source = Drawing::new_metric();
+    let line = Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) };
+    source.add(&Space::Model, Common::default(), EntityKind::Line(line.clone())).unwrap();
+    let mut file = super::read(&dwg(&source, Version::R2000)).unwrap();
+    let entity = file.entities.iter_mut().find(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
+    let common = entity.common().clone();
+    *entity = DwgEntity::Modeler { common, kind: "3DSOLID", text: "header  \r\nA^B\r\n".into() };
+    let mut d = crate::read_own(&file).unwrap();
+    d.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
+    for binary in [false, true] {
+        let bytes = write_with(&d, "model.dxf", &SaveOptions { version: Some(Version::R2000), binary }).unwrap();
+        let back = crate::read_dxf(&bytes).unwrap();
+        assert!(back.model.iter().any(|e| matches!(&e.kind, EntityKind::Line(_))));
+        let solid = back.model.iter().find_map(|e| match &e.kind {
+            EntityKind::Unknown(u) if u.dxf_type == "3DSOLID" => Some(u),
+            _ => None,
+        });
+        let lines: Vec<_> = solid.unwrap().tags.iter().filter(|t| t.code == 1).map(|t| t.value.as_str()).collect();
+        assert_eq!(lines, ["header  ", "A^ B"]);
+    }
+}

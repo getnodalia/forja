@@ -2,31 +2,69 @@
 //! Check cross-object links after the whole drawing has been decoded. The
 //! owner, expression ID and graph node must agree independently of file order.
 
+use std::collections::HashSet;
+
 use forja_dwg::Drawing;
+use forja_dwg::entity::Entity;
 use forja_dwg::objects::{ObjectData, XValue};
 
 pub(super) fn unresolved(d: &Drawing) -> Option<String> {
-    if !d
-        .classes
-        .iter()
-        .any(|c| c.dxf_name == "ACAD_EVALUATION_GRAPH" || c.dxf_name == "ACDB_BLOCKREPRESENTATION_DATA" || c.dxf_name.starts_with("BLOCK"))
-    {
+    if !d.classes.iter().any(|c| is_linked(&c.dxf_name)) {
         return None;
     }
     check_links(d)
 }
 
+fn is_linked(kind: &str) -> bool {
+    let graph = matches!(kind, "ACAD_EVALUATION_GRAPH" | "ACDB_BLOCKREPRESENTATION_DATA");
+    graph || kind.starts_with("BLOCK") || matches!(kind, "ACSH_HISTORY_CLASS" | "ACSH_BOX_CLASS")
+}
+
 fn check_links(d: &Drawing) -> Option<String> {
+    let mut histories = HashSet::new();
+    if d.classes.iter().any(|c| c.dxf_name == "ACSH_HISTORY_CLASS") {
+        let solids: HashSet<_> = d.entities.iter().filter_map(solid_handle).collect();
+        for o in d.objects.values() {
+            let ObjectData::Record(record) = &o.data else { continue };
+            if record.kind == "ACSH_HISTORY_CLASS" {
+                let graph = history_graph(d, o.handle, &record.groups);
+                if let Some(graph) = graph.filter(|_| o.owner.is_some_and(|h| solids.contains(&h))) {
+                    histories.insert(graph);
+                } else {
+                    return Some(format!("unresolved solid history {:X}", o.handle));
+                }
+            }
+        }
+    }
+    check_graphs(d, &histories)
+}
+
+fn solid_handle(e: &Entity) -> Option<u64> {
+    match e {
+        Entity::Modeler { common, kind: "3DSOLID", .. } => Some(common.handle),
+        _ => None,
+    }
+}
+
+fn history_graph(d: &Drawing, history: u64, groups: &[(u16, XValue)]) -> Option<u64> {
+    let (360, XValue::Handle(graph)) = groups.iter().find(|(code, _)| *code == 360)? else { return None };
+    let o = d.objects.get(graph)?;
+    let ObjectData::Record(record) = &o.data else { return None };
+    (o.owner == Some(history) && record.kind == "ACAD_EVALUATION_GRAPH").then_some(*graph)
+}
+
+fn check_graphs(d: &Drawing, histories: &HashSet<u64>) -> Option<String> {
     let mut links = 0usize;
     let mut expressions = 0usize;
     for o in d.objects.values() {
         let ObjectData::Record(record) = &o.data else { continue };
         match record.kind {
             "ACAD_EVALUATION_GRAPH" => {
+                let shape = histories.contains(&o.handle);
                 for pair in record.groups.windows(2) {
                     if let [(95, XValue::Int(id)), (360, XValue::Handle(target))] = pair {
-                        if expression_id(d, *target, Some(o.handle)) != Some(*id) {
-                            return Some(format!("unresolved dynamic block expression {target:X}"));
+                        if expression_id(d, *target, Some(o.handle), shape) != Some(*id) {
+                            return Some(format!("unresolved evaluation expression {target:X}"));
                         }
                         links += 1;
                     }
@@ -41,12 +79,13 @@ fn check_links(d: &Drawing) -> Option<String> {
                     }
                 }
             }
+            "ACSH_BOX_CLASS" => expressions += 1,
             _ if record.kind.starts_with("BLOCK") => {
                 expressions += 1;
                 if record.kind == "BLOCKVISIBILITYPARAMETER" {
                     for group in &record.groups {
                         if let (333, XValue::Handle(target)) = group
-                            && expression_id(d, *target, o.owner).is_none()
+                            && expression_id(d, *target, o.owner, false).is_none()
                         {
                             return Some(format!("unresolved visibility expression {target:X}"));
                         }
@@ -58,13 +97,14 @@ fn check_links(d: &Drawing) -> Option<String> {
     }
     // A target cannot be counted twice: node IDs in a graph are unique
     // and each expression has just one owner. Check for orphans as well.
-    (links != expressions).then(|| "dynamic block expression without its graph node".to_string())
+    (links != expressions).then(|| "expression without its graph node".to_string())
 }
 
-fn expression_id(d: &Drawing, handle: u64, owner: Option<u64>) -> Option<i64> {
+fn expression_id(d: &Drawing, handle: u64, owner: Option<u64>, shape: bool) -> Option<i64> {
     let o = d.objects.get(&handle)?;
     let ObjectData::Record(record) = &o.data else { return None };
-    if o.owner != owner || !record.kind.starts_with("BLOCK") {
+    let allowed = if shape { record.kind == "ACSH_BOX_CLASS" } else { record.kind.starts_with("BLOCK") };
+    if o.owner != owner || !allowed {
         return None;
     }
     match record.groups.as_slice() {
@@ -121,5 +161,22 @@ mod tests {
         let mut d = Drawing::default();
         d.objects.insert(9, object(9, 2, "ACDB_BLOCKREPRESENTATION_DATA", vec![(340, XValue::Handle(42))]));
         assert!(check_links(&d).is_some());
+    }
+
+    #[test]
+    fn only_a_solid_history_graph_can_reference_a_box() {
+        let mut d = Drawing::default();
+        let link = [(360, XValue::Handle(9))];
+        let graph = vec![(95, XValue::Int(1)), (360, XValue::Handle(42))];
+        let node = vec![(100, XValue::Text("AcDbEvalExpr".into())), (90, XValue::Int(1))];
+        d.objects.insert(9, object(9, 2, "ACAD_EVALUATION_GRAPH", graph));
+        d.objects.insert(42, object(42, 9, "ACSH_BOX_CLASS", node.clone()));
+        assert_eq!(super::history_graph(&d, 3, &link), None);
+        assert_eq!(super::history_graph(&d, 2, &link), Some(9));
+        assert!(check_links(&d).is_some());
+        let histories = super::HashSet::from([9]);
+        assert_eq!(super::check_graphs(&d, &histories), None);
+        d.objects.insert(42, object(42, 9, "BLOCKPOINTPARAMETER", node));
+        assert!(super::check_graphs(&d, &histories).is_some());
     }
 }

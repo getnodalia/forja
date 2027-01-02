@@ -197,3 +197,111 @@ fn table_template_must_resolve_without_consuming_the_row_styles() {
         assert_eq!(d.damaged.first().map(|(h, _)| *h), Some(42));
     }
 }
+
+fn geometry(width: f64, last: f64) -> Stream {
+    let mut s = numbers(&[1, 2, 2, 3]);
+    s.real(width);
+    s.real(2.0);
+    s.small(0); // empty cell
+    s.small(7);
+    s.real(8.0);
+    s.real(4.0);
+    s.small(2);
+    for x in [1.0, 3.0] {
+        for v in [x, -2.0, 0.0, x + 1.0, -3.0, 0.0, 2.0, 2.0, 4.0, 3.0, last] {
+            s.real(v);
+        }
+    }
+    s
+}
+
+#[test]
+fn table_geometry_keeps_empty_cells_and_repeated_content() {
+    let g = geometry(1.0, 0.0).groups("TABLEGEOMETRY", &[], &[0, 17]);
+    assert_eq!(g.len(), 36);
+    assert_eq!(g[7..9], [(330, XValue::Handle(0)), (94, XValue::Int(0))]);
+    assert_eq!(g[12..14], [(330, XValue::Handle(17)), (94, XValue::Int(2))]);
+    assert_eq!(g[14..16], [(10, XValue::Real(1.0)), (20, XValue::Real(-2.0))]);
+    assert_eq!(g[25], (10, XValue::Real(3.0)));
+    assert_eq!(g[35], (95, XValue::Int(0)));
+}
+
+#[test]
+fn table_geometry_needs_bounded_counts_dimensions_and_links() {
+    let name = "TABLEGEOMETRY";
+    let good = geometry(2.0, 0.0);
+    for handles in [&[0][..], &[0, 17, 18]] {
+        assert_eq!(good.decode(name, &[], handles), Decoded::Skipped(500));
+    }
+    let mut overflow = Stream::default();
+    overflow.bits(0, 2);
+    overflow.bytes(&u32::MAX.to_le_bytes());
+    overflow.small(2);
+    overflow.small(1);
+    let mut truncated = good;
+    truncated.0.pop();
+    let bad = [overflow, numbers(&[1, 2, 1]), truncated, geometry(-1.0, 0.0), geometry(f64::NAN, 0.0), geometry(1.0, 0.5)];
+    for s in bad {
+        assert_eq!(s.decode(name, &[], &[0, 17]), Decoded::Skipped(500));
+    }
+}
+
+fn revision(s: &mut Stream) {
+    s.small(33);
+    s.bits(0, 2);
+    s.bytes(&329u32.to_le_bytes());
+}
+
+#[test]
+fn solid_history_requires_a_graph_and_known_flags() {
+    let mut s = Stream::default();
+    revision(&mut s);
+    s.small(1);
+    let name = "ACSH_HISTORY_CLASS";
+    let mut flagged = s.clone();
+    s.bits(0, 2);
+    flagged.bits(1, 2);
+    let groups = s.groups(name, &[], &[12]);
+    assert_eq!(groups[3], (360, XValue::Handle(12)));
+    assert_eq!(s.decode(name, &[], &[0]), Decoded::Skipped(500));
+    assert_eq!(flagged.decode(name, &[], &[12]), Decoded::Skipped(500));
+}
+
+fn box_node(height: f64, z: f64) -> Stream {
+    let mut s = Stream::default();
+    s.bits(0, 2);
+    s.bytes(&u32::MAX.to_le_bytes());
+    revision(&mut s);
+    s.bits(0, 2);
+    s.bytes(&(-9999i16).to_le_bytes());
+    s.small(1);
+    revision(&mut s);
+    for v in [1.0, 0.0, 0.0, 2.0, 0.0, 1.0, 0.0, -3.0, 0.0, 0.0, 1.0, z, 0.0, 0.0, 0.0, 1.0] {
+        s.real(v);
+    }
+    s.small(0);
+    s.bits(0, 2);
+    s.bytes(&0xC000_0000u32.to_le_bytes());
+    s.bytes(&[0]);
+    s.small(3);
+    revision(&mut s);
+    for v in [2.0, 3.0, height] {
+        s.real(v);
+    }
+    s
+}
+
+#[test]
+fn box_history_preserves_the_transform_material_and_lengths() {
+    let name = "ACSH_BOX_CLASS";
+    let s = box_node(5.0, 2.5);
+    let groups = s.groups(name, &[], &[23]);
+    assert_eq!(groups.len(), 33);
+    assert!(groups.contains(&(51, XValue::Real(2.5f64.to_degrees()))));
+    assert!(groups.contains(&(347, XValue::Handle(23))));
+    assert_eq!(groups[30..], [(40, XValue::Real(2.0)), (41, XValue::Real(3.0)), (42, XValue::Real(5.0))]);
+    assert_eq!(s.decode(name, &[], &[0]), Decoded::Skipped(500));
+    for bad in [box_node(0.0, 1.0), box_node(1.0, f64::MAX), box_node(f64::NAN, 1.0)] {
+        assert_eq!(bad.decode(name, &[], &[23]), Decoded::Skipped(500));
+    }
+}

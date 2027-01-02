@@ -540,6 +540,11 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         };
         return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), attachment));
     }
+    if matches!(h.code, 37..=39) {
+        let (common, handles) = read_common(bits, body, h)?;
+        let entity = crate::entity::modeler(h.code, bits, common, &handles);
+        return Ok((entity.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
+    }
     if kind == "MULTILEADER" {
         let (common, mut handles) = read_common(bits, body, h)?;
         return Ok(match crate::records::multileader(bits, &mut handles) {

@@ -208,3 +208,53 @@ fn dependency(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.bl(90)?;
     r.end_of_links()
 }
+
+/// Cached cell geometry (Open Design specification, 20.4.103). The table
+/// content and the visible entity must still be decoded independently.
+pub(super) fn table_geometry(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbTableGeometry");
+    let rows = r.bl(90)?;
+    let columns = r.bl(91)?;
+    let cells = r.bl(92)?;
+    if cells == 0 || cells > MAX_ITEMS || rows.checked_mul(columns) != Some(cells) {
+        return Err(UNKNOWN);
+    }
+    r.f.count(cells, 8, "table geometry cells")?;
+    let mut remaining = MAX_ITEMS;
+    for _ in 0..cells {
+        r.bl(93)?;
+        for code in [40, 41] {
+            extent(r, code)?;
+        }
+        r.h(330)?;
+        let items = r.bl(94)?;
+        remaining = remaining.checked_sub(items).ok_or(UNKNOWN)?;
+        r.f.count(items, 22, "cell geometry items")?;
+        for _ in 0..items {
+            cell_geometry(r)?;
+        }
+    }
+    r.end_of_links()
+}
+
+fn extent(r: &mut Reader<'_, '_, '_>, code: u16) -> Result<()> {
+    let v = r.bd(code)?;
+    (v.is_finite() && v >= 0.0).then_some(()).ok_or(UNKNOWN)
+}
+
+fn cell_geometry(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    for code in [10, 20, 30, 11, 21, 31] {
+        if !r.bd(code)?.is_finite() {
+            return Err(UNKNOWN);
+        }
+    }
+    for code in 43..=46 {
+        extent(r, code)?;
+    }
+    // A bit-double in DWG but an integer group in DXF. Only zero is known.
+    if r.f.bd()? != 0.0 {
+        return Err(UNKNOWN);
+    }
+    r.put(95, 0);
+    Ok(())
+}

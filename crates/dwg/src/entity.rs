@@ -8,6 +8,7 @@ use crate::version::Version;
 use crate::xdata::XData;
 
 mod mesh;
+mod modeler;
 pub use mesh::Mesh;
 
 /// Entity properties common to every kind.
@@ -144,6 +145,8 @@ pub enum Entity {
     PolygonMesh(PolygonMesh),
     /// A subdivision surface, stored at level zero.
     Mesh { common: Common, mesh: Mesh },
+    /// Opaque R2000 SAT lines, including spaces and CRLF, for DXF exchange.
+    Modeler { common: Common, kind: &'static str, text: String },
     /// A PDF page or DGN model.
     Underlay(Underlay),
     /// A filled triangle or quadrilateral (SOLID, or TRACE when `trace`).
@@ -1006,7 +1009,7 @@ macro_rules! common_accessors {
 
 impl Entity {
     common_accessors! {
-        inline: Line, Circle, Arc, Point, Mesh, Face3d, Ray, XLine;
+        inline: Line, Circle, Arc, Point, Mesh, Modeler, Face3d, Ray, XLine;
         wrapped: Text, LwPolyline, Insert, MText, Ellipse, Spline, Polyline2d, Polyline3d, PolyfaceMesh,
         PolygonMesh, Solid, Hatch, Dimension, Leader, Tolerance, MLine, Viewport, Image, Underlay, Proxy, Shape, Ole2Frame, MultiLeader,
     }
@@ -1099,6 +1102,13 @@ pub(crate) fn exchange(kind: &str, f: &mut Bits<'_>, common: Common, handles: &m
         _ => return None,
     };
     (f.remaining() == 0 && f.no_more_texts() && handles.at_end()).then_some(entity)
+}
+
+/// Only the fixed modeler entity codes have this layout.
+pub(crate) fn modeler(code: u16, f: &mut Bits<'_>, common: Common, handles: &Handles<'_>) -> Option<Entity> {
+    let kind = crate::object::type_name(code)?;
+    let text = modeler::read(f).ok()?;
+    (f.remaining() == 0 && handles.at_end()).then_some(Entity::Modeler { common, kind, text })
 }
 
 /// True for the DXF names of the entities [`read`] decodes.

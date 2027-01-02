@@ -167,6 +167,7 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
         Entity::Image(i) => image(g, i),
         Entity::Proxy(p) => super::proxy::entity(g, names.drawing(), p),
         Entity::Mesh { mesh, .. } => subdivision_mesh(g, mesh),
+        Entity::Modeler { text, .. } => modeler(g, text),
         Entity::Underlay(u) => {
             g.class("AcDbUnderlayReference");
             g.h(340, Some(u.definition));
@@ -186,6 +187,14 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
     // Those with parts have it before them.
     if !matches!(e, Entity::Insert(_) | Entity::Polyline2d(_) | Entity::Polyline3d(_) | Entity::PolyfaceMesh(_) | Entity::PolygonMesh(_)) {
         super::xdata(g, names, &c.xdata);
+    }
+}
+
+fn modeler(g: &mut Groups, text: &str) {
+    g.class("AcDbModelerGeometry");
+    g.i(70, 1);
+    for line in text.lines() {
+        g.s(1, line);
     }
 }
 
@@ -288,6 +297,7 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Image(_) => "IMAGE",
         Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
         Entity::Mesh { .. } => "MESH",
+        Entity::Modeler { kind, .. } => kind,
         Entity::Underlay(u) => match u.kind {
             UnderlayKind::Pdf => "PDFUNDERLAY",
             UnderlayKind::Dgn => "DGNUNDERLAY",

@@ -16,6 +16,36 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
+### R2000 solids and cached table geometry, 2027-01-02
+
+The reader can carry text modeler data from R2000 REGION, 3DSOLID and BODY entities
+through DXF as opaque records. It joins SAT blocks before splitting lines so a CRLF
+split between blocks does not change the data. A display point with empty wire
+and silhouette lists is supported. Binary bodies, a second body, lines needing
+continuation groups and other wire layouts still require the bridge. These entities
+cannot be edited as solid geometry.
+
+The tested shape history layout stores a graph and a box node with a transform,
+material link and three dimensions. A box must belong to a solid's own graph.
+Cached TABLEGEOMETRY records retain cell sizes, per-cell links and the positions
+and sizes of individual contents. TABLECONTENT and the visible ACAD_TABLE entity
+are separate records that still require the bridge.
+
+A field check used the [public sample pairs](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2/samples)
+and an independent local probe of the layouts. These counts describe the fields,
+not a new measurement of whole-file selection.
+
+- In AC1015 the two solids and one region contain 14,784 bytes in 275 SAT lines.
+  After DXF caret escaping 272 lines matched the paired DXF. Line two of each
+  body differs between files. Keep the original DWG line in all three cases.
+- Ten geometry records in AC1015, AC1018, AC1024, AC1027 and AC1032 matched
+  3,090 numeric and handle groups in row order. The table object IDs can differ.
+- In AC1024, AC1027 and AC1032 the two history headers and one box per drawing
+  matched 141 groups from the first subclass onward. The tolerance for reals was
+  1e-14 absolute or relative. The extrusion node is still unsupported.
+- The mixed samples still need the bridge. The 60-of-70 result below predates
+  this change. Saving a DWG still uses the bridge.
+
 ### R2000–R2007 records and table styles, 2027-01-02
 
 Of the same 70 distinct public DWGs below, 58 selected the native reader at
@@ -203,8 +233,8 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Tables (ACAD_TABLE), template-dependent table styles, solids, regions and complex persistent
-subentity mappings still use the bridge. So do mesh property overrides, other annotation contexts, older geographic
+Visible tables (ACAD_TABLE), binary modeler bodies, extrusion history and complex persistent
+subentity mappings still use the bridge. Table templates remain omitted with a warning. So do mesh property overrides, other annotation contexts, older geographic
 records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.
 
