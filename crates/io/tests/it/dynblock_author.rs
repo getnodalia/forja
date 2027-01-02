@@ -483,6 +483,37 @@ fn a_copied_block_has_its_own_parameters() {
 }
 
 #[test]
+fn saved_dynamic_copies_have_distinct_entities_and_local_targets() {
+    let (mut d, _) = with_lookup();
+    for name in ["A", "C"] {
+        let b = Block { name: name.into(), ..(**d.block("B").unwrap()).clone() };
+        d.blocks.insert(name.into(), std::sync::Arc::new(b));
+        copy_dynamic(&mut d, "B", name).unwrap();
+    }
+    let original = d.block("B").unwrap().entities.handles();
+    for file in ["copies.dxf", "copies.dwg"] {
+        let saved = read(&write(&d, file).unwrap(), file).unwrap();
+        let mut seen = std::collections::HashSet::new();
+        for name in ["A", "B", "C"] {
+            let b = saved.block(name).unwrap();
+            assert_eq!(b.entities.len(), 2, "{file} {name}");
+            assert!(b.entities.iter().all(|e| seen.insert(e.handle)), "{file} {name}");
+            let m = dynamic_block(&saved, name).unwrap();
+            let stretch = m.actions.iter().find(|a| matches!(a.kind, ActionKind::Stretch { .. })).unwrap();
+            let line = b.entities.iter().find(|e| matches!(e.kind, EntityKind::Line(_))).unwrap().handle;
+            assert_eq!(stretch.selection, [line], "{file} {name}");
+            let ActionKind::Stretch { vertices, .. } = &stretch.kind else { panic!() };
+            assert_eq!(vertices[0].0, line, "{file} {name}");
+            let ParameterKind::Visibility { controlled, states, .. } = &m.parameters[1].kind else { panic!() };
+            assert_eq!(controlled.len(), 2);
+            assert!(controlled.iter().all(|h| b.entities.contains(*h)), "{file} {name}");
+            assert_eq!(states.iter().find(|s| s.name == "Bare").unwrap().visible, [line], "{file} {name}");
+            assert_eq!(d.block(name).unwrap().entities.handles(), original);
+        }
+    }
+}
+
+#[test]
 fn references_follow_a_block_that_changed() {
     let (mut d, [p, ..]) = with_lookup();
     finish(&mut d, "B");
