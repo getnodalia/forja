@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Dynamic block objects, checked against pairs of R2007–R2018 DWG and DXF drawings.
+//! Dynamic block objects, checked against R2000–R2018 DWG and DXF drawings.
 //! Preserve the graph and its expressions as records. Never execute an action
 //! while loading a drawing. A different layout goes to the compatibility reader.
 
@@ -45,7 +45,20 @@ pub(super) const KINDS: &[&str] = &[
 ];
 
 pub(super) fn read(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
-    if !r.since(Version::R2007) {
+    if !r.since(Version::R2007)
+        && !matches!(
+            kind,
+            "ACAD_EVALUATION_GRAPH"
+                | "ACDB_BLOCKREPRESENTATION_DATA"
+                | "ACDB_DYNAMICBLOCKPURGEPREVENTER_VERSION"
+                | "BLOCKGRIPLOCATIONCOMPONENT"
+                | "BLOCKVISIBILITYPARAMETER"
+                | "BLOCKVISIBILITYGRIP"
+                | "BLOCKLINEARPARAMETER"
+                | "BLOCKLINEARGRIP"
+                | "BLOCKSCALEACTION"
+        )
+    {
         return Err(UNKNOWN);
     }
     match kind {
@@ -149,12 +162,13 @@ fn expression(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.class("AcDbEvalExpr");
     let major = r.f.bl()?;
     let minor = r.f.bl()?;
-    // Both the expression and the block element carry these revisions.
-    // The earlier revisions were observed only on the following layouts.
-    let supported = match (major, minor) {
-        (33, 329) => true,
-        (31, 125) => matches!(kind, "BLOCKVISIBILITYPARAMETER" | "BLOCKVISIBILITYGRIP" | "BLOCKGRIPLOCATIONCOMPONENT"),
-        (27, 25) => matches!(kind, "BLOCKLINEARPARAMETER" | "BLOCKLINEARGRIP" | "BLOCKSTRETCHACTION" | "BLOCKGRIPLOCATIONCOMPONENT"),
+    // Before the separate text stream the element has its own revision,
+    // distinct from the evaluation expression.
+    let separate = r.since(Version::R2007);
+    let supported = match (separate, major, minor) {
+        (_, 33, 329) => true,
+        (false, 29, 65) | (true, 31, 125) => matches!(kind, "BLOCKVISIBILITYPARAMETER" | "BLOCKVISIBILITYGRIP" | "BLOCKGRIPLOCATIONCOMPONENT"),
+        (true, 27, 25) => matches!(kind, "BLOCKLINEARPARAMETER" | "BLOCKLINEARGRIP" | "BLOCKSTRETCHACTION" | "BLOCKGRIPLOCATIONCOMPONENT"),
         _ => false,
     };
     if !supported {
@@ -185,7 +199,8 @@ fn expression(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
     }
     r.class("AcDbBlockElement");
     text(r, 300)?;
-    if r.bl(98)? != major || r.bl(99)? != minor {
+    let element = if separate { (major, minor) } else { (25, 104) };
+    if (r.bl(98)?, r.bl(99)?) != element {
         return Err(UNKNOWN);
     }
     r.bl(1071)?;

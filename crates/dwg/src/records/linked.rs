@@ -9,10 +9,10 @@ use crate::version::Version;
 const MAX_ITEMS: u32 = 32_767;
 
 /// DATATABLE holds column metadata and values, unlike an ACAD_TABLE entity.
-/// Only the integer and text columns observed in the R2013 drawing are known.
+/// Version two stores each column together, including all its cell values.
 pub(super) fn data_table(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.class("AcDbDataTable");
-    if !r.since(Version::R2013) || r.bs(70)? != 2 {
+    if r.bs(70)? != 2 {
         return Err(UNKNOWN);
     }
     let columns = r.bl(90)?;
@@ -33,6 +33,19 @@ pub(super) fn data_table(r: &mut Reader<'_, '_, '_>) -> Result<()> {
                     r.bl(93)?;
                 }
             }
+            2 => {
+                r.f.count(rows, 2, "data table reals")?;
+                for _ in 0..rows {
+                    if !r.bd(40)?.is_finite() {
+                        return Err(UNKNOWN);
+                    }
+                }
+            }
+            6 => {
+                for _ in 0..rows {
+                    r.required_handle(360)?;
+                }
+            }
             3 => {
                 r.f.count_texts(rows, "data table strings")?;
                 for _ in 0..rows {
@@ -40,6 +53,40 @@ pub(super) fn data_table(r: &mut Reader<'_, '_, '_>) -> Result<()> {
                 }
             }
             _ => return Err(UNKNOWN),
+        }
+    }
+    r.end_of_links()
+}
+
+/// Dimension breaks between local dimensions in R2000. Each reference is
+/// a single local object path. Nested paths and explicit points need the bridge.
+pub(super) fn break_data(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbBreakData");
+    if r.since(Version::R2004) || r.bs(70)? != 0 {
+        return Err(UNKNOWN);
+    }
+    r.required_handle(330)?;
+    let n = count(r)?;
+    if n == 0 {
+        return Err(UNKNOWN);
+    }
+    r.f.count(n, 76, "dimension break references")?;
+    for _ in 0..n {
+        r.class("AcDbBreakPointRef");
+        if r.f.bs()? != 0 || r.bs(71)? != 0 || r.bs(72)? != 0 || r.bl(91)? != u32::MAX {
+            return Err(UNKNOWN);
+        }
+        for code in [10, 20, 30, 11, 21, 31] {
+            if r.bd(code)? != 0.0 {
+                return Err(UNKNOWN);
+            }
+        }
+        if r.f.bl()? != 1 || r.handles.next()?.is_some() || r.handles.next()?.is_some() {
+            return Err(UNKNOWN);
+        }
+        r.required_handle(331)?;
+        if r.bs(73)? != 2 || r.bl(92)? != 0 || r.f.bl()? != 0 {
+            return Err(UNKNOWN);
         }
     }
     r.end_of_links()
@@ -66,9 +113,6 @@ fn ids(r: &mut Reader<'_, '_, '_>) -> Result<()> {
 /// Only the flat lists of persistent subentity IDs. A nonempty mapping
 /// section (for example a solid's topology) needs the compatibility reader.
 pub(super) fn persistent(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
-    if !r.since(Version::R2007) {
-        return Err(UNKNOWN);
-    }
     let assoc = kind == "ACDBASSOCPERSSUBENTMANAGER";
     r.class(if assoc { "AcDbAssocPersSubentManager" } else { "AcDbPersSubentManager" });
     let revision = r.bl(90)?;
@@ -111,14 +155,15 @@ fn references(r: &mut Reader<'_, '_, '_>) -> Result<()> {
 }
 
 pub(super) fn association(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
-    if !r.since(Version::R2013) {
+    if !r.since(Version::R2013) && kind != "ACDBASSOCNETWORK" {
         return Err(UNKNOWN);
     }
     if kind == "ACDBASSOCDEPENDENCY" {
         return dependency(r);
     }
     r.class("AcDbAssocAction");
-    if r.bl(90)? != 2 {
+    let revision = r.bl(90)?;
+    if !matches!((revision, r.since(Version::R2013)), (1, false) | (2, true)) {
         return Err(UNKNOWN);
     }
     zero(r)?;
@@ -127,9 +172,11 @@ pub(super) fn association(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> 
     r.bl(90)?;
     r.bl(90)?;
     references(r)?;
-    // No action parameters or value parameters in this layout.
-    for _ in 0..4 {
-        zero(r)?;
+    // Revision one predates the action and value parameter lists.
+    if revision == 2 {
+        for _ in 0..4 {
+            zero(r)?;
+        }
     }
     if kind == "ACDBASSOCNETWORK" {
         r.class("AcDbAssocNetwork");

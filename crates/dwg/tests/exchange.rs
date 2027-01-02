@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Synthetic R2018 objects. Include the frame, split text stream, handles and CRC so
+//! Synthetic DWG objects. Include the frame, split text stream, handles and CRC so
 //! a truncated payload exercises dispatch and the decision to defer to the bridge.
 
 use forja_dwg::crc::{SECTION_SEED, crc16};
@@ -42,20 +42,16 @@ impl Stream {
     }
 
     fn decode(&self, name: &str, texts: &[&str], handles: &[u8]) -> Decoded {
-        let entity = matches!(name, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY");
-        let class = Class {
-            number: 500,
-            proxy_flags: 0,
-            application: String::new(),
-            cpp_name: String::new(),
-            dxf_name: name.into(),
-            instances: 1,
-            missing: false,
-            is_entity: entity,
-        };
+        let class = class(500, name);
+        let frame = self.frame(&class, 42, texts, handles);
+        decode(&frame, ObjectRef { handle: 42, offset: 0 }, &[class], Format { version: Version::R2018, codepage: 0 }).unwrap()
+    }
+
+    fn frame(&self, class: &Class, handle: u8, texts: &[&str], handles: &[u8]) -> Vec<u8> {
+        let entity = class.is_entity;
         let mut body = Stream::default();
-        body.small(4); // type 0x1f0 + 4
-        body.bytes(&[1, 42]);
+        body.small((class.number - 0x1f0) as u8);
+        body.bytes(&[1, handle]);
         body.bits(2, 2); // no extended data
         if entity {
             body.bits(0b010, 3); // no picture, model space
@@ -81,13 +77,19 @@ impl Stream {
         for &h in handles {
             body.bytes(&[0x51, h]);
         }
-        let bytes = body.0.len().div_ceil(8);
+        body.finish(Some(data_bits))
+    }
+
+    fn finish(mut self, data_bits: Option<usize>) -> Vec<u8> {
+        let bytes = self.0.len().div_ceil(8);
         let mut frame = (bytes as u16).to_le_bytes().to_vec();
-        frame.push((8 * bytes - data_bits) as u8);
-        body.0.resize(8 * bytes, false);
-        frame.extend(body.0.as_chunks::<8>().0.iter().map(|c| c.iter().fold(0u8, |n, &bit| (n << 1) | u8::from(bit))));
+        if let Some(bits) = data_bits {
+            frame.push((8 * bytes - bits) as u8);
+        }
+        self.0.resize(8 * bytes, false);
+        frame.extend(self.0.as_chunks::<8>().0.iter().map(|c| c.iter().fold(0u8, |n, &bit| (n << 1) | u8::from(bit))));
         frame.extend(crc16(&frame, SECTION_SEED).to_le_bytes());
-        decode(&frame, ObjectRef { handle: 42, offset: 0 }, &[class], Format { version: Version::R2018, codepage: 0 }).unwrap()
+        frame
     }
 
     fn groups(&self, name: &str, texts: &[&str], handles: &[u8]) -> Vec<(u16, XValue)> {
@@ -95,6 +97,20 @@ impl Stream {
         let ObjectData::Record(record) = o.data else { panic!("wrong record") };
         assert_eq!(record.kind, name);
         record.groups
+    }
+}
+
+fn class(number: u16, name: &str) -> Class {
+    let entity = matches!(name, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY");
+    Class {
+        number,
+        proxy_flags: 0,
+        application: String::new(),
+        cpp_name: String::new(),
+        dxf_name: name.into(),
+        instances: 1,
+        missing: false,
+        is_entity: entity,
     }
 }
 
@@ -229,3 +245,6 @@ mod dynamic;
 
 #[path = "exchange/linked.rs"]
 mod linked;
+
+#[path = "exchange/legacy.rs"]
+mod legacy;

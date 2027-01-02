@@ -29,10 +29,10 @@ pub mod xdata;
 
 pub use error::{Error, Result};
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use entity::{Chain, Common, Entity, Insert, Part};
-use object::{Decoded, Links};
+use object::{Attachment, Decoded, Links};
 use objects::{Dictionary, Object, ObjectData, Table};
 use table::{AppId, Block, DimStyle, Layer, Linetype, TextStyle, Ucs, View, Vport};
 use vars::{Value, Vars};
@@ -217,11 +217,18 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
         d.header.insert("MEASUREMENT", Value::Int(i64::from(metric)));
     }
     d.last_handle = contents.objects.iter().map(|o| o.handle).max().unwrap_or(0);
+    let template_code = d.classes.iter().find(|c| !c.is_entity && c.dxf_name == "TABLETEMPLATE").map(|c| c.number);
+    let mut templates = BTreeSet::new();
+    let mut styles = Vec::new();
     let mut parts = BTreeMap::new();
     for at in &contents.objects {
         let decoded = object::decode_linked(&contents.data, *at, &contents.classes, format).map(|(decoded, links)| {
-            if let Some(links) = links {
-                d.links.insert(at.handle, links);
+            match links {
+                Some(Attachment::Symbol(links)) => {
+                    d.links.insert(at.handle, links);
+                }
+                Some(Attachment::Template(target)) => styles.push((at.handle, target)),
+                None => {}
             }
             decoded
         });
@@ -263,8 +270,20 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
             Ok(Decoded::Object(x)) => {
                 d.objects.insert(x.handle, x);
             }
-            Ok(Decoded::Skipped(code)) => *d.skipped.entry(code).or_insert(0) += 1,
+            Ok(Decoded::Skipped(code)) => {
+                if Some(code) == template_code {
+                    templates.insert(at.handle);
+                }
+                *d.skipped.entry(code).or_insert(0) += 1;
+            }
             Err(e) => d.damaged.push((at.handle, e)),
+        }
+    }
+    // The template contents remain in the omission report. Accept a style
+    // only when its link points to a framed TABLETEMPLATE in this drawing.
+    for (style, target) in styles {
+        if !templates.contains(&target) {
+            d.damaged.push((style, Error::Invalid("unresolved table template")));
         }
     }
     d.attach_parts(parts);

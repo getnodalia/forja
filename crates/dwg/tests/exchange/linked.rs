@@ -124,3 +124,76 @@ fn associative_dependencies_keep_the_chain_without_evaluating_it() {
     let groups = a.groups("ACDBASSOCACTION", &[], &[5, 6, 7]);
     assert_eq!(groups[8], (360, XValue::Handle(7)));
 }
+
+fn table_style() -> Stream {
+    let mut s = Stream::default();
+    s.bytes(&[0]);
+    s.small(0);
+    s.small(4);
+    for id in 0..=3 {
+        if id > 0 {
+            s.small(id);
+        }
+        // Cell format and background colour.
+        for n in [0, 1, 0, 0, 0, 0] {
+            s.small(n);
+        }
+        s.bytes(&[0]);
+        for _ in 0..5 {
+            s.small(0);
+        }
+        s.bits(0b1010, 4);
+        s.small(2);
+        s.small(0);
+        s.small(0);
+        s.bytes(&[0]);
+        s.real(2.5);
+        for n in [0, 0, id, 0] {
+            s.small(n);
+        }
+        if id == 0 {
+            s.small(3);
+        }
+    }
+    s
+}
+
+#[test]
+fn table_template_must_resolve_without_consuming_the_row_styles() {
+    use forja_dwg::file::{Contents, ObjectRef};
+    use forja_dwg::version::Version;
+
+    let style = table_style();
+    let texts = ["Example", "", "Table", "", "Title", "", "Header", "", "Data"];
+    let name = "TABLESTYLE";
+    let rows = [12, 0, 13, 14, 15];
+    let groups = style.groups(name, &texts, &rows);
+    let links: Vec<_> = groups.iter().filter(|(code, _)| *code == 7).map(|(_, v)| v.clone()).collect();
+    assert_eq!(links, [XValue::Handle(15), XValue::Handle(13), XValue::Handle(14)]);
+    assert_eq!(style.decode(name, &texts, &[12, 0, 13, 14, 15, 16]), Decoded::Skipped(500));
+
+    let drawing = |kind, target: u8| {
+        let classes = vec![super::class(500, name), super::class(501, kind)];
+        let mut data = style.frame(&classes[0], 42, &texts, &rows);
+        let offset = data.len();
+        data.extend(Stream::default().frame(&classes[1], target, &[], &[]));
+        forja_dwg::read_contents(&Contents {
+            version: Version::R2018,
+            classes,
+            codepage: 0,
+            maintenance: 0,
+            variables: Default::default(),
+            measurement: None,
+            summary: Default::default(),
+            objects: vec![ObjectRef { handle: 42, offset: 0 }, ObjectRef { handle: target.into(), offset }],
+            data: data.into(),
+        })
+    };
+    let d = drawing("TABLETEMPLATE", 12);
+    assert!(d.damaged.is_empty());
+    assert_eq!(d.skipped.get(&501), Some(&1));
+    assert!(d.objects.contains_key(&42));
+    for d in [drawing("TABLETEMPLATE", 11), drawing("SPATIAL_INDEX", 12)] {
+        assert_eq!(d.damaged.first().map(|(h, _)| *h), Some(42));
+    }
+}

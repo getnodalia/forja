@@ -461,8 +461,14 @@ pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> 
     decode_linked(data, at, classes, format).map(|(decoded, _)| decoded)
 }
 
-/// [`decode`], with what ties the object to the rest when it is a table record.
-pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<(Decoded, Option<Links>)> {
+/// Links outside the DXF groups that need the drawing's object map.
+pub(crate) enum Attachment {
+    Symbol(Links),
+    Template(u64),
+}
+
+/// [`decode`], including links checked or stored at drawing scope.
+pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<(Decoded, Option<Attachment>)> {
     let (body, handle_bits) = body(data, at, format.version)?;
     let (h, mut bits) = header(body, handle_bits, at.handle, format)?;
     // Class numbers are given in order from 500.
@@ -480,7 +486,7 @@ pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], forma
 }
 
 /// Decode an object from its data, with the reader after its header.
-fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Decoded, Option<Links>)> {
+fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Decoded, Option<Attachment>)> {
     match h.code {
         4..=6 => {
             let (common, _) = read_common(bits, body, h)?;
@@ -503,7 +509,7 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         49 | 51 | 53 | 57 | 61 | 63 | 65 | 67 | 69 => {
             let mut r = read_record(bits, body, h)?;
             let links = std::mem::take(&mut r.links);
-            return Ok((crate::table::read(h.code, r, &links, bits)?, Some(links)));
+            return Ok((crate::table::read(h.code, r, &links, bits)?, Some(Attachment::Symbol(links))));
         }
         _ => {}
     }
@@ -521,14 +527,18 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         let owner = handles.next()?;
         let reactors = handles.some(reactors)?;
         let dictionary = if has_dictionary { handles.next()? } else { None };
+        let mut attachment = None;
         let data = match record {
             Some(kind) => match crate::records::read(kind, bits, &mut handles) {
-                Some(r) => crate::objects::ObjectData::Record(r),
+                Some((r, template)) => {
+                    attachment = template.map(Attachment::Template);
+                    crate::objects::ObjectData::Record(r)
+                }
                 None => return Ok((Decoded::Skipped(h.code), None)),
             },
             None => crate::objects::read(kind, bits, &mut handles)?,
         };
-        return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), None));
+        return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), attachment));
     }
     if kind == "MULTILEADER" {
         let (common, mut handles) = read_common(bits, body, h)?;

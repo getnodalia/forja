@@ -35,6 +35,7 @@ const KINDS: &[&str] = &[
     "PDFDEFINITION",
     "DGNDEFINITION",
     "DATATABLE",
+    "BREAKDATA",
     "ACDBPERSSUBENTMANAGER",
     "ACDBASSOCPERSSUBENTMANAGER",
     "ACDBASSOCACTION",
@@ -67,12 +68,15 @@ pub(crate) fn kind(name: &str) -> Option<&'static str> {
 const UNKNOWN: Error = Error::Invalid("value of unknown meaning");
 
 /// The object's own fields, or `None` when they are not laid out as this reader knows.
-pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Option<Record> {
+pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Option<(Record, Option<u64>)> {
+    let mut template = None;
     let mut r = Reader { f, handles, out: Vec::new() };
     let fields = match kind {
         "GEODATA" => geodata::read(&mut r),
-        "PDFDEFINITION" | "DGNDEFINITION" => underlay_definition(&mut r),
+        "PDFDEFINITION" => underlay_definition(&mut r),
+        "DGNDEFINITION" if r.since(Version::R2010) => underlay_definition(&mut r),
         "DATATABLE" => linked::data_table(&mut r),
+        "BREAKDATA" => linked::break_data(&mut r),
         "ACDBPERSSUBENTMANAGER" | "ACDBASSOCPERSSUBENTMANAGER" => linked::persistent(kind, &mut r),
         "ACDBASSOCACTION" | "ACDBASSOCNETWORK" | "ACDBASSOCDEPENDENCY" => linked::association(kind, &mut r),
         "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" => text_context(&mut r),
@@ -83,7 +87,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "VISUALSTYLE" => visual_style(&mut r),
         "MATERIAL" => material(&mut r),
         "MLEADERSTYLE" => multileader_style(&mut r),
-        "TABLESTYLE" => table_style(&mut r),
+        "TABLESTYLE" => table_style(&mut r, &mut template),
         "CELLSTYLEMAP" => cell_styles(&mut r),
         "ACDBDETAILVIEWSTYLE" => detail_view_style(&mut r),
         "ACDBSECTIONVIEWSTYLE" => section_view_style(&mut r),
@@ -95,7 +99,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
     };
     let groups = std::mem::take(&mut r.out);
     let whole = r.f.remaining() == 0 && r.f.no_more_texts();
-    (fields.is_ok() && whole).then_some(Record { kind, groups })
+    (fields.is_ok() && whole).then_some((Record { kind, groups }, template))
 }
 
 /// Reads fields and notes them as groups.
@@ -269,9 +273,6 @@ fn by_code(r: &mut Reader<'_, '_, '_>, codes: &[u16]) -> Result<()> {
 
 // Underlays store the path and page or model as text. Never follow the path here.
 fn underlay_definition(r: &mut Reader<'_, '_, '_>) -> Result<()> {
-    if !r.since(Version::R2010) {
-        return Err(UNKNOWN);
-    }
     r.class("AcDbUnderlayDefinition");
     let path = r.f.string()?;
     let item = r.f.string()?;
@@ -910,7 +911,7 @@ const NO_COLOR: u16 = 257;
 const EDGES: [u32; 6] = [1, 2, 4, 8, 16, 32];
 
 /// A table style (specification, 20.4.101).
-fn table_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+fn table_style(r: &mut Reader<'_, '_, '_>, template: &mut Option<u64>) -> Result<()> {
     r.class("AcDbTableStyle");
     if !r.since(Version::R2010) {
         r.tv(3)?;
@@ -953,9 +954,9 @@ fn table_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     let description = r.f.string()?;
     let flags = r.f.bl()?;
     r.f.bl()?; // the number the next style of its own gets
-    if r.handles.next()?.is_some() {
-        return Err(UNKNOWN);
-    }
+    // A linked template is a separate object, not another cell style.
+    // Its identity is checked after the entire object map has been read.
+    *template = r.handles.next()?;
     let table = cell_style(r)?;
     cell_style_name(r)?;
     if r.f.bl()? != 3 {
@@ -985,7 +986,7 @@ fn table_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
         let (_, row) = rows.iter().find(|row| row.0 == id).ok_or(UNKNOWN)?;
         table_row(r, row)?;
     }
-    Ok(())
+    r.end_of_links()
 }
 
 /// A row of a table style, as a DXF file has it.
@@ -1202,7 +1203,7 @@ mod tests {
             } else {
                 bits.end_at(self.data.len());
             }
-            read(kind, &mut bits, &mut Handles::none())
+            read(kind, &mut bits, &mut Handles::none()).map(|(record, _)| record)
         }
     }
 

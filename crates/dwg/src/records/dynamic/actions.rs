@@ -85,11 +85,16 @@ pub(super) fn read(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
 }
 
 fn connections(r: &mut Reader<'_, '_, '_>, first: u16, name: u16, n: u16) -> Result<()> {
+    // Older DWGs interleave a connection and its name. DXF lists the
+    // IDs first, even when the file has no separate string stream.
+    r.f.count_texts(u32::from(n), "action connections")?;
+    let mut labels = Vec::with_capacity(usize::from(n));
     for i in 0..n {
         r.bl(first + i)?;
+        labels.push(r.f.string()?);
     }
-    for i in 0..n {
-        text(r, name + i)?;
+    for (i, label) in (0..n).zip(labels) {
+        r.text(name + i, label);
     }
     Ok(())
 }

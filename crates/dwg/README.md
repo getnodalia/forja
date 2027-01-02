@@ -16,6 +16,38 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
+### R2000–R2007 records and table styles, 2027-01-02
+
+Of the same 70 distinct public DWGs below, 58 selected the native reader at
+`d72dd2b9` and 60 do with the changes here. For those 58, entity counts and hashes
+of ordered DXF codes and values were unchanged. For all 60, serializing the projected
+groups to ASCII DXF and binary DXF and parsing each back kept 3,604,377 groups per
+format, including 518,467 handle groups. The comparison used an absolute or relative
+tolerance of 1e-14 for real values. These are reader and group checks. They do not
+measure editing, display or writing a DWG.
+
+- In `sample_file.dwg` (R2000), inline visibility names, the graph, persistent IDs and
+  the revision one association network are supported. The expression and its element
+  can have different revisions. Twelve records matched all 352 groups from the installed
+  Forja worker. The native reader also retains a purge marker. Two `BREAKDATA` objects
+  differ from the worker output, which omits all four target paths. The reader keeps
+  the four references and checks that each target dimension lists its break as a
+  reactor. Only local dimension references with no explicit points are covered.
+- In `testDWG-AC1027.dwg`, all eight table styles decode. A link must resolve to a
+  separate `TABLETEMPLATE` object. The seven templates themselves are still omitted
+  with a warning. Of 712 style groups from AcDbTableStyle onwards, 16 text style names
+  and two merge flags differ from the worker. The native path uses the row's stored
+  style and the table's merge bit.
+- In the mixed R2000, R2004 and R2007 samples, the paired DXFs agree on 5,496 mesh
+  groups, 33 PDF placement and definition groups, and 420 groups from scale actions
+  and linear and visibility parameters, starting at their respective subclass markers.
+  Older scale actions interleave connection IDs and labels. For the R2004 metadata
+  tables, 149 non-link groups match. All 41 object cells point to XRECORDs owned by
+  their respective tables. The IDs differ between the files, but all 308 XRECORD
+  groups match in cell order.
+- Ten drawings still need the bridge. Two predate R2000 and eight contain solids,
+  modelling history or visible tables. A metadata table does not draw a visible table.
+
 ### Polar blocks, underlays and linked records, 2027-01-02
 
 - Polar parameters and grips retain separate distance and angle limits. A polar stretch
@@ -25,7 +57,7 @@ blocks of a kind the same (`*D`, `*U`…); there they get a number each, by thei
 - A PDF page or DGN model in the XY plane can carry positive XYZ scales and a rotation.
   Preserve the definition, placement, display flags, contrast and fade. A missing definition
   or a reference to the wrong file type sends the drawing to the bridge. No path is opened.
-- A version 2 `DATATABLE` can contain text and signed integer columns, with a combined
+- A version 2 `DATATABLE` can contain text, signed integers, reals and owned records, with a combined
   limit of 32,767 cells. This is a metadata object, separate from a visible `ACAD_TABLE`.
 - Flat persistent subentity ID lists and simple version 2 association networks, actions
   and dependencies keep the stored references. Loading does not evaluate these links.

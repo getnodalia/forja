@@ -9,6 +9,7 @@
 mod dynamic;
 mod entities;
 mod groups;
+mod linked;
 mod names;
 mod objects;
 mod proxy;
@@ -80,6 +81,9 @@ fn why_not(d: &Drawing) -> Option<String> {
                 return Some(format!("missing {kind} for underlay {:X}", u.common.handle));
             }
         }
+    }
+    if let Some(reason) = linked::unresolved(d) {
+        return Some(reason);
     }
     if let Some(reason) = dynamic::unresolved(d) {
         return Some(reason);

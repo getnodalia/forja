@@ -1070,7 +1070,7 @@ pub(crate) fn read_part(code: u16, f: &mut Bits<'_>, common: Common, handles: &m
 /// Only the layouts checked against paired DWG and DXF files. Later fields,
 /// separate texts or extra references mean the bridge must open the drawing.
 pub(crate) fn exchange(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Option<Entity> {
-    if !f.since(Version::R2010) {
+    if kind == "DGNUNDERLAY" && !f.since(Version::R2010) {
         return None;
     }
     let entity = match kind {
