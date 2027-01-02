@@ -11,6 +11,7 @@
 pub mod bits;
 pub mod codepage;
 pub mod crc;
+mod data_store;
 pub mod entity;
 pub mod error;
 pub mod file;
@@ -29,10 +30,10 @@ pub mod xdata;
 
 pub use error::{Error, Result};
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use entity::{Chain, Common, Entity, Insert, Part};
-use object::{Decoded, Links};
+use object::{Attachment, Decoded, Links};
 use objects::{Dictionary, Object, ObjectData, Table};
 use table::{AppId, Block, DimStyle, Layer, Linetype, TextStyle, Ucs, View, Vport};
 use vars::{Value, Vars};
@@ -67,6 +68,10 @@ pub struct Drawing {
     /// The entities this reader decodes, in object-map (handle) order; polylines and inserts hold
     /// their vertices and attributes.
     pub entities: Vec<Entity>,
+    /// Inline SAB bodies, in object-map order. Use `BinaryModeler::sat_text` for supported DXF layouts.
+    pub binary_modelers: Vec<entity::BinaryModeler>,
+    /// R2013+ geometry by owning entity. Populated by [`read`] from the separate data store.
+    pub modeler_data: BTreeMap<u64, Vec<u8>>,
     /// The layers, by handle.
     pub layers: BTreeMap<u64, Layer>,
     /// The block definitions, by block header handle.
@@ -186,9 +191,9 @@ impl Drawing {
                 }
             }
         }
-        for entity in &mut self.entities {
-            if let Some((previous, next)) = around.get(&entity.common().handle) {
-                let common = entity.common_mut();
+        let entities = self.entities.iter_mut().map(Entity::common_mut);
+        for common in entities.chain(self.binary_modelers.iter_mut().map(|m| &mut m.common)) {
+            if let Some((previous, next)) = around.get(&common.handle) {
                 (common.previous, common.next) = (*previous, *next);
             }
         }
@@ -198,10 +203,26 @@ impl Drawing {
 /// Read a drawing from DWG bytes. Only the versions in [`SUPPORTED_VERSIONS`] are decoded so far;
 /// any other fails with [`Error::UnsupportedVersion`] so the caller can fall back to another reader.
 pub fn read(bytes: &[u8]) -> Result<Drawing> {
-    Ok(read_contents(&file::Contents::parse(bytes)?))
+    let (contents, pages) = file::Contents::with_pages(bytes)?;
+    let mut drawing = read_contents(&contents);
+    drop(contents);
+    if let Some(pages) = pages {
+        let mut owners = BTreeSet::new();
+        for entity in &drawing.entities {
+            if let Entity::StoredModeler { common, .. } = entity
+                && !owners.insert(common.handle)
+            {
+                return Err(Error::Invalid("duplicate modeler entity"));
+            }
+        }
+        if !owners.is_empty() {
+            drawing.modeler_data = data_store::read(&pages.modeler_store()?, owners)?;
+        }
+    }
+    Ok(drawing)
 }
 
-/// Read a drawing from a file's contents. What is damaged is left out and listed.
+/// Decode the object map and list damage. Use [`read`] for the separate R2013+ modeler section.
 pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
     let format = object::Format { version: contents.version, codepage: contents.codepage };
     let mut d = Drawing {
@@ -217,16 +238,28 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
         d.header.insert("MEASUREMENT", Value::Int(i64::from(metric)));
     }
     d.last_handle = contents.objects.iter().map(|o| o.handle).max().unwrap_or(0);
+    let template_code = d.classes.iter().find(|c| !c.is_entity && c.dxf_name == "TABLETEMPLATE").map(|c| c.number);
+    let mut templates = BTreeSet::new();
+    let mut deferred_histories = BTreeMap::new();
+    let mut styles = Vec::new();
     let mut parts = BTreeMap::new();
     for at in &contents.objects {
         let decoded = object::decode_linked(&contents.data, *at, &contents.classes, format).map(|(decoded, links)| {
-            if let Some(links) = links {
-                d.links.insert(at.handle, links);
+            match links {
+                Some(Attachment::Symbol(links)) => {
+                    d.links.insert(at.handle, links);
+                }
+                Some(Attachment::Template(target)) => styles.push((at.handle, target)),
+                Some(Attachment::DeferredHistory(owner)) => {
+                    deferred_histories.insert(at.handle, owner);
+                }
+                None => {}
             }
             decoded
         });
         match decoded {
             Ok(Decoded::Entity(e)) => d.entities.push(e),
+            Ok(Decoded::BinaryModeler(m)) => d.binary_modelers.push(*m),
             Ok(Decoded::Part(p)) => {
                 parts.insert(at.handle, p);
             }
@@ -263,8 +296,31 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
             Ok(Decoded::Object(x)) => {
                 d.objects.insert(x.handle, x);
             }
-            Ok(Decoded::Skipped(code)) => *d.skipped.entry(code).or_insert(0) += 1,
+            Ok(Decoded::Skipped(code)) => {
+                if Some(code) == template_code {
+                    templates.insert(at.handle);
+                }
+                *d.skipped.entry(code).or_insert(0) += 1;
+            }
             Err(e) => d.damaged.push((at.handle, e)),
+        }
+    }
+    // The template contents remain in the omission report. Accept a style
+    // only when its link points to a framed TABLETEMPLATE in this drawing.
+    for (style, target) in styles {
+        if !templates.contains(&target) {
+            d.damaged.push((style, Error::Invalid("unresolved table template")));
+        }
+    }
+    for body in &d.binary_modelers {
+        let Some(history) = body.history else { continue };
+        let resolved = d.objects.get(&history).is_some_and(|o| {
+            o.owner == Some(body.common.handle) && matches!(&o.data, ObjectData::Record(record) if record.kind == "ACSH_HISTORY_CLASS")
+        });
+        // An unsupported history still sends the drawing to the bridge.
+        // Its framed handle and owner distinguish it from a broken link.
+        if !resolved && deferred_histories.get(&history) != Some(&body.common.handle) {
+            d.damaged.push((body.common.handle, Error::Invalid("unresolved solid history")));
         }
     }
     d.attach_parts(parts);

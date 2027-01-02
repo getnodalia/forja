@@ -46,7 +46,7 @@ pub(super) struct Ctx {
     pub(super) table_styles: Vec<(String, String)>,
     /// Multileader style name → MLEADERSTYLE handle (the first is the fallback).
     pub(super) mleader_styles: Vec<(String, String)>,
-    /// Upper-case block name → BLOCK_RECORD handle (multileader block content).
+    /// Upper-case block name → BLOCK_RECORD handle (multileader and table block content).
     pub(super) block_records: HashMap<String, String>,
     /// Raster images' IMAGEDEF, IMAGEDEF_REACTOR and dictionary handles.
     pub(super) images: crate::dxf_image::Plan,

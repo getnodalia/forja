@@ -205,9 +205,25 @@ impl Default for Image {
     }
 }
 
+/// A block reference in a table cell. The anonymous display block supplies
+/// the insertion point relative to the cell's top left, including alignment.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TableBlock {
+    pub name: String,
+    pub scale: f64,
+    pub rotation: f64,
+    pub auto_fit: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offset: Option<Vec3>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TableCell {
+    /// Block content (DXF cell type 2), mutually exclusive with text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub block: Option<Box<TableBlock>>,
     pub text: String,
     #[serde(default)]
     pub merged: Option<(u32, u32)>,

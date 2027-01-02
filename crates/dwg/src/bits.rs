@@ -399,11 +399,14 @@ impl<'a> Bits<'a> {
     /// from 2007 on, in UTF-16. Below 256 bytes the size reads as a TV's length does.
     pub(crate) fn sized_string(&mut self) -> Result<String> {
         let size = usize::try_from(self.bl()?).map_err(|_| Error::TooLarge("text"))?;
+        if self.since(Version::R2007) && !size.is_multiple_of(2) {
+            return Err(Error::Invalid("incomplete UTF-16 value"));
+        }
         let bytes = self.bytes(size)?;
         if !self.since(Version::R2007) {
             return Ok(crate::codepage::decode(bytes.split(|b| *b == 0).next().unwrap_or_default(), self.codepage));
         }
-        let units: Vec<u16> = bytes.chunks_exact(2).map(|c| c.first_chunk().map_or(0, |c| u16::from_le_bytes(*c))).collect();
+        let units: Vec<u16> = bytes.as_chunks::<2>().0.iter().copied().map(u16::from_le_bytes).collect();
         Ok(crate::codepage::decode_wide(units.split(|u| *u == 0).next().unwrap_or_default()))
     }
 

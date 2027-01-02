@@ -1081,6 +1081,7 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
         }
         record(&map, r, b, x.as_deref(), None, Some(r.start) == root, &mut out);
     }
+    separate_block_copies(&mut out, d, &map);
     add_appids(&mut out);
     let top = max_handle(&out).saturating_add(1);
     if let Some(t) = seed_index(&out).and_then(|i| out.get_mut(i))
@@ -1089,6 +1090,73 @@ pub(crate) fn finish(tags: &mut Vec<Tag>, d: &Drawing, reactors: &HashMap<Handle
         *t = Tag::s(5, format!("{top:X}"));
     }
     *tags = out;
+}
+
+/// BSAVEAS can leave a definition and its copy with the same local entity handles. A
+/// file has one handle space. Give repeated entities fresh handles in the output only,
+/// and use them in that definition's actions, stretch vertices and visibility lists.
+fn separate_block_copies(out: &mut [Tag], d: &Drawing, map: &Map<'_>) {
+    use forja_doc::dynblock::{ObjectIndex, dynamic_block_in};
+
+    if d.blocks.len() < 2 || !d.foreign.objects.iter().any(|o| o.kind == "ACAD_EVALUATION_GRAPH") {
+        return;
+    }
+    let count = d.blocks.values().map(|b| b.entities.len()).sum::<usize>();
+    let spaces = d.model.len() + d.layouts.iter().map(|l| l.entities.len()).sum::<usize>();
+    if count + spaces == map.entities.len() {
+        return;
+    }
+    let mut seen = HashSet::new();
+    let mut names = HashMap::new();
+    let mut copies = Vec::new();
+    let mut members = HashMap::new();
+    let mut index = None;
+    let mut next = max_handle(out);
+    for b in d.blocks.values() {
+        let mut local = HashMap::new();
+        for h in b.entities.iter().map(|e| e.handle) {
+            if h.0 != 0 && !seen.insert(h) {
+                let Some(fresh) = next.checked_add(1) else { return };
+                next = fresh;
+                local.insert(h, Handle(fresh));
+            }
+        }
+        if local.is_empty() {
+            continue;
+        }
+        let Some(model) = dynamic_block_in(d, index.get_or_insert_with(|| ObjectIndex::new(d)), &b.name) else { continue };
+        let id = copies.len();
+        for h in model.actions.iter().map(|a| a.handle).chain(model.parameters.iter().map(|p| p.handle)) {
+            if let Some(written) = map.alive.get(&h.hex()) {
+                members.insert(written.as_str(), id);
+            }
+        }
+        names.insert(up(&b.name), id);
+        copies.push(local);
+    }
+    if copies.is_empty() {
+        return;
+    }
+    let mut block = String::new();
+    for r in written_records(out) {
+        let Some(body) = out.get_mut(r.start + 1..r.end) else { continue };
+        let id = match r.sec.as_str() {
+            "BLOCKS" => {
+                if r.kind == "BLOCK" {
+                    block = up(&val(body, 2).unwrap_or_default());
+                }
+                names.get(&block)
+            }
+            "OBJECTS" => head(body).handle.and_then(|h| members.get(h.as_str())),
+            _ => None,
+        };
+        let Some(local) = id.and_then(|i| copies.get(*i)) else { continue };
+        for t in body.iter_mut().filter(|t| matches!(t.code, 5 | 330..=369 | 1005)) {
+            if let Some(new) = handle(&t.str()).and_then(|h| local.get(&h)) {
+                *t = Tag::s(t.code, new.hex());
+            }
+        }
+    }
 }
 
 /// Complete source tables keep positional identities even when names repeat.

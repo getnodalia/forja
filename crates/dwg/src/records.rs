@@ -13,8 +13,15 @@ use crate::object::Handles;
 use crate::objects::XValue;
 use crate::version::Version;
 
+mod dynamic;
+mod geodata;
+mod history;
+mod linked;
 mod mleader;
+mod table_content;
+mod table_entity;
 pub(crate) use mleader::multileader;
+pub(crate) use table_entity::table_entity;
 
 /// An object as the groups a DXF file has for it, from its first subclass marker on.
 #[derive(Clone, Debug, PartialEq)]
@@ -28,6 +35,22 @@ pub struct Record {
 
 /// The kinds [`read`] knows.
 const KINDS: &[&str] = &[
+    "GEODATA",
+    "PDFDEFINITION",
+    "DGNDEFINITION",
+    "DATATABLE",
+    "TABLECONTENT",
+    "TABLEGEOMETRY",
+    "ACSH_HISTORY_CLASS",
+    "ACSH_BOX_CLASS",
+    "ACSH_EXTRUSION_CLASS",
+    "BREAKDATA",
+    "ACDBPERSSUBENTMANAGER",
+    "ACDBASSOCPERSSUBENTMANAGER",
+    "ACDBASSOCACTION",
+    "ACDBASSOCNETWORK",
+    "ACDBASSOCDEPENDENCY",
+    "ACDB_TEXTOBJECTCONTEXTDATA_CLASS",
     "SUN",
     "DBCOLOR",
     "FIELDLIST",
@@ -47,16 +70,30 @@ const KINDS: &[&str] = &[
 
 /// The kind with this DXF name, when [`read`] knows it.
 pub(crate) fn kind(name: &str) -> Option<&'static str> {
-    KINDS.iter().find(|k| **k == name).copied()
+    KINDS.iter().chain(dynamic::KINDS).find(|k| **k == name).copied()
 }
 
 /// A value this reader does not know the meaning of: the object is left unread.
 const UNKNOWN: Error = Error::Invalid("value of unknown meaning");
 
 /// The object's own fields, or `None` when they are not laid out as this reader knows.
-pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Option<Record> {
+pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'_>) -> Option<(Record, Option<u64>)> {
+    let mut template = None;
     let mut r = Reader { f, handles, out: Vec::new() };
     let fields = match kind {
+        "GEODATA" => geodata::read(&mut r),
+        "PDFDEFINITION" => underlay_definition(&mut r),
+        "DGNDEFINITION" if r.since(Version::R2010) => underlay_definition(&mut r),
+        "DATATABLE" => linked::data_table(&mut r),
+        "TABLECONTENT" => table_content::standalone(&mut r),
+        "TABLEGEOMETRY" => linked::table_geometry(&mut r),
+        "ACSH_HISTORY_CLASS" => history::history(&mut r),
+        "ACSH_BOX_CLASS" => history::box_node(&mut r),
+        "ACSH_EXTRUSION_CLASS" => history::extrusion(&mut r),
+        "BREAKDATA" => linked::break_data(&mut r),
+        "ACDBPERSSUBENTMANAGER" | "ACDBASSOCPERSSUBENTMANAGER" => linked::persistent(kind, &mut r),
+        "ACDBASSOCACTION" | "ACDBASSOCNETWORK" | "ACDBASSOCDEPENDENCY" => linked::association(kind, &mut r),
+        "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" => text_context(&mut r),
         "SUN" => sun(&mut r),
         "DBCOLOR" => color(&mut r),
         "FIELDLIST" => field_list(&mut r),
@@ -64,7 +101,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "VISUALSTYLE" => visual_style(&mut r),
         "MATERIAL" => material(&mut r),
         "MLEADERSTYLE" => multileader_style(&mut r),
-        "TABLESTYLE" => table_style(&mut r),
+        "TABLESTYLE" => table_style(&mut r, &mut template),
         "CELLSTYLEMAP" => cell_styles(&mut r),
         "ACDBDETAILVIEWSTYLE" => detail_view_style(&mut r),
         "ACDBSECTIONVIEWSTYLE" => section_view_style(&mut r),
@@ -72,11 +109,11 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "FIELD" => field(&mut r),
         "MENTALRAYRENDERSETTINGS" => mental_ray_settings(&mut r),
         "RAPIDRTRENDERSETTINGS" => rapid_settings(&mut r),
-        _ => return None,
+        _ => dynamic::read(kind, &mut r),
     };
     let groups = std::mem::take(&mut r.out);
     let whole = r.f.remaining() == 0 && r.f.no_more_texts();
-    (fields.is_ok() && whole).then_some(Record { kind, groups })
+    (fields.is_ok() && whole).then_some((Record { kind, groups }, template))
 }
 
 /// Reads fields and notes them as groups.
@@ -149,6 +186,26 @@ impl Reader<'_, '_, '_> {
         let [x, y, z] = self.f.bd3()?;
         self.out.extend([(code, XValue::Real(x)), (code + 10, XValue::Real(y)), (code + 20, XValue::Real(z))]);
         Ok(())
+    }
+
+    /// A two-dimensional point stored without bit-double compression.
+    fn raw_pair(&mut self, code: u16) -> Result<()> {
+        let [x, y] = self.f.rd2()?;
+        if !x.is_finite() || !y.is_finite() {
+            return Err(UNKNOWN);
+        }
+        self.out.extend([(code, XValue::Real(x)), (code + 10, XValue::Real(y))]);
+        Ok(())
+    }
+
+    fn required_handle(&mut self, code: u16) -> Result<()> {
+        let handle = self.handles.next()?.ok_or(UNKNOWN)?;
+        self.out.push((code, XValue::Handle(handle)));
+        Ok(())
+    }
+
+    fn end_of_links(&self) -> Result<()> {
+        self.handles.at_end().then_some(()).ok_or(UNKNOWN)
     }
 
     /// A text.
@@ -228,6 +285,40 @@ fn by_code(r: &mut Reader<'_, '_, '_>, codes: &[u16]) -> Result<()> {
     Ok(())
 }
 
+// Underlays store the path and page or model as text. Never follow the path here.
+fn underlay_definition(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbUnderlayDefinition");
+    let path = r.f.string()?;
+    let item = r.f.string()?;
+    if path.is_empty() || item.is_empty() {
+        return Err(UNKNOWN);
+    }
+    r.text(1, path);
+    r.text(2, item);
+    r.end_of_links()
+}
+
+fn text_context(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+    r.class("AcDbObjectContextData");
+    if !r.since(Version::R2010) || r.bs(70)? != 4 {
+        return Err(UNKNOWN);
+    }
+    r.b(290)?;
+    r.class("AcDbAnnotScaleObjectContextData");
+    r.required_handle(340)?;
+    if r.bs(70)? > 5 {
+        return Err(UNKNOWN);
+    }
+    let angle = r.f.bd()?.to_degrees();
+    if !angle.is_finite() {
+        return Err(UNKNOWN);
+    }
+    r.out.push((50, XValue::Real(angle)));
+    r.raw_pair(10)?;
+    r.raw_pair(11)?;
+    r.end_of_links()
+}
+
 /// What the settings of every renderer start with.
 fn render_settings(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.class("AcDbRenderSettings");
@@ -304,26 +395,30 @@ fn field(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     }
     r.tv(300)?;
     let from = r.out.len();
-    value(r)?;
+    value(r, false)?;
     r.tv(301)?;
     r.bl(98)?;
     let own = r.out.split_off(from);
     // Each takes bits of the data, so a count that lies runs out of them.
     for _ in 0..r.bl(93)? {
         r.tv(6)?;
-        value(r)?;
+        value(r, false)?;
     }
     r.text(7, "ACFD_FIELD_VALUE");
     r.out.extend(own);
     Ok(())
 }
 
-/// A value of a field (specification, 20.4.99).
-fn value(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+/// A field or table value (specification, 20.4.99). Only tables have
+/// paired samples for 3D points.
+fn value(r: &mut Reader<'_, '_, '_>, table: bool) -> Result<()> {
     let late = r.since(Version::R2007);
     // Bit 0: there is no data.
     let flags = if late { r.bl(93)? } else { 0 };
     let kind = r.bl(90)?;
+    if table && (flags > 7 || !matches!(kind, 0 | 1 | 2 | 4 | 8 | 32)) {
+        return Err(UNKNOWN);
+    }
     if flags & 1 == 0 {
         match kind {
             0 | 1 => {
@@ -339,10 +434,18 @@ fn value(r: &mut Reader<'_, '_, '_>) -> Result<()> {
             }
             8 => {
                 let size = r.bl(92)? as usize;
+                if table && !matches!(size, 8 | 16) {
+                    return Err(UNKNOWN);
+                }
                 let data = r.f.bytes(size)?;
                 r.out.push((310, XValue::Binary(data)));
             }
-            // The other kinds are in no file that shows how DXF writes them.
+            32 if table && r.f.bl()? == 24 => {
+                for code in [11, 21, 31] {
+                    let v = r.f.rd()?;
+                    r.out.push((code, XValue::Real(v)));
+                }
+            }
             _ => return Err(UNKNOWN),
         }
     }
@@ -714,6 +817,9 @@ fn multileader_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
 
 /// What a cell of a table holds and how it is written (specification, 20.4.101.3).
 struct Content {
+    overrides: u32,
+    rotation: f64,
+    scale: f64,
     data_type: u32,
     unit_type: u32,
     format: String,
@@ -725,6 +831,7 @@ struct Content {
 
 /// A cell style (specification, 20.4.101.4).
 struct CellStyle {
+    overrides: u32,
     merge: u32,
     background: (u16, Option<u32>),
     content: Content,
@@ -739,26 +846,16 @@ struct Border {
     hidden: bool,
 }
 
-/// Read a cell style, noting its groups as a style map has them.
-fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
-    r.text(300, "CELLSTYLE");
-    r.text(1, "TABLEFORMAT_BEGIN");
-    r.bl(90)?;
-    if r.bs(170)? != 1 {
-        return Err(UNKNOWN); // without data there is nothing to put in the style
-    }
-    r.bl(91)?;
-    let merge = r.bl(92)?;
-    let background = r.f.color_in_full()?;
-    r.color(62, background.index, background.rgb);
-    r.bl(93)?;
+/// Content formats occur both on individual values and inside a cell style.
+fn content_format(r: &mut Reader<'_, '_, '_>) -> Result<Content> {
     r.text(300, "CONTENTFORMAT");
     r.text(1, "CONTENTFORMAT_BEGIN");
-    r.bl(90)?;
+    let overrides = r.bl(90)?;
     r.bl(91)?;
     let (data_type, unit_type, format) = (r.bl(92)?, r.bl(93)?, r.f.string()?);
     r.text(300, format.clone());
-    r.reals([40, 140])?;
+    let rotation = r.bd(40)?;
+    let scale = r.bd(140)?;
     let alignment = r.bl(94)?;
     let text = r.f.color_in_full()?;
     r.color(62, text.index, text.rgb);
@@ -766,7 +863,35 @@ fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
     r.out.push((340, XValue::Handle(style)));
     let height = r.bd(144)?;
     r.text(309, "CONTENTFORMAT_END");
-    let content = Content { data_type, unit_type, format, alignment, style, height, color: (text.index, text.rgb) };
+    Ok(Content { overrides, rotation, scale, data_type, unit_type, format, alignment, style, height, color: (text.index, text.rgb) })
+}
+
+/// A style map needs a full style. A table can inherit one without overrides.
+fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
+    style_data(r, "CELLSTYLE", None)?.ok_or(UNKNOWN)
+}
+
+fn style_data(r: &mut Reader<'_, '_, '_>, name: &str, expected: Option<u32>) -> Result<Option<CellStyle>> {
+    r.text(300, name);
+    r.text(1, "TABLEFORMAT_BEGIN");
+    let kind = r.bl(90)?;
+    if expected.is_some_and(|k| k != kind) {
+        return Err(UNKNOWN);
+    }
+    match r.bs(170)? {
+        0 => {
+            r.text(309, "TABLEFORMAT_END");
+            return Ok(None);
+        }
+        1 => {}
+        _ => return Err(UNKNOWN),
+    }
+    let overrides = r.bl(91)?;
+    let merge = r.bl(92)?;
+    let background = r.f.color_in_full()?;
+    r.color(62, background.index, background.rgb);
+    r.bl(93)?;
+    let content = content_format(r)?;
     let margins = if r.bs(171)? != 0 {
         r.text(301, "MARGIN");
         r.text(1, "CELLMARGIN_BEGIN");
@@ -803,7 +928,7 @@ fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
         borders.push(Border { edge, color: (c.index, c.rgb), lineweight, hidden });
     }
     r.text(309, "TABLEFORMAT_END");
-    Ok(CellStyle { merge, background: (background.index, background.rgb), content, margins, borders })
+    Ok(Some(CellStyle { overrides, merge, background: (background.index, background.rgb), content, margins, borders }))
 }
 
 /// What a cell style is called.
@@ -834,7 +959,7 @@ const NO_COLOR: u16 = 257;
 const EDGES: [u32; 6] = [1, 2, 4, 8, 16, 32];
 
 /// A table style (specification, 20.4.101).
-fn table_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+fn table_style(r: &mut Reader<'_, '_, '_>, template: &mut Option<u64>) -> Result<()> {
     r.class("AcDbTableStyle");
     if !r.since(Version::R2010) {
         r.tv(3)?;
@@ -877,9 +1002,9 @@ fn table_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     let description = r.f.string()?;
     let flags = r.f.bl()?;
     r.f.bl()?; // the number the next style of its own gets
-    if r.handles.next()?.is_some() {
-        return Err(UNKNOWN);
-    }
+    // A linked template is a separate object, not another cell style.
+    // Its identity is checked after the entire object map has been read.
+    *template = r.handles.next()?;
     let table = cell_style(r)?;
     cell_style_name(r)?;
     if r.f.bl()? != 3 {
@@ -909,7 +1034,7 @@ fn table_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
         let (_, row) = rows.iter().find(|row| row.0 == id).ok_or(UNKNOWN)?;
         table_row(r, row)?;
     }
-    Ok(())
+    r.end_of_links()
 }
 
 /// A row of a table style, as a DXF file has it.
@@ -1126,7 +1251,7 @@ mod tests {
             } else {
                 bits.end_at(self.data.len());
             }
-            read(kind, &mut bits, &mut Handles::none())
+            read(kind, &mut bits, &mut Handles::none()).map(|(record, _)| record)
         }
     }
 

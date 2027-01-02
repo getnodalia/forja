@@ -6,8 +6,10 @@
 //! The own reader opens a file only when it lost nothing the other one (`nodalia-dwg`) would
 //! give Forja; [`why_not`] says what is missing otherwise, and that file goes the other way.
 
+mod dynamic;
 mod entities;
 mod groups;
+mod linked;
 mod names;
 mod objects;
 mod proxy;
@@ -19,7 +21,8 @@ mod tests;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use forja_dwg::Drawing;
-use forja_dwg::entity::Entity;
+use forja_dwg::entity::{Entity, UnderlayKind};
+use forja_dwg::objects::ObjectData;
 use forja_dwg::xdata::{XData, XItem};
 use nodalia_dxf::Tag;
 
@@ -37,7 +40,18 @@ pub enum DwgReader {
 
 /// What the own reader read, or why the bridge has to open the file.
 pub(crate) fn read(bytes: &[u8]) -> Result<Drawing, String> {
-    let d = forja_dwg::read(bytes).map_err(|e| e.to_string())?;
+    let mut d = forja_dwg::read(bytes).map_err(|e| e.to_string())?;
+    if !d.binary_modelers.is_empty() {
+        // Keep the low-level reader lossless. Only the DXF projection needs
+        // text. Abandon the entire projection on any unsupported record.
+        let mut budget = 64 * 1024 * 1024usize;
+        for body in std::mem::take(&mut d.binary_modelers) {
+            let text = body.sat_text(d.version).ok_or_else(|| format!("unsupported inline {} {:X}", body.kind, body.common.handle))?;
+            budget = budget.checked_sub(text.len()).ok_or("modeler text budget exceeded")?;
+            d.entities.push(Entity::Modeler { common: body.common, kind: body.kind, text, history: body.history });
+        }
+        d.entities.sort_by_key(|e| e.common().handle);
+    }
     match why_not(&d) {
         Some(why) => Err(why),
         None => Ok(d),
@@ -47,14 +61,7 @@ pub(crate) fn read(bytes: &[u8]) -> Result<Drawing, String> {
 /// Kinds the own reader leaves out and the bridge does not give Forja either: opening the file
 /// with one or the other makes no difference to them. Each was found in real files to have no
 /// record at all in what the bridge makes of them; anything not here sends the file to the bridge.
-const NOT_GIVEN: &[&str] = &[
-    "VP_ENT_HDR",
-    "ACDB_DYNAMICBLOCKPURGEPREVENTER_VERSION",
-    "ACSH_SUBENT_MATERIAL_CLASS",
-    "SPATIAL_INDEX",
-    "TABLETEMPLATE",
-    "AcDbAssocActionBodyTestDXF",
-];
+const NOT_GIVEN: &[&str] = &["VP_ENT_HDR", "ACSH_SUBENT_MATERIAL_CLASS", "SPATIAL_INDEX", "TABLETEMPLATE", "AcDbAssocActionBodyTestDXF"];
 
 /// What of the drawing the own reader did not read that the other one could have, if anything.
 fn why_not(d: &Drawing) -> Option<String> {
@@ -73,6 +80,43 @@ fn why_not(d: &Drawing) -> Option<String> {
     if !left.is_empty() {
         return Some(format!("does not read {}", left.join(", ")));
     }
+    // Before R2013 a DXF needs text modeler data. Saving inline SAB as
+    // an external section there would silently drop the body.
+    if let Some(body) = d.binary_modelers.first() {
+        return Some(format!("binary modeler data in {} {:X} requires conversion", body.kind, body.common.handle));
+    }
+    for entity in &d.entities {
+        let Entity::StoredModeler { common, history, .. } = entity else { continue };
+        if !d.modeler_data.contains_key(&common.handle) {
+            return Some(format!("missing modeler body {:X}", common.handle));
+        }
+        if let Some(h) = history
+            && !d.objects.get(h).is_some_and(|o| {
+                o.owner == Some(common.handle) && matches!(&o.data, ObjectData::Record(record) if record.kind == "ACSH_HISTORY_CLASS")
+            })
+        {
+            return Some(format!("missing solid history {h:X}"));
+        }
+    }
+    if d.classes.iter().any(|c| matches!(c.dxf_name.as_str(), "PDFUNDERLAY" | "DGNUNDERLAY")) {
+        for entity in &d.entities {
+            let Entity::Underlay(u) = entity else { continue };
+            let kind = match u.kind {
+                UnderlayKind::Dgn => "DGNDEFINITION",
+                UnderlayKind::Pdf => "PDFDEFINITION",
+            };
+            let target = d.objects.get(&u.definition).map(|o| &o.data);
+            if !matches!(target, Some(ObjectData::Record(record)) if record.kind == kind) {
+                return Some(format!("missing {kind} for underlay {:X}", u.common.handle));
+            }
+        }
+    }
+    if let Some(reason) = linked::unresolved(d) {
+        return Some(reason);
+    }
+    if let Some(reason) = dynamic::unresolved(d) {
+        return Some(reason);
+    }
     d.named_objects().is_none().then(|| "no dictionary of named objects".to_string())
 }
 
@@ -81,6 +125,9 @@ pub(crate) fn left_out(d: &Drawing) -> Option<String> {
     let mut kinds: BTreeMap<&str, usize> = BTreeMap::new();
     for (code, n) in &d.skipped {
         *kinds.entry(kind_name(d, *code)).or_default() += n;
+    }
+    for body in &d.binary_modelers {
+        *kinds.entry(body.kind).or_default() += 1;
     }
     // Part of the file's own bookkeeping: saving writes it anew.
     kinds.remove("VP_ENT_HDR");
@@ -130,8 +177,38 @@ pub(crate) fn tags(d: &Drawing) -> Vec<Tag> {
     });
     let root = d.objects.values().find(|o| o.owner.is_none() && d.dictionary(o.handle).is_some()).map_or(0, |o| o.handle);
     section(&mut g, "OBJECTS", |g| objects::objects(g, &names, d, root));
+    if !d.modeler_data.is_empty() {
+        section(&mut g, "ACDSDATA", |g| modeler_store(g, d));
+    }
     g.s(0, "EOF");
     g.0
+}
+
+// The existing DXF reader carries this section through edits and filters
+// records of deleted entities at save time. Emit only the geometry schema.
+fn modeler_store(g: &mut Groups, d: &Drawing) {
+    g.i(70, 2);
+    g.i(71, 2);
+    g.s(0, "ACDSSCHEMA");
+    g.i(90, 1);
+    g.s(1, "AcDb3DSolid_ASM_Data");
+    g.s(2, "AcDbDs::ID");
+    g.i(280, 10);
+    g.i(91, 8);
+    g.s(2, "ASM_Data");
+    g.i(280, 15);
+    g.i(91, 0);
+    for (&handle, bytes) in &d.modeler_data {
+        g.s(0, "ACDSRECORD");
+        g.i(90, 1);
+        g.s(2, "AcDbDs::ID");
+        g.i(280, 10);
+        g.h(320, Some(handle));
+        g.s(2, "ASM_Data");
+        g.i(280, 15);
+        g.i(94, bytes.len() as i64);
+        binary(g, 310, bytes);
+    }
 }
 
 fn is_sheet(name: &str) -> bool {

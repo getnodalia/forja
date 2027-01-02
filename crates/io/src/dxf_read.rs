@@ -48,6 +48,8 @@ struct Rx {
     block_props: HashMap<String, (u8, bool)>,
     /// Upper-case names of anonymous `*T` blocks drawn by ACAD_TABLE entities.
     table_blocks: std::collections::HashSet<String>,
+    /// Display block for each table with symbol cells.
+    table_displays: HashMap<Handle, String>,
     /// Upper-case block names used by INSERTs.
     inserted: std::collections::HashSet<String>,
     /// Tables whose style is known only by TABLESTYLE handle: (table, style handle).
@@ -146,6 +148,7 @@ fn read_groups(tags: &[Tag], last_handle: Option<Handle>, mut table_cells_left: 
     if ours {
         d.layouts.iter_mut().for_each(|l| l.page.file_inches_for = None);
     }
+    document::table_positions(&mut blocks, &mut entities, &rx);
     place_blocks(&mut d, blocks, &mut rx, &paper_block_for, &first_layout);
     place_entities(&mut d, entities, &rx, &paper_block_for, &first_layout);
     number_unknown_viewport_ids(&mut d, &dropped_paper_views(&rx, &paper_block_for, &first_layout));
@@ -233,14 +236,33 @@ mod table_budget_tests {
     fn table_tags(rows: i64, cols: i64) -> Vec<Tag> {
         vec![Tag::s(100, "AcDbTable"), Tag::i(91, rows), Tag::i(92, cols), Tag::i(171, 1), Tag::s(1, "cell")]
     }
+    #[test]
+    fn typed_values_use_their_cached_display_without_overwriting_text_or_height() {
+        let mut tags = vec![Tag::s(100, "AcDbTable"), Tag::i(91, 1), Tag::i(92, 6)];
+        let cases = [(1, 2, 4, "35.00%"), (1, 8, 6, "11/15/2024"), (1, 32, 6, "2,3,4"), (1, 2, 5, "old"), (2, 1, 6, "old")];
+        for (cell, kind, flags, display) in cases {
+            tags.push(Tag::i(171, cell));
+            tags.push(Tag::s(301, "CELL_VALUE"));
+            tags.push(Tag::i(93, flags));
+            tags.push(Tag::i(90, kind));
+            tags.push(Tag::s(302, display));
+            tags.push(Tag::s(304, "ACVALUE_END"));
+        }
+        tags.extend([Tag::i(171, 1), Tag::s(1, "Area"), Tag::s(301, "CELL_VALUE"), Tag::i(93, 4), Tag::i(90, 4)]);
+        tags.extend([Tag::s(302, "AREA"), Tag::s(304, "ACVALUE_END")]);
+        let table = acad_table(&tags, &mut 6, &Default::default());
+        let row: Vec<_> = table.cells[0].iter().map(|c| c.text.as_str()).collect();
+        assert_eq!(row, ["35.00%", "11/15/2024", "2,3,4", "", "", "Area"]);
+    }
+
     /// A table that cannot fit allocates no cell grid, while a smaller table spends only its cell count.
     #[test]
     fn exhausted_budget_rejects_before_materializing_cells() {
         let mut left = 3;
-        let table = acad_table(&table_tags(2, 2), &mut left);
+        let table = acad_table(&table_tags(2, 2), &mut left, &Default::default());
         assert!(table.cells.is_empty() && table.row_heights.is_empty() && table.col_widths.is_empty());
         assert_eq!(left, 3);
-        let table = acad_table(&table_tags(1, 2), &mut left);
+        let table = acad_table(&table_tags(1, 2), &mut left, &Default::default());
         assert_eq!(table.cells[0].len(), 2);
         assert_eq!(left, 1);
     }

@@ -173,6 +173,8 @@ pub struct Format {
 pub enum Decoded {
     /// A supported entity.
     Entity(Entity),
+    /// A binary modeler envelope, kept separate until DXF conversion is supported.
+    BinaryModeler(Box<BinaryModeler>),
     /// A part of another entity: a polyline's vertex or an insert's attribute.
     Part(Part),
     /// An entity that only marks the start or end of something (BLOCK, ENDBLK, SEQEND).
@@ -240,6 +242,11 @@ impl<'a> Handles<'a> {
         Ok(Some(resolve(code, value, self.own)).filter(|h| *h != 0))
     }
 
+    /// Only the bits that pad the last byte may remain.
+    pub(crate) fn at_end(&self) -> bool {
+        self.bits.remaining() < 8
+    }
+
     /// Every handle left, each with the code that says what kind of reference it is.
     pub(crate) fn rest(&mut self) -> Vec<(u8, u64)> {
         // Each takes at least a byte, and what follows the last is less than one.
@@ -276,11 +283,13 @@ pub(crate) fn reactor_count(bits: &mut Bits<'_>) -> Result<u32> {
 /// What every object says about itself after its reactors: true when it has an extension
 /// dictionary. The 2000 format always gives the dictionary's handle, null when there is none.
 pub(crate) fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
+    Ok(storage_flags(bits)?.0)
+}
+
+fn storage_flags(bits: &mut Bits<'_>) -> Result<(bool, bool)> {
     let missing = bits.since(Version::R2004) && bits.bit()?;
-    if bits.since(Version::R2013) {
-        bits.bit()?; // it has binary data in the section for solids
-    }
-    Ok(!missing)
+    let stored = bits.since(Version::R2013) && bits.bit()?;
+    Ok((!missing, stored))
 }
 
 /// Read the data every entity starts with and the handles its handle stream starts with. `bits`
@@ -292,6 +301,11 @@ pub(crate) fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
 /// links), the colour's record, then the layer, and the line type, material, plot style and visual
 /// styles that are set explicitly.
 pub(crate) fn read_common<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Common, Handles<'a>)> {
+    let (common, handles, _) = common_with_storage(bits, body, h)?;
+    Ok((common, handles))
+}
+
+fn common_with_storage<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Common, Handles<'a>, bool)> {
     let xdata = xdata::read(bits)?;
     if bits.bit()? {
         // A cached picture of the entity: skip its bytes.
@@ -299,16 +313,16 @@ pub(crate) fn read_common<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -
         bits.skip_bytes(usize::try_from(n).map_err(|_| Error::TooLarge("entity picture"))?)?;
     }
     let mut handles = Handles::of(bits, body, h)?;
-    let common = read_common_from_mode(bits, &mut handles, xdata)?;
-    Ok((common, handles))
+    let (common, stored) = read_common_from_mode(bits, &mut handles, xdata)?;
+    Ok((common, handles, stored))
 }
 
 /// The part of the common data from the entity's mode on, which an attribute's own MTEXT has too.
-pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'_>, xdata: Vec<XData>) -> Result<Common> {
+pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'_>, xdata: Vec<XData>) -> Result<(Common, bool)> {
     let handle = handles.own;
     let entmode = bits.bb()?;
     let reactors = reactor_count(bits)?;
-    let has_dictionary = has_dictionary(bits)?;
+    let (has_dictionary, stored) = storage_flags(bits)?;
     let no_links = !bits.since(Version::R2004) && bits.bit()?;
     let color = entity_color(bits)?;
     let ltype_scale = bits.bd()?;
@@ -353,7 +367,7 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
         _ => handles.next()?.map_or(PlotStyle::Default, PlotStyle::Record),
     };
     handles.some(visual_styles)?;
-    Ok(Common {
+    let common = Common {
         handle,
         layer,
         owner,
@@ -374,7 +388,8 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
         next,
         dictionary,
         xdata,
-    })
+    };
+    Ok((common, stored))
 }
 
 /// An entity's colour.
@@ -456,8 +471,15 @@ pub fn decode(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> 
     decode_linked(data, at, classes, format).map(|(decoded, _)| decoded)
 }
 
-/// [`decode`], with what ties the object to the rest when it is a table record.
-pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<(Decoded, Option<Links>)> {
+/// Links outside the DXF groups that need the drawing's object map.
+pub(crate) enum Attachment {
+    Symbol(Links),
+    Template(u64),
+    DeferredHistory(u64),
+}
+
+/// [`decode`], including links checked or stored at drawing scope.
+pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], format: Format) -> Result<(Decoded, Option<Attachment>)> {
     let (body, handle_bits) = body(data, at, format.version)?;
     let (h, mut bits) = header(body, handle_bits, at.handle, format)?;
     // Class numbers are given in order from 500.
@@ -475,7 +497,7 @@ pub(crate) fn decode_linked(data: &[u8], at: ObjectRef, classes: &[Class], forma
 }
 
 /// Decode an object from its data, with the reader after its header.
-fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Decoded, Option<Links>)> {
+fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Decoded, Option<Attachment>)> {
     match h.code {
         4..=6 => {
             let (common, _) = read_common(bits, body, h)?;
@@ -498,7 +520,7 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         49 | 51 | 53 | 57 | 61 | 63 | 65 | 67 | 69 => {
             let mut r = read_record(bits, body, h)?;
             let links = std::mem::take(&mut r.links);
-            return Ok((crate::table::read(h.code, r, &links, bits)?, Some(links)));
+            return Ok((crate::table::read(h.code, r, &links, bits)?, Some(Attachment::Symbol(links))));
         }
         _ => {}
     }
@@ -516,14 +538,37 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         let owner = handles.next()?;
         let reactors = handles.some(reactors)?;
         let dictionary = if has_dictionary { handles.next()? } else { None };
+        let mut attachment = None;
         let data = match record {
             Some(kind) => match crate::records::read(kind, bits, &mut handles) {
-                Some(r) => crate::objects::ObjectData::Record(r),
+                Some((r, template)) => {
+                    attachment = template.map(Attachment::Template);
+                    crate::objects::ObjectData::Record(r)
+                }
+                None if kind == "ACSH_HISTORY_CLASS" => return Ok((Decoded::Skipped(h.code), owner.map(Attachment::DeferredHistory))),
                 None => return Ok((Decoded::Skipped(h.code), None)),
             },
             None => crate::objects::read(kind, bits, &mut handles)?,
         };
-        return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), None));
+        return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), attachment));
+    }
+    if matches!(h.code, 37..=39) {
+        let (common, mut handles, stored) = common_with_storage(bits, body, h)?;
+        if stored {
+            let model = crate::entity::stored_modeler(h.code, bits, common, &mut handles);
+            return Ok((model.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
+        }
+        if bits.since(Version::R2004) {
+            let model = crate::entity::binary_modeler(h.code, bits, common, &mut handles);
+            return Ok((model.map_or(Decoded::Skipped(h.code), |m| Decoded::BinaryModeler(Box::new(m))), None));
+        }
+        let entity = crate::entity::modeler(h.code, bits, common, &handles);
+        return Ok((entity.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
+    }
+    if kind == "ACAD_TABLE" {
+        let (common, mut handles) = read_common(bits, body, h)?;
+        let entity = crate::records::table_entity(bits, &mut handles, common);
+        return Ok((entity.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
     }
     if kind == "MULTILEADER" {
         let (common, mut handles) = read_common(bits, body, h)?;
@@ -531,6 +576,11 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
             Some(groups) => (Decoded::Entity(Entity::MultiLeader(Box::new(MultiLeader { common, groups }))), None),
             None => (Decoded::Skipped(h.code), None),
         });
+    }
+    if matches!(kind, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY") {
+        let (common, mut handles) = read_common(bits, body, h)?;
+        let entity = crate::entity::exchange(kind, bits, common, &mut handles);
+        return Ok((entity.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
     }
     if !crate::entity::is_read(kind) {
         return Ok((Decoded::Skipped(h.code), None));

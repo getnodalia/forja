@@ -215,7 +215,7 @@ fn fell_back(bytes: &[u8]) -> String {
 #[test]
 fn what_the_own_reader_leaves_out_sends_the_file_to_the_bridge() {
     for version in VERSIONS {
-        // Tables are not read yet.
+        // This fixture includes table features beyond the inline layout.
         let why = fell_back(&dwg(&extension_sample(), version));
         assert!(why.starts_with("does not read ") && why.contains("ACAD_TABLE"), "{why}");
     }
@@ -652,5 +652,201 @@ fn real_files() {
     println!("{own_files} of {opened} with the own reader");
     for (why, n) in &reasons {
         println!("{n}  {why}");
+    }
+}
+
+#[test]
+fn binary_modeler_data_keeps_the_whole_drawing_on_the_bridge() {
+    use forja_dwg::entity::{BinaryModeler, Entity as DwgEntity};
+
+    let mut source = Drawing::new_metric();
+    let line = Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) };
+    source.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
+    let mut file = super::read(&dwg(&source, Version::R2000)).unwrap();
+    let i = file.entities.iter().position(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
+    let common = file.entities.remove(i).common().clone();
+    file.binary_modelers.push(BinaryModeler { common, kind: "REGION", sab: vec![0, 255], point: [0.0; 3], history: None });
+    assert!(super::why_not(&file).unwrap().contains("binary modeler data in REGION"));
+    assert!(super::left_out(&file).unwrap().contains("REGION × 1"));
+    file.binary_modelers.clear();
+    assert_eq!(super::why_not(&file), None);
+}
+
+#[test]
+fn r2000_modeler_lines_survive_an_edit_and_both_dxf_encodings() {
+    use forja_dwg::entity::Entity as DwgEntity;
+
+    let mut source = Drawing::new_metric();
+    let line = Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) };
+    source.add(&Space::Model, Common::default(), EntityKind::Line(line.clone())).unwrap();
+    let mut file = super::read(&dwg(&source, Version::R2000)).unwrap();
+    let entity = file.entities.iter_mut().find(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
+    let common = entity.common().clone();
+    *entity = DwgEntity::Modeler { common, kind: "3DSOLID", text: "header  \r\nA^B\r\n".into(), history: None };
+    let mut d = crate::read_own(&file).unwrap();
+    d.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
+    for binary in [false, true] {
+        let bytes = write_with(&d, "model.dxf", &SaveOptions { version: Some(Version::R2000), binary }).unwrap();
+        let back = crate::read_dxf(&bytes).unwrap();
+        assert!(back.model.iter().any(|e| matches!(&e.kind, EntityKind::Line(_))));
+        let solid = back.model.iter().find_map(|e| match &e.kind {
+            EntityKind::Unknown(u) if u.dxf_type == "3DSOLID" => Some(u),
+            _ => None,
+        });
+        let lines: Vec<_> = solid.unwrap().tags.iter().filter(|t| t.code == 1).map(|t| t.value.as_str()).collect();
+        assert_eq!(lines, ["header  ", "A^ B"]);
+    }
+}
+
+#[test]
+fn table_edits_keep_the_percentage_height_and_merged_title_in_both_dxf_encodings() {
+    use forja_dwg::entity::Entity as DwgEntity;
+    use forja_dwg::objects::XValue::{Handle, Int, Real, Text};
+
+    let mut source = Drawing::new_metric();
+    let line = Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) };
+    source.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
+    let mut file = super::read(&dwg(&source, Version::R2000)).unwrap();
+    let block = *file.blocks.keys().next().unwrap();
+    let index = file.entities.iter().position(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
+    let common = file.entities[index].common().clone();
+    let groups = vec![
+        (10, Real(5.0)),
+        (20, Real(7.0)),
+        (30, Real(0.0)),
+        (100, Text("AcDbTable".into())),
+        (343, Handle(block)),
+        (91, Int(2)),
+        (92, Int(2)),
+        (141, Real(2.5)),
+        (141, Real(1.0)),
+        (142, Real(6.0)),
+        (142, Real(8.0)),
+        (171, Int(1)),
+        (175, Int(2)),
+        (176, Int(1)),
+        (1, Text("Schedule".into())),
+        (140, Real(0.75)),
+        (171, Int(1)),
+        (173, Int(1)),
+        (175, Int(1)),
+        (176, Int(1)),
+        (1, Text(String::new())),
+        (171, Int(1)),
+        (140, Real(0.25)),
+        (301, Text("CELL_VALUE".into())),
+        (93, Int(4)),
+        (90, Int(2)),
+        (140, Real(35.0)),
+        (94, Int(32)),
+        (302, Text("35.00%".into())),
+        (304, Text("ACVALUE_END".into())),
+        (171, Int(1)),
+        (1, Text("Notes".into())),
+    ];
+    file.entities[index] = DwgEntity::Table { common, block, groups, content: None };
+    let mut d = crate::read_own(&file).unwrap();
+    let handle = d.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap().handle;
+    d.modify_entity(handle, |e| {
+        let EntityKind::Table(t) = &mut e.kind else { panic!("missing table") };
+        assert_eq!(t.cells[0][0].text, "Schedule");
+        t.cells[0][0].text = "Revised".into();
+    })
+    .unwrap();
+    for binary in [false, true] {
+        let bytes = write_with(&d, "table.dxf", &SaveOptions { version: Some(Version::R2000), binary }).unwrap();
+        let back = crate::read_dxf(&bytes).unwrap();
+        let entity = back.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap();
+        let EntityKind::Table(t) = &entity.kind else { panic!("missing table") };
+        assert_eq!(t.insert, Vec3::new(5.0, 7.0, 0.0));
+        assert_eq!(t.col_widths, [6.0, 8.0]);
+        assert_eq!(t.row_heights, [2.5, 1.0]);
+        assert_eq!(t.cells[1][0].text, "35.00%");
+        assert_eq!(t.cells[1][0].text_height, Some(0.25));
+        assert_eq!(t.cells[0][0].text, "Revised");
+        assert_eq!(t.cells[0][0].text_height, Some(0.75));
+        assert_eq!(t.cells[0][0].merged, Some((1, 2)));
+        assert!(t.title);
+    }
+    for (code, reason) in [(342, "missing ACAD_TABLE style"), (340, "ACAD_TABLE block cell")] {
+        let DwgEntity::Table { groups, .. } = &mut file.entities[index] else { panic!("missing table") };
+        groups.insert(0, (code, Handle(0xFFFF)));
+        assert!(super::linked::tables(&file).unwrap().starts_with(reason));
+    }
+    file.blocks.remove(&block);
+    assert!(super::linked::tables(&file).unwrap().starts_with("missing ACAD_TABLE block"));
+}
+
+#[test]
+fn stored_region_is_bound_to_its_original_entity_through_edits() {
+    use forja_dwg::entity::Entity as DwgEntity;
+
+    let mut source = Drawing::new_metric();
+    let line = Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) };
+    source.add(&Space::Model, Common::default(), EntityKind::Line(line.clone())).unwrap();
+    let mut file = super::read(&dwg(&source, Version::R2018)).unwrap();
+    let entity = file.entities.iter_mut().find(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
+    let common = entity.common().clone();
+    let h = common.handle;
+    let guid = "{12345678-abcd-edcb-0102-030405060708}";
+    *entity = DwgEntity::StoredModeler { common, kind: "REGION", point: [0.0; 3], revision: guid.into(), history: None };
+    assert!(super::why_not(&file).unwrap().contains("missing modeler body"));
+    let bytes: Vec<u8> = (0..=255).collect();
+    file.modeler_data.insert(h, bytes.clone());
+    assert_eq!(super::why_not(&file), None);
+    let mut d = crate::read_own(&file).unwrap();
+    d.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
+    for binary in [false, true] {
+        let out = write_with(&d, "region.dxf", &SaveOptions { version: Some(Version::R2018), binary }).unwrap();
+        let back = crate::read_dxf(&out).unwrap();
+        assert_eq!(back.foreign.data_store_entities(), [Handle(h)].into());
+        let hex: String = back.foreign.data_store.iter().filter(|t| t.code == 310).map(|t| t.value.as_str()).collect();
+        assert_eq!(hex.len(), bytes.len() * 2);
+        for (pair, byte) in hex.as_bytes().as_chunks::<2>().0.iter().zip(&bytes) {
+            assert_eq!(u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap(), *byte);
+        }
+        let EntityKind::Unknown(region) = &back.entity(Handle(h)).unwrap().kind else { panic!("missing region") };
+        assert_eq!(region.dxf_type, "REGION");
+        assert!(region.tags.iter().any(|t| t.code == 2 && t.value == guid));
+    }
+}
+
+#[test]
+fn symbol_cells_keep_repeated_insertions_after_moving_the_table() {
+    let mut d = Drawing::new_metric();
+    let mut bolt = Block::new("Bolt");
+    bolt.entities.push(Entity::new(Handle(0x50), EntityKind::Circle(Circle { center: Vec3::ZERO, radius: 0.25 })));
+    d.blocks.insert("Bolt".into(), Arc::new(bolt));
+    d.bump_handseed(Handle(0x51));
+    let symbol = |x, scale| TableCell {
+        block: Some(Box::new(TableBlock { name: "Bolt".into(), scale, rotation: 0.5, auto_fit: true, offset: Some(Vec3::new(x, -0.5, 0.0)) })),
+        ..Default::default()
+    };
+    let t = Table {
+        insert: Vec3::new(7.0, 8.0, 0.0),
+        col_widths: vec![3.0, 3.0],
+        row_heights: vec![2.0],
+        cells: vec![vec![symbol(0.75, 0.25), symbol(1.25, 0.5)]],
+        title: false,
+        header: false,
+        ..Default::default()
+    };
+    d.add(&Space::Model, Common::default(), EntityKind::Table(t.clone())).unwrap();
+    for version in [Version::R2000, Version::R2018] {
+        for binary in [false, true] {
+            let out = write_with(&d, "blocks.dxf", &SaveOptions { version: Some(version), binary }).unwrap();
+            let back = crate::read_dxf(&out).unwrap();
+            let e = back.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap();
+            let EntityKind::Table(mut table) = e.kind.clone() else { panic!("missing table") };
+            assert_eq!(table.cells, t.cells);
+            table.insert = Vec3::new(10.0, 20.0, 0.0);
+            let symbols = forja_render::table_geometry(&back, &table).blocks;
+            assert_eq!(symbols.len(), 2);
+            assert_eq!(symbols[0].insert, Vec3::new(10.75, 19.5, 0.0));
+            assert_eq!(symbols[1].insert, Vec3::new(14.25, 19.5, 0.0));
+            assert_eq!(symbols[1].rotation, 0.5);
+            assert_eq!(symbols[0].scale, Vec3::new(0.25, 0.25, 0.25));
+            assert!(back.block(&symbols[1].block).is_some());
+        }
     }
 }

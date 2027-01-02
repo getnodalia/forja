@@ -49,6 +49,8 @@ pub struct TableGeom {
     pub fills: Vec<TableFill>,
     pub lines: Vec<TableLine>,
     pub texts: Vec<TableText>,
+    /// Insertions in drawing coordinates, with the cell's uniform scale.
+    pub blocks: Vec<forja_doc::Insert>,
 }
 
 /// Which cells are covered by a merge (and so not drawn on their own).
@@ -156,6 +158,7 @@ pub fn table_geometry(d: &Drawing, t: &Table) -> TableGeom {
         g.fills.extend(pg.fills);
         g.lines.extend(pg.lines);
         g.texts.extend(pg.texts);
+        g.blocks.extend(pg.blocks);
     }
     g
 }
@@ -349,9 +352,24 @@ fn layout(d: &Drawing, t: &Table) -> TableGeom {
     }
     // Texts at their alignment point inside the margins.
     for a in &anchors {
-        let Some(cell) = t.cells.get(a.row).and_then(|row| row.get(a.col)).filter(|c| !c.text.is_empty()) else { continue };
+        let Some(cell) = t.cells.get(a.row).and_then(|row| row.get(a.col)) else { continue };
         let Some(cs) = styles.get(a.style) else { continue };
         let (x0, x1, y0, y1) = (x_at(a.col), x_at(a.col + a.cols), y_at(a.row), y_at(a.row + a.rows));
+        if cell.text.is_empty() {
+            if let Some(block) = &cell.block {
+                let v = block.scale;
+                let origin = p(x0, y0).to3(t.insert.z);
+                let center = p((x0 + x1) / 2.0, (y0 + y1) / 2.0).to3(t.insert.z);
+                g.blocks.push(forja_doc::Insert {
+                    block: block.name.clone(),
+                    insert: block.offset.map_or(center, |delta| origin + delta),
+                    scale: forja_geom::Vec3::new(v, v, v),
+                    rotation: block.rotation,
+                    ..Default::default()
+                });
+            }
+            continue;
+        }
         let attach = cs.align.clamp(1, 9);
         let x = match (attach - 1) % 3 {
             0 => x0 + cs.margin_h,
@@ -386,7 +404,7 @@ fn style_ink(c: Color, table: Ink) -> Ink {
 }
 
 /// Draw a table into the display list.
-pub(crate) fn draw(b: &mut Builder, ctx: &Ctx, t: &Table, rgb: Ink, lw: f32) {
+pub(crate) fn draw(b: &mut Builder, ctx: &Ctx, e: &forja_doc::Entity, t: &Table, rgb: Ink, lw: f32) {
     let g = table_geometry(ctx.d, t);
     if b.opts.fill {
         for f in &g.fills {
@@ -401,6 +419,9 @@ pub(crate) fn draw(b: &mut Builder, ctx: &Ctx, t: &Table, rgb: Ink, lw: f32) {
             Lineweight::ByBlock | Lineweight::ByLayer => lw,
         };
         b.polyline(ctx, style_ink(l.color, rgb), w, &[l.a, l.b]);
+    }
+    for ins in &g.blocks {
+        crate::blocks::insert(b, ctx, e, ins, rgb);
     }
     if !b.opts.text {
         return;

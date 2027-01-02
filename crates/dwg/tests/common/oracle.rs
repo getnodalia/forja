@@ -183,6 +183,8 @@ pub fn entity_groups(d: &Drawing, e: &Entity) -> (&'static str, Groups) {
     let mut g = Groups::default();
     let kind = match e {
         Entity::Proxy(_) => panic!("proxies are not compared with the DXF they were made from"),
+        Entity::Table { .. } => panic!("tables are not among the sources"),
+        Entity::Mesh { .. } | Entity::Underlay(_) => panic!("subdivision meshes and underlays are not among the sources"),
         Entity::Shape(_) | Entity::Ole2Frame(_) | Entity::MultiLeader(_) => panic!("shapes, OLE frames and multileaders are not among the sources"),
         Entity::Line { start, end, thickness, extrusion, .. } => {
             g.p(10, *start);
@@ -190,6 +192,24 @@ pub fn entity_groups(d: &Drawing, e: &Entity) -> (&'static str, Groups) {
             g.d(39, *thickness, 0.0);
             g.ext(*extrusion);
             "LINE"
+        }
+        Entity::StoredModeler { kind, revision, history, .. } => {
+            g.b(290, true);
+            g.s(2, revision);
+            if let Some(h) = history {
+                g.s(350, &format!("{h:X}"));
+            }
+            kind
+        }
+        Entity::Modeler { kind, text, history, .. } => {
+            g.n(70, 1);
+            for line in text.lines() {
+                g.s(1, &line.replace('^', "^ "));
+            }
+            if let Some(h) = history {
+                g.s(350, &format!("{h:X}"));
+            }
+            kind
         }
         Entity::Circle { center, radius, thickness, extrusion, .. } => {
             g.p(10, *center);
