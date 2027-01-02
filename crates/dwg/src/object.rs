@@ -173,6 +173,8 @@ pub struct Format {
 pub enum Decoded {
     /// A supported entity.
     Entity(Entity),
+    /// A binary modeler envelope, kept separate until DXF conversion is supported.
+    BinaryModeler(Box<BinaryModeler>),
     /// A part of another entity: a polyline's vertex or an insert's attribute.
     Part(Part),
     /// An entity that only marks the start or end of something (BLOCK, ENDBLK, SEQEND).
@@ -541,7 +543,11 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), attachment));
     }
     if matches!(h.code, 37..=39) {
-        let (common, handles) = read_common(bits, body, h)?;
+        let (common, mut handles) = read_common(bits, body, h)?;
+        if bits.since(Version::R2004) {
+            let model = crate::entity::binary_modeler(h.code, bits, common, &mut handles);
+            return Ok((model.map_or(Decoded::Skipped(h.code), |m| Decoded::BinaryModeler(Box::new(m))), None));
+        }
         let entity = crate::entity::modeler(h.code, bits, common, &handles);
         return Ok((entity.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
     }

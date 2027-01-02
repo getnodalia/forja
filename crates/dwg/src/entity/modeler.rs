@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! R2000 text modeler data (Open Design specification, 20.4.41).
-//! Preserve the bytes as DXF text. No solid kernel or geometry evaluation.
+//! Text and inline binary modeler data (Open Design specification, 20.4.41).
+//! Preserve the payload without evaluating geometry or running history.
 
+use super::Common;
 use crate::bits::Bits;
 use crate::error::{Error, Result};
+use crate::object::{Handles, type_name};
 use crate::version::Version;
 
 const UNSUPPORTED: Error = Error::Invalid("unsupported modeler data");
@@ -18,15 +20,89 @@ pub(super) fn read(f: &mut Bits<'_>) -> Result<String> {
         return Err(UNSUPPORTED);
     }
     let text = blocks(f)?;
-    // The sample has a display point but no stored wires or silhouettes.
-    // Refuse a second modeler body as well.
-    if !f.bit()? || !f.bit()? || !f.bd3()?.into_iter().all(f64::is_finite) {
-        return Err(UNSUPPORTED);
-    }
-    if f.bl()? != 4 || !f.bit()? || f.bl()? != 0 || f.bl()? != 0 || !f.bit()? {
-        return Err(UNSUPPORTED);
-    }
+    display(f)?;
     Ok(text)
+}
+
+// A display point, no stored wires or silhouettes and no second body.
+fn display(f: &mut Bits<'_>) -> Result<[f64; 3]> {
+    if !f.bit()? || !f.bit()? {
+        return Err(UNSUPPORTED);
+    }
+    let point = f.bd3()?;
+    if !point.into_iter().all(f64::is_finite) || f.bl()? != 4 || !f.bit()? || f.bl()? != 0 || f.bl()? != 0 || !f.bit()? {
+        return Err(UNSUPPORTED);
+    }
+    Ok(point)
+}
+
+/// An inline binary modeler payload. Only the envelope has been decoded.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BinaryModeler {
+    /// The original DWG entity properties, including its handle.
+    pub common: Common,
+    /// REGION or 3DSOLID.
+    pub kind: &'static str,
+    /// The exact SAB bytes, including the header and end record.
+    pub sab: Vec<u8>,
+    /// Display point following the binary data.
+    pub point: [f64; 3],
+    /// The shape history reference on later solids.
+    pub history: Option<u64>,
+}
+
+pub(crate) fn binary_modeler(code: u16, f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Result<BinaryModeler> {
+    let revision = match f.version() {
+        Version::R2004 => 20_800,
+        Version::R2007 => 21_200,
+        Version::R2010 => 21_500,
+        _ => return Err(UNSUPPORTED),
+    };
+    if !matches!(code, 37 | 38) || f.bit()? || f.bit()? || f.bs()? != 2 || !f.no_more_texts() {
+        return Err(UNSUPPORTED);
+    }
+    let history = if code == 38 && f.since(Version::R2007) { Some(handles.next()?.ok_or(UNSUPPORTED)?) } else { None };
+    if !handles.at_end() || history == Some(common.handle) {
+        return Err(UNSUPPORTED);
+    }
+    let mut header = f.clone();
+    if header.bytes(15)? != b"ACIS BinaryFile" || header.rl()? != revision || header.rl()? != 0 {
+        return Err(UNSUPPORTED);
+    }
+    let (size, point) = boundary(f)?;
+    let sab = f.bytes(size)?;
+    Ok(BinaryModeler { common, kind: type_name(code).ok_or(UNSUPPORTED)?, sab, point, history })
+}
+
+// SAB is byte-oriented but can start between DWG bytes. Work backwards
+// from the frame, never treating a marker inside opaque data as a delimiter.
+// The tested trailer is 24 bits plus 64 per full coordinate and, from
+// R2007, a two-bit zero. Check all candidate ends before copying the body.
+fn boundary(f: &Bits<'_>) -> Result<(usize, [f64; 3])> {
+    const END: &[u8] = b"\x11\x0e\x03End\x0e\x02of\x0e\x04ACIS\x0d\x04data";
+    let late = f.since(Version::R2007);
+    let mut found = None;
+    for raw in 0..=3 {
+        let trailer = 24 + 64 * raw + if late { 2 } else { 0 };
+        let Some(bits) = f.remaining().checked_sub(trailer) else { continue };
+        let n = bits / 8;
+        if !bits.is_multiple_of(8) || !(23 + END.len()..=MAX_BYTES).contains(&n) {
+            continue;
+        }
+        let mut tail = f.clone();
+        tail.skip_bytes(n - END.len())?;
+        if tail.bytes(END.len())? != END {
+            continue;
+        }
+        let Ok(point) = display(&mut tail) else { continue };
+        if (late && tail.bl() != Ok(0)) || tail.remaining() != 0 {
+            continue;
+        }
+        if found.replace((n, point)).is_some() {
+            return Err(UNSUPPORTED);
+        }
+    }
+    found.ok_or(UNSUPPORTED)
 }
 
 fn blocks(f: &mut Bits<'_>) -> Result<String> {

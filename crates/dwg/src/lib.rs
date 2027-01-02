@@ -67,6 +67,8 @@ pub struct Drawing {
     /// The entities this reader decodes, in object-map (handle) order; polylines and inserts hold
     /// their vertices and attributes.
     pub entities: Vec<Entity>,
+    /// Inline SAB bodies, in object-map order. These cannot yet be emitted as editable DXF entities.
+    pub binary_modelers: Vec<entity::BinaryModeler>,
     /// The layers, by handle.
     pub layers: BTreeMap<u64, Layer>,
     /// The block definitions, by block header handle.
@@ -186,8 +188,8 @@ impl Drawing {
                 }
             }
         }
-        for entity in &mut self.entities {
-            let common = entity.common_mut();
+        let entities = self.entities.iter_mut().map(Entity::common_mut);
+        for common in entities.chain(self.binary_modelers.iter_mut().map(|m| &mut m.common)) {
             if let Some((previous, next)) = around.get(&common.handle) {
                 (common.previous, common.next) = (*previous, *next);
             }
@@ -234,6 +236,7 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
         });
         match decoded {
             Ok(Decoded::Entity(e)) => d.entities.push(e),
+            Ok(Decoded::BinaryModeler(m)) => d.binary_modelers.push(*m),
             Ok(Decoded::Part(p)) => {
                 parts.insert(at.handle, p);
             }
@@ -284,6 +287,15 @@ pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
     for (style, target) in styles {
         if !templates.contains(&target) {
             d.damaged.push((style, Error::Invalid("unresolved table template")));
+        }
+    }
+    for body in &d.binary_modelers {
+        let Some(history) = body.history else { continue };
+        let resolved = d.objects.get(&history).is_some_and(|o| {
+            o.owner == Some(body.common.handle) && matches!(&o.data, ObjectData::Record(record) if record.kind == "ACSH_HISTORY_CLASS")
+        });
+        if !resolved {
+            d.damaged.push((body.common.handle, Error::Invalid("unresolved solid history")));
         }
     }
     d.attach_parts(parts);

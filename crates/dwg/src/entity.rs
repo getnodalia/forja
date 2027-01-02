@@ -10,6 +10,8 @@ use crate::xdata::XData;
 mod mesh;
 mod modeler;
 pub use mesh::Mesh;
+pub use modeler::BinaryModeler;
+pub(crate) use modeler::binary_modeler;
 
 /// Entity properties common to every kind.
 #[derive(Clone, Debug, PartialEq)]

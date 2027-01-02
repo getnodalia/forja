@@ -2,7 +2,7 @@
 //! Embedded table with a merged title, a formatted numeric cell and an
 //! optional block. All three streams and the outer object frame are real.
 
-use super::{Decoded, Entity, Format, ObjectRef, Stream, Version, XValue, class, decode};
+use super::{Decoded, Entity, Format, ObjectData, ObjectRef, Stream, Version, XValue, class, decode};
 
 const TEXTS: &[&str] = &["", "", "A", "B", "", "", "ÁREA", "", "", "", "%pr2", "35.00%", ""];
 const LINKS: &[u8] = &[17, 0, 18, 0, 19];
@@ -142,4 +142,92 @@ fn modern_tables_reject_bad_merges_sizes_values_and_streams() {
     assert_eq!(read(&good, v, &TEXTS[..12], LINKS), Decoded::Skipped(500));
     assert_eq!(read(&good, v, TEXTS, &[17, 0, 18, 0, 19, 20]), Decoded::Skipped(500));
     assert_eq!(read(&good, v, TEXTS, &[17, 0, 18, 0, 0]), Decoded::Skipped(500));
+}
+
+fn inline_2007(text_bytes: u8, fields: u8) -> Stream {
+    let mut s = Stream::default();
+    s.bits(0b101010, 6);
+    s.bits(0b11101010010, 11);
+    s.small(22);
+    s.bits(0b011010, 6);
+    numbers(&mut s, &[2, 1]);
+    for v in [2.0, 3.0, 1.0] {
+        s.real(v);
+    }
+    for text in [true, false] {
+        s.small(1);
+        s.bytes(&[0]);
+        s.bits(0, 2);
+        numbers(&mut s, &[1, 1]);
+        s.bits(2, 2);
+        s.0.push(text);
+        if text {
+            s.bits(0, 2);
+            s.bytes(&0x0004_0020u32.to_le_bytes());
+            s.bytes(&[0]);
+            s.real(0.75);
+            numbers(&mut s, &[fields, 6, 4, text_bytes]);
+            for unit in "Área".encode_utf16() {
+                s.bytes(&unit.to_le_bytes());
+            }
+            s.small(0);
+        } else {
+            numbers(&mut s, &[0, 4, 2]);
+            s.real(35.0);
+            s.small(32);
+        }
+    }
+    s.bits(0, 4);
+    s
+}
+
+#[test]
+fn r2007_cells_keep_the_full_mask_typed_value_and_display_text() {
+    let texts = &["", "ÁREA", "%pr2", "35.00%"];
+    let links = &[17, 18, 0, 0];
+    let v = Version::R2007;
+    let s = inline_2007(8, 0);
+    let decoded = read(&s, v, texts, links);
+    let Decoded::Entity(Entity::Table { groups, content: None, .. }) = decoded else { panic!("missing R2007 table") };
+    assert!(groups.contains(&(91, XValue::Int(0x0004_0020))));
+    assert!(groups.contains(&(140, XValue::Real(0.75))));
+    assert!(groups.contains(&(1, XValue::Text("Área".into()))));
+    assert!(groups.contains(&(302, XValue::Text("ÁREA".into()))));
+    assert!(groups.contains(&(140, XValue::Real(35.0))));
+    assert!(groups.contains(&(302, XValue::Text("35.00%".into()))));
+    assert_eq!(groups.iter().filter(|(c, _)| *c == 301).count(), 2);
+    assert_eq!(read(&inline_2007(7, 0), v, texts, links), Decoded::Skipped(500));
+    assert_eq!(read(&inline_2007(8, 1), v, texts, links), Decoded::Skipped(500));
+    assert_eq!(read(&s, v, &texts[..3], links), Decoded::Skipped(500));
+    assert_eq!(read(&s, v, texts, &[17, 18, 0, 9]), Decoded::Skipped(500));
+}
+
+#[test]
+fn standalone_unicode_table_preserves_two_items_in_one_cell() {
+    let mut s = Stream::default();
+    numbers(&mut s, &[1, 0, 0, 3, 0, 0]);
+    s.real(3.0);
+    numbers(&mut s, &[1, 1, 0, 0, 0, 0, 2]);
+    numbers(&mut s, &[1, 6, 1, 5, 0, 0, 0, 4, 0, 0]);
+    numbers(&mut s, &[1, 0, 0, 0, 0, 0, 2, 0, 3]);
+    s.real(1.0);
+    numbers(&mut s, &[0, 4, 0, 0]);
+    let texts = &["Medición", "", "A", "Tooltip", "", "5"];
+    for version in [Version::R2007, Version::R2010, Version::R2013, Version::R2018] {
+        let class = class(500, "TABLECONTENT");
+        let parse = |links: &[u8]| {
+            let frame = s.versioned_frame(&class, 42, texts, links, version);
+            decode(&frame, ObjectRef { handle: 42, offset: 0 }, std::slice::from_ref(&class), Format { version, codepage: 0 }).unwrap()
+        };
+        let Decoded::Object(o) = parse(&[23, 24]) else { panic!("missing table content") };
+        let ObjectData::Record(record) = o.data else { panic!("missing record") };
+        let g = record.groups;
+        assert!(g.contains(&(1, XValue::Text("Medición".into()))));
+        assert!(g.contains(&(91, XValue::Int(5))));
+        assert!(g.contains(&(302, XValue::Text("5".into()))));
+        assert!(g.contains(&(340, XValue::Handle(23))));
+        assert_eq!(g.last(), Some(&(340, XValue::Handle(24))));
+        assert_eq!(parse(&[0, 24]), Decoded::Skipped(500));
+        assert_eq!(parse(&[23, 24, 25]), Decoded::Skipped(500));
+    }
 }

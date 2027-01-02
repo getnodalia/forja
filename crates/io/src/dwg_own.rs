@@ -69,6 +69,11 @@ fn why_not(d: &Drawing) -> Option<String> {
     if !left.is_empty() {
         return Some(format!("does not read {}", left.join(", ")));
     }
+    // Keeping SAB bytes is useful for inspection. The editable DXF path
+    // needs a text body and would silently drop a binary one.
+    if let Some(body) = d.binary_modelers.first() {
+        return Some(format!("binary modeler data in {} {:X} requires conversion", body.kind, body.common.handle));
+    }
     if d.classes.iter().any(|c| matches!(c.dxf_name.as_str(), "PDFUNDERLAY" | "DGNUNDERLAY")) {
         for entity in &d.entities {
             let Entity::Underlay(u) = entity else { continue };
@@ -96,6 +101,9 @@ pub(crate) fn left_out(d: &Drawing) -> Option<String> {
     let mut kinds: BTreeMap<&str, usize> = BTreeMap::new();
     for (code, n) in &d.skipped {
         *kinds.entry(kind_name(d, *code)).or_default() += n;
+    }
+    for body in &d.binary_modelers {
+        *kinds.entry(body.kind).or_default() += 1;
     }
     // Part of the file's own bookkeeping: saving writes it anew.
     kinds.remove("VP_ENT_HDR");

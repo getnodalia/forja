@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Linked and formatted table data (Open Design specification 20.4.97).
-//! The same structure occurs as a separate object in older files and
+//! The same structure occurs as a separate object in all versions and
 //! inside the visible table from R2010. Only the latter needs a projection
 //! onto the single-value cells consumed by the editable table mapping.
 
@@ -32,7 +32,7 @@ struct Cell {
 }
 
 pub(super) fn standalone(r: &mut Reader<'_, '_, '_>) -> Result<()> {
-    read(r)?;
+    read(r, false)?;
     r.end_of_links()
 }
 
@@ -48,7 +48,7 @@ pub(super) fn embedded(r: &mut Reader<'_, '_, '_>, block: u64) -> Result<Record>
         return Err(UNKNOWN);
     }
     let header = std::mem::take(&mut r.out);
-    let grid = read(r)?;
+    let grid = read(r, true)?;
     let groups = std::mem::replace(&mut r.out, header);
     let flags = r.f.bs()?;
     if !matches!(flags, 6 | 22 | 38) || r.f.bd3()? != [1.0, 0.0, 0.0] {
@@ -62,7 +62,7 @@ pub(super) fn embedded(r: &mut Reader<'_, '_, '_>, block: u64) -> Result<Record>
     Ok(Record { kind: "TABLECONTENT", groups })
 }
 
-fn read(r: &mut Reader<'_, '_, '_>) -> Result<Grid> {
+fn read(r: &mut Reader<'_, '_, '_>, embedded: bool) -> Result<Grid> {
     r.class("AcDbLinkedData");
     r.tv(1)?;
     r.tv(300)?;
@@ -95,7 +95,7 @@ fn read(r: &mut Reader<'_, '_, '_>) -> Result<Grid> {
         }
         let start = cells.len();
         for _ in 0..cols {
-            cells.push(cell(r)?);
+            cells.push(cell(r, embedded)?);
         }
         let row_height = end_axis(r, "ROW", "ROWTABLEFORMAT", 2)?;
         for cell in cells.get_mut(start..).ok_or(UNKNOWN)? {
@@ -152,7 +152,7 @@ fn height(style: Option<CellStyle>) -> Result<Option<f64>> {
     Ok(Some(s.content.height))
 }
 
-fn cell(r: &mut Reader<'_, '_, '_>) -> Result<Cell> {
+fn cell(r: &mut Reader<'_, '_, '_>, embedded: bool) -> Result<Cell> {
     begin(r, 300, "CELL")?;
     if r.bl(90)? != 0 {
         return Err(UNKNOWN); // locked, linked or read-only
@@ -163,7 +163,7 @@ fn cell(r: &mut Reader<'_, '_, '_>) -> Result<Cell> {
         return Err(UNKNOWN);
     }
     let count = r.bl(95)?;
-    if count > 16 || (r.since(Version::R2010) && count > 1) {
+    if count > 16 || (embedded && count > 1) {
         return Err(UNKNOWN);
     }
     let mut cell = Cell::default();

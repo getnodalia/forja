@@ -12,9 +12,6 @@ use crate::version::Version;
 
 pub(crate) fn table_entity(f: &mut Bits<'_>, handles: &mut Handles<'_>, common: Common) -> Result<Entity> {
     let mut r = Reader { f, handles, out: Vec::new() };
-    if r.f.version() == Version::R2007 {
-        return Err(UNKNOWN);
-    }
     // Only the unrotated, unit-scale INSERT without attributes.
     r.point(10)?;
     if r.f.bb()? != 3 || r.f.bd()? != 0.0 || r.f.bd3()? != [0.0, 0.0, 1.0] || r.f.bit()? {
@@ -117,7 +114,11 @@ fn cell(r: &mut Reader<'_, '_, '_>, kind: u16) -> Result<()> {
     if r.bd(145)? != 0.0 {
         return Err(UNKNOWN);
     }
+    // R2007 moved the value after the overrides. Its display string is
+    // separate from the inline bytes of a typed text value.
+    let typed = r.since(Version::R2007);
     match (kind, r.handles.next()?) {
+        (1, None) if typed => {}
         (1, None) => r.tv(1)?,
         (2, Some(block)) => {
             r.out.push((340, XValue::Handle(block)));
@@ -130,12 +131,15 @@ fn cell(r: &mut Reader<'_, '_, '_>, kind: u16) -> Result<()> {
         _ => return Err(UNKNOWN),
     }
     let (mask, edges) = if r.f.bit()? { (r.f.bl()?, r.f.rc()?) } else { (0, 0) };
-    // DXF stores the signed low word. Bit 18 carries no extra field
-    // in the inline text layout. A text style override needs another link.
+    // A text style override needs another link.
     if mask & !0x0007_FFEF != 0 || edges != 0 {
         return Err(UNKNOWN);
     }
-    r.put(177, mask as i16);
+    if typed {
+        r.put(91, mask);
+    } else {
+        r.put(177, mask as i16);
+    }
     r.put(178, edges);
     r.out.get_mut(start..).ok_or(UNKNOWN)?.rotate_right(2);
     if mask & 1 != 0 && !(1..=9).contains(&r.bs(170)?) {
@@ -154,7 +158,15 @@ fn cell(r: &mut Reader<'_, '_, '_>, kind: u16) -> Result<()> {
     if mask & 32 != 0 {
         positive(r, 140)?;
     }
-    borders(r, mask)
+    borders(r, mask)?;
+    if typed {
+        if r.bl(92)? != 0 {
+            return Err(UNKNOWN);
+        }
+        r.text(301, "CELL_VALUE");
+        super::value(r, true)?;
+    }
+    Ok(())
 }
 
 fn indexed_color(r: &mut Reader<'_, '_, '_>, code: u16) -> Result<()> {

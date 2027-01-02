@@ -85,7 +85,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "PDFDEFINITION" => underlay_definition(&mut r),
         "DGNDEFINITION" if r.since(Version::R2010) => underlay_definition(&mut r),
         "DATATABLE" => linked::data_table(&mut r),
-        "TABLECONTENT" if !r.since(Version::R2007) => table_content::standalone(&mut r),
+        "TABLECONTENT" => table_content::standalone(&mut r),
         "TABLEGEOMETRY" => linked::table_geometry(&mut r),
         "ACSH_HISTORY_CLASS" => history::history(&mut r),
         "ACSH_BOX_CLASS" => history::box_node(&mut r),

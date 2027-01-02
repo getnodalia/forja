@@ -405,3 +405,130 @@ fn separate_table_content_preserves_multiple_items_and_custom_data() {
     assert_eq!(legacy(&s, name, &[23, 0]), Decoded::Skipped(500));
     assert_eq!(legacy(&s, name, &[23, 24, 25]), Decoded::Skipped(500));
 }
+
+const END_SAB: &[u8] = b"\x11\x0e\x03End\x0e\x02of\x0e\x04ACIS\x0d\x04data";
+
+fn sab(revision: u32) -> Vec<u8> {
+    let mut bytes = b"ACIS BinaryFile".to_vec();
+    bytes.extend(revision.to_le_bytes());
+    bytes.extend([0; 4]);
+    // A marker inside the payload must not truncate it.
+    bytes.extend(END_SAB);
+    bytes.extend([0xff, 0x00, 0x80, 0x01]);
+    bytes.extend(END_SAB);
+    bytes
+}
+
+fn binary_payload(data: &[u8], late: bool, point: &[f64]) -> Stream {
+    let mut s = Stream::default();
+    s.bits(0, 2);
+    s.small(2);
+    s.bytes(data);
+    s.bits(3, 2);
+    for &v in point {
+        s.real(v);
+    }
+    for _ in point.len()..3 {
+        s.bits(2, 2);
+    }
+    s.small(4);
+    s.bits(0b110101, 6);
+    if late {
+        s.bits(2, 2);
+    }
+    s
+}
+
+fn binary(version: Version, code: u16, payload: &Stream, handles: &[u8]) -> Decoded {
+    if version == Version::R2004 {
+        return entity(version, code, payload, handles, &[]);
+    }
+    let kind = if code == 37 { "REGION" } else { "3DSOLID" };
+    let frame = payload.versioned_frame(&class(code, kind), 42, &[], handles, version);
+    decode(&frame, ObjectRef { handle: 42, offset: 0 }, &[], Format { version, codepage: 0 }).unwrap()
+}
+
+#[test]
+fn inline_binary_bodies_preserve_unaligned_bytes_and_display_points() {
+    for (v, revision) in [(Version::R2004, 20_800), (Version::R2007, 21_200), (Version::R2010, 21_500)] {
+        let bytes = sab(revision);
+        let late = v >= Version::R2007;
+        for n in 0..=3 {
+            let coords = &[2.5, -1.0, 4.0][..n];
+            let payload = binary_payload(&bytes, late, coords);
+            let mut expected = [0.0; 3];
+            expected[..n].copy_from_slice(coords);
+            for code in [37, 38] {
+                let history = (late && code == 38).then_some(8u8);
+                let decoded = binary(v, code, &payload, history.as_slice());
+                let Decoded::BinaryModeler(body) = decoded else { panic!("missing {v:?} binary body") };
+                assert_eq!(body.common.handle, 42);
+                assert_eq!(body.common.layer, Some(7));
+                assert_eq!(body.sab, bytes);
+                assert_eq!(body.point, expected);
+                assert_eq!(body.history, history.map(u64::from));
+            }
+        }
+    }
+}
+
+#[test]
+fn incomplete_binary_bodies_and_wrong_links_defer() {
+    let v = Version::R2007;
+    let data = sab(21_200);
+    let valid = binary_payload(&data, true, &[]);
+    let mut extra = valid.clone();
+    extra.0.push(false);
+    let mut broken = data.clone();
+    broken[0] = 0;
+    for payload in [
+        extra,
+        binary_payload(&broken, true, &[]),
+        binary_payload(&data[..data.len() - 1], true, &[]),
+        binary_payload(&data, false, &[]),
+        binary_payload(&data, true, &[f64::NAN]),
+        binary_payload(&sab(21_500), true, &[]),
+    ] {
+        assert_eq!(binary(v, 38, &payload, &[8]), Decoded::Skipped(38));
+    }
+    for links in [&[][..], &[0], &[42], &[8, 9]] {
+        assert_eq!(binary(v, 38, &valid, links), Decoded::Skipped(38));
+    }
+    assert_eq!(binary(v, 37, &valid, &[8]), Decoded::Skipped(37));
+    assert_eq!(binary(Version::R2013, 38, &valid, &[8]), Decoded::Skipped(38));
+}
+
+#[test]
+fn solid_history_requires_a_matching_owner_in_the_same_drawing() {
+    use forja_dwg::file::Contents;
+
+    let version = Version::R2010;
+    let solid = binary_payload(&sab(21_500), true, &[0.5]);
+    let history = class(500, "ACSH_HISTORY_CLASS");
+    let mut node = Stream::default();
+    node.small(33);
+    node.bits(0, 2);
+    node.bytes(&329u32.to_le_bytes());
+    node.small(1);
+    node.bits(0, 2);
+    // The fixture writes 7 as the owner of the history object.
+    for handle in [7, 9] {
+        let mut data = solid.versioned_frame(&class(38, "3DSOLID"), handle, &[], &[8], version);
+        let offset = data.len();
+        data.extend(node.versioned_frame(&history, 8, &[], &[10], version));
+        let drawing = forja_dwg::read_contents(&Contents {
+            version,
+            codepage: 0,
+            maintenance: 0,
+            classes: vec![history.clone()],
+            variables: Default::default(),
+            measurement: None,
+            summary: Default::default(),
+            objects: vec![ObjectRef { handle: handle.into(), offset: 0 }, ObjectRef { handle: 8, offset }],
+            data: data.into(),
+        });
+        assert!(drawing.skipped.is_empty());
+        assert_eq!(drawing.binary_modelers.len(), 1);
+        assert_eq!(drawing.damaged.is_empty(), handle == 7);
+    }
+}

@@ -16,9 +16,34 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
+### R2007 tables and inline binary modeler data, 2027-01-02
+
+R2007 ACAD_TABLE uses the older grid layout with a full-width mask and
+a typed value after the cell overrides. The reader keeps inline UTF-16
+text separate from the cached display string. It also reads standalone
+TABLECONTENT objects with multiple items per cell in R2007 and later.
+The restriction to one item applies to the embedded editable layout.
+
+With the [paired samples](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2/samples),
+the R2007 reader matched 837 of 838 groups from the insertion point
+onward across two tables. Eight separate TABLECONTENT records in R2007,
+R2010, R2013 and R2018 matched 18,936 of 18,940 groups from the first
+subclass. The five differences were references to anonymous blocks.
+The reader keeps the DWG identifiers. These are record comparisons.
+
+For REGION and 3DSOLID in the tested R2004, R2007 and R2010 layouts,
+`Drawing::binary_modelers` exposes the original inline SAB bytes, the
+display point and the history reference when present. The reader checks
+the header, the trailer at the frame boundary and the history owner.
+An embedded end marker cannot cut the body short. A body is limited
+to 8 MiB. The binary payload remains opaque. Forja sends the whole
+drawing to the bridge because the editable DXF mapping needs text.
+Separate solid data sections, wire lists and geometry evaluation are
+outside this reader.
+
 ### Linked table contents and modern tables, 2027-01-02
 
-The reader now handles separate TABLECONTENT records in R2000/R2004 and
+The reader handles separate TABLECONTENT records in R2000 through R2018 and
 the linked data inside unrotated ACAD_TABLE entities in R2010/R2013/R2018.
 The low-level record keeps typed values, cached display strings, formats,
 custom data, margins, borders, row styles, block links and merged ranges.
@@ -31,7 +56,7 @@ when present. Editing and saving the document carries that text, without
 reconstructing the original typed data or all appearance overrides. A double
 in the value envelope does not override the cell's text height.
 
-Fields, live data links, locked cells, block cells, R2007 tables and unsupported
+Fields, live data links, locked cells, block cells and unsupported
 layouts still require the bridge. The decoder bounds the grid at 32,767 cells
 and the linked record at one million groups. It checks row lengths, merged
 ranges, sizes and the ends of the data, text and handle streams.
@@ -293,7 +318,7 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Tables outside the subsets above, binary modeler bodies, other history layouts and complex
+Tables outside the subsets above, binary modeler conversion, other history layouts and complex
 persistent subentity mappings still use the bridge. Table templates remain omitted with a warning. So do mesh property overrides, other annotation contexts, older geographic
 records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.

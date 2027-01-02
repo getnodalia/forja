@@ -656,6 +656,23 @@ fn real_files() {
 }
 
 #[test]
+fn binary_modeler_data_keeps_the_whole_drawing_on_the_bridge() {
+    use forja_dwg::entity::{BinaryModeler, Entity as DwgEntity};
+
+    let mut source = Drawing::new_metric();
+    let line = Line { a: Vec3::ZERO, b: Vec3::new(1.0, 0.0, 0.0) };
+    source.add(&Space::Model, Common::default(), EntityKind::Line(line)).unwrap();
+    let mut file = super::read(&dwg(&source, Version::R2000)).unwrap();
+    let i = file.entities.iter().position(|e| matches!(e, DwgEntity::Line { .. })).unwrap();
+    let common = file.entities.remove(i).common().clone();
+    file.binary_modelers.push(BinaryModeler { common, kind: "REGION", sab: vec![0, 255], point: [0.0; 3], history: None });
+    assert!(super::why_not(&file).unwrap().contains("binary modeler data in REGION"));
+    assert!(super::left_out(&file).unwrap().contains("REGION × 1"));
+    file.binary_modelers.clear();
+    assert_eq!(super::why_not(&file), None);
+}
+
+#[test]
 fn r2000_modeler_lines_survive_an_edit_and_both_dxf_encodings() {
     use forja_dwg::entity::Entity as DwgEntity;
 

@@ -54,19 +54,29 @@ impl Stream {
     fn versioned_frame(&self, class: &Class, handle: u8, texts: &[&str], handles: &[u8], version: Version) -> Vec<u8> {
         let entity = class.is_entity;
         let mut body = Stream::default();
-        body.small((class.number - 0x1f0) as u8);
+        if version >= Version::R2010 {
+            if class.number < 256 {
+                body.bits(0, 2);
+                body.bytes(&[class.number as u8]);
+            } else {
+                body.small((class.number - 0x1f0) as u8);
+            }
+        }
         body.bytes(&[1, handle]);
         body.bits(2, 2); // no extended data
         if entity {
             body.bits(0b010, 3); // no picture, model space
         }
         body.bits(0b101, 3); // no reactors or extension dictionary
-        if version != Version::R2010 {
+        if version >= Version::R2013 {
             body.0.push(false); // no solid data
         }
         if entity {
             body.bits(0b1101, 4); // by layer, line type scale 1
-            body.bits(0, 17); // line type, plot style, material, shadows and visual styles
+            body.bits(0, 14); // line type, plot style, material and shadows
+            if version >= Version::R2010 {
+                body.bits(0, 3); // visual styles
+            }
             body.bits(2, 2);
             body.bytes(&[29]);
         }
@@ -79,12 +89,21 @@ impl Stream {
             body.bytes(&((body.0.len() - start) as u16).to_le_bytes());
         }
         body.0.push(!texts.is_empty());
-        let data_bits = body.0.len();
+        let data_bits = if version == Version::R2007 {
+            let fields = std::mem::take(&mut body.0);
+            body.bits(0, 2);
+            body.bytes(&class.number.to_le_bytes());
+            body.bytes(&((50 + fields.len()) as u32).to_le_bytes());
+            body.0.extend(fields);
+            None
+        } else {
+            Some(body.0.len())
+        };
         body.bytes(&[0x51, 7]); // layer or owner
         for &h in handles {
             body.bytes(&[0x51, h]);
         }
-        body.finish(Some(data_bits))
+        body.finish(data_bits)
     }
 
     fn finish(mut self, data_bits: Option<usize>) -> Vec<u8> {
@@ -108,7 +127,7 @@ impl Stream {
 }
 
 fn class(number: u16, name: &str) -> Class {
-    let entity = matches!(name, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY" | "ACAD_TABLE");
+    let entity = matches!(name, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY" | "ACAD_TABLE" | "REGION" | "3DSOLID");
     Class {
         number,
         proxy_flags: 0,
