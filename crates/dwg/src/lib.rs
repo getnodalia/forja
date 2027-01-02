@@ -187,8 +187,8 @@ impl Drawing {
             }
         }
         for entity in &mut self.entities {
-            if let Some((previous, next)) = around.get(&entity.common().handle) {
-                let common = entity.common_mut();
+            let common = entity.common_mut();
+            if let Some((previous, next)) = around.get(&common.handle) {
                 (common.previous, common.next) = (*previous, *next);
             }
         }

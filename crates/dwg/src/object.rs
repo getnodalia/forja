@@ -240,6 +240,11 @@ impl<'a> Handles<'a> {
         Ok(Some(resolve(code, value, self.own)).filter(|h| *h != 0))
     }
 
+    /// Only the bits that pad the last byte may remain.
+    pub(crate) fn at_end(&self) -> bool {
+        self.bits.remaining() < 8
+    }
+
     /// Every handle left, each with the code that says what kind of reference it is.
     pub(crate) fn rest(&mut self) -> Vec<(u8, u64)> {
         // Each takes at least a byte, and what follows the last is less than one.
@@ -531,6 +536,11 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
             Some(groups) => (Decoded::Entity(Entity::MultiLeader(Box::new(MultiLeader { common, groups }))), None),
             None => (Decoded::Skipped(h.code), None),
         });
+    }
+    if matches!(kind, "MESH" | "PDFUNDERLAY") {
+        let (common, mut handles) = read_common(bits, body, h)?;
+        let entity = crate::entity::exchange(kind, bits, common, &mut handles);
+        return Ok((entity.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
     }
     if !crate::entity::is_read(kind) {
         return Ok((Decoded::Skipped(h.code), None));

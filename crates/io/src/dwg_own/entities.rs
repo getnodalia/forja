@@ -2,7 +2,7 @@
 
 use forja_dwg::entity::{
     Attribute, Common, Dimension, DimensionKind, Entity, EntityLinetype, Hatch, HatchEdge, HatchShape, Helix, Image, Insert, InsertArray, Leader,
-    LwPolyline, MLine, MText, Ole2Frame, PlotStyle, PolyfaceMesh, Polyline2d, Shape, Spline, Text, Vertex3d, Viewport,
+    LwPolyline, MLine, MText, Mesh, Ole2Frame, PlotStyle, PolyfaceMesh, Polyline2d, Shape, Spline, Text, Vertex3d, Viewport,
 };
 
 use super::groups::Groups;
@@ -166,6 +166,15 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
         Entity::Viewport(v) => viewport(g, v, sheet),
         Entity::Image(i) => image(g, i),
         Entity::Proxy(p) => super::proxy::entity(g, names.drawing(), p),
+        Entity::Mesh { mesh, .. } => subdivision_mesh(g, mesh),
+        Entity::PdfUnderlay { definition, insertion, flags, contrast, fade, .. } => {
+            g.class("AcDbUnderlayReference");
+            g.h(340, Some(*definition));
+            g.p(10, *insertion);
+            g.i(280, *flags);
+            g.i(281, *contrast);
+            g.i(282, *fade);
+        }
         Entity::Shape(s) => shape(g, s),
         Entity::Ole2Frame(o) => ole_frame(g, o),
         Entity::MultiLeader(m) => super::objects::record(g, names, &m.groups),
@@ -174,6 +183,31 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
     if !matches!(e, Entity::Insert(_) | Entity::Polyline2d(_) | Entity::Polyline3d(_) | Entity::PolyfaceMesh(_) | Entity::PolygonMesh(_)) {
         super::xdata(g, names, &c.xdata);
     }
+}
+
+fn subdivision_mesh(g: &mut Groups, m: &Mesh) {
+    g.class("AcDbSubDMesh");
+    g.i(71, 2);
+    g.b(72, m.blend);
+    g.i(91, m.level);
+    g.i(92, m.vertices.len() as i64);
+    for p in &m.vertices {
+        g.p(10, *p);
+    }
+    g.i(93, m.faces.len() as i64);
+    for v in &m.faces {
+        g.i(90, *v);
+    }
+    g.i(94, m.edges.len() as i64);
+    for [a, b] in &m.edges {
+        g.i(90, *a);
+        g.i(90, *b);
+    }
+    g.i(95, m.creases.len() as i64);
+    for v in &m.creases {
+        g.n(140, *v);
+    }
+    g.i(90, 0); // no subentity overrides
 }
 
 fn shape(g: &mut Groups, s: &Shape) {
@@ -249,6 +283,8 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Image(i) if i.wipeout => "WIPEOUT",
         Entity::Image(_) => "IMAGE",
         Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
+        Entity::Mesh { .. } => "MESH",
+        Entity::PdfUnderlay { .. } => "PDFUNDERLAY",
         Entity::Shape(_) => "SHAPE",
         Entity::Ole2Frame(_) => "OLE2FRAME",
         Entity::MultiLeader(_) => "MULTILEADER",
@@ -803,4 +839,41 @@ fn image(g: &mut Groups, i: &Image) {
     g.i(71, if i.rectangular { 1 } else { 2 });
     g.i(91, i64::try_from(i.boundary.len()).unwrap_or(0));
     i.boundary.iter().for_each(|p| g.p2(14, *p));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Groups, Mesh, subdivision_mesh};
+    use nodalia_dxf::Tag;
+
+    #[test]
+    fn subdivision_faces_and_edges_are_separate_lists_of_group_90() {
+        let mesh = Mesh {
+            blend: true,
+            level: 2,
+            vertices: vec![[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]],
+            faces: vec![3, 0, 1, 2],
+            edges: vec![[2, 0]],
+            creases: vec![-1.],
+        };
+        let mut g = Groups::default();
+        subdivision_mesh(&mut g, &mesh);
+        assert_eq!(g.0[..5], [Tag::s(100, "AcDbSubDMesh"), Tag::i(71, 2), Tag::i(72, 1), Tag::i(91, 2), Tag::i(92, 3)]);
+        assert_eq!(
+            g.0[14..],
+            [
+                Tag::i(93, 4),
+                Tag::i(90, 3),
+                Tag::i(90, 0),
+                Tag::i(90, 1),
+                Tag::i(90, 2),
+                Tag::i(94, 1),
+                Tag::i(90, 2),
+                Tag::i(90, 0),
+                Tag::i(95, 1),
+                Tag::f(140, -1.),
+                Tag::i(90, 0),
+            ]
+        );
+    }
 }

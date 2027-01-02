@@ -7,6 +7,9 @@ use crate::object::Handles;
 use crate::version::Version;
 use crate::xdata::XData;
 
+mod mesh;
+pub use mesh::Mesh;
+
 /// Entity properties common to every kind.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Common {
@@ -117,6 +120,10 @@ pub enum Entity {
     PolyfaceMesh(PolyfaceMesh),
     /// A mesh of M by N vertices.
     PolygonMesh(PolygonMesh),
+    /// A subdivision surface, stored at level zero.
+    Mesh { common: Common, mesh: Mesh },
+    /// A PDF page placed without clipping, scaling or rotation.
+    PdfUnderlay { common: Common, definition: u64, insertion: [f64; 3], flags: u8, contrast: u8, fade: u8 },
     /// A filled triangle or quadrilateral (SOLID, or TRACE when `trace`).
     Solid(Solid),
     /// A triangle or quadrilateral in space.
@@ -950,78 +957,36 @@ impl Part {
     }
 }
 
-impl Entity {
-    /// The properties every entity has.
-    pub fn common(&self) -> &Common {
-        match self {
-            Entity::Line { common, .. }
-            | Entity::Circle { common, .. }
-            | Entity::Arc { common, .. }
-            | Entity::Point { common, .. }
-            | Entity::Face3d { common, .. }
-            | Entity::Ray { common, .. }
-            | Entity::XLine { common, .. } => common,
-            Entity::Text(e) => &e.common,
-            Entity::LwPolyline(e) => &e.common,
-            Entity::Insert(e) => &e.common,
-            Entity::MText(e) => &e.common,
-            Entity::Ellipse(e) => &e.common,
-            Entity::Spline(e) => &e.common,
-            Entity::Helix(e) => &e.spline.common,
-            Entity::Polyline2d(e) => &e.common,
-            Entity::Polyline3d(e) => &e.common,
-            Entity::PolyfaceMesh(e) => &e.common,
-            Entity::PolygonMesh(e) => &e.common,
-            Entity::Solid(e) => &e.common,
-            Entity::AttDef(e) => &e.text.common,
-            Entity::Hatch(e) => &e.common,
-            Entity::Dimension(e) => &e.common,
-            Entity::Leader(e) => &e.common,
-            Entity::Tolerance(e) => &e.common,
-            Entity::MLine(e) => &e.common,
-            Entity::Viewport(e) => &e.common,
-            Entity::Image(e) => &e.common,
-            Entity::Proxy(e) => &e.common,
-            Entity::Shape(e) => &e.common,
-            Entity::Ole2Frame(e) => &e.common,
-            Entity::MultiLeader(e) => &e.common,
+// A new entity has to expose the same properties when reading and when
+// rebuilding the block links. Keep a single list for both borrows.
+macro_rules! common_accessors {
+    (inline: $($inline:ident),+; wrapped: $($wrapped:ident),+ $(,)?) => {
+        /// The properties every entity has.
+        pub fn common(&self) -> &Common {
+            match self {
+                $(Entity::$inline { common, .. })|+ => common,
+                $(Entity::$wrapped(e) => &e.common,)+
+                Entity::Helix(e) => &e.spline.common,
+                Entity::AttDef(e) => &e.text.common,
+            }
         }
-    }
 
-    pub(crate) fn common_mut(&mut self) -> &mut Common {
-        match self {
-            Entity::Line { common, .. }
-            | Entity::Circle { common, .. }
-            | Entity::Arc { common, .. }
-            | Entity::Point { common, .. }
-            | Entity::Face3d { common, .. }
-            | Entity::Ray { common, .. }
-            | Entity::XLine { common, .. } => common,
-            Entity::Text(e) => &mut e.common,
-            Entity::LwPolyline(e) => &mut e.common,
-            Entity::Insert(e) => &mut e.common,
-            Entity::MText(e) => &mut e.common,
-            Entity::Ellipse(e) => &mut e.common,
-            Entity::Spline(e) => &mut e.common,
-            Entity::Helix(e) => &mut e.spline.common,
-            Entity::Polyline2d(e) => &mut e.common,
-            Entity::Polyline3d(e) => &mut e.common,
-            Entity::PolyfaceMesh(e) => &mut e.common,
-            Entity::PolygonMesh(e) => &mut e.common,
-            Entity::Solid(e) => &mut e.common,
-            Entity::AttDef(e) => &mut e.text.common,
-            Entity::Hatch(e) => &mut e.common,
-            Entity::Dimension(e) => &mut e.common,
-            Entity::Leader(e) => &mut e.common,
-            Entity::Tolerance(e) => &mut e.common,
-            Entity::MLine(e) => &mut e.common,
-            Entity::Viewport(e) => &mut e.common,
-            Entity::Image(e) => &mut e.common,
-            Entity::Proxy(e) => &mut e.common,
-            Entity::Shape(e) => &mut e.common,
-            Entity::Ole2Frame(e) => &mut e.common,
-            Entity::MultiLeader(e) => &mut e.common,
+        pub(crate) fn common_mut(&mut self) -> &mut Common {
+            match self {
+                $(Entity::$inline { common, .. })|+ => common,
+                $(Entity::$wrapped(e) => &mut e.common,)+
+                Entity::Helix(e) => &mut e.spline.common,
+                Entity::AttDef(e) => &mut e.text.common,
+            }
         }
+    };
+}
+
+impl Entity {
+    common_accessors! {
+        inline: Line, Circle, Arc, Point, Mesh, PdfUnderlay, Face3d, Ray, XLine;
+        wrapped: Text, LwPolyline, Insert, MText, Ellipse, Spline, Polyline2d, Polyline3d, PolyfaceMesh,
+        PolygonMesh, Solid, Hatch, Dimension, Leader, Tolerance, MLine, Viewport, Image, Proxy, Shape, Ole2Frame, MultiLeader,
     }
 
     /// The entities that belong to this one, if it can have any.
@@ -1078,6 +1043,34 @@ pub(crate) fn read_part(code: u16, f: &mut Bits<'_>, common: Common, handles: &m
             Part::Vertex3d(common, Vertex3d { point: f.bd3()?, flags })
         }
     })
+}
+
+/// Only the layouts checked against paired DWG and DXF files. Later fields,
+/// separate texts or extra references mean the bridge must open the drawing.
+pub(crate) fn exchange(kind: &str, f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Option<Entity> {
+    if !f.since(Version::R2010) {
+        return None;
+    }
+    let entity = match kind {
+        "MESH" => Entity::Mesh { common, mesh: mesh::read(f).ok()? },
+        "PDFUNDERLAY" => {
+            if f.bd3().ok()? != [0.0, 0.0, 1.0] {
+                return None;
+            }
+            let insertion = f.bd3().ok()?;
+            if !insertion.into_iter().all(f64::is_finite) || f.bd().ok()? != 0.0 || f.bd3().ok()? != [1.0; 3] {
+                return None;
+            }
+            let (flags, contrast, fade) = (f.rc().ok()?, f.rc().ok()?, f.rc().ok()?);
+            if flags > 31 || !(20..=100).contains(&contrast) || fade > 80 || f.bl().ok()? != 0 {
+                return None;
+            }
+            let definition = handles.next().ok()??;
+            Entity::PdfUnderlay { common, definition, insertion, flags, contrast, fade }
+        }
+        _ => return None,
+    };
+    (f.remaining() == 0 && f.no_more_texts() && handles.at_end()).then_some(entity)
 }
 
 /// True for the DXF names of the entities [`read`] decodes.

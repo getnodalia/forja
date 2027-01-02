@@ -403,7 +403,7 @@ impl<'a> Bits<'a> {
         if !self.since(Version::R2007) {
             return Ok(crate::codepage::decode(bytes.split(|b| *b == 0).next().unwrap_or_default(), self.codepage));
         }
-        let units: Vec<u16> = bytes.chunks_exact(2).map(|c| c.first_chunk().map_or(0, |c| u16::from_le_bytes(*c))).collect();
+        let units: Vec<u16> = bytes.as_chunks::<2>().0.iter().copied().map(u16::from_le_bytes).collect();
         Ok(crate::codepage::decode_wide(units.split(|u| *u == 0).next().unwrap_or_default()))
     }
 

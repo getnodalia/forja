@@ -16,9 +16,36 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
-Of 84 readable drawings published with other projects (70 once copies are counted once), 49 (58 %) open
+### DWG and DXF comparison, 2027-01-02
+
+For R2010, R2013 and R2018 the reader now keeps these records as DXF groups:
+
+- Subdivision meshes (`MESH` v2), including face winding, explicit edges, crease values and the
+  subdivision settings. The reader keeps level zero without tessellating. It accepts at most
+  1,048,576 coordinate, face, edge and crease values combined per mesh.
+- `GEODATA` v3, including the coordinate system, units, north, observation tags and transformation
+  mesh. It preserves the reference system without projecting the drawing.
+- Text annotation contexts (`ACDB_TEXTOBJECTCONTEXTDATA_CLASS` v4) with their scale handles.
+- PDF definitions and simple PDF underlays in the XY plane at unit scale without rotation or a
+  clipping boundary. Reading a reference never opens or renders the linked file.
+
+The [ACadSharp sample files](https://github.com/DomCR/ACadSharp/tree/master/samples) include
+DWG and DXF copies of the same drawings. The native reader now accepts `geolocation/geoloc.dwg`
+without the bridge. All 97 GEODATA groups matched, including the 12 point pairs and the long
+coordinate system definition. North is two raw doubles in this file, despite the three listed
+in ODA section 20.4.78.
+
+In `sample_AC1024`, `sample_AC1027` and `sample_AC1032`, the two meshes, the PDF reference and
+definition and both annotation contexts matched the corresponding ASCII DXF groups (1,901 per
+file, excluding cached pictures, absolute or relative tolerance 1e-14 for real values). Other
+records in these drawings still require the bridge. These are checks of the decoded groups,
+not a new measurement of the full corpus or of saving.
+
+### Baseline on 2027-01-01, before these additions
+
+Of 84 readable drawings published with other projects (70 once copies are counted once), 49 (58 %) opened
 with this reader (39 of the 70) and 35 with the bridge. Many are samples of one feature each or one drawing in
-several versions, so that says little about everyday drawings. What sends files to the bridge, by how many of
+several versions, so that says little about everyday drawings. What sent files to the bridge, by how many of
 the 35 have it (a file usually has several):
 
 | Not read | Files |
@@ -82,9 +109,9 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Of what Forja uses: tables (ACAD_TABLE), the parameters and actions of dynamic blocks, and annotative text
-context data. Solids, regions, meshes, underlays, geographic data and the associativity records of entity parts
-are not read either. The unit settings of newer extension records, the coordinate systems of views and
+Tables (ACAD_TABLE), dynamic block parameters and actions, solids, regions and persistent subentity
+managers still use the bridge. So do mesh property overrides, other annotation contexts, older geographic
+records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.
 
 Versions before R2000 and writing are not started. Until those land the bridge stays.
@@ -102,6 +129,8 @@ The `nodalia-dwg` bridge is the oracle, only in tests and on native targets: it 
 as each version above, and what this reader gives is compared value by value with the DXF they came from and with
 what the bridge reads from the same file.
 
+- `tests/exchange.rs`: synthetic frames with separate text and handle streams, mesh truncations,
+  annotation scale, PDF placement and a geographic mesh with a Unicode coordinate system.
 - `tests/oracle.rs`: 25 kinds of entity, alone and mixed.
 - `tests/tables.rs`: header variables, tables, extended data, code pages, MLINE, VIEWPORT, IMAGE, WIPEOUT.
 - `tests/objects.rs`: dictionaries, layouts and the other objects.
