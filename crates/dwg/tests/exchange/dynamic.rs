@@ -286,3 +286,54 @@ fn older_grip_revisions_keep_the_value_optional_only_where_observed() {
         }
     }
 }
+
+#[test]
+fn polar_parameter_keeps_separate_length_and_angle_ranges() {
+    let mut s = element();
+    s.bits(0b10, 2);
+    s.bits(0b101010_010110, 12);
+    for v in [0, 0, 0, 0, 5, 2, 0, 0, 0] {
+        s.small(v);
+    }
+    s.real(2.5);
+    s.small(1);
+    s.bits(0b10101010, 8);
+    s.small(3);
+    s.bits(2, 2);
+    s.real(std::f64::consts::TAU);
+    s.bits(0b1010, 4);
+    let g = s.groups("BLOCKPOLARPARAMETER", &["Polar", "Length", "", "Angle", ""], &[]);
+    assert!(g.contains(&(307, XValue::Text("Angle".into()))));
+    assert!(g.contains(&(146, XValue::Real(std::f64::consts::TAU))));
+    let mut grip = element();
+    grip.small(3);
+    grip.small(4);
+    grip.bits(0b1010101, 7);
+    long(&mut grip, -1);
+    let g = grip.groups("BLOCKPOLARGRIP", &["End Grip"], &[]);
+    assert_eq!(g.last(), Some(&(100, XValue::Text("AcDbBlockPolarGrip".into()))));
+}
+
+#[test]
+fn polar_stretch_keeps_rotation_targets_apart_from_vertices() {
+    let mut s = action(1);
+    for _ in 0..6 {
+        s.small(1);
+    }
+    s.small(2);
+    for v in [2.5f64, -1.5, 6., 4.] {
+        s.bytes(&v.to_le_bytes());
+    }
+    for v in [1, 1, 1, 2, 0] {
+        s.small(v);
+    }
+    s.bits(0b011010, 6);
+    let labels = ["Polar Stretch", "X", "Y", "Base", "End", "UpdatedBase", "UpdatedEnd"];
+    let kind = "BLOCKPOLARSTRETCHACTION";
+    let g = s.groups(kind, &labels, &[12, 15, 12]);
+    assert!(g.contains(&(331, XValue::Handle(15))));
+    assert!(g.windows(3).any(|p| p == [(332, XValue::Handle(12)), (75, XValue::Int(1)), (76, XValue::Int(2))]));
+    assert_eq!(s.decode(kind, &labels, &[12, 15]), Decoded::Skipped(500));
+    s.0.push(false);
+    assert_eq!(s.decode(kind, &labels, &[12, 15, 12]), Decoded::Skipped(500));
+}

@@ -15,6 +15,7 @@ use crate::version::Version;
 
 mod dynamic;
 mod geodata;
+mod linked;
 mod mleader;
 pub(crate) use mleader::multileader;
 
@@ -32,6 +33,13 @@ pub struct Record {
 const KINDS: &[&str] = &[
     "GEODATA",
     "PDFDEFINITION",
+    "DGNDEFINITION",
+    "DATATABLE",
+    "ACDBPERSSUBENTMANAGER",
+    "ACDBASSOCPERSSUBENTMANAGER",
+    "ACDBASSOCACTION",
+    "ACDBASSOCNETWORK",
+    "ACDBASSOCDEPENDENCY",
     "ACDB_TEXTOBJECTCONTEXTDATA_CLASS",
     "SUN",
     "DBCOLOR",
@@ -63,7 +71,10 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
     let mut r = Reader { f, handles, out: Vec::new() };
     let fields = match kind {
         "GEODATA" => geodata::read(&mut r),
-        "PDFDEFINITION" => pdf_definition(&mut r),
+        "PDFDEFINITION" | "DGNDEFINITION" => underlay_definition(&mut r),
+        "DATATABLE" => linked::data_table(&mut r),
+        "ACDBPERSSUBENTMANAGER" | "ACDBASSOCPERSSUBENTMANAGER" => linked::persistent(kind, &mut r),
+        "ACDBASSOCACTION" | "ACDBASSOCNETWORK" | "ACDBASSOCDEPENDENCY" => linked::association(kind, &mut r),
         "ACDB_TEXTOBJECTCONTEXTDATA_CLASS" => text_context(&mut r),
         "SUN" => sun(&mut r),
         "DBCOLOR" => color(&mut r),
@@ -256,20 +267,19 @@ fn by_code(r: &mut Reader<'_, '_, '_>, codes: &[u16]) -> Result<()> {
     Ok(())
 }
 
-// Both layouts were checked against the DXF of the same drawings. A PDF
-// definition stores the path and page as text. Never follow the path here.
-fn pdf_definition(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+// Underlays store the path and page or model as text. Never follow the path here.
+fn underlay_definition(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     if !r.since(Version::R2010) {
         return Err(UNKNOWN);
     }
     r.class("AcDbUnderlayDefinition");
     let path = r.f.string()?;
-    let page = r.f.string()?;
-    if path.is_empty() || page.is_empty() {
+    let item = r.f.string()?;
+    if path.is_empty() || item.is_empty() {
         return Err(UNKNOWN);
     }
     r.text(1, path);
-    r.text(2, page);
+    r.text(2, item);
     r.end_of_links()
 }
 

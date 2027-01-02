@@ -537,7 +537,7 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
             None => (Decoded::Skipped(h.code), None),
         });
     }
-    if matches!(kind, "MESH" | "PDFUNDERLAY") {
+    if matches!(kind, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY") {
         let (common, mut handles) = read_common(bits, body, h)?;
         let entity = crate::entity::exchange(kind, bits, common, &mut handles);
         return Ok((entity.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));

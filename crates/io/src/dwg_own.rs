@@ -20,7 +20,8 @@ mod tests;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use forja_dwg::Drawing;
-use forja_dwg::entity::Entity;
+use forja_dwg::entity::{Entity, UnderlayKind};
+use forja_dwg::objects::ObjectData;
 use forja_dwg::xdata::{XData, XItem};
 use nodalia_dxf::Tag;
 
@@ -66,6 +67,19 @@ fn why_not(d: &Drawing) -> Option<String> {
     left.dedup();
     if !left.is_empty() {
         return Some(format!("does not read {}", left.join(", ")));
+    }
+    if d.classes.iter().any(|c| matches!(c.dxf_name.as_str(), "PDFUNDERLAY" | "DGNUNDERLAY")) {
+        for entity in &d.entities {
+            let Entity::Underlay(u) = entity else { continue };
+            let kind = match u.kind {
+                UnderlayKind::Dgn => "DGNDEFINITION",
+                UnderlayKind::Pdf => "PDFDEFINITION",
+            };
+            let target = d.objects.get(&u.definition).map(|o| &o.data);
+            if !matches!(target, Some(ObjectData::Record(record)) if record.kind == kind) {
+                return Some(format!("missing {kind} for underlay {:X}", u.common.handle));
+            }
+        }
     }
     if let Some(reason) = dynamic::unresolved(d) {
         return Some(reason);

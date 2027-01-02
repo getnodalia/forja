@@ -2,7 +2,7 @@
 
 use forja_dwg::entity::{
     Attribute, Common, Dimension, DimensionKind, Entity, EntityLinetype, Hatch, HatchEdge, HatchShape, Helix, Image, Insert, InsertArray, Leader,
-    LwPolyline, MLine, MText, Mesh, Ole2Frame, PlotStyle, PolyfaceMesh, Polyline2d, Shape, Spline, Text, Vertex3d, Viewport,
+    LwPolyline, MLine, MText, Mesh, Ole2Frame, PlotStyle, PolyfaceMesh, Polyline2d, Shape, Spline, Text, UnderlayKind, Vertex3d, Viewport,
 };
 
 use super::groups::Groups;
@@ -167,13 +167,17 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
         Entity::Image(i) => image(g, i),
         Entity::Proxy(p) => super::proxy::entity(g, names.drawing(), p),
         Entity::Mesh { mesh, .. } => subdivision_mesh(g, mesh),
-        Entity::PdfUnderlay { definition, insertion, flags, contrast, fade, .. } => {
+        Entity::Underlay(u) => {
             g.class("AcDbUnderlayReference");
-            g.h(340, Some(*definition));
-            g.p(10, *insertion);
-            g.i(280, *flags);
-            g.i(281, *contrast);
-            g.i(282, *fade);
+            g.h(340, Some(u.definition));
+            g.p(10, u.insertion);
+            for (code, scale) in (41..=43).zip(u.scale) {
+                g.unless(code, scale, 1.0);
+            }
+            g.unless(50, u.rotation.to_degrees(), 0.0);
+            g.i(280, u.flags);
+            g.i(281, u.contrast);
+            g.i(282, u.fade);
         }
         Entity::Shape(s) => shape(g, s),
         Entity::Ole2Frame(o) => ole_frame(g, o),
@@ -284,7 +288,10 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Image(_) => "IMAGE",
         Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
         Entity::Mesh { .. } => "MESH",
-        Entity::PdfUnderlay { .. } => "PDFUNDERLAY",
+        Entity::Underlay(u) => match u.kind {
+            UnderlayKind::Pdf => "PDFUNDERLAY",
+            UnderlayKind::Dgn => "DGNUNDERLAY",
+        },
         Entity::Shape(_) => "SHAPE",
         Entity::Ole2Frame(_) => "OLE2FRAME",
         Entity::MultiLeader(_) => "MULTILEADER",

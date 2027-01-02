@@ -146,6 +146,15 @@ fn two_points(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
             r.bd(140)?;
             range(r, 307, 96, 141, 175)?;
         }
+        "BLOCKPOLARPARAMETER" => {
+            r.class("AcDbBlockPolarParameter");
+            for code in 305..=308 {
+                text(r, code)?;
+            }
+            r.bd(140)?;
+            range(r, 309, 96, 141, 175)?;
+            range(r, 410, 97, 145, 176)?;
+        }
         "BLOCKXYPARAMETER" => {
             r.class("AcDbBlockXYParameter");
             for code in 305..=308 {

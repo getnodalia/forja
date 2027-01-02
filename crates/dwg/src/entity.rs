@@ -85,6 +85,28 @@ pub enum PlotStyle {
     Record(u64),
 }
 
+/// External file format of an underlay reference.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UnderlayKind {
+    Pdf,
+    Dgn,
+}
+
+/// An unclipped underlay placed in the XY plane. Rotation is in radians.
+/// The definition points at a file name. Reading never opens that file.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Underlay {
+    pub common: Common,
+    pub kind: UnderlayKind,
+    pub definition: u64,
+    pub insertion: [f64; 3],
+    pub rotation: f64,
+    pub scale: [f64; 3],
+    pub flags: u8,
+    pub contrast: u8,
+    pub fade: u8,
+}
+
 /// An entity this reader decodes.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Entity {
@@ -122,8 +144,8 @@ pub enum Entity {
     PolygonMesh(PolygonMesh),
     /// A subdivision surface, stored at level zero.
     Mesh { common: Common, mesh: Mesh },
-    /// A PDF page placed without clipping, scaling or rotation.
-    PdfUnderlay { common: Common, definition: u64, insertion: [f64; 3], flags: u8, contrast: u8, fade: u8 },
+    /// A PDF page or DGN model.
+    Underlay(Underlay),
     /// A filled triangle or quadrilateral (SOLID, or TRACE when `trace`).
     Solid(Solid),
     /// A triangle or quadrilateral in space.
@@ -984,9 +1006,9 @@ macro_rules! common_accessors {
 
 impl Entity {
     common_accessors! {
-        inline: Line, Circle, Arc, Point, Mesh, PdfUnderlay, Face3d, Ray, XLine;
+        inline: Line, Circle, Arc, Point, Mesh, Face3d, Ray, XLine;
         wrapped: Text, LwPolyline, Insert, MText, Ellipse, Spline, Polyline2d, Polyline3d, PolyfaceMesh,
-        PolygonMesh, Solid, Hatch, Dimension, Leader, Tolerance, MLine, Viewport, Image, Proxy, Shape, Ole2Frame, MultiLeader,
+        PolygonMesh, Solid, Hatch, Dimension, Leader, Tolerance, MLine, Viewport, Image, Underlay, Proxy, Shape, Ole2Frame, MultiLeader,
     }
 
     /// The entities that belong to this one, if it can have any.
@@ -1053,12 +1075,18 @@ pub(crate) fn exchange(kind: &str, f: &mut Bits<'_>, common: Common, handles: &m
     }
     let entity = match kind {
         "MESH" => Entity::Mesh { common, mesh: mesh::read(f).ok()? },
-        "PDFUNDERLAY" => {
+        "PDFUNDERLAY" | "DGNUNDERLAY" => {
+            let kind = if kind == "PDFUNDERLAY" { UnderlayKind::Pdf } else { UnderlayKind::Dgn };
             if f.bd3().ok()? != [0.0, 0.0, 1.0] {
                 return None;
             }
             let insertion = f.bd3().ok()?;
-            if !insertion.into_iter().all(f64::is_finite) || f.bd().ok()? != 0.0 || f.bd3().ok()? != [1.0; 3] {
+            let rotation = f.bd().ok()?;
+            let scale = f.bd3().ok()?;
+            if !insertion.into_iter().all(f64::is_finite) || !rotation.to_degrees().is_finite() {
+                return None;
+            }
+            if !scale.into_iter().all(|v| v.is_finite() && v > 0.0) {
                 return None;
             }
             let (flags, contrast, fade) = (f.rc().ok()?, f.rc().ok()?, f.rc().ok()?);
@@ -1066,7 +1094,7 @@ pub(crate) fn exchange(kind: &str, f: &mut Bits<'_>, common: Common, handles: &m
                 return None;
             }
             let definition = handles.next().ok()??;
-            Entity::PdfUnderlay { common, definition, insertion, flags, contrast, fade }
+            Entity::Underlay(Underlay { common, kind, definition, insertion, rotation, scale, flags, contrast, fade })
         }
         _ => return None,
     };

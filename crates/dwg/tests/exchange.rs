@@ -42,7 +42,7 @@ impl Stream {
     }
 
     fn decode(&self, name: &str, texts: &[&str], handles: &[u8]) -> Decoded {
-        let entity = matches!(name, "MESH" | "PDFUNDERLAY");
+        let entity = matches!(name, "MESH" | "PDFUNDERLAY" | "DGNUNDERLAY");
         let class = Class {
             number: 500,
             proxy_flags: 0,
@@ -154,8 +154,8 @@ fn pdf_link_keeps_its_page_and_placement() {
     s.bits(0b0110_1001_0101, 12);
     s.bytes(&[3, 100, 0]);
     s.bits(2, 2);
-    let Decoded::Entity(Entity::PdfUnderlay { definition, insertion, .. }) = s.decode("PDFUNDERLAY", &[], &[13]) else { panic!("missing underlay") };
-    assert_eq!((definition, insertion), (13, [3.5, 1., 0.]));
+    let Decoded::Entity(Entity::Underlay(u)) = s.decode("PDFUNDERLAY", &[], &[13]) else { panic!("missing underlay") };
+    assert_eq!((u.definition, u.insertion), (13, [3.5, 1., 0.]));
     assert_eq!(s.decode("PDFUNDERLAY", &[], &[]), Decoded::Skipped(500));
     s.0.push(false);
     assert_eq!(s.decode("PDFUNDERLAY", &[], &[13]), Decoded::Skipped(500));
@@ -226,3 +226,6 @@ fn geodata_preserves_the_projection_and_checks_face_indices() {
 
 #[path = "exchange/dynamic.rs"]
 mod dynamic;
+
+#[path = "exchange/linked.rs"]
+mod linked;

@@ -16,7 +16,25 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
-### Dynamic blocks, 2027-01-02
+### Polar blocks, underlays and linked records, 2027-01-02
+
+- Polar parameters and grips retain separate distance and angle limits. A polar stretch
+  carries two lists. The first rotates whole entities and the second stretches indexed
+  vertices. The public polar DWG and its companion DXF contain different graphs, so the
+  field comparison used the DXF produced from the DWG by the installed Forja worker.
+- A PDF page or DGN model in the XY plane can carry positive XYZ scales and a rotation.
+  Preserve the definition, placement, display flags, contrast and fade. A missing definition
+  or a reference to the wrong file type sends the drawing to the bridge. No path is opened.
+- A version 2 `DATATABLE` can contain text and signed integer columns, with a combined
+  limit of 32,767 cells. This is a metadata object, separate from a visible `ACAD_TABLE`.
+- Flat persistent subentity ID lists and simple version 2 association networks, actions
+  and dependencies keep the stored references. Loading does not evaluate these links.
+  Nonempty topology mappings and action parameter sections still need the bridge.
+
+The synthetic frames cover these layouts and malformed counts, references, transforms
+and extra data. The 53-of-70 measurement below predates these additions.
+
+### Dynamic blocks before polar support, 2027-01-02
 
 The reader now preserves evaluation graphs, parameters, grips, actions, block representation
 links and purge markers in the tested R2007 through R2018 layouts. It emits the DXF records
@@ -47,9 +65,8 @@ values that the paired DXF represents differently. Only those exact values are t
   codes and values. This sample measures the reader and group conversion, not how common a
   feature is in production drawings.
 
-The polar sample still requires the bridge. Its two graphs do not correspond to the single
-graph in the companion DXF. Other unverified layouts, including explicit lists of allowed
-distances and angles, also stay with the bridge.
+The polar sample required the bridge in this run. Its two graphs did not correspond to the single
+graph in the companion DXF. Explicit lists of allowed distances and angles still need the bridge.
 
 ### DWG and DXF comparison before dynamic blocks, 2027-01-02
 
@@ -154,8 +171,8 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Tables (ACAD_TABLE), polar stretch actions, solids, regions and persistent subentity
-managers still use the bridge. So do mesh property overrides, other annotation contexts, older geographic
+Tables (ACAD_TABLE), template-dependent table styles, solids, regions and complex persistent
+subentity mappings still use the bridge. So do mesh property overrides, other annotation contexts, older geographic
 records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.
 
@@ -176,7 +193,8 @@ what the bridge reads from the same file.
 
 - `tests/exchange.rs`: synthetic frames with separate text and handle streams, mesh truncations,
   annotation scale, PDF placement and a geographic mesh with a Unicode coordinate system.
-- `tests/exchange/dynamic.rs`: sparse graphs, typed and untyped grip values, visibility,
+- `tests/exchange/linked.rs` checks DGN placement, table limits, persistent IDs and associations.
+- `tests/exchange/dynamic.rs`: polar stretch, sparse graphs, typed and untyped grip values, visibility,
   parameter connections, lookup tables, action geometry, truncated records and invalid counts.
 - `tests/oracle.rs`: 25 kinds of entity, alone and mixed.
 - `tests/tables.rs`: header variables, tables, extended data, code pages, MLINE, VIEWPORT, IMAGE, WIPEOUT.
@@ -274,6 +292,7 @@ HELIX and polygon meshes were not in any of these files, so for the newer versio
 
 ## Clean room
 
-Built from the ODA public specification and from files we generate ourselves. The bridge is used
-only through its public functions; neither its code nor any GPL, LGPL or AGPL code (LibreDWG and others)
-was read or copied.
+Built from the ODA public specification, public drawing pairs and files we generate ourselves.
+Comparisons use the bridge as a black box. The worker's request and response framing is used
+only to exchange bytes with the installed application. No conversion code or GPL, LGPL or AGPL
+code (LibreDWG and others) is used as a source for the native reader.

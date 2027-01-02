@@ -26,11 +26,34 @@ pub(super) fn read(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
             r.bl(93)?;
             text(r, 302)?;
             if stretch {
-                window(r)?;
+                window(r, 72)?;
+                targets(r, 73, 331, 74, 94)?;
+                if r.bs(75)? != 0 {
+                    return Err(UNKNOWN);
+                }
             }
             r.bd(140)?;
             r.bd(141)?;
             if r.rc(280)? != 0 {
+                return Err(UNKNOWN);
+            }
+        }
+        "BLOCKPOLARSTRETCHACTION" => {
+            r.class("AcDbBlockPolarStretchAction");
+            connections(r, 92, 301, 6)?;
+            window(r, 73)?;
+            // The first list names objects to rotate. Only the second has vertex indices.
+            let rotate = bounded(r.f.bl()?)?;
+            r.put(72, rotate);
+            for _ in 0..rotate {
+                r.required_handle(331)?;
+            }
+            targets(r, 74, 332, 75, 76)?;
+            if r.bs(78)? != 0 {
+                return Err(UNKNOWN);
+            }
+            r.reals([141, 140])?;
+            if r.bs(77)? != 0 {
                 return Err(UNKNOWN);
             }
         }
@@ -81,31 +104,35 @@ fn base_point(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.point(1012)
 }
 
-fn window(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+fn window(r: &mut Reader<'_, '_, '_>, code: u16) -> Result<()> {
     let count = bounded(r.f.bl()?)?;
     r.f.count(count, 128, "stretch window")?;
     if count < 2 {
         return Err(UNKNOWN);
     }
-    r.put(72, count);
+    r.put(code, count);
     for _ in 0..count {
         r.raw_pair(1011)?;
     }
+    Ok(())
+}
+
+fn targets(r: &mut Reader<'_, '_, '_>, count: u16, object: u16, size: u16, index: u16) -> Result<()> {
     let objects = bounded(r.f.bl()?)?;
     r.f.count(objects, 2, "stretch targets")?;
-    r.put(73, objects);
+    r.put(count, objects);
     let mut budget = LIMIT;
     for _ in 0..objects {
-        r.required_handle(331)?;
+        r.required_handle(object)?;
         let indices = r.f.bl()?;
         budget = budget.checked_sub(indices).ok_or(UNKNOWN)?;
         r.f.count(indices, 2, "stretch indices")?;
-        r.put(74, indices);
+        r.put(size, indices);
         for _ in 0..indices {
-            r.bl(94)?;
+            r.bl(index)?;
         }
     }
-    (r.bs(75)? == 0).then_some(()).ok_or(UNKNOWN)
+    Ok(())
 }
 
 fn lookup(r: &mut Reader<'_, '_, '_>) -> Result<()> {

@@ -24,6 +24,9 @@ pub(super) const KINDS: &[&str] = &[
     "BLOCKFLIPPARAMETER",
     "BLOCKLINEARPARAMETER",
     "BLOCKROTATIONPARAMETER",
+    "BLOCKPOLARPARAMETER",
+    "BLOCKPOLARGRIP",
+    "BLOCKPOLARSTRETCHACTION",
     "BLOCKXYPARAMETER",
     "BLOCKXYGRIP",
     "BLOCKLINEARGRIP",
@@ -216,6 +219,7 @@ fn grip(kind: &str, r: &mut Reader<'_, '_, '_>) -> Result<()> {
     r.b(280)?;
     r.bl(93)?;
     r.class(match kind {
+        "BLOCKPOLARGRIP" => "AcDbBlockPolarGrip",
         "BLOCKXYGRIP" => "AcDbBlockXYGrip",
         "BLOCKLINEARGRIP" => "AcDbBlockLinearGrip",
         "BLOCKFLIPGRIP" => "AcDbBlockFlipGrip",
