@@ -328,6 +328,19 @@ pub(super) fn entity_with_table_budget(kind: &str, tags: &[Tag], table_cells_lef
     Some((c, k))
 }
 
+/// Typed values carry a display string alongside their raw number, date or
+/// point. Keep the writer's units and formatting without evaluating a field.
+fn displayed_value(cell: &[Tag]) -> Option<String> {
+    let start = cell.iter().position(|t| t.code == 301 && t.str() == "CELL_VALUE")?;
+    let tail = cell.get(start..)?;
+    let end = tail.iter().position(|t| t.code == 304 && t.str() == "ACVALUE_END")?;
+    let value = T(tail.get(..end)?);
+    if value.i(93)? & 1 != 0 || !matches!(value.i(90)?, 1 | 2 | 8 | 16 | 32) {
+        return None;
+    }
+    value.s(302)
+}
+
 /// An ACAD_TABLE entity: sizes, cell texts and merges (DXF Reference), plus Forja's
 /// title/header flags, text height and style name from xdata when present.
 pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
@@ -376,7 +389,11 @@ pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
         i = end;
         let c = T(cell);
         let mut text: String = cell.iter().filter(|x| x.code == 2 || x.code == 3).map(Tag::str).collect();
-        text.push_str(&c.s(1).unwrap_or_default());
+        if let Some(last) = c.s(1) {
+            text.push_str(&last);
+        } else if text.is_empty() && t0.i64() == 1 {
+            text = displayed_value(cell).unwrap_or_default();
+        }
         let span = |code: i32| c.i(code).and_then(|v| u32::try_from(v).ok());
         // A merge starts at the cell whose span (rows 176, columns 175) is more than one cell.
         // Its own merged flag (173) varies by writer: Forja sets it, while AutoCAD-style

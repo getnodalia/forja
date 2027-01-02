@@ -242,7 +242,7 @@ fn extent(r: &mut Reader<'_, '_, '_>, code: u16) -> Result<()> {
     (v.is_finite() && v >= 0.0).then_some(()).ok_or(UNKNOWN)
 }
 
-fn cell_geometry(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+pub(super) fn cell_geometry(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     for code in [10, 20, 30, 11, 21, 31] {
         if !r.bd(code)?.is_finite() {
             return Err(UNKNOWN);

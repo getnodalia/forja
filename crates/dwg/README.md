@@ -16,6 +16,39 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
+### Linked table contents and modern tables, 2027-01-02
+
+The reader now handles separate TABLECONTENT records in R2000/R2004 and
+the linked data inside unrotated ACAD_TABLE entities in R2010/R2013/R2018.
+The low-level record keeps typed values, cached display strings, formats,
+custom data, margins, borders, row styles, block links and merged ranges.
+The standalone layout can hold multiple items per cell. The editable path
+supports a single item in a continuous grid with no breaks.
+
+Forja uses the same table mapping for DWG and DXF. Text keeps its original
+case. For numbers, dates and points the cell shows the cached display string
+when present. Editing and saving the document carries that text, without
+reconstructing the original typed data or all appearance overrides. A double
+in the value envelope does not override the cell's text height.
+
+Fields, live data links, locked cells, block cells, R2007 tables and unsupported
+layouts still require the bridge. The decoder bounds the grid at 32,767 cells
+and the linked record at one million groups. It checks row lengths, merged
+ranges, sizes and the ends of the data, text and handle streams.
+
+An independent field probe used the [public sample pairs](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2/samples).
+
+- Four separate records in AC1015 and AC1018 agreed on 8,802 of 8,804
+  groups from the first subclass. The remaining two were anonymous block
+  references with different handles in the DXFs.
+- Six embedded tables in AC1024, AC1027 and AC1032 agreed on all 57 row and
+  column sizes, merged spans, and the text or empty state and text heights
+  of all 117 non-block cells. These include 21 cached formatted values.
+  All six block scales agreed. Three anonymous block IDs differed. The
+  reader retains the DWG links and defers those mixed tables to the bridge.
+- These checks concern individual records. Whole-file coverage has not been
+  measured again since the 60-of-70 run below.
+
 ### Inline tables and extrusion history, 2027-01-02
 
 R2000 and R2004 ACAD_TABLE entities with an unrotated unit-scale insertion,
@@ -56,8 +89,7 @@ cannot be edited as solid geometry.
 The tested shape history layout stores a graph and a box node with a transform,
 material link and three dimensions. A box must belong to a solid's own graph.
 Cached TABLEGEOMETRY records retain cell sizes, per-cell links and the positions
-and sizes of individual contents. TABLECONTENT is a separate record and still
-requires the bridge.
+and sizes of individual contents. See the linked table checks above for TABLECONTENT.
 
 A field check used the [public sample pairs](https://github.com/DomCR/ACadSharp/tree/695516a7f097b4688add1011e8e017d461a85ac2/samples)
 and an independent local probe of the layouts. These counts describe the fields,
@@ -261,7 +293,7 @@ A file that falls back is read by both, so it opens slower than before.
 
 ## What it does not read yet
 
-Tables outside the inline subset, binary modeler bodies, other history layouts and complex
+Tables outside the subsets above, binary modeler bodies, other history layouts and complex
 persistent subentity mappings still use the bridge. Table templates remain omitted with a warning. So do mesh property overrides, other annotation contexts, older geographic
 records and underlays outside the cases above. The unit settings of newer extension records, the coordinate systems of views and
 viewports, and the preview of blocks are left out.

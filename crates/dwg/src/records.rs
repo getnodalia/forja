@@ -18,6 +18,7 @@ mod geodata;
 mod history;
 mod linked;
 mod mleader;
+mod table_content;
 mod table_entity;
 pub(crate) use mleader::multileader;
 pub(crate) use table_entity::table_entity;
@@ -38,6 +39,7 @@ const KINDS: &[&str] = &[
     "PDFDEFINITION",
     "DGNDEFINITION",
     "DATATABLE",
+    "TABLECONTENT",
     "TABLEGEOMETRY",
     "ACSH_HISTORY_CLASS",
     "ACSH_BOX_CLASS",
@@ -83,6 +85,7 @@ pub(crate) fn read(kind: &'static str, f: &mut Bits<'_>, handles: &mut Handles<'
         "PDFDEFINITION" => underlay_definition(&mut r),
         "DGNDEFINITION" if r.since(Version::R2010) => underlay_definition(&mut r),
         "DATATABLE" => linked::data_table(&mut r),
+        "TABLECONTENT" if !r.since(Version::R2007) => table_content::standalone(&mut r),
         "TABLEGEOMETRY" => linked::table_geometry(&mut r),
         "ACSH_HISTORY_CLASS" => history::history(&mut r),
         "ACSH_BOX_CLASS" => history::box_node(&mut r),
@@ -392,26 +395,30 @@ fn field(r: &mut Reader<'_, '_, '_>) -> Result<()> {
     }
     r.tv(300)?;
     let from = r.out.len();
-    value(r)?;
+    value(r, false)?;
     r.tv(301)?;
     r.bl(98)?;
     let own = r.out.split_off(from);
     // Each takes bits of the data, so a count that lies runs out of them.
     for _ in 0..r.bl(93)? {
         r.tv(6)?;
-        value(r)?;
+        value(r, false)?;
     }
     r.text(7, "ACFD_FIELD_VALUE");
     r.out.extend(own);
     Ok(())
 }
 
-/// A value of a field (specification, 20.4.99).
-fn value(r: &mut Reader<'_, '_, '_>) -> Result<()> {
+/// A field or table value (specification, 20.4.99). Only tables have
+/// paired samples for 3D points.
+fn value(r: &mut Reader<'_, '_, '_>, table: bool) -> Result<()> {
     let late = r.since(Version::R2007);
     // Bit 0: there is no data.
     let flags = if late { r.bl(93)? } else { 0 };
     let kind = r.bl(90)?;
+    if table && (flags > 7 || !matches!(kind, 0 | 1 | 2 | 4 | 8 | 32)) {
+        return Err(UNKNOWN);
+    }
     if flags & 1 == 0 {
         match kind {
             0 | 1 => {
@@ -427,10 +434,18 @@ fn value(r: &mut Reader<'_, '_, '_>) -> Result<()> {
             }
             8 => {
                 let size = r.bl(92)? as usize;
+                if table && !matches!(size, 8 | 16) {
+                    return Err(UNKNOWN);
+                }
                 let data = r.f.bytes(size)?;
                 r.out.push((310, XValue::Binary(data)));
             }
-            // The other kinds are in no file that shows how DXF writes them.
+            32 if table && r.f.bl()? == 24 => {
+                for code in [11, 21, 31] {
+                    let v = r.f.rd()?;
+                    r.out.push((code, XValue::Real(v)));
+                }
+            }
             _ => return Err(UNKNOWN),
         }
     }
@@ -802,6 +817,9 @@ fn multileader_style(r: &mut Reader<'_, '_, '_>) -> Result<()> {
 
 /// What a cell of a table holds and how it is written (specification, 20.4.101.3).
 struct Content {
+    overrides: u32,
+    rotation: f64,
+    scale: f64,
     data_type: u32,
     unit_type: u32,
     format: String,
@@ -813,6 +831,7 @@ struct Content {
 
 /// A cell style (specification, 20.4.101.4).
 struct CellStyle {
+    overrides: u32,
     merge: u32,
     background: (u16, Option<u32>),
     content: Content,
@@ -827,26 +846,16 @@ struct Border {
     hidden: bool,
 }
 
-/// Read a cell style, noting its groups as a style map has them.
-fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
-    r.text(300, "CELLSTYLE");
-    r.text(1, "TABLEFORMAT_BEGIN");
-    r.bl(90)?;
-    if r.bs(170)? != 1 {
-        return Err(UNKNOWN); // without data there is nothing to put in the style
-    }
-    r.bl(91)?;
-    let merge = r.bl(92)?;
-    let background = r.f.color_in_full()?;
-    r.color(62, background.index, background.rgb);
-    r.bl(93)?;
+/// Content formats occur both on individual values and inside a cell style.
+fn content_format(r: &mut Reader<'_, '_, '_>) -> Result<Content> {
     r.text(300, "CONTENTFORMAT");
     r.text(1, "CONTENTFORMAT_BEGIN");
-    r.bl(90)?;
+    let overrides = r.bl(90)?;
     r.bl(91)?;
     let (data_type, unit_type, format) = (r.bl(92)?, r.bl(93)?, r.f.string()?);
     r.text(300, format.clone());
-    r.reals([40, 140])?;
+    let rotation = r.bd(40)?;
+    let scale = r.bd(140)?;
     let alignment = r.bl(94)?;
     let text = r.f.color_in_full()?;
     r.color(62, text.index, text.rgb);
@@ -854,7 +863,35 @@ fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
     r.out.push((340, XValue::Handle(style)));
     let height = r.bd(144)?;
     r.text(309, "CONTENTFORMAT_END");
-    let content = Content { data_type, unit_type, format, alignment, style, height, color: (text.index, text.rgb) };
+    Ok(Content { overrides, rotation, scale, data_type, unit_type, format, alignment, style, height, color: (text.index, text.rgb) })
+}
+
+/// A style map needs a full style. A table can inherit one without overrides.
+fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
+    style_data(r, "CELLSTYLE", None)?.ok_or(UNKNOWN)
+}
+
+fn style_data(r: &mut Reader<'_, '_, '_>, name: &str, expected: Option<u32>) -> Result<Option<CellStyle>> {
+    r.text(300, name);
+    r.text(1, "TABLEFORMAT_BEGIN");
+    let kind = r.bl(90)?;
+    if expected.is_some_and(|k| k != kind) {
+        return Err(UNKNOWN);
+    }
+    match r.bs(170)? {
+        0 => {
+            r.text(309, "TABLEFORMAT_END");
+            return Ok(None);
+        }
+        1 => {}
+        _ => return Err(UNKNOWN),
+    }
+    let overrides = r.bl(91)?;
+    let merge = r.bl(92)?;
+    let background = r.f.color_in_full()?;
+    r.color(62, background.index, background.rgb);
+    r.bl(93)?;
+    let content = content_format(r)?;
     let margins = if r.bs(171)? != 0 {
         r.text(301, "MARGIN");
         r.text(1, "CELLMARGIN_BEGIN");
@@ -891,7 +928,7 @@ fn cell_style(r: &mut Reader<'_, '_, '_>) -> Result<CellStyle> {
         borders.push(Border { edge, color: (c.index, c.rgb), lineweight, hidden });
     }
     r.text(309, "TABLEFORMAT_END");
-    Ok(CellStyle { merge, background: (background.index, background.rgb), content, margins, borders })
+    Ok(Some(CellStyle { overrides, merge, background: (background.index, background.rgb), content, margins, borders }))
 }
 
 /// What a cell style is called.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! ACAD_TABLE before the separate content stream. Checked against paired
-//! R2000 and R2004 drawings. Each cell has one handle, including empty cells.
+//! ACAD_TABLE with the INSERT header shared by both layouts. The older
+//! layout has one handle per cell, including empty cells.
 
-use super::{Reader, UNKNOWN};
+use super::{Reader, UNKNOWN, table_content};
 use crate::bits::Bits;
 use crate::entity::{Common, Entity};
 use crate::error::Result;
@@ -12,7 +12,7 @@ use crate::version::Version;
 
 pub(crate) fn table_entity(f: &mut Bits<'_>, handles: &mut Handles<'_>, common: Common) -> Result<Entity> {
     let mut r = Reader { f, handles, out: Vec::new() };
-    if r.since(Version::R2007) {
+    if r.f.version() == Version::R2007 {
         return Err(UNKNOWN);
     }
     // Only the unrotated, unit-scale INSERT without attributes.
@@ -22,6 +22,20 @@ pub(crate) fn table_entity(f: &mut Bits<'_>, handles: &mut Handles<'_>, common: 
     }
     let block = r.handles.next()?.ok_or(UNKNOWN)?;
     r.class("AcDbTable");
+    let content = if r.since(Version::R2010) {
+        Some(Box::new(table_content::embedded(&mut r, block)?))
+    } else {
+        inline(&mut r, block)?;
+        None
+    };
+    if r.f.remaining() != 0 || !r.f.no_more_texts() || r.out.iter().any(|(_, v)| matches!(v, XValue::Real(x) if !x.is_finite())) {
+        return Err(UNKNOWN);
+    }
+    r.end_of_links()?;
+    Ok(Entity::Table { common, block, groups: r.out, content })
+}
+
+fn inline(r: &mut Reader<'_, '_, '_>, block: u64) -> Result<()> {
     r.required_handle(342)?;
     r.out.push((343, XValue::Handle(block)));
     let flags = r.f.bs()?;
@@ -30,12 +44,7 @@ pub(crate) fn table_entity(f: &mut Bits<'_>, handles: &mut Handles<'_>, common: 
     }
     r.out.extend([(11, XValue::Real(1.0)), (21, XValue::Real(0.0)), (31, XValue::Real(0.0))]);
     r.put(90, flags);
-    grid(&mut r)?;
-    if r.f.remaining() != 0 || !r.f.no_more_texts() || r.out.iter().any(|(_, v)| matches!(v, XValue::Real(x) if !x.is_finite())) {
-        return Err(UNKNOWN);
-    }
-    r.end_of_links()?;
-    Ok(Entity::Table { common, block, groups: r.out })
+    grid(r)
 }
 
 fn grid(r: &mut Reader<'_, '_, '_>) -> Result<()> {

@@ -48,6 +48,10 @@ impl Stream {
     }
 
     fn frame(&self, class: &Class, handle: u8, texts: &[&str], handles: &[u8]) -> Vec<u8> {
+        self.versioned_frame(class, handle, texts, handles, Version::R2018)
+    }
+
+    fn versioned_frame(&self, class: &Class, handle: u8, texts: &[&str], handles: &[u8], version: Version) -> Vec<u8> {
         let entity = class.is_entity;
         let mut body = Stream::default();
         body.small((class.number - 0x1f0) as u8);
@@ -56,7 +60,10 @@ impl Stream {
         if entity {
             body.bits(0b010, 3); // no picture, model space
         }
-        body.bits(0b1010, 4); // no reactors, extension dictionary or solid data
+        body.bits(0b101, 3); // no reactors or extension dictionary
+        if version != Version::R2010 {
+            body.0.push(false); // no solid data
+        }
         if entity {
             body.bits(0b1101, 4); // by layer, line type scale 1
             body.bits(0, 17); // line type, plot style, material, shadows and visual styles
@@ -248,3 +255,6 @@ mod linked;
 
 #[path = "exchange/legacy.rs"]
 mod legacy;
+
+#[path = "exchange/table_content.rs"]
+mod table_content;

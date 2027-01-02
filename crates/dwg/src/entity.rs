@@ -145,8 +145,9 @@ pub enum Entity {
     PolygonMesh(PolygonMesh),
     /// A subdivision surface, stored at level zero.
     Mesh { common: Common, mesh: Mesh },
-    /// An inline ACAD_TABLE and its anonymous block. Groups start at the insertion point.
-    Table { common: Common, block: u64, groups: Vec<(u16, crate::objects::XValue)> },
+    /// ACAD_TABLE with its anonymous block, editable groups from insertion
+    /// onward and, from R2010, the embedded linked data and formatting.
+    Table { common: Common, block: u64, groups: Vec<(u16, crate::objects::XValue)>, content: Option<Box<crate::records::Record>> },
     /// Opaque R2000 SAT lines, including spaces and CRLF, for DXF exchange.
     Modeler { common: Common, kind: &'static str, text: String },
     /// A PDF page or DGN model.

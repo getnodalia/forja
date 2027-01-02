@@ -682,7 +682,7 @@ fn r2000_modeler_lines_survive_an_edit_and_both_dxf_encodings() {
 }
 
 #[test]
-fn legacy_table_edits_keep_the_text_height_and_merged_title_in_both_dxf_encodings() {
+fn table_edits_keep_the_percentage_height_and_merged_title_in_both_dxf_encodings() {
     use forja_dwg::entity::Entity as DwgEntity;
     use forja_dwg::objects::XValue::{Handle, Int, Real, Text};
 
@@ -699,9 +699,10 @@ fn legacy_table_edits_keep_the_text_height_and_merged_title_in_both_dxf_encoding
         (30, Real(0.0)),
         (100, Text("AcDbTable".into())),
         (343, Handle(block)),
-        (91, Int(1)),
+        (91, Int(2)),
         (92, Int(2)),
         (141, Real(2.5)),
+        (141, Real(1.0)),
         (142, Real(6.0)),
         (142, Real(8.0)),
         (171, Int(1)),
@@ -714,8 +715,19 @@ fn legacy_table_edits_keep_the_text_height_and_merged_title_in_both_dxf_encoding
         (175, Int(1)),
         (176, Int(1)),
         (1, Text(String::new())),
+        (171, Int(1)),
+        (140, Real(0.25)),
+        (301, Text("CELL_VALUE".into())),
+        (93, Int(4)),
+        (90, Int(2)),
+        (140, Real(35.0)),
+        (94, Int(32)),
+        (302, Text("35.00%".into())),
+        (304, Text("ACVALUE_END".into())),
+        (171, Int(1)),
+        (1, Text("Notes".into())),
     ];
-    file.entities[index] = DwgEntity::Table { common, block, groups };
+    file.entities[index] = DwgEntity::Table { common, block, groups, content: None };
     let mut d = crate::read_own(&file).unwrap();
     let handle = d.model.iter().find(|e| matches!(e.kind, EntityKind::Table(_))).unwrap().handle;
     d.modify_entity(handle, |e| {
@@ -731,7 +743,9 @@ fn legacy_table_edits_keep_the_text_height_and_merged_title_in_both_dxf_encoding
         let EntityKind::Table(t) = &entity.kind else { panic!("missing table") };
         assert_eq!(t.insert, Vec3::new(5.0, 7.0, 0.0));
         assert_eq!(t.col_widths, [6.0, 8.0]);
-        assert_eq!(t.row_heights, [2.5]);
+        assert_eq!(t.row_heights, [2.5, 1.0]);
+        assert_eq!(t.cells[1][0].text, "35.00%");
+        assert_eq!(t.cells[1][0].text_height, Some(0.25));
         assert_eq!(t.cells[0][0].text, "Revised");
         assert_eq!(t.cells[0][0].text_height, Some(0.75));
         assert_eq!(t.cells[0][0].merged, Some((1, 2)));

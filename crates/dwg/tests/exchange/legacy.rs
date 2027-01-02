@@ -348,3 +348,60 @@ fn bad_table_extents_fields_and_unconsumed_streams_defer() {
     extra.0.push(false);
     assert_eq!(decode(&extra, &links), Decoded::Skipped(500));
 }
+
+fn content_object(point_bytes: u8, date_bytes: u8, columns: u8) -> Stream {
+    let mut s = Stream::default();
+    tv(&mut s, "Schedule");
+    tv(&mut s, "");
+    s.small(1);
+    tv(&mut s, "A");
+    for n in [0, 0, 3, 0, 0] {
+        s.small(n);
+    }
+    s.real(3.0);
+    for n in [1, columns, 0] {
+        s.small(n);
+    }
+    tv(&mut s, "Note");
+    s.small(0);
+    s.small(1);
+    tv(&mut s, "checksum");
+    s.small(2);
+    s.real(45.0);
+    for n in [0, 3, 1, 32, point_bytes] {
+        s.small(n);
+    }
+    for v in [2.5f64, -3.0, 4.0] {
+        s.bytes(&v.to_le_bytes());
+    }
+    for n in [0, 0, 1, 8, date_bytes] {
+        s.small(n);
+    }
+    s.bytes(&[0x5a; 8]);
+    for n in [0, 0, 4, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 3] {
+        s.small(n);
+    }
+    s.real(1.0);
+    for n in [0, 4, 0, 0] {
+        s.small(n);
+    }
+    s
+}
+
+#[test]
+fn separate_table_content_preserves_multiple_items_and_custom_data() {
+    let s = content_object(24, 8, 1);
+    let name = "TABLECONTENT";
+    let g = groups(&s, name, &[23, 24]);
+    assert!(g.contains(&(300, XValue::Text("checksum".into()))));
+    assert!(g.contains(&(140, XValue::Real(45.0))));
+    assert!(g.contains(&(21, XValue::Real(-3.0))));
+    assert!(g.contains(&(310, XValue::Binary(vec![0x5a; 8]))));
+    assert!(g.contains(&(340, XValue::Handle(23))));
+    assert_eq!(g.last(), Some(&(340, XValue::Handle(24))));
+    for bad in [content_object(23, 8, 1), content_object(24, 255, 1), content_object(24, 8, 2)] {
+        assert_eq!(legacy(&bad, name, &[23, 24]), Decoded::Skipped(500));
+    }
+    assert_eq!(legacy(&s, name, &[23, 0]), Decoded::Skipped(500));
+    assert_eq!(legacy(&s, name, &[23, 24, 25]), Decoded::Skipped(500));
+}

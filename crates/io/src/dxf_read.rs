@@ -233,6 +233,25 @@ mod table_budget_tests {
     fn table_tags(rows: i64, cols: i64) -> Vec<Tag> {
         vec![Tag::s(100, "AcDbTable"), Tag::i(91, rows), Tag::i(92, cols), Tag::i(171, 1), Tag::s(1, "cell")]
     }
+    #[test]
+    fn typed_values_use_their_cached_display_without_overwriting_text_or_height() {
+        let mut tags = vec![Tag::s(100, "AcDbTable"), Tag::i(91, 1), Tag::i(92, 6)];
+        let cases = [(1, 2, 4, "35.00%"), (1, 8, 6, "11/15/2024"), (1, 32, 6, "2,3,4"), (1, 2, 5, "old"), (2, 1, 6, "old")];
+        for (cell, kind, flags, display) in cases {
+            tags.push(Tag::i(171, cell));
+            tags.push(Tag::s(301, "CELL_VALUE"));
+            tags.push(Tag::i(93, flags));
+            tags.push(Tag::i(90, kind));
+            tags.push(Tag::s(302, display));
+            tags.push(Tag::s(304, "ACVALUE_END"));
+        }
+        tags.extend([Tag::i(171, 1), Tag::s(1, "Area"), Tag::s(301, "CELL_VALUE"), Tag::i(93, 4), Tag::i(90, 4)]);
+        tags.extend([Tag::s(302, "AREA"), Tag::s(304, "ACVALUE_END")]);
+        let table = acad_table(&tags, &mut 6);
+        let row: Vec<_> = table.cells[0].iter().map(|c| c.text.as_str()).collect();
+        assert_eq!(row, ["35.00%", "11/15/2024", "2,3,4", "", "", "Area"]);
+    }
+
     /// A table that cannot fit allocates no cell grid, while a smaller table spends only its cell count.
     #[test]
     fn exhausted_budget_rejects_before_materializing_cells() {
