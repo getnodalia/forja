@@ -164,23 +164,31 @@ impl Sections<'_> {
 impl<'a> Contents<'a> {
     /// Take the container of a DWG file apart.
     pub fn parse(data: &'a [u8]) -> Result<Contents<'a>> {
+        Ok(Self::with_pages(data)?.0)
+    }
+
+    // Retain the section index until we know if a solid requests the data store.
+    pub(crate) fn with_pages(data: &'a [u8]) -> Result<(Self, Option<Pages<'a>>)> {
         let code = crate::version(data).ok_or(Error::NotDwg)?;
         let version = Version::from_code(code).ok_or_else(|| Error::UnsupportedVersion(code.to_string()))?;
         let maintenance = data.get(0x0B).copied().unwrap_or(0);
         if version == Version::R2000 {
             let c = Container::parse(data)?;
             let variables = data.get(c.variables).ok_or(Error::Truncated("header variables"))?;
-            return Ok(Contents {
-                version,
-                codepage: c.codepage,
-                maintenance,
-                classes: c.classes,
-                variables: Cow::Borrowed(variables),
-                measurement: c.measurement,
-                summary: Summary::default(),
-                objects: c.objects,
-                data: Cow::Borrowed(data),
-            });
+            return Ok((
+                Contents {
+                    version,
+                    codepage: c.codepage,
+                    maintenance,
+                    classes: c.classes,
+                    variables: Cow::Borrowed(variables),
+                    measurement: c.measurement,
+                    summary: Summary::default(),
+                    objects: c.objects,
+                    data: Cow::Borrowed(data),
+                },
+                None,
+            ));
         }
         let codepage = le_u16(data, 0x13)?;
         // From 2010 on the sizes of two sections take a second long, except in the first files.
@@ -198,7 +206,7 @@ impl<'a> Contents<'a> {
         let measurement = pages.section("AcDb:Template", Damage::Fail).ok().flatten().and_then(|s| template_measurement(&s, version).ok());
         let summary =
             pages.section("AcDb:SummaryInfo", Damage::Fail).ok().flatten().and_then(|s| read_summary(&s, version, codepage).ok()).unwrap_or_default();
-        Ok(Contents {
+        let contents = Contents {
             version,
             codepage,
             maintenance,
@@ -208,7 +216,12 @@ impl<'a> Contents<'a> {
             summary,
             objects,
             data: Cow::Owned(objects_data),
-        })
+        };
+        let later = match pages {
+            Sections::Later(p) if version >= Version::R2013 => Some(p),
+            _ => None,
+        };
+        Ok((contents, later))
     }
 }
 

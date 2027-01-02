@@ -173,6 +173,15 @@ pub(super) fn entity(g: &mut Groups, names: &Names, e: &Entity, owner: Option<u6
             super::objects::record(g, names, groups);
         }
         Entity::Modeler { text, .. } => modeler(g, text),
+        Entity::StoredModeler { revision, history, .. } => {
+            g.class("AcDbModelerGeometry");
+            g.b(290, true);
+            g.s(2, revision);
+            if history.is_some() {
+                g.class("AcDb3dSolid");
+                g.h(350, *history);
+            }
+        }
         Entity::Underlay(u) => {
             g.class("AcDbUnderlayReference");
             g.h(340, Some(u.definition));
@@ -303,7 +312,7 @@ fn kind(e: &Entity) -> &'static str {
         Entity::Proxy(_) => "ACAD_PROXY_ENTITY",
         Entity::Mesh { .. } => "MESH",
         Entity::Table { .. } => "ACAD_TABLE",
-        Entity::Modeler { kind, .. } => kind,
+        Entity::Modeler { kind, .. } | Entity::StoredModeler { kind, .. } => kind,
         Entity::Underlay(u) => match u.kind {
             UnderlayKind::Pdf => "PDFUNDERLAY",
             UnderlayKind::Dgn => "DGNUNDERLAY",

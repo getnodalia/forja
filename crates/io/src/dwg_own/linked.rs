@@ -46,8 +46,14 @@ pub(super) fn tables(d: &Drawing) -> Option<String> {
         for group in groups {
             match group {
                 (342, XValue::Handle(style)) if !table_style(d, *style) => return Some(format!("missing ACAD_TABLE style {style:X}")),
-                // The editable table model cannot represent block cells yet.
-                (340, XValue::Handle(h)) => return Some(format!("ACAD_TABLE block cell {h:X}")),
+                (340, XValue::Handle(h))
+                    if h == block
+                        || !d.blocks.get(h).is_some_and(|b| {
+                            !b.name.is_empty() && b.name.len() <= 1024 && !b.name.eq_ignore_ascii_case("*Model_Space") && !super::is_sheet(&b.name)
+                        }) =>
+                {
+                    return Some(format!("ACAD_TABLE block cell {h:X} missing or recursive"));
+                }
                 _ => {}
             }
         }

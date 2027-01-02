@@ -473,6 +473,41 @@ fn inline_binary_bodies_preserve_unaligned_bytes_and_display_points() {
 }
 
 #[test]
+fn stored_bodies_require_complete_revision_and_history() {
+    let mut s = Stream::default();
+    s.bits(0b11101010, 8);
+    s.small(4);
+    s.bits(0b110101, 6);
+    s.bits(2, 2);
+    s.bits(1, 1);
+    s.bits(0, 2);
+    s.bytes(&0x1234_5678u32.to_le_bytes());
+    for v in [0xABCDu16, 0xEDCB] {
+        s.bits(0, 2);
+        s.bytes(&v.to_le_bytes());
+    }
+    s.bytes(&[1, 2, 3, 4, 5, 6, 7, 8]);
+    s.bits(2, 2);
+    for v in [Version::R2013, Version::R2018] {
+        for code in [37, 38] {
+            let link = (code == 38).then_some(8u8);
+            let d = binary(v, code, &s, link.as_slice());
+            let Decoded::Entity(Entity::StoredModeler { common, revision, history, .. }) = d else { panic!("missing stored body") };
+            assert_eq!(common.handle, 42);
+            assert_eq!(revision, "{12345678-abcd-edcb-0102-030405060708}");
+            assert_eq!(history, link.map(u64::from));
+        }
+        let mut short = s.clone();
+        short.0.pop();
+        assert_eq!(binary(v, 38, &short, &[8]), Decoded::Skipped(38));
+        assert_eq!(binary(v, 37, &s, &[8]), Decoded::Skipped(37));
+        for links in [&[][..], &[42], &[8, 9]] {
+            assert_eq!(binary(v, 38, &s, links), Decoded::Skipped(38));
+        }
+    }
+}
+
+#[test]
 fn incomplete_binary_bodies_and_wrong_links_defer() {
     let v = Version::R2007;
     let data = sab(21_200);

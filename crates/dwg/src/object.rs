@@ -283,11 +283,13 @@ pub(crate) fn reactor_count(bits: &mut Bits<'_>) -> Result<u32> {
 /// What every object says about itself after its reactors: true when it has an extension
 /// dictionary. The 2000 format always gives the dictionary's handle, null when there is none.
 pub(crate) fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
+    Ok(storage_flags(bits)?.0)
+}
+
+fn storage_flags(bits: &mut Bits<'_>) -> Result<(bool, bool)> {
     let missing = bits.since(Version::R2004) && bits.bit()?;
-    if bits.since(Version::R2013) {
-        bits.bit()?; // it has binary data in the section for solids
-    }
-    Ok(!missing)
+    let stored = bits.since(Version::R2013) && bits.bit()?;
+    Ok((!missing, stored))
 }
 
 /// Read the data every entity starts with and the handles its handle stream starts with. `bits`
@@ -299,6 +301,11 @@ pub(crate) fn has_dictionary(bits: &mut Bits<'_>) -> Result<bool> {
 /// links), the colour's record, then the layer, and the line type, material, plot style and visual
 /// styles that are set explicitly.
 pub(crate) fn read_common<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Common, Handles<'a>)> {
+    let (common, handles, _) = common_with_storage(bits, body, h)?;
+    Ok((common, handles))
+}
+
+fn common_with_storage<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -> Result<(Common, Handles<'a>, bool)> {
     let xdata = xdata::read(bits)?;
     if bits.bit()? {
         // A cached picture of the entity: skip its bytes.
@@ -306,16 +313,16 @@ pub(crate) fn read_common<'a>(bits: &mut Bits<'a>, body: &'a [u8], h: &Header) -
         bits.skip_bytes(usize::try_from(n).map_err(|_| Error::TooLarge("entity picture"))?)?;
     }
     let mut handles = Handles::of(bits, body, h)?;
-    let common = read_common_from_mode(bits, &mut handles, xdata)?;
-    Ok((common, handles))
+    let (common, stored) = read_common_from_mode(bits, &mut handles, xdata)?;
+    Ok((common, handles, stored))
 }
 
 /// The part of the common data from the entity's mode on, which an attribute's own MTEXT has too.
-pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'_>, xdata: Vec<XData>) -> Result<Common> {
+pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'_>, xdata: Vec<XData>) -> Result<(Common, bool)> {
     let handle = handles.own;
     let entmode = bits.bb()?;
     let reactors = reactor_count(bits)?;
-    let has_dictionary = has_dictionary(bits)?;
+    let (has_dictionary, stored) = storage_flags(bits)?;
     let no_links = !bits.since(Version::R2004) && bits.bit()?;
     let color = entity_color(bits)?;
     let ltype_scale = bits.bd()?;
@@ -360,7 +367,7 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
         _ => handles.next()?.map_or(PlotStyle::Default, PlotStyle::Record),
     };
     handles.some(visual_styles)?;
-    Ok(Common {
+    let common = Common {
         handle,
         layer,
         owner,
@@ -381,7 +388,8 @@ pub(crate) fn read_common_from_mode(bits: &mut Bits<'_>, handles: &mut Handles<'
         next,
         dictionary,
         xdata,
-    })
+    };
+    Ok((common, stored))
 }
 
 /// An entity's colour.
@@ -545,7 +553,11 @@ fn decode_data<'a>(kind: &str, bits: &mut Bits<'a>, body: &'a [u8], h: &Header) 
         return Ok((Decoded::Object(Object { handle: h.handle, owner, reactors, dictionary, xdata, data }), attachment));
     }
     if matches!(h.code, 37..=39) {
-        let (common, mut handles) = read_common(bits, body, h)?;
+        let (common, mut handles, stored) = common_with_storage(bits, body, h)?;
+        if stored {
+            let model = crate::entity::stored_modeler(h.code, bits, common, &mut handles);
+            return Ok((model.map_or(Decoded::Skipped(h.code), Decoded::Entity), None));
+        }
         if bits.since(Version::R2004) {
             let model = crate::entity::binary_modeler(h.code, bits, common, &mut handles);
             return Ok((model.map_or(Decoded::Skipped(h.code), |m| Decoded::BinaryModeler(Box::new(m))), None));

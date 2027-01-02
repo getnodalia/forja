@@ -2,7 +2,7 @@
 //! Text and inline binary modeler data (Open Design specification, 20.4.41).
 //! Preserve the payload without evaluating geometry or running history.
 
-use super::Common;
+use super::{Common, Entity};
 use crate::bits::Bits;
 use crate::error::{Error, Result};
 use crate::object::{Handles, type_name};
@@ -34,6 +34,28 @@ fn display(f: &mut Bits<'_>) -> Result<[f64; 3]> {
         return Err(UNSUPPORTED);
     }
     Ok(point)
+}
+
+// From R2013 the solid payload lives in AcDb:AcDsPrototype_1b.
+// The entity retains its display point, revision GUID and history link.
+pub(crate) fn stored_modeler(code: u16, f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>) -> Result<Entity> {
+    if !matches!(code, 37 | 38) || !f.no_more_texts() {
+        return Err(UNSUPPORTED);
+    }
+    let point = display(f)?;
+    if f.bl()? != 0 || !f.bit()? {
+        return Err(UNSUPPORTED);
+    }
+    let (a, b, c) = (f.bl()?, f.bs()?, f.bs()?);
+    let hi = f.bits(16)?;
+    let lo = f.bits(32)?;
+    let tail = f.bits(16)?;
+    let revision = format!("{{{a:08x}-{b:04x}-{c:04x}-{hi:04x}-{lo:08x}{tail:04x}}}");
+    let history = if code == 38 { Some(handles.next()?.ok_or(UNSUPPORTED)?) } else { None };
+    if f.bl()? != 0 || f.remaining() != 0 || !handles.at_end() || history == Some(common.handle) {
+        return Err(UNSUPPORTED);
+    }
+    Ok(Entity::StoredModeler { common, kind: type_name(code).ok_or(UNSUPPORTED)?, point, revision, history })
 }
 
 /// An inline binary modeler payload. Only the envelope has been decoded.

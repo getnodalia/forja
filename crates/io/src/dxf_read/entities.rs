@@ -11,7 +11,7 @@ use forja_doc::PolyfaceMesh;
 
 /// Parse one entity record. POLYLINE/INSERT followers are handled by the caller.
 pub(super) fn entity(kind: &str, tags: &[Tag]) -> Option<(Common, EntityKind)> {
-    entity_with_table_budget(kind, tags, &mut 4_000_000)
+    entity_with_table_budget(kind, tags, &mut 4_000_000, &HashMap::new())
 }
 
 /// Parse one entity while charging materialized table cells to the caller's shared import budget.
@@ -123,7 +123,12 @@ fn spline(t: &T) -> Spline {
     sp
 }
 
-pub(super) fn entity_with_table_budget(kind: &str, tags: &[Tag], table_cells_left: &mut usize) -> Option<(Common, EntityKind)> {
+pub(super) fn entity_with_table_budget(
+    kind: &str,
+    tags: &[Tag],
+    table_cells_left: &mut usize,
+    brs: &HashMap<String, String>,
+) -> Option<(Common, EntityKind)> {
     // The paper-space viewport our writer adds (dxf_write::paper_view) stays implicit.
     if kind == "VIEWPORT" && crate::dxf_ext::is_paper_view(tags) {
         return None;
@@ -277,7 +282,7 @@ pub(super) fn entity_with_table_budget(kind: &str, tags: &[Tag], table_cells_lef
             }
             k
         }
-        "ACAD_TABLE" => EntityKind::Table(acad_table(tags, table_cells_left)),
+        "ACAD_TABLE" => EntityKind::Table(acad_table(tags, table_cells_left, brs)),
         "VIEWPORT" => EntityKind::Viewport({
             // View twist (group 51, degrees).
             let twist = t.f(51).map_or(0.0, |a| forja_geom::norm_angle(a.to_radians()));
@@ -341,9 +346,23 @@ fn displayed_value(cell: &[Tag]) -> Option<String> {
     value.s(302)
 }
 
+fn table_block(c: &T, brs: &HashMap<String, String>) -> Option<Box<forja_doc::TableBlock>> {
+    let name = brs.get(&c.s(340)?.trim().to_ascii_uppercase())?;
+    if name.is_empty() || name.len() > 1024 {
+        return None;
+    }
+    Some(Box::new(forja_doc::TableBlock {
+        name: name.clone(),
+        scale: c.f(144).filter(|v| v.is_finite() && *v > 0.0).unwrap_or(1.0),
+        rotation: c.f(145).filter(|v| v.is_finite()).unwrap_or_default(),
+        auto_fit: c.i(174) == Some(1),
+        offset: None,
+    }))
+}
+
 /// An ACAD_TABLE entity: sizes, cell texts and merges (DXF Reference), plus Forja's
 /// title/header flags, text height and style name from xdata when present.
-pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
+pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize, brs: &HashMap<String, String>) -> Table {
     const MAX_CELLS: usize = 1_000_000;
     let start = tags.iter().position(|x| x.code == 100 && x.str() == "AcDbTable").unwrap_or(0);
     let tail = tags.get(start..).unwrap_or(&[]);
@@ -413,7 +432,11 @@ pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
                 _ => {}
             }
         }
-        flat.push(TableCell { text, merged, text_height, ..TableCell::default() });
+        let block = if t0.i64() == 2 { table_block(&c, brs) } else { None };
+        if block.is_some() {
+            text.clear();
+        }
+        flat.push(TableCell { text, merged, text_height, block, ..TableCell::default() });
     }
     flat.resize(rows * cols, TableCell::default());
     let cells: Vec<Vec<TableCell>> = if cols == 0 { vec![Vec::new(); rows] } else { flat.chunks(cols).map(<[TableCell]>::to_vec).collect() };
@@ -517,10 +540,19 @@ pub(super) fn entity_extras(kind: &str, tags: &[Tag], h: Handle, k: &mut EntityK
                 dm.marks.oblique = Some(forja_geom::norm_angle(base + o.to_radians()));
             }
         }
-        ("ACAD_TABLE", EntityKind::Table(_)) => {
+        ("ACAD_TABLE", EntityKind::Table(table)) => {
             let t = T(tags);
+            let mut has_blocks = false;
+            for block in table.cells.iter().flatten().filter_map(|cell| cell.block.as_ref()) {
+                rx.inserted.insert(block.name.to_ascii_uppercase());
+                has_blocks = true;
+            }
             if let Some(b) = t.s(2) {
-                rx.table_blocks.insert(b.to_ascii_uppercase());
+                let name = b.to_ascii_uppercase();
+                if has_blocks {
+                    rx.table_displays.insert(h, name.clone());
+                }
+                rx.table_blocks.insert(name);
             }
             let ours = crate::dxf_ext::xdata(tags, crate::dxf_ext::APP).iter().any(|t| t.code == 1000 && t.str() == "TABLE");
             if !ours {

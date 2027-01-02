@@ -20,7 +20,7 @@ pub(super) fn parse_entities(
         if kind == "VIEWPORT" && crate::dxf_ext::is_paper_view(tags) {
             rx.paper_views_dropped.push((owner.clone(), paper, rx.block.clone()));
         }
-        let mut kindent = entity_with_table_budget(kind, tags, table_cells_left);
+        let mut kindent = entity_with_table_budget(kind, tags, table_cells_left, &rx.brs);
         if let Some((c, _)) = kindent.as_mut()
             && let Some(n) = entity_plot_style(tags, rx)
         {
@@ -208,6 +208,47 @@ impl LayerSet {
     fn ensure(&mut self, d: &mut Drawing, name: &str) {
         if self.0.insert(name.to_ascii_lowercase()) {
             d.layers.push(forja_doc::Layer::new(name));
+        }
+    }
+}
+
+/// Keep the INSERT positions before discarding the anonymous table pictures.
+/// Each name has its own queue: repeated symbols consume one position each.
+pub(super) fn table_positions(blocks: &mut [BlockDef], entities: &mut [(Option<String>, bool, Entity)], rx: &Rx) {
+    if rx.table_displays.is_empty() {
+        return;
+    }
+    let mut displays = HashMap::new();
+    for (name, _, _, contents, _) in blocks.iter() {
+        let up = name.to_ascii_uppercase();
+        if rx.table_blocks.contains(&up) {
+            let mut locations = HashMap::new();
+            for (_, _, e) in contents.iter().rev() {
+                if let EntityKind::Insert(ins) = &e.kind {
+                    locations.entry(ins.block.to_ascii_uppercase()).or_insert_with(Vec::new).push(ins.insert);
+                }
+            }
+            displays.insert(up, locations);
+        }
+    }
+    for (_, _, e) in entities.iter_mut().chain(blocks.iter_mut().flat_map(|b| b.3.iter_mut())) {
+        let EntityKind::Table(t) = &mut e.kind else { continue };
+        let Some(locations) = rx.table_displays.get(&e.handle).and_then(|b| displays.get_mut(b)) else { continue };
+        let mut y = 0.0;
+        for (row, height) in t.cells.iter_mut().zip(&t.row_heights) {
+            let mut x = 0.0;
+            for (cell, width) in row.iter_mut().zip(&t.col_widths) {
+                if let Some(block) = &mut cell.block
+                    && let Some(p) = locations.get_mut(&block.name.to_ascii_uppercase()).and_then(Vec::pop)
+                {
+                    let offset = p - super::Vec3::new(x, y, 0.0);
+                    if offset.x.is_finite() && offset.y.is_finite() && offset.z.is_finite() {
+                        block.offset = Some(offset);
+                    }
+                }
+                x += width;
+            }
+            y -= height;
         }
     }
 }

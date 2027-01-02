@@ -91,6 +91,14 @@ pub(crate) enum Damage {
 }
 
 impl<'a> Pages<'a> {
+    pub(crate) fn modeler_store(&self) -> Result<Vec<u8>> {
+        let name = "AcDb:AcDsPrototype_1b";
+        if self.sections.get(name).is_some_and(|s| s.size > 64 * 1024 * 1024) {
+            return Err(Error::TooLarge("modeler store"));
+        }
+        self.section(name, Damage::Fail)?.ok_or(Error::Invalid("missing modeler store"))
+    }
+
     pub(crate) fn parse(data: &'a [u8]) -> Result<Pages<'a>> {
         const WHAT: &str = "the file header";
         let mut head = decrypt(data.get(HEADER_AT..HEADER_AT + HEADER_LEN).ok_or(Error::Truncated(WHAT))?);

@@ -16,7 +16,42 @@ What was read becomes DXF groups (`crates/io/src/dwg_own/`) and goes through For
 bridge's DXF does, so one mapping decides what a group means. A file calls all its anonymous
 blocks of a kind the same (`*D`, `*U`…); there they get a number each, by their place in the block table.
 
-### R2010 shape history and whole-file retest, 2027-01-02
+### Separate modeler data and table symbols, 2027-01-02
+
+For R2013 and R2018, the reader follows the active segment and data indexes
+in `AcDb:AcDsPrototype_1b` (Open Design specification, chapter 24). It binds
+each supported binary body to one REGION or 3DSOLID by its original handle.
+The DXF path gets ACDSDATA, the revision GUID and any solid history link.
+Geometry is retained as opaque bytes. The data section is limited to 64 MiB.
+Missing, repeated or overlapping bodies, unknown schemas, unsupported
+external blobs and broken history links fail the whole-file check.
+
+A plain symbol cell now has a named block, scale, rotation and auto-fit flag.
+The reader matches the INSERTs in the table picture by block name and
+occurrence and measures their offsets from the cell corners. Without a
+picture it uses the cell centre. The renderer and DXF block writer share
+the placements. The DXF cell points to the newly allocated BLOCK_RECORD.
+Attributes and unresolved references still defer to the bridge.
+
+A fresh build of the reader and group mapping on macOS opened **64 of 70**
+distinct public DWGs natively, up from 60. The previous 60 retained their
+entity counts and ordered group hashes. The 64 have 157,959 entities.
+ASCII and binary DXF each preserved 3,774,965 groups including 530,675
+handles or references (absolute or relative tolerance 1e-14 for reals).
+An isolated document and table layout test checked both symbols in each
+of the four additional drawings, including the anonymous block and the
+small scale of the named block. The R2000 drawing retained two DATATABLE
+objects absent from the installed worker's DXF.
+
+Across the three newer drawings all 54,432 geometry bytes in nine bodies
+matched the worker output by handle. Both available companion DXFs
+agreed on all six revision GUIDs and history links. The worker wrote zero
+GUIDs. The separately saved DXFs differed in 56 geometry bytes overall.
+These checks do not establish visual parity or validate a DWG save.
+Six drawings still require the bridge at this checkpoint, including two
+pre-2000 samples, three with inline SAB and the conference room.
+
+### R2010 shape history and earlier whole-file retest, 2027-01-02
 
 The R2010 conference room sample stores shape history revision 29/37.
 The reader keeps the graph link, the positive group 92 value and flags
@@ -82,7 +117,7 @@ when present. Editing and saving the document carries that text, without
 reconstructing the original typed data or all appearance overrides. A double
 in the value envelope does not override the cell's text height.
 
-Fields, live data links, locked cells, block cells and unsupported
+Fields, live data links, locked cells, attributed block cells and unsupported
 layouts still require the bridge. The decoder bounds the grid at 32,767 cells
 and the linked record at one million groups. It checks row lengths, merged
 ranges, sizes and the ends of the data, text and handle streams.
@@ -106,7 +141,7 @@ horizontal direction and inline text now feed the editable table mapping.
 It takes the insertion point, row and column sizes, merged spans, text and
 cell text heights. The reader keeps the verified border and colour overrides
 as groups. The editable model does not retain every appearance override.
-A field link, a block cell, an unresolved block or style, or an unsupported
+A field link, an attributed block cell, an unresolved block or style, or an unsupported
 layout sends the drawing to the bridge. The grid is limited to 32,767 cells.
 Overlapping merges, extra handles and trailing data are rejected.
 
@@ -120,7 +155,7 @@ Independent field checks used the [same public pairs](https://github.com/DomCR/A
 - In both AC1015 and AC1018, all 296 groups from insertion onward agreed
   for the 7 × 3 text table. In each 4 × 5 mixed table, 230 of 231 agreed.
   The second block cell has a different handle in the paired DXF. The
-  reader keeps the DWG handle. Both mixed drawings still need the bridge.
+  reader keeps the DWG handle. Both mixed drawings needed the bridge at this checkpoint.
 - In AC1024, AC1027 and AC1032, all 258 nonbinary extrusion groups agreed.
   All 84 profile bytes in each DWG matched the first 672 bits in its DXF.
   Each DXF has an extra CC byte beyond the declared length. The reader
@@ -153,7 +188,7 @@ not a new measurement of whole-file selection.
 - In AC1024, AC1027 and AC1032 the two history headers and one box per drawing
   matched 141 groups from the first subclass onward. The tolerance for reals was
   1e-14 absolute or relative. See the separate extrusion check above.
-- The mixed samples still need the bridge. Saving a DWG still uses the bridge.
+- The mixed samples needed the bridge at this checkpoint. Saving a DWG still uses the bridge.
 
 ### R2000–R2007 records and table styles, 2027-01-02
 
@@ -184,7 +219,7 @@ measure editing, display or writing a DWG.
   tables, 149 non-link groups match. All 41 object cells point to XRECORDs owned by
   their respective tables. The IDs differ between the files, but all 308 XRECORD
   groups match in cell order.
-- Ten drawings still need the bridge. Two predate R2000 and eight contain solids,
+- Ten drawings needed the bridge at this checkpoint. Two predate R2000 and eight contain solids,
   modelling history or visible tables. A metadata table does not draw a visible table.
 
 ### Polar blocks, underlays and linked records, 2027-01-02

@@ -41,7 +41,7 @@ fn check_links(d: &Drawing) -> Option<String> {
 
 fn solid_handle(e: &Entity) -> Option<u64> {
     match e {
-        Entity::Modeler { common, kind: "3DSOLID", .. } => Some(common.handle),
+        Entity::Modeler { common, kind: "3DSOLID", .. } | Entity::StoredModeler { common, kind: "3DSOLID", .. } => Some(common.handle),
         _ => None,
     }
 }

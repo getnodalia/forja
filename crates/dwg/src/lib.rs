@@ -11,6 +11,7 @@
 pub mod bits;
 pub mod codepage;
 pub mod crc;
+mod data_store;
 pub mod entity;
 pub mod error;
 pub mod file;
@@ -69,6 +70,8 @@ pub struct Drawing {
     pub entities: Vec<Entity>,
     /// Inline SAB bodies, in object-map order. These cannot yet be emitted as editable DXF entities.
     pub binary_modelers: Vec<entity::BinaryModeler>,
+    /// R2013+ geometry by owning entity. Populated by [`read`] from the separate data store.
+    pub modeler_data: BTreeMap<u64, Vec<u8>>,
     /// The layers, by handle.
     pub layers: BTreeMap<u64, Layer>,
     /// The block definitions, by block header handle.
@@ -200,10 +203,26 @@ impl Drawing {
 /// Read a drawing from DWG bytes. Only the versions in [`SUPPORTED_VERSIONS`] are decoded so far;
 /// any other fails with [`Error::UnsupportedVersion`] so the caller can fall back to another reader.
 pub fn read(bytes: &[u8]) -> Result<Drawing> {
-    Ok(read_contents(&file::Contents::parse(bytes)?))
+    let (contents, pages) = file::Contents::with_pages(bytes)?;
+    let mut drawing = read_contents(&contents);
+    drop(contents);
+    if let Some(pages) = pages {
+        let mut owners = BTreeSet::new();
+        for entity in &drawing.entities {
+            if let Entity::StoredModeler { common, .. } = entity
+                && !owners.insert(common.handle)
+            {
+                return Err(Error::Invalid("duplicate modeler entity"));
+            }
+        }
+        if !owners.is_empty() {
+            drawing.modeler_data = data_store::read(&pages.modeler_store()?, owners)?;
+        }
+    }
+    Ok(drawing)
 }
 
-/// Read a drawing from a file's contents. What is damaged is left out and listed.
+/// Decode the object map and list damage. Use [`read`] for the separate R2013+ modeler section.
 pub fn read_contents(contents: &file::Contents<'_>) -> Drawing {
     let format = object::Format { version: contents.version, codepage: contents.codepage };
     let mut d = Drawing {

@@ -140,7 +140,7 @@ pub(super) fn table_size(t: &Table) -> (usize, usize) {
     (t.row_heights.len().min(10_000), t.col_widths.len().min(10_000))
 }
 
-/// The anonymous `*T` block of a table: cell fills, borders and texts as its cell styles draw
+/// The anonymous `*T` block of a table: fills, borders, symbols and texts as its cell styles draw
 /// them, for readers that only draw the block.
 ///
 /// The block is relative to its own origin: the ACAD_TABLE reference adds the insertion point.
@@ -164,6 +164,9 @@ pub(crate) fn table_block_entities(d: &Drawing, t: &Table, layer: &str) -> Vec<E
             common: Common { color: l.color, lineweight: l.lineweight, ..c.clone() },
             kind: EntityKind::Line(Line { a: l.a.to3(0.0), b: l.b.to3(0.0) }),
         });
+    }
+    for ins in g.blocks {
+        out.push(Entity { handle: Handle(0), common: c.clone(), kind: EntityKind::Insert(ins) });
     }
     let mut texts = Vec::new();
     for cell in &g.texts {

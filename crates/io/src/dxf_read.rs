@@ -48,6 +48,8 @@ struct Rx {
     block_props: HashMap<String, (u8, bool)>,
     /// Upper-case names of anonymous `*T` blocks drawn by ACAD_TABLE entities.
     table_blocks: std::collections::HashSet<String>,
+    /// Display block for each table with symbol cells.
+    table_displays: HashMap<Handle, String>,
     /// Upper-case block names used by INSERTs.
     inserted: std::collections::HashSet<String>,
     /// Tables whose style is known only by TABLESTYLE handle: (table, style handle).
@@ -146,6 +148,7 @@ fn read_groups(tags: &[Tag], last_handle: Option<Handle>, mut table_cells_left: 
     if ours {
         d.layouts.iter_mut().for_each(|l| l.page.file_inches_for = None);
     }
+    document::table_positions(&mut blocks, &mut entities, &rx);
     place_blocks(&mut d, blocks, &mut rx, &paper_block_for, &first_layout);
     place_entities(&mut d, entities, &rx, &paper_block_for, &first_layout);
     number_unknown_viewport_ids(&mut d, &dropped_paper_views(&rx, &paper_block_for, &first_layout));
@@ -247,7 +250,7 @@ mod table_budget_tests {
         }
         tags.extend([Tag::i(171, 1), Tag::s(1, "Area"), Tag::s(301, "CELL_VALUE"), Tag::i(93, 4), Tag::i(90, 4)]);
         tags.extend([Tag::s(302, "AREA"), Tag::s(304, "ACVALUE_END")]);
-        let table = acad_table(&tags, &mut 6);
+        let table = acad_table(&tags, &mut 6, &Default::default());
         let row: Vec<_> = table.cells[0].iter().map(|c| c.text.as_str()).collect();
         assert_eq!(row, ["35.00%", "11/15/2024", "2,3,4", "", "", "Area"]);
     }
@@ -256,10 +259,10 @@ mod table_budget_tests {
     #[test]
     fn exhausted_budget_rejects_before_materializing_cells() {
         let mut left = 3;
-        let table = acad_table(&table_tags(2, 2), &mut left);
+        let table = acad_table(&table_tags(2, 2), &mut left, &Default::default());
         assert!(table.cells.is_empty() && table.row_heights.is_empty() && table.col_widths.is_empty());
         assert_eq!(left, 3);
-        let table = acad_table(&table_tags(1, 2), &mut left);
+        let table = acad_table(&table_tags(1, 2), &mut left, &Default::default());
         assert_eq!(table.cells[0].len(), 2);
         assert_eq!(left, 1);
     }

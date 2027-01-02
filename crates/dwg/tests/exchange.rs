@@ -69,7 +69,7 @@ impl Stream {
         }
         body.bits(0b101, 3); // no reactors or extension dictionary
         if version >= Version::R2013 {
-            body.0.push(false); // no solid data
+            body.0.push(matches!(class.number, 37 | 38)); // external modeler data
         }
         if entity {
             body.bits(0b1101, 4); // by layer, line type scale 1

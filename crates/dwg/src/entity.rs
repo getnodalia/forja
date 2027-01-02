@@ -11,7 +11,7 @@ mod mesh;
 mod modeler;
 pub use mesh::Mesh;
 pub use modeler::BinaryModeler;
-pub(crate) use modeler::binary_modeler;
+pub(crate) use modeler::{binary_modeler, stored_modeler};
 
 /// Entity properties common to every kind.
 #[derive(Clone, Debug, PartialEq)]
@@ -152,6 +152,8 @@ pub enum Entity {
     Table { common: Common, block: u64, groups: Vec<(u16, crate::objects::XValue)>, content: Option<Box<crate::records::Record>> },
     /// Opaque R2000 SAT lines, including spaces and CRLF, for DXF exchange.
     Modeler { common: Common, kind: &'static str, text: String },
+    /// A solid or region whose binary geometry is indexed by handle in Drawing::modeler_data.
+    StoredModeler { common: Common, kind: &'static str, point: [f64; 3], revision: String, history: Option<u64> },
     /// A PDF page or DGN model.
     Underlay(Underlay),
     /// A filled triangle or quadrilateral (SOLID, or TRACE when `trace`).
@@ -1014,7 +1016,7 @@ macro_rules! common_accessors {
 
 impl Entity {
     common_accessors! {
-        inline: Line, Circle, Arc, Point, Mesh, Table, Modeler, Face3d, Ray, XLine;
+        inline: Line, Circle, Arc, Point, Mesh, Table, Modeler, StoredModeler, Face3d, Ray, XLine;
         wrapped: Text, LwPolyline, Insert, MText, Ellipse, Spline, Polyline2d, Polyline3d, PolyfaceMesh,
         PolygonMesh, Solid, Hatch, Dimension, Leader, Tolerance, MLine, Viewport, Image, Underlay, Proxy, Shape, Ole2Frame, MultiLeader,
     }
@@ -1344,7 +1346,7 @@ fn read_attribute(f: &mut Bits<'_>, common: Common, handles: &mut Handles<'_>, d
     let mut multiline = None;
     if f.since(Version::R2018) && matches!(f.rc()?, 2 | 4) {
         // A whole MTEXT, without what every object starts with.
-        let common = crate::object::read_common_from_mode(f, handles, Vec::new())?;
+        let (common, _) = crate::object::read_common_from_mode(f, handles, Vec::new())?;
         multiline = Some(Box::new(read_mtext(f, common, handles)?));
         let n = usize::from(f.bs()?);
         if n > 0 {

@@ -69,10 +69,23 @@ fn why_not(d: &Drawing) -> Option<String> {
     if !left.is_empty() {
         return Some(format!("does not read {}", left.join(", ")));
     }
-    // Keeping SAB bytes is useful for inspection. The editable DXF path
-    // needs a text body and would silently drop a binary one.
+    // Before R2013 a DXF needs text modeler data. Saving inline SAB as
+    // an external section there would silently drop the body.
     if let Some(body) = d.binary_modelers.first() {
         return Some(format!("binary modeler data in {} {:X} requires conversion", body.kind, body.common.handle));
+    }
+    for entity in &d.entities {
+        let Entity::StoredModeler { common, history, .. } = entity else { continue };
+        if !d.modeler_data.contains_key(&common.handle) {
+            return Some(format!("missing modeler body {:X}", common.handle));
+        }
+        if let Some(h) = history
+            && !d.objects.get(h).is_some_and(|o| {
+                o.owner == Some(common.handle) && matches!(&o.data, ObjectData::Record(record) if record.kind == "ACSH_HISTORY_CLASS")
+            })
+        {
+            return Some(format!("missing solid history {h:X}"));
+        }
     }
     if d.classes.iter().any(|c| matches!(c.dxf_name.as_str(), "PDFUNDERLAY" | "DGNUNDERLAY")) {
         for entity in &d.entities {
@@ -153,8 +166,38 @@ pub(crate) fn tags(d: &Drawing) -> Vec<Tag> {
     });
     let root = d.objects.values().find(|o| o.owner.is_none() && d.dictionary(o.handle).is_some()).map_or(0, |o| o.handle);
     section(&mut g, "OBJECTS", |g| objects::objects(g, &names, d, root));
+    if !d.modeler_data.is_empty() {
+        section(&mut g, "ACDSDATA", |g| modeler_store(g, d));
+    }
     g.s(0, "EOF");
     g.0
+}
+
+// The existing DXF reader carries this section through edits and filters
+// records of deleted entities at save time. Emit only the geometry schema.
+fn modeler_store(g: &mut Groups, d: &Drawing) {
+    g.i(70, 2);
+    g.i(71, 2);
+    g.s(0, "ACDSSCHEMA");
+    g.i(90, 1);
+    g.s(1, "AcDb3DSolid_ASM_Data");
+    g.s(2, "AcDbDs::ID");
+    g.i(280, 10);
+    g.i(91, 8);
+    g.s(2, "ASM_Data");
+    g.i(280, 15);
+    g.i(91, 0);
+    for (&handle, bytes) in &d.modeler_data {
+        g.s(0, "ACDSRECORD");
+        g.i(90, 1);
+        g.s(2, "AcDbDs::ID");
+        g.i(280, 10);
+        g.h(320, Some(handle));
+        g.s(2, "ASM_Data");
+        g.i(280, 15);
+        g.i(94, bytes.len() as i64);
+        binary(g, 310, bytes);
+    }
 }
 
 fn is_sheet(name: &str) -> bool {
